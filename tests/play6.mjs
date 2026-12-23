@@ -6,7 +6,7 @@ const tm = () => T.ev(() => 'team ' + G.S.team.map(m=>m.uid+G.monName(m)+(m.hp>0
 await gotoRoom(T, '研究室', 360, 432);
 console.log('modals', await T.modals()); await T.shot('40_box'); await P('box', 800); await T.audit('box');
 console.log(await tm());
-await T.rowBtn('雷穹龙','⇄ 交换'); await T.click('嘀电团'); console.log('swap with fainted', await tm()); 
+await T.rowBtn('雷穹鹿王','⇄ 交换'); await T.click('雷针仔'); console.log('swap with fainted', await tm()); 
 await T.shot('40b_swap');
 // deposit sequence: deposit all but see last-able rule
 for (let k=0;k<7;k++) { const r = await T.rowBtn('Lv','存入 →'); await T.page.waitForTimeout(100); }

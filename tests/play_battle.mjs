@@ -254,7 +254,7 @@ scen.learn = async () => {
 scen.evoshots = async () => {
   const page = await fresh(GIVE + MK + "const sp=G.SPECIES.moss_1a;const m=MK('moss_1a',sp.evo.lv-1,['moss_vine','moss_absorb','moss_leaf','moss_spore']);G.addMon(m);m.exp=G.expFor(sp.evo.lv)-1;" + WILD("[MK('rock_1a',12,['c_tackle'])]", "{canRun:false,canCatch:false}"));
   await waitMenu(page); await useMove(page, 2); let n = 0;
-  for (let i = 0; i < 80 && (await scene(page)) === 'battle'; i++) { if (await page.locator('.bt-menu button', { hasText: '技能' }).count()) await useMove(page, 2); const tx = await txt(page); if (/升到|闪耀|进化|蔓团兽/.test(tx) || (await page.evaluate(() => window.__log.slice(-1)[0] || '')).match(/升到|闪耀|进化/)) { await shot(page, 'evo_' + n++); } await page.waitForTimeout(150); }
+  for (let i = 0; i < 80 && (await scene(page)) === 'battle'; i++) { if (await page.locator('.bt-menu button', { hasText: '技能' }).count()) await useMove(page, 2); const tx = await txt(page); if (/升到|闪耀|进化|藤钳甲/.test(tx) || (await page.evaluate(() => window.__log.slice(-1)[0] || '')).match(/升到|闪耀|进化/)) { await shot(page, 'evo_' + n++); } await page.waitForTimeout(150); }
   const lg = compact(await log(page)); await page.close(); return ['shots' + n, lg.slice(-8)];
 };
 scen.crit = async () => {

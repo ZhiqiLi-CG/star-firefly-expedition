@@ -13,9 +13,9 @@ await T.click('曜炎狐'); console.log('start1', await ex());
 await T.shot('a2_running'); await P('running', 700);
 console.log(await btns());
 // second mission, different duration, same planet; try the same mon again (should not be listed)
-await T.click('15 分钟', {nth:0}); await P('pick2', 500); await T.click('蔓团兽'); console.log('start2', await ex());
+await T.click('15 分钟', {nth:0}); await P('pick2', 500); await T.click('藤钳甲'); console.log('start2', await ex());
 // fill all 3
-await T.click('60 分钟', {nth:0}); await T.click('雷穹龙'); console.log('start3', await ex());
+await T.click('60 分钟', {nth:0}); await T.click('雷穹鹿王'); console.log('start3', await ex());
 await T.shot('a3_full');
 // try more: board should say?
 await T.click('3 分钟', {nth:0}); await P('no free slot', 500); console.log(await btns());

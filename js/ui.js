@@ -344,6 +344,24 @@
     return bar;
   };
 
+  // sprite art: fit the creature's own outline to a size x size box, centred, so small first stages are not tiny.
+  // Returns false when the species has no sprite (caller draws the old way).
+  ui.drawMonFit = (ctx, spId, size, opts) => {
+    const sm = G.SPRITE_META && G.SPRITE_META[spId], sp = G.SPECIES && G.SPECIES[spId];
+    if (!(sm && sm.bb && G.ART && G.ART[spId])) return false;
+    const side = sm.span * 2, top = -(sm.span + sm.cy * Math.cos(sm.pitch)), b = sm.bb;
+    const s = (size * 0.8) / (Math.max(b[2] - b[0], b[3] - b[1]) * side);
+    const ux = -sm.span + ((b[0] + b[2]) / 2) * side, uy = top + ((b[1] + b[3]) / 2) * side;
+    G.drawCreature(ctx, spId, size / 2 - ux * s, size / 2 - uy * s, (s * 100) / ((sp && sp.look && sp.look.scale) || 1), Object.assign({ t: 0, noShadow: true }, opts || {}));
+    return true;
+  };
+  // icons made before the sprites finished loading are drawn again once they have
+  const redraw = (cv, ctx, spId, size, opts) => {
+    if (!G.spritesReady || G.spritesReady()) return;
+    G.on('sprites_ready', () => { ctx.clearRect(0, 0, size, size); ctx.save(); try { ui.drawMonFit(ctx, spId, size, opts); } finally { ctx.restore(); } });
+  };
+  ui.monIconRedraw = redraw;
+
   // static creature portrait on a <canvas>; opts are passed to G.drawCreature (e.g. {silhouette:true})
   ui.monIcon = (spId, size, opts) => {
     size = size || 56;
@@ -362,6 +380,7 @@
       const scale = G.clamp((sp && sp.look && sp.look.scale) || 1, 0.6, 1.6);
       ctx.save();
       try {
+        if (ui.drawMonFit(ctx, spId, size, opts)) { ctx.restore(); if (redraw) redraw(cv, ctx, spId, size, opts); return cv; }
         G.drawCreature(ctx, spId, size / 2, size * 0.9, (size * 0.55) / scale, Object.assign({ t: 0 }, opts));
         ctx.restore();
         return cv;

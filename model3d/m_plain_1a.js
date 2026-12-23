@@ -1,0 +1,38 @@
+// 糯团 — young cloud-jerboa: sits up on its haunches, huge chocolate-tipped ears, big cloud-white hind feet,
+// a long thin tail ending in a cloud tuft. Line concept: a jerboa-kangaroo hopper whose fur tufts are clouds.
+// Units: forward is -x, y up (feet at 0), z towards the viewer. m:1 = mirrored in z. Line 1 shares span/cy.
+(function () {
+  const MAIN = '#cfa46a', DARK = '#6e4a2a', BELLY = '#fff4e2', CLOUD = '#f2f9ff', IRIS = '#e8a020', INK = '#10183a', EAR = '#f6c39a';
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 64, cx: 12, parts: [
+    // body sitting upright, leaning forward; haunches
+    { c: [2, 20, 0], r: [11, 14, 10], rot: [0, 0, 0.25], col: MAIN, k: 4 },
+    { c: [5, 12, 6], r: [9, 10, 5.5], rot: [0, 0, 0.3], col: MAIN, k: 5, m: 1 },
+    // big cloud-white hind feet
+    { c: [-3, 2.8, 7], r: [10, 2.8, 4], col: CLOUD, k: 2.5, m: 1 },
+    // tiny forepaws held at the chest
+    { a: [-8, 26, 6], b: [-13, 20, 6.5], ra: 2.6, rb: 2, col: MAIN, k: 2, m: 1 },
+    { c: [-14, 19, 6.5], r: [2.6, 2, 2.2], col: CLOUD, k: 1.5, m: 1 },
+    // long thin tail along the ground, cloud tuft
+    { a: [12, 10, 0], b: [30, 4, 0], ra: 2.8, rb: 1.8, col: MAIN, k: 3 },
+    { a: [30, 4, 0], b: [42, 10, 0], ra: 1.8, rb: 1.4, col: MAIN, k: 2 },
+    { c: [46, 15, 0], r: [5.5, 4.6, 4.2], rot: [0, 0, -0.5], col: CLOUD, k: 2.5 },
+    { c: [49.5, 19.5, 0], r: [3.8, 3.4, 3.2], col: CLOUD, k: 2 },
+    // big head, short muzzle
+    { c: [-6, 40, 0], r: [11, 10, 10], col: MAIN, k: 5 },
+    { c: [-15, 37.5, 0], r: [5.5, 4.6, 5.5], col: MAIN, k: 3 },
+    { c: [-20.2, 38.4, 0], r: [1.4, 1.2, 1.6], col: INK, k: 0.6 },
+    // huge ears
+    { c: [0, 57, 6.5], r: [2.6, 14, 7.5], rot: [0.4, 0, -0.35], col: MAIN, k: 2, m: 1 },
+    // eyes: round and alert
+    // paint: belly, muzzle, iris, pupil, inner ear, ear tips, tail band, mouth
+    { paint: 1, c: [-5, 18, 0], r: [6.5, 12, 8.5], rot: [0, 0, 0.25], col: BELLY },
+    { paint: 1, c: [-15, 34.6, 0], r: [6.5, 2.8, 6], col: BELLY },
+    { paint: 1, c: [-11.6, 42.6, 8.4], r: [3.5, 4, 2.2], col: '#ffffff', m: 1 },
+    { paint: 1, c: [-12.8, 42.4, 8.6], r: [2.5, 2.9, 2], col: IRIS, m: 1 },
+    { paint: 1, c: [-13.2, 42.6, 7.8], r: [1.4, 1.9, 1.8], col: INK, m: 1 },
+    { paint: 1, c: [-1.5, 57.5, 6.5], r: [1.4, 11, 5.4], rot: [0.4, 0, -0.35], col: EAR, m: 1 },
+    { paint: 1, c: [3.8, 67.6, 11.2], r: [4.6, 3.4, 5], rot: [0.4, 0, -0.35], col: DARK, m: 1 },
+    { paint: 1, c: [38.5, 8, 0], r: [2, 3, 3], rot: [0, 0, 0.5], col: DARK },
+    { paint: 1, a: [-19.5, 36, 1.5], b: [-15, 35.8, 4.6], ra: 0.5, rb: 0.45, col: INK, m: 1 },
+  ] };
+})();

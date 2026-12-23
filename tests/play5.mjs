@@ -11,7 +11,7 @@ console.log(cards);
 await T.click('全部');
 const click_title = async (t) => { const p = await T.ev((t) => { const e=[...document.querySelectorAll('#ui .ui-back:last-of-type [title]')].find(e=>e.title===t&&e.offsetWidth); if(!e) return null; e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; }, t); if(!p){console.log('no card',t);return;} await T.clickXY(p.x,p.y,300); };
 await click_title('尚未遇见'); console.log('unseen modals', await T.modals());
-await click_title('炭团球'); await T.shot('31_codex_caught'); await P('caught entry', 900); await T.audit('codex-entry');
+await click_title('炭团蟹'); await T.shot('31_codex_caught'); await P('caught entry', 900); await T.audit('codex-entry');
 await T.esc();
 // seen-not-caught
 const nm = await T.ev(() => G.SPECIES.moss_2c.name); await click_title(nm); await T.shot('31b_codex_seen'); await P('seen entry', 900); await T.audit('codex-seen');

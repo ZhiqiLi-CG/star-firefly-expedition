@@ -89,7 +89,8 @@
     const scale = G.clamp((sp && sp.look && sp.look.scale) || 1, 0.6, 1.6);
     ctx.save();
     try {
-      if (typeof G.drawCreature === 'function') G.drawCreature(ctx, spId, size / 2, size * 0.9, (size * 0.55) / scale, Object.assign({ t: 0 }, opts || {}));
+      if (G.ui.drawMonFit && G.ui.drawMonFit(ctx, spId, size, opts)) { if (G.ui.monIconRedraw) G.ui.monIconRedraw(c, ctx, spId, size, opts); }
+      else if (typeof G.drawCreature === 'function') G.drawCreature(ctx, spId, size / 2, size * 0.9, (size * 0.55) / scale, Object.assign({ t: 0 }, opts || {}));
     } catch (e) { console.error(e); }
     ctx.restore();
     return c;

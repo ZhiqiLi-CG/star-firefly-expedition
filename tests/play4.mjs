@@ -5,20 +5,20 @@ const P = async (label, n=900) => console.log(`--- ${label}\n`, (await T.txt()).
 const st = () => T.ev(() => 'notes='+G.S.bag.notes+' reset='+G.S.bag.reset+' ev0='+Object.values(G.S.team[0].ev).join('/')+' hp1='+G.S.team[1].hp+' potion='+G.S.bag.potion);
 const bagUse = async (item, mon) => { await T.click('背包', { any: true }); const r = await T.rowBtn(item); if (mon) await T.click(mon); return r; };
 await T.ev(() => { G.S.team[0].ev.atk = 245; });
-await bagUse('特训笔记','苗团'); await P('near cap', 600); await T.shot('22_notes_cap'); 
+await bagUse('特训笔记','芽芽甲'); await P('near cap', 600); await T.shot('22_notes_cap'); 
 await T.rowBtn('攻击', '+7'); console.log('after +7', await st(), 'modals', await T.modals());
-await bagUse('特训笔记','苗团'); await T.rowBtn('攻击', '已满'); console.log('full click', await st(), 'modals', await T.modals());
+await bagUse('特训笔记','芽芽甲'); await T.rowBtn('攻击', '已满'); console.log('full click', await st(), 'modals', await T.modals());
 await T.esc(); await T.esc(); await T.esc();
-await bagUse('归零药水','苗团'); console.log('reset', await st(), await T.modals());
-await bagUse('归零药水','苗团'); console.log('reset on zero', await T.modals()); await P('reset zero picker', 400);
+await bagUse('归零药水','芽芽甲'); console.log('reset', await st(), await T.modals());
+await bagUse('归零药水','芽芽甲'); console.log('reset on zero', await T.modals()); await P('reset zero picker', 400);
 await T.esc(); await T.esc();
 await T.ev(() => { G.S.team.forEach(m => { m.hp = G.statsOf(m).hp; }); });
-await bagUse('修复喷雾', '苗团'); console.log('potion on full mon', await st(), await T.modals()); await P('p', 300);
+await bagUse('修复喷雾', '芽芽甲'); console.log('potion on full mon', await st(), await T.modals()); await P('p', 300);
 await T.esc(); await T.esc();
 // fast double click on potion for hurt mon
 await T.ev(() => { G.S.team[1].hp = 5; });
 await T.click('背包', { any: true }); await T.rowBtn('修复喷雾'); 
-const p = await T.ev(() => { const b=[...document.querySelectorAll('#ui .ui-back:last-of-type *')].filter(e=>e.innerText&&e.innerText.includes('炭团球')&&e.className&&String(e.className).includes('card')); const r=b[b.length-1].getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; });
+const p = await T.ev(() => { const b=[...document.querySelectorAll('#ui .ui-back:last-of-type *')].filter(e=>e.innerText&&e.innerText.includes('炭团蟹')&&e.className&&String(e.className).includes('card')); const r=b[b.length-1].getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; });
 await T.page.mouse.dblclick(p.x, p.y); await T.page.waitForTimeout(400); console.log('dblclick potion', await st(), 'modals', await T.modals());
 await inv(T, 'bag');
 console.log(T.errs); await T.close();

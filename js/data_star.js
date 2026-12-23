@@ -34,74 +34,74 @@
   ]);
 
   G.addSpecies([
-    // ---- line 1: 星尘仔 -> 辉尘兽 -> 银汉龙 (common) ----
+    // ---- line 1: 星斑守宫 -> 星扇蜥 -> 银汉龙 (common; gecko -> frilled runner -> gliding lizard-dragon) ----
     {
-      id: 'star_1a', name: '星尘仔', el: ['star'],
+      id: 'star_1a', name: '星斑守宫', el: ['star'],
       base: { hp: 50, atk: 45, def: 45, spa: 60, spd: 50, spe: 55 },
       learn: [[1, 'c_tackle'], [1, 'star_glimmer'], [5, 'c_focus'], [8, 'star_dust'], [11, 'c_quick'], [14, 'star_shower'], [17, 'star_siphon'], [20, 'c_harden']],
       evo: { to: 'star_1b', lv: 16 }, rate: 190, expY: 62,
-      desc: '由漂浮的宇宙尘埃聚成的小团子，身体里藏着一粒会呼吸的微光。',
-      look: { body: 'blob', c1: '#9a86e8', c2: '#c9bdf7', c3: '#ffe27a', ears: 'none', tail: 'none', horn: 0, wings: 'none', pattern: 'spots', eyes: 'big', aura: 'dust', scale: 0.8 },
+      desc: '夜空色的小守宫，身上点缀着金色星点，背上冒出一颗颗晶刺芽。夜里它会贴在舱壁上发光。',
+      look: { body: 'blob', c1: '#9a86e8', c2: '#c9bdf7', c3: '#ffe27a', ears: 'none', tail: 'none', horn: 0, wings: 'none', pattern: 'spots', eyes: 'big', aura: 'dust', scale: 1 },
     },
     {
-      id: 'star_1b', name: '辉尘兽', el: ['star'],
+      id: 'star_1b', name: '星扇蜥', el: ['star'],
       base: { hp: 68, atk: 58, def: 60, spa: 80, spd: 66, spe: 73 },
       learn: [[1, 'star_glimmer'], [1, 'c_focus'], [10, 'star_dust'], [14, 'star_shower'], [16, 'star_comet'], [20, 'star_siphon'], [24, 'star_pulse'], [28, 'c_rest'], [32, 'star_nebula'], [36, 'star_orbit']],
       evo: { to: 'star_1c', lv: 34 }, rate: 190, expY: 118,
-      desc: '四肢轻盈的星尘兽，奔跑时身后拖出一道闪闪发亮的尘埃轨迹。',
-      look: { body: 'quad', c1: '#6f5fd0', c2: '#b7a8f2', c3: '#ffe27a', ears: 'point', tail: 'long', horn: 1, wings: 'none', pattern: 'spots', eyes: 'big', aura: 'dust', scale: 1.0 },
+      desc: '学会了用后腿飞奔，头后竖起一面水晶扇冠。扇冠张开时，会把星光折成细碎的彩点。',
+      look: { body: 'quad', c1: '#6f5fd0', c2: '#b7a8f2', c3: '#ffe27a', ears: 'point', tail: 'long', horn: 1, wings: 'none', pattern: 'spots', eyes: 'big', aura: 'dust', scale: 1 },
     },
     {
       id: 'star_1c', name: '银汉龙', el: ['star'],
       base: { hp: 85, atk: 72, def: 78, spa: 105, spd: 85, spe: 95 },
       learn: [[1, 'star_nebula'], [1, 'star_comet'], [16, 'star_pulse'], [24, 'star_siphon'], [30, 'star_orbit'], [34, 'star_veil'], [38, 'star_flare'], [42, 'star_meteor'], [48, 'star_gravity'], [55, 'star_nova']],
       evo: null, rate: 190, expY: 190,
-      desc: '身躯如银河般蜿蜒的长龙，鳞片上流转着无数微小的星点，传说它每夜都会绕星渊巡游一圈。',
-      look: { body: 'serpent', c1: '#c9d3ee', c2: '#5a4fb8', c3: '#ffd95a', ears: 'fin', tail: 'long', horn: 2, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1.35 },
+      desc: '戴着晶冠的滑翔龙，翼膜上横贯一条银河，尾尖是一柄水晶长矛。传说它每夜都绕星渊巡游一圈。',
+      look: { body: 'serpent', c1: '#c9d3ee', c2: '#5a4fb8', c3: '#ffd95a', ears: 'fin', tail: 'long', horn: 2, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1 },
     },
 
-    // ---- line 2: 云鲸仔 -> 星海鲸 -> 寰宇鲸 (uncommon) ----
+    // ---- line 2: 小星蝌 -> 星角鲸 -> 寰宇鲸 (uncommon; star tadpole -> narwhal calf -> constellation whale) ----
     {
-      id: 'star_2a', name: '云鲸仔', el: ['star'],
+      id: 'star_2a', name: '小星蝌', el: ['star'],
       base: { hp: 55, atk: 62, def: 50, spa: 52, spd: 48, spe: 53 },
       learn: [[1, 'c_tackle'], [1, 'c_growl'], [6, 'star_glimmer'], [9, 'c_harden'], [13, 'c_quick'], [17, 'star_comet'], [21, 'c_glare'], [25, 'star_orbit']],
       evo: { to: 'star_2b', lv: 20 }, rate: 120, expY: 95,
-      desc: '在星云里漂游的幼鲸，喜欢追着流星玩耍，叫声像清脆的风铃。',
-      look: { body: 'fish', c1: '#7c8de8', c2: '#dfe6ff', c3: '#8affea', ears: 'fin', tail: 'fin', horn: 0, wings: 'fin', pattern: 'belly', eyes: 'sleepy', aura: 'bubble', scale: 0.9 },
+      desc: '在星云里漂游的小蝌蚪，额前顶着一颗水晶芽。追着流星玩耍，叫声像清脆的风铃。',
+      look: { body: 'fish', c1: '#7c8de8', c2: '#dfe6ff', c3: '#8affea', ears: 'fin', tail: 'fin', horn: 0, wings: 'fin', pattern: 'belly', eyes: 'sleepy', aura: 'bubble', scale: 1 },
     },
     {
-      id: 'star_2b', name: '星海鲸', el: ['star'],
+      id: 'star_2b', name: '星角鲸', el: ['star'],
       base: { hp: 75, atk: 85, def: 68, spa: 66, spd: 64, spe: 66 },
       learn: [[1, 'star_comet'], [1, 'c_harden'], [14, 'star_shower'], [20, 'star_meteor'], [24, 'c_guardbreak'], [28, 'star_pulse'], [32, 'c_slam'], [36, 'star_warp'], [40, 'c_rest']],
       evo: { to: 'star_2c', lv: 38 }, rate: 120, expY: 150,
-      desc: '背脊上亮着一排星座般的斑点，一摆尾就能在虚空中划出涟漪。',
-      look: { body: 'fish', c1: '#4e5bc4', c2: '#c2ccff', c3: '#ffe27a', ears: 'fin', tail: 'fin', horn: 0, wings: 'fin', pattern: 'spots', eyes: 'sharp', aura: 'star', scale: 1.15 },
+      desc: '独角幼鲸，额前的水晶芽长成了笔直长角。身上的金星还零零散散，没有连成星座。',
+      look: { body: 'fish', c1: '#4e5bc4', c2: '#c2ccff', c3: '#ffe27a', ears: 'fin', tail: 'fin', horn: 0, wings: 'fin', pattern: 'spots', eyes: 'sharp', aura: 'star', scale: 1 },
     },
     {
       id: 'star_2c', name: '寰宇鲸', el: ['star'],
       base: { hp: 92, atk: 108, def: 85, spa: 80, spd: 80, spe: 80 },
       learn: [[1, 'star_meteor'], [1, 'star_comet'], [24, 'star_warp'], [32, 'star_flare'], [38, 'c_slam'], [42, 'star_void'], [46, 'star_gravity'], [50, 'star_nova'], [56, 'c_rest']],
       evo: null, rate: 120, expY: 220,
-      desc: '体型如小型星体的巨鲸，游过的地方留下长长的光之航道，据说迷路的飞船会循着它的歌声回家。',
-      look: { body: 'fish', c1: '#2d2f7a', c2: '#a9b5ff', c3: '#ffd95a', ears: 'fin', tail: 'fin', horn: 1, wings: 'big', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1.5 },
+      desc: '身侧的金星终于连成星座，水晶长角如一柄长矛。据说迷路的飞船会循着它的歌声回家。',
+      look: { body: 'fish', c1: '#2d2f7a', c2: '#a9b5ff', c3: '#ffd95a', ears: 'fin', tail: 'fin', horn: 1, wings: 'big', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1 },
     },
 
-    // ---- line 3: 暗隙团 -> 虚渊使 (rare) ----
+    // ---- line 3: 暗隙水母 -> 虚渊使 (rare; night-sky jellyfish -> veiled medusa) ----
     {
-      id: 'star_3a', name: '暗隙团', el: ['star'],
+      id: 'star_3a', name: '暗隙水母', el: ['star'],
       base: { hp: 58, atk: 55, def: 60, spa: 72, spd: 65, spe: 40 },
       learn: [[1, 'c_tackle'], [1, 'star_glimmer'], [8, 'c_glare'], [12, 'star_void'], [16, 'star_dust'], [20, 'star_siphon'], [24, 'c_focus'], [28, 'star_veil'], [32, 'star_gravity']],
       evo: { to: 'star_3b', lv: 30 }, rate: 60, expY: 130,
-      desc: '星空里一小块"看不见的缝隙"，只有那双发亮的眼睛暴露了它的位置。',
-      look: { body: 'orb', c1: '#2a1f55', c2: '#7d5fe0', c3: '#e8d6ff', ears: 'antenna', tail: 'none', horn: 0, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'dust', scale: 0.95 },
+      desc: '夜空色的小水母，伞缘亮着一圈青光，暗色面罩里只露出一双金眼。远看就像星空裂开的一道缝。',
+      look: { body: 'orb', c1: '#2a1f55', c2: '#7d5fe0', c3: '#e8d6ff', ears: 'antenna', tail: 'none', horn: 0, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'dust', scale: 1 },
     },
     {
       id: 'star_3b', name: '虚渊使', el: ['star'],
       base: { hp: 85, atk: 70, def: 100, spa: 105, spd: 105, spe: 55 },
       learn: [[1, 'star_gravity'], [1, 'star_void'], [20, 'star_nebula'], [26, 'star_veil'], [30, 'star_pulse'], [34, 'star_flare'], [38, 'c_guardbreak'], [42, 'star_siphon'], [48, 'star_nova']],
       evo: null, rate: 60, expY: 210,
-      desc: '披着星幕长袍的神秘身影，能让一小片空间悄悄弯折。没有谁见过它的脸。',
-      look: { body: 'biped', c1: '#38307a', c2: '#a58cf0', c3: '#f4e6a0', ears: 'long', tail: 'short', horn: 3, wings: 'small', pattern: 'stripes', eyes: 'sharp', aura: 'star', scale: 1.3 },
+      desc: '披着星幕斗篷的高大水母，脸藏在兜帽深处。它能让一小片空间悄悄弯折。',
+      look: { body: 'biped', c1: '#38307a', c2: '#a58cf0', c3: '#f4e6a0', ears: 'long', tail: 'short', horn: 3, wings: 'small', pattern: 'stripes', eyes: 'sharp', aura: 'star', scale: 1 },
     },
 
     // ---- guardian ----
@@ -110,8 +110,8 @@
       base: { hp: 110, atk: 100, def: 105, spa: 125, spd: 110, spe: 90 },
       learn: [[1, 'star_nebula'], [1, 'star_meteor'], [10, 'star_pulse'], [20, 'star_orbit'], [30, 'star_veil'], [40, 'star_flare'], [50, 'star_gravity'], [60, 'star_nova'], [70, 'star_warp'], [80, 'star_void']],
       evo: null, rate: 20, expY: 250,
-      desc: '星渊深处的古老守护者，头顶的光冠由千万颗恒星的余晖织成。它只在认可的旅人面前展开双翼。',
-      look: { body: 'bird', c1: '#e9e2ff', c2: '#4b3aa8', c3: '#ffcf4a', ears: 'point', tail: 'long', horn: 3, wings: 'big', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1.6 },
+      desc: '星渊深处的古老守护者，头戴金冠的巨蛾。层层翅膀上的金色眼斑一睁开，雷光便沿翅脉奔走。',
+      look: { body: 'bird', c1: '#e9e2ff', c2: '#4b3aa8', c3: '#ffcf4a', ears: 'point', tail: 'long', horn: 3, wings: 'big', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1 },
     },
   ]);
 })();

@@ -1,0 +1,77 @@
+// bolt_1c 霆闪皇 — lightning-rod stoat, stage c: the thunder emperor rears upright on powerful legs, deep chest, clawed
+// forearms held forward; a gold-and-violet lightning mane pours down its neck, a gold lightning horn crowns the brow,
+// and the rod-tail has grown into a huge zigzag blade.
+// Units: forward is -x, y up (feet at 0), z towards the viewer. m:1 = mirrored in z.
+(function () {
+  const MAIN = '#2f3a8f', DARK = '#1c2360', BELLY = '#e6ebff', VOLT = '#ffe03a', VIO = '#8a5cf0', GOLD = '#ffc22e', INK = '#10183a';
+  // ---- helpers: flat blades (locks, feathers, fins), stripe decals ----
+  const dir = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); return { L, az: Math.atan2(dy, dx), ay: -Math.asin(dz / L) }; };
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const X = (o, e) => Object.assign(o, e || {});
+  const blade = (a, b, w, th, col, e) => { const d = dir(a, b); return X({ c: mid(a, b), r: [d.L / 2, w, th], rot: [0, d.ay, d.az], col, k: 0.8 }, e); };
+  const stripe = (a, b, w, zc, zr, col, e) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return X({ paint: 1, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zc], r: [Math.hypot(dx, dy) / 2 + w * 0.5, w, zr], rot: [0, 0, Math.atan2(dy, dx)], col, m: 1 }, e); };
+  const P = [
+    // torso, deep chest, neck, head, muzzle, jaw
+    { c: [5, 60, 0], r: [15, 24, 13], rot: [0, 0, 0.12], col: MAIN, k: 4 },
+    { c: [-3, 77, 0], r: [14, 14, 13], col: MAIN, k: 8 },
+    { a: [-4, 86, 0], b: [-10, 98, 0], ra: 8.6, rb: 7.4, col: MAIN, k: 6 },
+    { c: [-14, 103, 0], r: [11, 9, 9], rot: [0, 0, -0.1], col: MAIN, k: 5 },
+    { a: [-21, 102, 0], b: [-37, 98, 0], ra: 6.6, rb: 3.6, col: MAIN, k: 4 },
+    { a: [-17, 97, 0], b: [-33, 95, 0], ra: 4.8, rb: 2.4, col: MAIN, k: 3 },
+    // gold lightning horn
+    { a: [-20, 109, 0], b: [-21, 118, 0], ra: 3.4, rb: 2.6, col: GOLD, k: 0.8 },
+    { a: [-21, 118, 0], b: [-15, 118, 0], ra: 2.6, rb: 2, col: GOLD, k: 0.5 },
+    { a: [-15, 118, 0], b: [-14, 132, 0], ra: 2, rb: 0.3, col: GOLD, k: 0.5 },
+    // swept ears (violet inner painted below)
+    { a: [-10, 108, 5], b: [4, 121, 8.5], ra: 3.8, rb: 0.5, col: MAIN, k: 1.8, m: 1 },
+    // mane: a gold cowl framing the head, jagged lightning points along its rear edge, violet points beneath
+    { a: [6, 104, 4], b: [24, 108, 8], ra: 3.6, rb: 0.3, col: VIO, k: 0.6, m: 1 },
+    { a: [8, 90, 6], b: [24, 82, 12], ra: 3.6, rb: 0.3, col: VIO, k: 0.6, m: 1 },
+    { c: [-5, 96, 0], r: [12.5, 16, 13.5], rot: [0, 0, -0.35], col: GOLD, k: 1 },
+    { a: [2, 108, 0], b: [16, 118, 0], ra: 5, rb: 0.4, col: GOLD, k: 1 },
+    { a: [6, 99, 0], b: [24, 100, 0], ra: 5.4, rb: 0.4, col: GOLD, k: 1 },
+    { a: [6, 89, 0], b: [22, 80, 0], ra: 5, rb: 0.4, col: GOLD, k: 1 },
+    { a: [2, 102, 8], b: [16, 102, 16], ra: 4.4, rb: 0.4, col: GOLD, k: 1, m: 1 },
+    { a: [2, 90, 9], b: [14, 80, 17], ra: 4.4, rb: 0.4, col: GOLD, k: 1, m: 1 },
+    { a: [-12, 86, 8], b: [-18, 74, 12], ra: 4, rb: 0.4, col: GOLD, k: 1, m: 1 },
+    // eyes: narrow, heavy brow; fangs
+    { c: [-19, 104, 6.6], r: [4.1, 2.8, 2.8], col: '#ffffff', k: 0.6, m: 1 },
+    { a: [-25.5, 105.2, 6.8], b: [-12, 109.5, 8.4], ra: 1.6, rb: 2.8, col: DARK, k: 1.2, m: 1 },
+    { a: [-31, 95, 3], b: [-31.3, 91.4, 3.2], ra: 1.2, rb: 0.2, col: '#ffffff', k: 0.4, m: 1 },
+    // powerful legs: thigh, shin, metatarsus, foot, gold claws
+    { c: [9, 40, 10], r: [11, 15, 8], rot: [0, 0, -0.35], col: MAIN, k: 5, m: 1 },
+    { a: [13, 30, 10], b: [8, 12, 10], ra: 6, rb: 4, col: MAIN, k: 3, m: 1 },
+    { a: [8, 12, 10], b: [3, 4.5, 10], ra: 4, rb: 3.6, col: MAIN, k: 2, m: 1 },
+    { c: [-5, 3.3, 10.5], r: [9.5, 3.3, 5], col: DARK, k: 2.2, m: 1 },
+    { a: [-13, 2.6, 8.4], b: [-17.5, 1, 8.4], ra: 1.5, rb: 0.3, col: GOLD, k: 0.4, m: 1 },
+    { a: [-13, 2.6, 12.6], b: [-17.5, 1, 12.6], ra: 1.5, rb: 0.3, col: GOLD, k: 0.4, m: 1 },
+    // forelegs held forward, dark paws, gold claws
+    { a: [-5, 76, 10.5], b: [-12, 62, 12], ra: 5.4, rb: 4, col: MAIN, k: 4, m: 1 },
+    { a: [-12, 62, 12], b: [-23, 59, 12], ra: 4, rb: 3.2, col: MAIN, k: 2, m: 1 },
+    { c: [-26, 59, 12], r: [4.2, 3.2, 3.6], col: DARK, k: 1.6, m: 1 },
+    { a: [-29, 60.5, 10.6], b: [-32.5, 62.5, 10.6], ra: 1.1, rb: 0.2, col: GOLD, k: 0.3, m: 1 },
+    { a: [-29.5, 58, 13.2], b: [-33, 59, 13.2], ra: 1.1, rb: 0.2, col: GOLD, k: 0.3, m: 1 },
+    // tail: thick base sweeping back, then a huge zigzag blade
+    { a: [15, 38, 0], b: [31, 40, 0], ra: 8, rb: 6.6, col: MAIN, k: 5 },
+    { a: [31, 40, 0], b: [43, 50, 0], ra: 6.6, rb: 5.2, col: MAIN, k: 3 },
+    { a: [43, 50, 0], b: [51, 76, 0], ra: 5.4, rb: 4.6, col: MAIN, k: 3 },
+    { a: [51, 76, 0], b: [55, 99, 0], ra: 4.6, rb: 3.8, col: MAIN, k: 2.5 },
+    { a: [55, 99, 0], b: [59, 129, 0], ra: 4.4, rb: 0.4, col: VOLT, k: 0.5 },
+    // paint: belly, throat, jaw, ear inner, iris, pupil, nostril, mouth, flank zigzag
+    { paint: 1, c: [-9, 58, 0], r: [6, 22, 10], rot: [0, 0, 0.12], col: BELLY },
+    { paint: 1, c: [-13, 80, 0], r: [6, 10, 8], col: BELLY },
+    { paint: 1, c: [-29, 95, 0], r: [11, 3.2, 7], rot: [0, 0, 0.12], col: BELLY },
+    { paint: 1, a: [-7, 110, 7], b: [2, 119, 9.5], ra: 1.6, rb: 0.4, col: VIO, m: 1 },
+    { paint: 1, c: [45.8, 59.1, 0], r: [1.6, 8.0, 8.0], rot: [0, 0, 1.27], col: VOLT },
+    { paint: 1, c: [49.4, 70.8, 0], r: [1.6, 7.5, 7.5], rot: [0, 0, 1.27], col: VOLT },
+    { paint: 1, c: [52.8, 86.3, 0], r: [1.6, 7.0, 7.0], rot: [0, 0, 1.40], col: VOLT },
+    { paint: 1, c: [-20, 103.8, 9], r: [2.4, 2.4, 1.8], col: VOLT, m: 1 },
+    { paint: 1, c: [-20.5, 103.8, 9.7], r: [0.8, 2, 1.4], col: INK, m: 1 },
+    { paint: 1, c: [-37.4, 99.5, 2.4], r: [1.2, 0.9, 1], col: INK, m: 1 },
+    { paint: 1, a: [-35.5, 95.8, 2.6], b: [-20, 96.6, 7], ra: 0.5, rb: 0.5, col: INK, m: 1 },
+    stripe([4, 74], [11, 63], 2.3, 8, 7, VOLT),
+    stripe([11, 63], [5, 58], 2.2, 8, 7, VOLT),
+    stripe([5, 58], [13, 44], 2.1, 8, 7, VOLT),
+  ];
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 8, parts: P };
+})();
