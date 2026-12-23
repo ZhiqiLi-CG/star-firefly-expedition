@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星萤远征</title>
+<meta name="claude:search" content="星萤远征是一款原创的太空探索与星灵收集游戏。玩家驾驶萤火号飞船前往七颗星球，点击移动探索、遇到野生星灵后进行回合制属性克制对战，用胶囊收容、培养并进化星灵，挑战各星球首领与试炼塔。画面为手绘风格的 Canvas 卡通太空场景。类型：宠物收集养成、回合制对战网页游戏。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+html,body{height:100%;margin:0;background:#070b1a;overflow:hidden}
+#wrap{position:absolute;left:50%;top:50%;width:960px;height:600px;transform-origin:center center;transform:translate(-50%,-50%)}
+#stage{position:absolute;left:0;top:0;width:960px;height:600px;display:block;touch-action:none}
+#ui{position:absolute;left:0;top:0;width:960px;height:600px;pointer-events:none}
+#ui>*{pointer-events:auto}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="stage" width="960" height="600"></canvas><div id="ui"></div></div>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data_moss.js"></script>
+<script src="js/data_tide.js"></script>
+<script src="js/data_flame.js"></script>
+<script src="js/data_bolt.js"></script>
+<script src="js/data_rock.js"></script>
+<script src="js/data_gale.js"></script>
+<script src="js/data_star.js"></script>
+<script src="js/planets.js"></script>
+<script src="js/draw_creatures.js"></script>
+<script src="js/draw_world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/battle_ui.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/scene_world.js"></script>
+<script src="js/scene_ship.js"></script>
+<script src="js/tower.js"></script>
+<script src="js/x_mining.js"></script>
+<script src="js/x_daily.js"></script>
+<script src="js/x_achieve.js"></script>
+<script src="js/x_train.js"></script>
+<script src="js/x_arena.js"></script>
+<script src="js/x_match.js"></script>
+<script src="js/x_guide.js"></script>
+<script src="js/x_cabin.js"></script>
+<script src="js/x_expedition.js"></script>
+<script src="js/x_settings.js"></script>
+<script src="js/extras.js"></script>
+<script>G.boot();</script>
+</body>
+</html>
