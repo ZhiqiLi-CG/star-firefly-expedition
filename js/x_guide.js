@@ -1,14 +1,16 @@
 // 星萤远征 extra: 巡航员手册 (guide). Read-only reference built live from G data.
 (function () {
   const ID = 'guide';
+  // texts follow js/battle.js exactly (names from G.Battle.STATUS when available)
   const STATUS_INFO = [
-    { id: 'burn', name: '灼烧', icon: '🔥', desc: '每回合损失最大体力的 1/16；物理攻击伤害减半。' },
-    { id: 'poison', name: '中毒', icon: '☠', desc: '每回合损失最大体力的 1/8。' },
-    { id: 'para', name: '麻痹', icon: '⚡', desc: '速度减半；每回合有 25% 的几率无法行动。' },
-    { id: 'sleep', name: '沉睡', icon: '💤', desc: '持续 1–3 回合，期间无法行动。' },
+    { id: 'burn', name: '灼伤', icon: '🔥', desc: '每回合结束时损失最大体力的 1/16；自己的物理招式伤害减半。焰系星灵不会被灼伤。' },
+    { id: 'poison', name: '中毒', icon: '☠', desc: '每回合结束时损失最大体力的 1/8。' },
+    { id: 'para', name: '麻痹', icon: '⚡', desc: '速度减半；每次轮到它行动时有 25% 的几率动弹不得。雷系星灵不会被麻痹。' },
+    { id: 'sleep', name: '睡眠', icon: '💤', desc: '睡着后接下来 1–3 次轮到它时无法行动，随后醒来并在当回合正常出招；换下场再登场会重新计算。' },
   ];
+  const stName = (s) => (G.Battle && G.Battle.STATUS && G.Battle.STATUS[s.id] ? G.Battle.STATUS[s.id].name : s.name);
   const STAT_NAMES = [['atk', '攻击'], ['def', '防御'], ['spa', '特攻'], ['spd', '特防'], ['spe', '速度'], ['acc', '命中']];
-  const KIND_NAME = { ball: '胶囊', heal: '回复', cure: '净化', revive: '复活', pp: '补给', ore: '矿物' };
+  const KIND_NAME = { ball: '胶囊', heal: '回复', cure: '净化', revive: '复活', pp: '补给', ore: '矿物', nature: '性格', ev: '学习力', evreset: '学习力', key: '特殊' };
 
   function injectStyle() {
     if (document.getElementById('guide-style')) return;
@@ -119,13 +121,36 @@
     const box = E('div', {});
     box.appendChild(E('div', { class: 'guide-h', text: '异常状态' }));
     const t = E('table', { class: 'guide-tbl' });
-    STATUS_INFO.forEach((s) => t.appendChild(E('tr', {}, [E('td', { text: s.icon + ' ' + s.name }), E('td', { text: s.desc })])));
+    STATUS_INFO.forEach((s) => t.appendChild(E('tr', {}, [E('td', { text: s.icon + ' ' + stName(s) }), E('td', { text: s.desc })])));
     box.appendChild(t);
+    box.appendChild(E('div', { class: 'muted', text: '每只星灵同时只会有一种异常状态，已有异常时不会再中新的。异常状态在战斗结束后依然保留（倒下时清除），可用净化剂或回萤火号医疗舱治疗。' }));
+
     box.appendChild(E('div', { class: 'guide-h', text: '能力等级' }));
-    box.appendChild(E('div', { text: '部分技能可以提升或降低 ' + STAT_NAMES.map((s) => s[1]).join('、') + '。能力等级范围 -6 ~ +6，换下场后恢复。降低对手的防御或速度、提升自己的攻击，常能扭转战局。' }));
+    box.appendChild(E('div', { text: '部分技能和特性可以提升或降低 ' + STAT_NAMES.map((s) => s[1]).join('、') + '。等级范围 −6 ~ +6，换下场后全部归零。倍率如下：' }));
+    const sm = (G.Battle && G.Battle.stageMult) || ((n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n)));
+    const am = (G.Battle && G.Battle.accMult) || ((n) => (n >= 0 ? (3 + n) / 3 : 3 / (3 - n)));
+    const fx2 = (v) => '×' + (Math.round(v * 100) / 100);
+    const stages = [-6, -4, -2, -1, 0, 1, 2, 4, 6];
+    box.appendChild(E('table', { class: 'guide-tbl' }, [
+      E('tr', {}, [E('th', { text: '等级' })].concat(stages.map((n) => E('th', { text: (n > 0 ? '+' : '') + n })))),
+      E('tr', {}, [E('td', { style: 'white-space:nowrap', text: '攻/防/特攻/特防/速度' })].concat(stages.map((n) => E('td', { class: 'num', text: fx2(sm(n)) })))),
+      E('tr', {}, [E('td', { text: '命中' })].concat(stages.map((n) => E('td', { class: 'num', text: fx2(am(n)) })))),
+    ]));
+
+    box.appendChild(E('div', { class: 'guide-h', text: '战斗规则' }));
+    const hpMult = (G.Battle && G.Battle.BOSS_HP_MULT) || 1.6;
+    const rules = [
+      '出手顺序：先比先制度（换星灵、使用道具、逃跑总是最先结算），相同时速度高者先动，速度相同则随机。',
+      '伤害 =（(2×等级÷5+2)×威力×攻击÷防御÷50+2）× 本系加成 1.5 × 属性倍率 × 会心 1.5 × 随机 0.85~1。物理招式用攻击对防御，特殊招式用特攻对特防。',
+      '会心一击：普通招式 1/16，「容易击中要害」的招式 1/4；会心时无视自己被降低的攻击等级和对手提高的防御等级。',
+      '畏缩只在先出手时有效。技能次数全部用完时会使用「拼命挣扎」（威力 50、无属性、必中，自己损失最大体力的 1/4）。',
+      '逃跑：自己速度不低于对手时必定成功；否则成功率 =（自身速度×128÷对手速度 + 30×已尝试次数）÷256。',
+      '首领战中，守护者的体力是平时的 ' + hpMult + ' 倍，并带有一条专属的首领机制（见下方）。',
+    ];
+    rules.forEach((r) => box.appendChild(E('div', { style: 'margin:3px 0', text: '· ' + r })));
 
     box.appendChild(E('div', { class: 'guide-h', text: '收容小贴士' }));
-    box.appendChild(E('div', { text: '① 压低对方体力，剩得越少越容易收容；② 让对方陷入灼烧/中毒/麻痹/沉睡，成功率 ×1.5；③ 使用更好的胶囊；④ 稀有星灵与守护者的基础收容率更低。' }));
+    box.appendChild(E('div', { text: '① 压低对方体力，剩得越少越容易收容；② 让对方陷入灼伤/中毒/麻痹/睡眠，成功率 ×1.5；③ 使用更好的胶囊；④ 稀有星灵与守护者的基础收容率更低。' }));
 
     // calculator
     const seen = Object.keys(G.SPECIES).filter((id) => G.S.seen && G.S.seen[id]);
@@ -133,6 +158,7 @@
     if (!seen.length) {
       calc.appendChild(E('div', { class: 'muted', text: '还没有遇见过任何星灵，先去探索吧！' }));
       box.appendChild(calc);
+      appendAbilities(box);
       return box;
     }
     const balls = Object.keys(G.ITEMS).filter((k) => G.ITEMS[k].kind === 'ball');
@@ -159,7 +185,50 @@
     calc.appendChild(res);
     box.appendChild(calc);
     upd();
+    appendAbilities(box);
     return box;
+  }
+
+  // 特性 list + 首领机制 (a guardian's rule text stays hidden until that guardian has been seen)
+  function appendAbilities(box) {
+    box.appendChild(E('div', { class: 'guide-h', text: '特性' }));
+    const AB = G.ABILITIES, MAP = G.SPECIES_ABILITY || {};
+    if (!AB) { box.appendChild(E('div', { class: 'muted', text: '特性数据尚未加载。' })); return; }
+    box.appendChild(E('div', { class: 'muted', text: '每只星灵都有一个特性，同一进化线通常相同。特性发动时战斗中会提示「【特性名】发动了！」。' }));
+    const seen = (id) => !!(G.S.seen && G.S.seen[id]) || !!(G.S.caught && G.S.caught[id]);
+    const t = E('table', { class: 'guide-tbl' }, [E('tr', {}, ['特性', '效果', '已发现的拥有者'].map((x) => E('th', { text: x })))]);
+    Object.keys(AB).forEach((id) => {
+      const owners = Object.keys(MAP).filter((sp) => MAP[sp] === id && G.SPECIES[sp]);
+      const known = owners.filter(seen).map((sp) => G.SPECIES[sp].name);
+      t.appendChild(E('tr', {}, [
+        E('td', { style: 'white-space:nowrap;color:#f2d84a', text: AB[id].name }),
+        E('td', { text: AB[id].desc }),
+        E('td', { class: known.length ? '' : 'muted', text: known.length ? known.join('、') : '？？？' }),
+      ]));
+    });
+    box.appendChild(t);
+
+    box.appendChild(E('div', { class: 'guide-h', text: '首领机制' }));
+    const R = G.BOSS_RULES;
+    if (!R) { box.appendChild(E('div', { class: 'muted', text: '首领机制数据尚未加载。' })); return; }
+    const hpMult = (G.Battle && G.Battle.BOSS_HP_MULT) || 1.6;
+    box.appendChild(E('div', { class: 'muted', text: '只在星球首领战中生效：开战时会宣告，战斗界面里首领名牌下的橙色标记可以查看说明。首领战中守护者体力 ×' + hpMult + '。遇见守护者后才会记录它的机制。' }));
+    const rt = E('table', { class: 'guide-tbl' });
+    G.PLANET_ORDER.forEach((pid) => {
+      const p = G.PLANETS[pid];
+      const area = p && (p.areas || []).find((a) => a.boss);
+      const sp = area ? area.boss.sp : p ? p.el + '_4x' : null;
+      const r = sp && R[sp];
+      if (!r) return;
+      const known = seen(sp);
+      rt.appendChild(E('tr', {}, [
+        E('td', { style: 'white-space:nowrap', text: p.name + ' · ' + (known && G.SPECIES[sp] ? G.SPECIES[sp].name : '？？？') }),
+        known
+          ? E('td', {}, [E('b', { style: 'color:#ffb347', text: '【' + r.name + '】' }), r.desc])
+          : E('td', { class: 'muted', text: '尚未遇见这位守护者。' }),
+      ]));
+    });
+    box.appendChild(rt);
   }
 
   // ---------- tab 4 ----------

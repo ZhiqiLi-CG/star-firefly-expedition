@@ -244,7 +244,7 @@
     }));
     const rk = LADDER[tabRank - 1];
     const total = ALL.filter(isBeaten).length;
-    main.appendChild(G.ui.el('div', { class: 'muted', style: 'margin-bottom:6px', text: '竞技场进度 ' + total + '/21 ——击败前一位对手即可解锁下一位。首胜奖励丰厚，重赛只有 25% 的金币。' }));
+    main.appendChild(G.ui.el('div', { class: 'muted', style: 'margin-bottom:6px', text: '竞技场进度 ' + total + '/21 ——击败前一位对手即可解锁下一位。首胜奖励丰厚，重赛只有 25% 的星币。' }));
     main.appendChild(tabs);
     main.appendChild(G.ui.el('div', { class: 'arena-list scroll' }, rk.pilots.map(card)));
   }

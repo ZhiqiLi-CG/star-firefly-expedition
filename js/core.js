@@ -26,6 +26,7 @@
     flame: { name: '焰', color: '#f0703c' }, bolt: { name: '雷', color: '#f2c832' },
     rock: { name: '岩', color: '#b08a5a' }, gale: { name: '风', color: '#8fd6c8' },
     star: { name: '星', color: '#b48cf0' },
+    plain: { name: '普', color: '#cfc7b4' },
   };
   const STRONG = { moss: ['tide', 'rock'], tide: ['flame', 'rock'], flame: ['moss', 'gale'], bolt: ['tide', 'gale'], rock: ['flame', 'bolt'], gale: ['moss', 'star'], star: ['star'] };
   const WEAK = { moss: ['flame', 'gale', 'moss'], tide: ['moss', 'bolt', 'tide'], flame: ['tide', 'rock', 'flame'], bolt: ['rock', 'moss', 'bolt'], rock: ['moss', 'tide'], gale: ['bolt', 'rock'], star: [] };
@@ -66,16 +67,48 @@
   // ---------- state ----------
   G.newState = () => ({
     v: 1, name: '巡航员', coins: 500, team: [], box: [],
-    bag: { capsule: 5, potion: 3 }, seen: {}, caught: {}, flags: {}, quests: {}, stats: { wins: 0, caught: 0, steps: 0 },
+    bag: { capsule: 8, potion: 6 }, seen: {}, caught: {}, flags: {}, quests: {}, stats: { wins: 0, caught: 0, steps: 0 },
     tower: { best: 0 }, uid: 1, sound: true, started: false,
   });
   G.S = G.newState();
   const KEY = 'starfirefly_save_v1';
   G.save = () => { try { localStorage.setItem(KEY, JSON.stringify(G.S)); return true; } catch (e) { return false; } };
+  // make a loaded state safe to use: drop creatures of unknown species, repair missing fields
+  G.sanitize = (st) => {
+    const d = G.newState(), obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+    for (const k of ['bag', 'seen', 'caught', 'flags', 'quests', 'stats', 'tower']) st[k] = Object.assign({}, d[k], obj(st[k]) || {});
+    const fixMon = (m) => {
+      if (!obj(m) || !G.SPECIES[m.sp]) return null;
+      m.lv = G.clamp(Math.floor(+m.lv || 1), 1, 100); if (!(m.exp >= G.expFor(m.lv))) m.exp = G.expFor(m.lv);
+      m.iv = G.clamp(Math.floor(+m.iv || 0), 0, 31); if (!G.NATURES[m.nat]) m.nat = 'n0';
+      m.ev = Object.assign({ hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, obj(m.ev) || {});
+      m.moves = (Array.isArray(m.moves) ? m.moves : []).filter((v) => v && G.MOVES[v.id]).slice(0, 4);
+      if (!m.moves.length) m.moves = G.movesAt(m.sp, m.lv).map((id) => ({ id, pp: G.MOVES[id].pp }));
+      if (!['burn', 'poison', 'para', 'sleep'].includes(m.status)) m.status = null;
+      m.hp = G.clamp(Math.floor(+m.hp || 0), 0, G.statsOf(m).hp); if (!m.uid) m.uid = st.uid++;
+      delete m.wild; delete m.atkMul; delete m.defMul; return m;
+    };
+    st.uid = Math.max(1, Math.floor(+st.uid || 1));
+    st.team = (Array.isArray(st.team) ? st.team : []).map(fixMon).filter(Boolean);
+    st.box = (Array.isArray(st.box) ? st.box : []).map(fixMon).filter(Boolean);
+    while (st.team.length > 6) st.box.push(st.team.pop());
+    if (!st.team.length && st.box.length) st.team.push(st.box.shift());
+    for (const k in st.bag) if (!G.ITEMS[k] || !(st.bag[k] > 0)) delete st.bag[k];
+    st.coins = Math.max(0, Math.floor(+st.coins || 0)); st.name = String(st.name || d.name).slice(0, 8);
+    if (!st.team.length) st.started = false;
+    return st;
+  };
+  G.saveNote = '';
   G.load = () => {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { G.S = Object.assign(G.newState(), s); return true; } } catch (e) {}
+    let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+    if (raw) {
+      try { const s = JSON.parse(raw); if (s && s.v === 1) { G.S = G.sanitize(Object.assign(G.newState(), s)); return true; } } catch (e) {}
+      // unreadable save: keep a copy instead of silently overwriting it
+      try { localStorage.setItem(KEY + '_bak', raw); localStorage.removeItem(KEY); } catch (e) {}
+      G.saveNote = '旧存档无法读取，已另存一份备份。';
+    }
     const hot = window.claude && window.claude.hot && window.claude.hot.data;
-    if (hot && hot.v === 1) { G.S = Object.assign(G.newState(), hot); return true; }
+    if (hot && hot.v === 1) { G.S = G.sanitize(Object.assign(G.newState(), hot)); return true; }
     return false;
   };
   G.hasSave = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
@@ -90,6 +123,8 @@
   // ---------- mon math ----------
   // mon instance: {uid, sp, lv, exp, hp, iv, moves:[{id,pp}], status:null|'burn'|'poison'|'para'|'sleep', nick}
   G.expFor = (lv) => lv * lv * lv;
+  // difficulty knobs (tuned by simulation, see tests/balance.mjs)
+  G.TUNE = { wildAtk: 0.65, wildHp: 0.85, winRegen: 0.5, gentleLv: 10, bossHp: 1.3 };
   // natures (性格): +10% one stat, -10% another (never hp); up===down means neutral
   const NS = ['atk', 'def', 'spa', 'spd', 'spe'];
   const NAT_NAMES = ['憨厚', '勇猛', '莽撞', '刚直', '好斗', '沉稳', '踏实', '谨慎', '固执', '悠闲', '机敏', '好奇', '认真', '专注', '天马行空', '温和', '细心', '文静', '坦率', '淡定', '急性子', '活泼', '顽皮', '轻快', '随和'];
@@ -124,19 +159,55 @@
     const f = (k) => {
       let v = Math.floor(((b[k] * 2 + iv + Math.floor((e[k] || 0) / 4)) * L) / 100) + 5;
       if (nat && nat.up !== nat.down) { if (nat.up === k) v = Math.floor(v * 1.1); else if (nat.down === k) v = Math.floor(v * 0.9); }
+      if (mon.wild && (k === 'atk' || k === 'spa')) v = Math.max(1, Math.floor(v * G.TUNE.wildAtk));
+      if (mon.atkMul && (k === 'atk' || k === 'spa')) v = Math.max(1, Math.floor(v * mon.atkMul)); // guardians tuned per planet
+      if (mon.defMul && (k === 'def' || k === 'spd')) v = Math.max(1, Math.floor(v * mon.defMul));
       return v;
     };
-    return { hp: Math.floor(((b.hp * 2 + iv + Math.floor((e.hp || 0) / 4)) * L) / 100) + L + 10, atk: f('atk'), def: f('def'), spa: f('spa'), spd: f('spd'), spe: f('spe') };
+    const hp = Math.floor(((b.hp * 2 + iv + Math.floor((e.hp || 0) / 4)) * L) / 100) + L + 10;
+    return { hp: mon.wild ? Math.max(1, Math.floor(hp * G.TUNE.wildHp)) : hp, atk: f('atk'), def: f('def'), spa: f('spa'), spd: f('spd'), spe: f('spe') };
   };
   G.monName = (mon) => mon.nick || G.SPECIES[mon.sp].name;
+  // Which known move makes room for a new one (ids). Returns the id to forget, or null to skip learning.
+  // Keeps at least two attacking moves and never trades a stronger attack for a weaker one.
+  G.forgetFor = (known, newId) => {
+    if (known.length < 4) return undefined;
+    const M = G.MOVES, isAtk = (id) => M[id].pow > 0, atk = known.filter(isAtk), stat = known.filter((id) => !isAtk(id));
+    if (!isAtk(newId)) return stat.length ? stat[0] : atk.length > 2 ? atk.slice().sort((a, b) => M[a].pow - M[b].pow)[0] : null;
+    if (stat.length && (atk.length < 3 || stat.length > 1)) return stat[0];
+    const weakest = atk.slice().sort((a, b) => M[a].pow - M[b].pow)[0];
+    if (weakest && M[weakest].pow < M[newId].pow) return weakest;
+    return stat.length ? stat[0] : null;
+  };
   G.movesAt = (spId, lv) => {
     const ids = [];
-    for (const [l, id] of G.SPECIES[spId].learn) if (l <= lv && G.MOVES[id] && !ids.includes(id)) ids.push(id);
-    return ids.slice(-4);
+    for (const [l, id] of G.SPECIES[spId].learn) {
+      if (l > lv || !G.MOVES[id] || ids.includes(id)) continue;
+      const f = G.forgetFor(ids, id);
+      if (f === null) continue;
+      if (f !== undefined) ids.splice(ids.indexOf(f), 1);
+      ids.push(id);
+    }
+    return ids;
   };
   G.makeMon = (spId, lv) => {
     const mon = { uid: G.S.uid++, sp: spId, lv, exp: G.expFor(lv), iv: G.randInt(0, 31), status: null, nick: '', nat: 'n' + G.randInt(0, 24), ev: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } };
     mon.moves = G.movesAt(spId, lv).map((id) => ({ id, pp: G.MOVES[id].pp }));
+    mon.hp = G.statsOf(mon).hp;
+    return mon;
+  };
+  // a wild creature met in the field: hits a little softer than a trained one, and below
+  // G.TUNE.gentleLv it only knows neutral moves, so no starter is countered in its first fights
+  // below G.TUNE.gentleLv a creature only uses neutral (普) moves, so nobody is countered while learning
+  G.gentle = (mon) => {
+    if (mon.lv < G.TUNE.gentleLv) {
+      const plain = mon.moves.filter((m) => G.MOVES[m.id].el === 'plain');
+      mon.moves = plain.length ? plain : [{ id: 'c_tackle', pp: G.MOVES.c_tackle ? G.MOVES.c_tackle.pp : 30 }];
+    }
+    return mon;
+  };
+  G.makeWild = (spId, lv) => {
+    const mon = G.gentle(G.makeMon(spId, lv)); mon.wild = 1;
     mon.hp = G.statsOf(mon).hp;
     return mon;
   };
@@ -146,12 +217,13 @@
   G.markSeen = (sp) => { G.S.seen[sp] = 1; };
   // add a caught/gift mon; returns 'team' or 'box'
   G.addMon = (mon) => {
+    delete mon.wild; mon.hp = Math.min(mon.hp, G.statsOf(mon).hp);
     G.S.seen[mon.sp] = 1; G.S.caught[mon.sp] = 1;
     if (G.S.team.length < 6) { G.S.team.push(mon); return 'team'; }
     G.S.box.push(mon); return 'box';
   };
   // exp yield for defeating `foe`
-  G.expYield = (foe, boss) => Math.max(1, Math.floor(((G.SPECIES[foe.sp].expY || 60) * foe.lv) / 7 * (boss ? 1.5 : 1)));
+  G.expYield = (foe, boss) => Math.max(1, Math.floor(((G.SPECIES[foe.sp].expY || 60) * foe.lv) / 7 * (1 + foe.lv / 30) * (boss ? 1.5 : 1)));
   // gives exp, applies level ups / new moves / evolution. returns events:
   // {t:'lv',lv} {t:'learn',move,forgot:id|null} {t:'evolve',from,to}
   G.gainExp = (mon, n) => {
@@ -163,9 +235,10 @@
       const learnNow = (spId) => {
         for (const [l, id] of G.SPECIES[spId].learn) {
           if (l === mon.lv && G.MOVES[id] && !mon.moves.some((m) => m.id === id)) {
-            let forgot = null;
-            if (mon.moves.length >= 4) forgot = mon.moves.shift().id;
-            mon.moves.push({ id, pp: G.MOVES[id].pp }); ev.push({ t: 'learn', move: id, forgot });
+            const f = G.forgetFor(mon.moves.map((m) => m.id), id);
+            if (f === null) continue; // nothing worth giving up for it (the training pod can still teach it)
+            if (f !== undefined) mon.moves.splice(mon.moves.findIndex((m) => m.id === f), 1);
+            mon.moves.push({ id, pp: G.MOVES[id].pp }); ev.push({ t: 'learn', move: id, forgot: f || null });
           }
         }
       };
@@ -185,9 +258,14 @@
     if (y && lead) G.addEv(lead, y.stat, y.n);
   });
   // capture probability 0..1
-  G.catchChance = (mon, ballMult) => {
+  // Capture chance of one throw. HP term: 0.45 at full HP → 1 at 1 HP; rarity term (rate/255)^0.6 softens the
+  // penalty for rarer species; creatures below the gentle level are 30% easier; a status condition gives ×1.5.
+  // `fails` = failed throws already made in this battle: each adds 8 points, so a stubborn target still gives in.
+  G.catchChance = (mon, ballMult, fails) => {
     const max = G.statsOf(mon).hp, rate = G.SPECIES[mon.sp].rate || 120;
-    return G.clamp(((3 * max - 2 * mon.hp) / (3 * max)) * (rate / 255) * ballMult * (mon.status ? 1.5 : 1), 0.02, 1);
+    const hpF = 1 - 0.55 * G.clamp(mon.hp / max, 0, 1);
+    const early = mon.lv < ((G.TUNE && G.TUNE.gentleLv) || 10) ? 1.3 : 1;
+    return G.clamp(hpF * Math.pow(rate / 255, 0.6) * (ballMult || 1) * (mon.status ? 1.5 : 1) * early + 0.08 * (fails || 0), 0.05, 1);
   };
 
   // ---------- stubs (later files replace these) ----------
@@ -220,6 +298,7 @@
   // res:  {win:bool, ran:bool, caught:mon|null}
   let battleBack = null;
   G.startBattle = (opts) => {
+    if (G.sceneName === 'battle' || battleBack) return;            // already fighting: never stack battles
     if (!G.teamAlive()) { G.ui.toast('队伍里没有能战斗的星灵，先回飞船修复吧。'); return; }
     battleBack = { name: G.sceneName, params: G.sceneParams, opts };
     G.go('battle', opts);
@@ -228,6 +307,8 @@
     const b = battleBack; battleBack = null;
     if (!b) return;
     if (res.win) G.S.stats.wins++;
+    // catch your breath: able team members recover part of their HP after a won or caught battle
+    if (res.win || res.caught) G.S.team.forEach((m) => { if (m.hp > 0) { const mx = G.statsOf(m).hp; m.hp = Math.min(mx, m.hp + Math.ceil(mx * G.TUNE.winRegen)); m.moves.forEach((v) => { const pp = G.MOVES[v.id].pp; v.pp = Math.min(pp, v.pp + Math.ceil(pp * 0.25)); }); } });
     if (!G.teamAlive()) {
       G.healAll(); G.go('ship', { room: 'medbay' });
       G.ui.toast('全队失去战斗能力，已被传送回萤火号修复。');
@@ -243,11 +324,16 @@
   G.boot = () => {
     const cv = (G.canvas = document.getElementById('stage')), ctx = (G.ctx = cv.getContext('2d'));
     const wrap = document.getElementById('wrap');
+    const rot = document.getElementById('rotate');
     const fit = () => {
-      const s = Math.min(window.innerWidth / G.W, window.innerHeight / G.H);
+      const vv = window.visualViewport, w = vv ? vv.width : window.innerWidth, h = vv ? vv.height : window.innerHeight;
+      const s = Math.min(w / G.W, h / G.H);
       wrap.style.transform = `translate(-50%,-50%) scale(${s})`; G.scale = s;
+      if (rot) rot.style.display = h > w * 1.15 && w < 700 ? 'flex' : 'none'; // phone held upright: ask to turn it
     };
-    window.addEventListener('resize', fit); fit();
+    window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+    fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
     const pt = (type) => (e) => {
       const r = cv.getBoundingClientRect();
       const x = ((e.clientX - r.left) / r.width) * G.W, y = ((e.clientY - r.top) / r.height) * G.H;
@@ -272,6 +358,11 @@
     };
     requestAnimationFrame(loop);
     G.load();
+    // autosave: when the tab is hidden or closed, and every 30 s while playing (never mid-battle state loss: battles are not persisted)
+    const auto = () => { if (G.S.started && G.sceneName !== 'title' && G.sceneName !== 'intro') G.save(); };
+    window.addEventListener('pagehide', auto); document.addEventListener('visibilitychange', () => { if (document.hidden) auto(); });
+    setInterval(auto, 30000);
     G.go(G.scenes.title ? 'title' : 'ship');
+    if (G.saveNote) setTimeout(() => G.ui.toast(G.saveNote, 5000), 600);
   };
 })();

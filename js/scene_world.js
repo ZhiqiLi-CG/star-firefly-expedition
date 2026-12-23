@@ -167,7 +167,7 @@
     const c = st.c, here = st;
     st.intent = null; st.target = null;
     let mon;
-    try { mon = G.makeMon(w.sp, w.lv); } catch (e) { console.error(e); removeWild(c, w); return; }
+    try { mon = G.makeWild(w.sp, w.lv); } catch (e) { console.error(e); removeWild(c, w); return; }
     G.startBattle({
       kind: 'wild', foes: [mon], canCatch: true, canRun: true, backdrop: st.area.backdrop,
       onEnd: (res) => {
@@ -228,9 +228,9 @@
     const b = st.area.boss;
     if (!G.SPECIES[b.sp]) { toast('首领似乎不在状态……'); return; }
     let mon;
-    try { mon = G.makeMon(b.sp, b.lv); } catch (e) { console.error(e); return; }
+    try { mon = G.gentle(G.makeMon(b.sp, b.lv)); if (b.atk && b.atk !== 1) mon.atkMul = b.atk; if (b.def && b.def !== 1) mon.defMul = b.def; if (b.name) mon.nick = b.name; } catch (e) { console.error(e); return; }
     G.startBattle({
-      kind: 'boss', foes: [mon], name: b.name, canCatch: false, canRun: false, backdrop: st.area.backdrop,
+      kind: 'boss', foes: [mon], name: b.name, bossHp: b.hp || 1, canCatch: false, canRun: false, backdrop: st.area.backdrop,
       onEnd: (res) => {
         if (!res || !res.win) return;
         G.setFlag(b.flag);
@@ -684,4 +684,5 @@
   }
 
   G.scenes.world = scene;
+  G.worldState = () => st; // read-only peek for tests and the demo recorder
 })();

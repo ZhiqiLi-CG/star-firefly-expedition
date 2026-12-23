@@ -100,6 +100,12 @@
     let closed = false;
 
     const body = el('div', { class: 'ui-modal-body' });
+    // mark the body while more content waits below, so the css can fade its bottom edge as a scroll hint
+    const more = () => body.classList.toggle('more', body.scrollHeight - body.scrollTop - body.clientHeight > 6);
+    body.addEventListener('scroll', more, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(more).observe(body);
+    if (window.MutationObserver) new MutationObserver(more).observe(body, { childList: true, subtree: true });
+    setTimeout(more, 60);
     if (typeof o.body === 'string') body.innerHTML = o.body; else append(body, o.body);
 
     const head = (o.title || closable) ? el('div', { class: 'ui-modal-head' }, [

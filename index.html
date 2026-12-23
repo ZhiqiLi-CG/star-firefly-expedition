@@ -2,14 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>星萤远征</title>
 <meta name="claude:search" content="星萤远征是一款原创的太空探索与星灵收集游戏。玩家驾驶萤火号飞船前往七颗星球，点击移动探索、遇到野生星灵后进行回合制属性克制对战，用胶囊收容、培养并进化星灵，挑战各星球首领与试炼塔。画面为手绘风格的 Canvas 卡通太空场景。类型：宠物收集养成、回合制对战网页游戏。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-html,body{height:100%;margin:0;background:#070b1a;overflow:hidden}
+html,body{position:fixed;inset:0;height:100%;margin:0;background:#070b1a;overflow:hidden}
+#rotate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#070b1a;color:#ffe9a8;font:20px 'Noto Sans SC',sans-serif;text-align:center;padding:24px}
+#rotate b{font-size:44px}
 #wrap{position:absolute;left:50%;top:50%;width:960px;height:600px;transform-origin:center center;transform:translate(-50%,-50%)}
 #stage{position:absolute;left:0;top:0;width:960px;height:600px;display:block;touch-action:none}
 #ui{position:absolute;left:0;top:0;width:960px;height:600px;pointer-events:none}
@@ -17,6 +19,7 @@ html,body{height:100%;margin:0;background:#070b1a;overflow:hidden}
 </style>
 </head>
 <body>
+<div id="rotate"><b>⟳</b>请把手机横过来玩<br><span style="font-size:14px;opacity:.7">星萤远征为横屏设计</span></div>
 <div id="wrap"><canvas id="stage" width="960" height="600"></canvas><div id="ui"></div></div>
 <script src="js/core.js"></script>
 <script src="js/ui.js"></script>
@@ -28,18 +31,26 @@ html,body{height:100%;margin:0;background:#070b1a;overflow:hidden}
 <script src="js/data_rock.js"></script>
 <script src="js/data_gale.js"></script>
 <script src="js/data_star.js"></script>
+<script src="js/data_plain.js"></script>
 <script src="js/planets.js"></script>
 <script src="js/abilities.js"></script>
 <script src="js/draw_creatures.js"></script>
 <script src="js/art_core.js"></script>
-<script src="js/art_moss.js"></script>
-<script src="js/art_tide.js"></script>
-<script src="js/art_flame.js"></script>
-<script src="js/art_bolt.js"></script>
-<script src="js/art_rock.js"></script>
-<script src="js/art_gale.js"></script>
-<script src="js/art_star.js"></script>
+<script src="js/creature_sprites.js"></script>
+<script src="js/art_sprites.js"></script>
 <script src="js/draw_world.js"></script>
+<script src="js/scene_art_core.js"></script>
+<script src="js/scene_art_verda.js"></script>
+<script src="js/scene_art_marea.js"></script>
+<script src="js/scene_art_pyra.js"></script>
+<script src="js/scene_art_volta.js"></script>
+<script src="js/scene_art_terron.js"></script>
+<script src="js/scene_art_aeris.js"></script>
+<script src="js/scene_art_nebula.js"></script>
+<script src="js/scene_art_ship_a.js"></script>
+<script src="js/scene_art_ship_b.js"></script>
+<script src="js/scene_art_props.js"></script>
+<script src="js/scene_art_space.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/battle_ui.js"></script>
 <script src="js/panels.js"></script>

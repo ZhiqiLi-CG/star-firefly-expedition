@@ -1,0 +1,20 @@
+// Render species close-up: node tests/one.mjs <artFiles,comma> <spId[,spId...]> [out.png]
+import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), require = createRequire(import.meta.url);
+const arts = process.argv[2].split(','), ids = process.argv[3].split(','), out = process.argv[4] || path.join(here, 'shots', 'one.png');
+const pw = require(path.join(os.homedir(), 'sunny_town/tests/node_modules/playwright-core'));
+const chrome = (() => { const base = path.join(os.homedir(), '.cache/ms-playwright'); const walk = (d, n) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), st = fs.statSync(p); if (st.isDirectory() && n < 4) { const r = walk(p, n + 1); if (r) return r; } else if (/^(headless_shell|chrome|chrome-headless-shell)$/.test(f)) return p; } }; for (const d of fs.readdirSync(base).filter((x) => x.startsWith('chromium')).sort().reverse()) { const r = walk(path.join(base, d), 0); if (r) return r; } })();
+let HTML = ''; const srv = http.createServer((q, r) => { if (q.url === '/__one.html') { r.writeHead(200, { 'content-type': 'text/html' }); r.end(HTML); return; } const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': f.endsWith('.png') ? 'image/png' : 'text/javascript' }); r.end(d); } }); });
+await new Promise((r) => srv.listen(0, r)); const port = srv.address().port;
+const els = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'plain'];
+const files = ['core', ...els.map((e) => 'data_' + e), 'draw_creatures', 'art_core', ...arts];
+const W = 420 * ids.length + 200;
+HTML = `<!DOCTYPE html><base href="/"><body style="margin:0;background:#2a3a66"><canvas id="c" width="${W}" height="460"></canvas>${files.map((f) => `<script src="/js/${f}.js"></script>`).join('')}`;
+const browser = await pw.chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] }), page = await browser.newPage({ viewport: { width: W, height: 460 } });
+const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await page.goto(`http://localhost:${port}/__one.html`, { waitUntil: 'load' }); await page.waitForTimeout(600);
+await page.evaluate((ids) => { const ctx = document.getElementById('c').getContext('2d'); const g = ctx.createLinearGradient(0, 0, 0, 460); g.addColorStop(0, '#9fd6ff'); g.addColorStop(1, '#e9f7d8'); ctx.fillStyle = g; ctx.fillRect(0, 0, 9999, 460);
+  ids.forEach((id, i) => { const x = 210 + i * 420; G.drawCreature(ctx, id, x, 400, 330, { t: 0 }); G.drawCreature(ctx, id, x + 220, 180, 110, { t: 1.3, flip: true }); G.drawCreature(ctx, id, x + 200, 300, 56, {}); G.drawCreature(ctx, id, x + 200, 420, 90, { silhouette: true }); }); }, ids);
+fs.mkdirSync(path.dirname(out), { recursive: true }); await page.screenshot({ path: out }); await browser.close(); srv.close();
+console.log('wrote', out, '| errors:', errs.join(' || ') || 'none');

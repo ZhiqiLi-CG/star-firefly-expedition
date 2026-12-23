@@ -1,0 +1,13 @@
+import { launch, PREP, inv, gotoRoom, fightOut } from './play_lib.mjs';
+const T = await launch();
+await T.boot(PREP);
+const P = async (label, n=700) => console.log(`--- ${label}\n`, (await T.txt()).replace(/\n+/g, ' | ').slice(0, n));
+const st = () => T.ev(()=>JSON.stringify({coins:G.S.coins,best:G.S.tower.best, sc:G.sceneName, hp:G.S.team.map(m=>m.hp+'/'+G.statsOf(m).hp).join(',')}));
+await T.ev(()=>{ G.S.team = G.S.team.slice(0,1); G.S.team[0].lv=2; G.S.team[0].exp=G.expFor(2); G.S.team[0].hp=G.statsOf(G.S.team[0]).hp; });
+await gotoRoom(T, '机库', 330, 432);
+await T.click('开始挑战', {wait:2500});
+const n = await fightOut(T, 100, 'd'); console.log('rounds', n);
+await T.page.waitForTimeout(1500); console.log('after loss', await st(), 'modals', await T.modals()); await P('lost', 400); await T.shot('c6_lost');
+await T.click('好的'); console.log('modals', await T.modals(), await T.ev(()=>G.sceneName));
+await T.shot('c7_medbay');
+await inv(T,'tower'); console.log(T.errs.filter(e=>!/Unexpected end/.test(e))); await T.close();

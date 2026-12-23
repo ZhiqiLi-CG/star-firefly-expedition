@@ -111,6 +111,7 @@
     const bot = el('div', { class: 'mining-bot' }, [lootTxt, endBtn, againBtn]);
     const body = el('div', {}, [top, wrap, bot, el('div', { style: 'margin-top:6px' }, [hintTxt])]);
 
+    let started = false;
     let grid = genGrid(), energy = ENERGY, active = false, ended = false, closed = false;
     let loot = { coins: 0, items: {} }, hover = null, parts = [], floats = [], summary = null, last = performance.now(), raf = 0;
 
@@ -124,12 +125,12 @@
       lootTxt.textContent = active || ended ? '战利品：' + (bits.length ? bits.join('  ') : '暂无') : '';
       endBtn.disabled = !active;
       againBtn.disabled = remaining() <= 0 || active;
-      againBtn.textContent = remaining() <= 0 ? '今日已用完' : '再来一局';
+      againBtn.textContent = remaining() <= 0 ? '今日已用完' : (started ? '再来一局' : '开始钻探');
     }
 
     function startRound() {
       if (remaining() <= 0 || active) { if (remaining() <= 0) sfx('error'); return; }
-      store().used++; G.save();
+      store().used++; G.save(); started = true;
       grid = genGrid(); energy = ENERGY; loot = { coins: 0, items: {} };
       active = true; ended = false; summary = null; parts = []; floats = [];
       const old = wrap.querySelector('.mining-sum'); if (old) old.remove();
@@ -397,7 +398,6 @@
     });
 
     refreshInfo();
-    if (remaining() > 0) startRound(); else { sfx('error'); refreshInfo(); }
     raf = requestAnimationFrame(loop);
   }
 

@@ -18,7 +18,7 @@
   transition:opacity .25s,transform .25s;pointer-events:none}
 .bt-plate.off{opacity:0;transform:translateY(-8px)}
 .bt-plate.bt-f{left:24px;top:26px}
-.bt-plate.bt-p{right:24px;top:360px;width:340px}
+.bt-plate.bt-p{right:24px;top:346px;width:340px}
 .bt-pl-top{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .bt-name{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:21px;letter-spacing:1px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
 .bt-lv{font-size:13px;color:#ffe680;font-weight:700}
@@ -39,6 +39,17 @@
 .bt-exprow b{font-size:10px;color:#8fd6c8}
 .bt-exprow .bt-bar{height:5px}
 .bt-exprow .fill{background:linear-gradient(90deg,#3fe0c5,#9ff7ff)}
+.bt-abrow{display:flex;align-items:center;gap:5px;margin-top:5px;white-space:nowrap;overflow:hidden}
+.bt-abrow:empty{display:none}
+.bt-ab,.bt-rule,.bt-shield{font-size:11px;line-height:16px;padding:0 7px;border-radius:8px;pointer-events:auto;cursor:help;user-select:none}
+.bt-ab{color:#bff8ea;background:rgba(63,224,197,.14);border:1px solid rgba(127,255,212,.5)}
+.bt-ab::before{content:"特性 ";color:rgba(191,248,234,.6)}
+.bt-rule{color:#ffe6a0;background:rgba(240,112,60,.2);border:1px solid rgba(255,190,90,.7);font-weight:700}
+.bt-rule::before{content:"◆ ";color:#ffb347}
+.bt-rule i{font-style:normal;font-weight:400;color:#ffd0a0;margin-left:4px}
+.bt-shield{color:#d8f4ff;background:rgba(120,190,255,.18);border:1px solid rgba(160,215,255,.6);cursor:default}
+.bt-pulse{animation:btPulse .9s ease-out}
+@keyframes btPulse{0%{box-shadow:0 0 0 0 rgba(255,230,120,.9);transform:scale(1.18)}100%{box-shadow:0 0 0 8px rgba(255,230,120,0);transform:scale(1)}}
 .bt-bottom{position:absolute;left:12px;right:12px;bottom:10px;height:118px;display:flex;gap:10px;padding:10px;box-sizing:border-box;
   border-radius:16px;background:rgba(7,12,30,.92);border:1px solid rgba(255,226,120,.38);box-shadow:0 -4px 24px rgba(0,0,0,.35)}
 .bt-msg{position:relative;flex:1;font-size:19px;line-height:1.55;padding:6px 12px;cursor:pointer;user-select:none;overflow:hidden}
@@ -129,6 +140,7 @@
   }
   const blankDisp = () => ({
     uid: 0, sp: null, name: '', lv: 1, hp: 0, max: 1, status: null, els: [], frac: 0,
+    ab: null, rule: null, ruleState: null, shield: 0,
     hpShown: 0, expShown: 0, visible: false, alpha: 1, scale: 1, dx: 0, dy: 0, hurt: 0, flash: 0, shake: 0, evoHide: false,
     _hp: -1, _exp: -1,
   });
@@ -180,7 +192,26 @@
       er.append(h('b', null, 'EXP'), eb);
       root.appendChild(er);
     }
-    return { root, name, lv, chips, st, dots, fill, hpNum, expFill };
+    // 特性 tag, 首领机制 badge (boss), barrier points; hover = title, click/tap = toast with the rule text
+    const abRow = h('div', 'bt-abrow');
+    const ab = tagEl('bt-ab'), rule = tagEl('bt-rule'), shield = h('span', 'bt-shield');
+    root.appendChild(abRow);
+    return { root, name, lv, chips, st, dots, fill, hpNum, expFill, abRow, ab, rule, shield };
+  }
+  function tagEl(cls) {
+    const e = h('span', cls);
+    e.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    e.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (e.dataset.tip) G.ui.toast(e.dataset.tip, 4200);
+    });
+    return e;
+  }
+  function pulse(e) {
+    if (!e) return;
+    e.classList.remove('bt-pulse');
+    void e.offsetWidth; // restart the animation
+    e.classList.add('bt-pulse');
   }
 
   function buildDom() {
@@ -216,8 +247,39 @@
       const n = d.foeCount || 1;
       if (n > 1) for (let i = 0; i < n; i++) pl.dots.appendChild(h('span', 'bt-dot' + (i < d.foeIdx ? ' down' : '')));
     }
+    renderTags(side);
     d._hp = -1; d._exp = -1;
     renderBars(side);
+  }
+
+  function renderTags(side) {
+    if (!dom) return;
+    const d = disp[side], pl = dom.plate[side];
+    const kids = [];
+    if (d.rule) {
+      pl.rule.textContent = d.rule.name;
+      if (d.ruleState) pl.rule.appendChild(h('i', null, d.ruleState));
+      const tip = `首领机制【${d.rule.name}】${d.rule.desc}`;
+      pl.rule.title = tip; pl.rule.dataset.tip = tip;
+      kids.push(pl.rule);
+    }
+    if (d.ab) {
+      pl.ab.textContent = d.ab.name;
+      const tip = `特性【${d.ab.name}】${d.ab.desc}`;
+      pl.ab.title = tip; pl.ab.dataset.tip = tip;
+      kids.push(pl.ab);
+    }
+    if (d.shield > 0) {
+      pl.shield.textContent = `护盾 ${d.shield}`;
+      pl.shield.title = '护盾会先替它承受伤害';
+      kids.push(pl.shield);
+    }
+    // only touch the DOM when the set of tags changed, so a running pulse animation is not cut off
+    const cur = Array.from(pl.abRow.children);
+    if (cur.length !== kids.length || cur.some((c, i) => c !== kids[i])) {
+      pl.abRow.innerHTML = '';
+      kids.forEach((k) => pl.abRow.appendChild(k));
+    }
   }
 
   function renderBars(side) {
@@ -478,6 +540,8 @@
       case 'learn': sfx('buff'); return undefined;
       case 'evolve': return animEvolve(e);
       case 'snap': applySnap(e.side, e.snap); return undefined;
+      case 'ability': return animAbility(e);
+      case 'shield': return animShield(e);
       case 'coins': sfx('coin'); try { G.hud.refresh(); } catch (er) { /* ignore */ } return undefined;
       case 'emit': G.emit(e.name, e.data); return undefined;
       case 'flee': sfx('warp'); await tween(disp.p, 'dx', -260, 0.45, easeIn); disp.p.visible = false; return undefined;
@@ -608,6 +672,37 @@
     const d = disp[e.side];
     await tween(d, 'dy', up ? -10 : 6, 0.12);
     await tween(d, 'dy', 0, 0.16);
+  }
+
+  // a 特性 / 首领机制 triggered: pulse its tag, float its name; the engine's next msg explains it
+  async function animAbility(e) {
+    const d = disp[e.side], c = center(e.side);
+    if (e.rule && e.state != null) d.ruleState = e.state;
+    renderTags(e.side);
+    if (dom) pulse(e.rule ? dom.plate[e.side].rule : dom.plate[e.side].ab);
+    sfx('buff');
+    const col = e.rule ? '#ffb347' : '#9ff7e4';
+    G.fx.burst(c.x, c.y - 10, col, 10);
+    G.fx.text(c.x, c.y - POS[e.side].size * 0.62, `【${e.name}】`, col);
+    await wait(0.12);
+  }
+
+  async function animShield(e) {
+    const d = disp[e.side], c = center(e.side);
+    d.shield = e.left;
+    renderTags(e.side);
+    if (e.gain > 0) {
+      sfx('buff');
+      G.fx.burst(c.x, c.y, '#a8dcff', 18);
+      G.fx.text(c.x, c.y - POS[e.side].size * 0.4, '护盾 +' + e.gain, '#a8dcff');
+      await wait(0.3);
+    } else if (e.absorbed > 0) {
+      sfx(e.left > 0 ? 'miss' : 'crit');
+      G.fx.burst(c.x, c.y, '#a8dcff', e.left > 0 ? 10 : 22);
+      G.fx.text(c.x + G.rand(-14, 14), c.y - POS[e.side].size * 0.3, '护盾 -' + e.absorbed, '#a8dcff');
+      if (dom) pulse(dom.plate[e.side].shield);
+      await wait(0.35);
+    }
   }
 
   async function animZzz(e) {

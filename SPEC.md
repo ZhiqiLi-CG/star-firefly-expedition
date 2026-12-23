@@ -142,3 +142,7 @@ New items in G.ITEMS: `remint` (kind 'nature': reroll nature), `notes` (kind 'ev
 G.drawCreature (same signature/opts) and handles position, size, look.scale, flip, shadow, alpha, squash, silhouette and hurt-flash. See the header of js/art_core.js for the kit `K`
 (K.t, K.wave, K.c colour mapper, K.lin/K.rad gradients, K.paint, K.eye, K.line, K.face). Every colour MUST go through K.c / K.lin / K.rad / K.paint so silhouette and flash work.
 Render check: `node tests/sheet.mjs <el>` → tests/shots/sheet_<el>.png.
+
+## Bespoke scene art (js/scene_art_core.js + js/scene_art_*.js)
+`G.BACKDROP_ART['<theme>_<variant>'] = {paint(ctx, rnd), live(ctx, t, rnd)}` and `G.ROOM_ART['<room>'] = {...}` replace the generic backdrops / ship rooms (see the header of
+js/scene_art_core.js). `paint` is rendered once into a cached 960x600 canvas; `live` runs every frame. Screenshot the real game with `node tests/shot.mjs "<js>" out.png`.

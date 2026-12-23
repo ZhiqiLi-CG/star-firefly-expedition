@@ -37,13 +37,13 @@
     { id: 'insight', name: '悟性', desc: '学什么都很快：战斗中获得的经验值 +25%。' },
     { id: 'magnet', name: '吸金', desc: '身上的磁场会吸来散落的星币：队伍里有未倒下的它时，战斗胜利获得的星币 +25%（多只不叠加）。' },
     // 首领专属
-    { id: 'deeproot', name: '深根', desc: '根须深深扎进大地：每回合结束时恢复最大体力的 1/10。' },
+    { id: 'deeproot', name: '深根', desc: '根须深深扎进大地：能力不会被对手降低，每回合结束时恢复最大体力的 1/16。' },
     { id: 'tidescale', name: '沧鳞', desc: '层层鳞片能卸去冲击：受到效果拔群的伤害 ×0.75。' },
     { id: 'flamevein', name: '炽脉', desc: '用伤害招式击中对手时，有 20% 的几率使其灼伤。' },
     { id: 'thunderclap', name: '惊雷', desc: '每次登场后，第一次命中的伤害招式威力 ×1.5。' },
     { id: 'thickrock', name: '厚岩', desc: '岩层厚重坚实：受到的物理伤害 ×0.8。' },
     { id: 'longwind', name: '长风', desc: '每回合结束时速度提高 1 级（因此最多提高到 +2）。' },
-    { id: 'starcrown', name: '星冕', desc: '登场时展开星光之冠：特攻和特防各提高 1 级。' },
+    { id: 'starcrown', name: '星冕', desc: '登场时展开星光之冠：特防提高 1 级。' },
   ];
   G.ABILITIES = {};
   LIST.forEach((a) => { G.ABILITIES[a.id] = a; });
@@ -91,7 +91,7 @@
       desc: '前 3 回合心如磐石：不会陷入异常状态，能力也不会被对手降低。' },
     gale_4x: { kind: 'reflect', name: '逆风回旋', frac: 1 / 3,
       desc: '受到效果拔群的伤害时，把其中 1/3 化作逆风反弹给攻击者。' },
-    star_4x: { kind: 'absorb', name: '群星汲光', stat: 'spa', n: 1,
-      desc: '每当你的星灵倒下，它就汲取那份星光：特攻提高 1 级。' },
+    star_4x: { kind: 'absorb', name: '群星汲光', stat: 'spe', n: 1,
+      desc: '每当你的星灵倒下，它就汲取那份星光：速度提高 1 级。' },
   };
 })();

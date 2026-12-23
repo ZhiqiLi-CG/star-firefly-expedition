@@ -4,16 +4,16 @@
 
   G.addMoves([
     // ---- common moves (neutral "基础" moves, filed under el 'star') ----
-    { id: 'c_tackle', name: '撞击', el: 'star', cat: 'phys', pow: 40, acc: 100, pp: 35, desc: '用身体撞向对手。', fx: [] },
-    { id: 'c_scratch', name: '抓挠', el: 'star', cat: 'phys', pow: 40, acc: 100, pp: 35, desc: '用爪子抓向对手。', fx: [] },
-    { id: 'c_quick', name: '疾闪', el: 'star', cat: 'phys', pow: 40, acc: 100, pp: 30, pri: 1, desc: '快得让对手来不及反应，必定先出手。', fx: [] },
-    { id: 'c_growl', name: '低吼', el: 'star', cat: 'stat', pow: 0, acc: 100, pp: 40, desc: '发出低沉的吼声，降低对手的攻击。', fx: [{ k: 'stage', stat: 'atk', n: -1, to: 'foe' }] },
-    { id: 'c_harden', name: '硬化', el: 'star', cat: 'stat', pow: 0, acc: 0, pp: 30, desc: '绷紧身体，提高自己的防御。', fx: [{ k: 'stage', stat: 'def', n: 1, to: 'self' }] },
-    { id: 'c_focus', name: '凝神', el: 'star', cat: 'stat', pow: 0, acc: 0, pp: 30, desc: '集中精神，提高自己的特攻。', fx: [{ k: 'stage', stat: 'spa', n: 1, to: 'self' }] },
-    { id: 'c_slam', name: '猛撞', el: 'star', cat: 'phys', pow: 80, acc: 85, pp: 15, desc: '全力冲撞对手，威力很大但不一定命中。', fx: [] },
-    { id: 'c_rest', name: '小憩', el: 'star', cat: 'stat', pow: 0, acc: 0, pp: 10, desc: '稍作休息，恢复一半体力。', fx: [{ k: 'heal', pct: 50 }] },
-    { id: 'c_glare', name: '瞪视', el: 'star', cat: 'stat', pow: 0, acc: 100, pp: 30, desc: '用锐利的目光盯住对手，降低其速度。', fx: [{ k: 'stage', stat: 'spe', n: -1, to: 'foe' }] },
-    { id: 'c_guardbreak', name: '破防', el: 'star', cat: 'stat', pow: 0, acc: 100, pp: 30, desc: '找出破绽，降低对手的防御。', fx: [{ k: 'stage', stat: 'def', n: -1, to: 'foe' }] },
+    { id: 'c_tackle', name: '撞击', el: 'plain', cat: 'phys', pow: 40, acc: 100, pp: 35, desc: '用身体撞向对手。', fx: [] },
+    { id: 'c_scratch', name: '抓挠', el: 'plain', cat: 'phys', pow: 40, acc: 100, pp: 35, desc: '用爪子抓向对手。', fx: [] },
+    { id: 'c_quick', name: '疾闪', el: 'plain', cat: 'phys', pow: 40, acc: 100, pp: 30, pri: 1, desc: '快得让对手来不及反应，必定先出手。', fx: [] },
+    { id: 'c_growl', name: '低吼', el: 'plain', cat: 'stat', pow: 0, acc: 100, pp: 40, desc: '发出低沉的吼声，降低对手的攻击。', fx: [{ k: 'stage', stat: 'atk', n: -1, to: 'foe' }] },
+    { id: 'c_harden', name: '硬化', el: 'plain', cat: 'stat', pow: 0, acc: 0, pp: 30, desc: '绷紧身体，提高自己的防御。', fx: [{ k: 'stage', stat: 'def', n: 1, to: 'self' }] },
+    { id: 'c_focus', name: '凝神', el: 'plain', cat: 'stat', pow: 0, acc: 0, pp: 30, desc: '集中精神，提高自己的特攻。', fx: [{ k: 'stage', stat: 'spa', n: 1, to: 'self' }] },
+    { id: 'c_slam', name: '猛撞', el: 'plain', cat: 'phys', pow: 80, acc: 85, pp: 15, desc: '全力冲撞对手，威力很大但不一定命中。', fx: [] },
+    { id: 'c_rest', name: '小憩', el: 'plain', cat: 'stat', pow: 0, acc: 0, pp: 10, desc: '稍作休息，恢复一半体力。', fx: [{ k: 'heal', pct: 50 }] },
+    { id: 'c_glare', name: '瞪视', el: 'plain', cat: 'stat', pow: 0, acc: 100, pp: 30, desc: '用锐利的目光盯住对手，降低其速度。', fx: [{ k: 'stage', stat: 'spe', n: -1, to: 'foe' }] },
+    { id: 'c_guardbreak', name: '破防', el: 'plain', cat: 'stat', pow: 0, acc: 100, pp: 30, desc: '找出破绽，降低对手的防御。', fx: [{ k: 'stage', stat: 'def', n: -1, to: 'foe' }] },
 
     // ---- star moves ----
     { id: 'star_glimmer', name: '微光闪烁', el: 'star', cat: 'spec', pow: 40, acc: 100, pp: 30, desc: '放出一束柔和的星光。', fx: [] },

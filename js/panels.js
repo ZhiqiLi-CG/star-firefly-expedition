@@ -45,6 +45,23 @@
   const pad3 = (n) => String(n).padStart(3, '0');
   const maxHp = (mon) => G.statsOf(mon).hp;
   const isSeen = (id) => !!(G.S.seen[id] || G.S.caught[id]);
+  // Codex preview: species of every opened planet are shown in full (final forms included);
+  // the next planet shows its final forms and guardian as a teaser. Never counts as "seen".
+  function isPreview(id) {
+    const sp = G.SPECIES[id]; if (!sp) return false;
+    const el = sp.el && sp.el[0];
+    if (el === 'plain') return true;
+    const ps = Object.keys(G.PLANETS || {}).map((k) => G.PLANETS[k]);
+    let next = true;
+    for (const pl of ps) {
+      const open = !pl.unlock || !!(G.S.flags && G.S.flags[pl.unlock]);
+      if (pl.el !== el) { if (!open) next = false; continue; }
+      if (open) return true;
+      return next && (/_4x$/.test(id) || !sp.evo);
+    }
+    return false;
+  }
+  const canShow = (id) => isSeen(id) || isPreview(id);
   const itemName = (id) => (G.ITEMS[id] ? G.ITEMS[id].name : id);
 
   function rr(ctx, x, y, w, hh, r) {
@@ -511,6 +528,11 @@
           h('span', { class: 'sf-enum num muted' }, ev[k]),
         ]);
       })));
+      const ab = G.abilityOf ? G.abilityOf(mon) : null;
+      if (ab) {
+        right.appendChild(h('div', { class: 'sf-sec' }, '特性'));
+        right.appendChild(h('div', { class: 'sf-desc' }, [h('b', { style: { color: '#ffe36e', marginRight: '8px' } }, ab.name), ab.desc]));
+      }
       right.appendChild(h('div', { class: 'sf-sec' }, `技能 (${mon.moves.length}/4)`));
       mon.moves.forEach((mm) => {
         const mv = G.MOVES[mm.id];
@@ -535,7 +557,7 @@
       if (sp.evo && G.SPECIES[sp.evo.to]) {
         const to = G.SPECIES[sp.evo.to];
         right.appendChild(h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } },
-          `到达 Lv.${sp.evo.lv} 时会进化为「${isSeen(to.id) ? to.name : '？？？'}」`));
+          `到达 Lv.${sp.evo.lv} 时会进化为「${canShow(to.id) ? to.name : '？？？'}」`));
       }
       w.appendChild(h('div', { class: 'sf-detail' }, [left, right]));
     });
@@ -654,14 +676,16 @@
     if (!sp) return;
     return openPanel('图鉴 · ' + sp.name, (w) => {
       const caught = !!G.S.caught[spId];
+      const spAb = G.abilityOf ? G.abilityOf({ sp: spId }) : null;
       w.appendChild(h('div', { class: 'sf-mline', style: { alignItems: 'flex-start' } }, [
         h('div', { class: 'sf-dicon' }, [icon(spId, 120)]),
         h('div', { class: 'sf-minfo' }, [
           h('div', { class: 'muted num' }, '#' + pad3(no || 0)),
           h('div', { class: 'sf-dname' }, sp.name),
           h('div', { class: 'sf-chips' }, [sp.el.map((e) => G.ui.elChip(e)), h('span', { class: 'badge' }, rarity(sp)),
-            caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, '已收服') : h('span', { class: 'muted', style: { fontSize: '12px' } }, '仅遇见')]),
+            caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, '已收服') : h('span', { class: 'muted', style: { fontSize: '12px' } }, isSeen(spId) ? '仅遇见' : '预览 · 尚未遇见')]),
           h('div', { class: 'sf-desc' }, sp.desc || ''),
+          spAb ? h('div', { class: 'sf-desc', title: spAb.desc }, [h('span', { class: 'muted' }, '特性 '), h('b', { style: { color: '#ffe36e' } }, spAb.name)]) : null,
         ]),
       ]));
       const total = STATS.reduce((s, [k]) => s + (sp.base[k] || 0), 0);
@@ -678,7 +702,7 @@
       else {
         const row = h('div', { class: 'sf-evo' });
         chain.forEach((c, i) => {
-          const s = isSeen(c.id);
+          const s = canShow(c.id);
           if (i > 0) row.appendChild(h('div', { class: 'sf-evo-arrow' }, ['Lv.' + c.lv, h('br'), '→']));
           row.appendChild(h('div', { class: 'sf-evo-node', style: c.id === spId ? { color: '#ffe36e' } : null }, [
             creatureCanvas(c.id, 56, { silhouette: !s }), s ? G.SPECIES[c.id].name : '？？？',
@@ -715,12 +739,13 @@
       const grid = h('div', { class: 'sf-cxgrid' });
       all.forEach((sp, idx) => {
         if (filterEl !== 'all' && !(sp.el && sp.el[0] === filterEl)) return;
-        const seen = isSeen(sp.id), caught = !!G.S.caught[sp.id];
+        const met = isSeen(sp.id), seen = met || isPreview(sp.id), caught = !!G.S.caught[sp.id];
         grid.appendChild(h('div', {
           class: 'sf-cx' + (seen ? '' : ' unseen'),
-          title: seen ? sp.name : '尚未遇见',
+          style: seen && !met ? { opacity: 0.82 } : null,
+          title: seen ? sp.name + (met ? '' : '（预览，尚未遇见）') : '尚未遇见',
           onclick: () => {
-            if (!seen) { toast('还没有遇见过这种星灵。'); return; }
+            if (!seen) { toast('再往前探索几颗星球，就能看到它的资料。'); return; }
             sfx('click');
             speciesInfo(sp.id, idx + 1);
           },

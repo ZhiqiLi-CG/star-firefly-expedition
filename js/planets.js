@@ -13,10 +13,17 @@
     const e = cfg.el, list = [];
     const add = (sp, w, a, b) => list.push({ sp, lvMin: a, lvMax: b, weight: w });
     const span = lvMax - lvMin;
+    // 普 (plain) creatures are the common sight of every landing zone: they counter nobody, so a
+    // new pilot's first fights are fair with any starter. On the first planet they are the majority.
+    const first = cfg.id === 'verda';
+    const plainAt = (line, lv) => { let sp = 'plain_' + line + 'a'; while (G.SPECIES[sp] && G.SPECIES[sp].evo && lv >= G.SPECIES[sp].evo.lv + 2) sp = G.SPECIES[sp].evo.to; return sp; };
     if (kind === 0) {
-      add(e + '_1a', 60, lvMin, lvMin + Math.ceil(span / 2));
-      add(e + '_2a', 35, lvMin, lvMax);
+      add(plainAt('1', lvMin), first ? 50 : 14, lvMin, lvMax);
+      add(plainAt('2', lvMin), first ? 30 : 8, lvMin, lvMax);
+      add(e + '_1a', first ? 12 : 50, lvMin, lvMin + Math.ceil(span / 2));
+      add(e + '_2a', first ? 8 : 28, lvMin, lvMax);
     } else if (kind === 1) {
+      if (first) { add(plainAt('1', lvMin), 22, lvMin, lvMax); add(plainAt('2', lvMin), 12, lvMin, lvMax); }
       add(e + '_1a', 30, lvMin, lvMax - 1);
       add(e + '_2a', 25, lvMin, lvMax);
       add(e + '_1b', 25, lvMin + 1, lvMax);
@@ -24,10 +31,18 @@
     } else {
       add(e + '_1b', 30, lvMin, lvMax);
       add(e + '_2b', 25, lvMin, lvMax);
-      add(e + '_3a', 6, lvMin, lvMax);
+      add(e + '_3a', 14, lvMin, lvMax);
       (cfg.extra || []).forEach((sp) => add(sp, 10, lvMin - 2, lvMax - 2));
     }
-    return list;
+    // a wild creature's evolution stage must fit its level: nothing evolved shows up below its evolution level
+    const stageFor = (sp, lv) => {
+      let base = sp; for (;;) { const prev = Object.keys(G.SPECIES).find((k) => G.SPECIES[k].evo && G.SPECIES[k].evo.to === base); if (!prev) break; base = prev; }
+      let cur = base; while (G.SPECIES[cur] && G.SPECIES[cur].evo && lv >= G.SPECIES[cur].evo.lv) cur = G.SPECIES[cur].evo.to;
+      return cur;
+    };
+    const merged = [];
+    list.forEach((x) => { if (!G.SPECIES[x.sp]) return; const sp = stageFor(x.sp, x.lvMin), m = merged.find((y) => y.sp === sp); if (m) { m.weight += x.weight; m.lvMin = Math.min(m.lvMin, x.lvMin); m.lvMax = Math.max(m.lvMax, x.lvMax); } else merged.push(Object.assign({}, x, { sp })); });
+    return merged;
   }
 
   function buildPlanet(cfg) {
@@ -74,7 +89,7 @@
         ores: ores(L.deep),
         exits: [{ x: L.deep.exitBack[0], y: L.deep.exitBack[1], to: ids[1], label: '返回 ' + names[1] }],
         npcs: [npc(4, ...L.deep.npcs[0])],
-        boss: { sp: cfg.el + '_4x', lv: cfg.boss.lv, x: L.deep.boss[0], y: L.deep.boss[1], name: cfg.boss.name, intro: cfg.boss.intro, flag: 'boss_' + cfg.id },
+        boss: { sp: cfg.el + '_4x', lv: cfg.boss.lv, hp: cfg.boss.hp || 1, atk: cfg.boss.atk || 1, def: cfg.boss.def || 1, x: L.deep.boss[0], y: L.deep.boss[1], name: cfg.boss.name, intro: cfg.boss.intro, flag: 'boss_' + cfg.id },
       },
     ];
     return { id: cfg.id, name: cfg.name, el: cfg.el, desc: cfg.desc, color: cfg.color, unlock: cfg.unlock, lv: cfg.lv, areas };
@@ -86,7 +101,7 @@
       id: 'verda', name: '翠原星', el: 'moss', color: '#5fbf6b', unlock: null, lv: [2, 9], theme: 'forest', seed: 101,
       desc: '一颗被柔软苔毯覆盖的绿色星球，空气里飘着花粉般的微光，是新手巡航员的第一站。',
       areaNames: ['萤火降落坪', '苔毯林地', '古树深处'],
-      boss: { lv: 12, name: '千年苔王', intro: ['沙沙……沙沙……整片林子都在颤动。', '一只披着厚厚苔衣的巨大星灵挡在古树前。', '它低声轰鸣：想通过这里，先让我看看你和星灵的默契！'] },
+      boss: { lv: 7, hp: 1, atk: 0.6, def: 0.55, name: '千年苔王', intro: ['沙沙……沙沙……整片林子都在颤动。', '一只披着厚厚苔衣的巨大星灵挡在古树前。', '（它的根扎在土里，每回合都会恢复一点体力——带上修复喷雾，让伙伴们轮流上场吧。）', '它低声轰鸣：想通过这里，先让我看看你和星灵的默契！'] },
       npcs: [
         { name: '小满', kind: 'kid', d: ['哇，你就是新来的巡航员吗？', '草丛里会跳出野生星灵，点它们就能开始战斗啦！', '先把它打到体力很低，再扔萤光胶囊，成功率会高很多。'], gift: { item: 'capsule', n: 3 } },
         { name: '老驾驶员 杜衡', kind: 'pilot', d: ['萤火号的降落坪是我亲手选的地方，平整吧？', '地上闪光的小石头是苔纹晶，捡起来可以在商店卖钱。'] },
@@ -100,7 +115,7 @@
       id: 'marea', name: '澜海星', el: 'tide', color: '#4aa8e8', unlock: 'boss_verda', lv: [9, 16], theme: 'ocean', seed: 202,
       desc: '蔚蓝的海洋星球，浅滩上漂浮着发光的水母灯，潮汐每天都会改变岛屿的形状。',
       areaNames: ['贝壳栈桥', '珊瑚浅滩', '深蓝海沟'],
-      boss: { lv: 20, name: '深海歌者', intro: ['海水忽然安静下来，远处传来悠长的鲸鸣般的歌声。', '一只披着蓝色光纹的星灵从海沟中缓缓升起。', '它的歌声在说：翠原的朋友，让我听听你的心跳吧！'] },
+      boss: { lv: 15, hp: 1.05, atk: 0.9, def: 0.8, name: '深海歌者', intro: ['海水忽然安静下来，远处传来悠长的鲸鸣般的歌声。', '一只披着蓝色光纹的星灵从海沟中缓缓升起。', '它的歌声在说：翠原的朋友，让我听听你的心跳吧！'] },
       npcs: [
         { name: '渔夫 阿潮', kind: 'pilot', d: ['这座栈桥是用贝壳和旧飞船零件搭起来的。', '潮系星灵最怕雷电，也不太喜欢苔藤缠身。', '带上雷系伙伴，水里的家伙就好对付了。'], gift: { item: 'capsule', n: 3 } },
         { name: '小贝', kind: 'kid', d: ['我在沙滩上捡到好多亮晶晶的潮汐珠！', '你要是也捡到了，可以拿去商店换钱买胶囊哦。'] },
@@ -115,7 +130,7 @@
       extra: ['moss_1a', 'tide_1a'],
       desc: '火山密布的赤红星球，熔岩河在黑色岩原间流淌，夜晚像一条条发光的丝带。',
       areaNames: ['余烬营地', '熔岩河谷', '炎心火山口'],
-      boss: { lv: 28, name: '熔炉君主', intro: ['脚下的岩石开始发烫，火山口喷出一道赤红的光柱。', '一只浑身燃着炉火的巨大星灵缓步走来。', '它咆哮道：能走到这里的巡航员不多，让我的火焰来考验你！'] },
+      boss: { lv: 23, hp: 1.1, name: '熔炉君主', intro: ['脚下的岩石开始发烫，火山口喷出一道赤红的光柱。', '一只浑身燃着炉火的巨大星灵缓步走来。', '它咆哮道：能走到这里的巡航员不多，让我的火焰来考验你！'] },
       npcs: [
         { name: '营地管理员 赤砂', kind: 'pilot', d: ['欢迎来到余烬营地，这里的地面是温的，睡觉特别舒服。', '焰系星灵怕潮水和岩石，别让它们站在河边。'], gift: { item: 'potion2', n: 1 } },
         { name: '小炭', kind: 'kid', d: ['我家的星灵打喷嚏都会冒火星，可厉害了！', '被灼伤的星灵每回合会掉血，记得带净化剂哦。'], gift: { item: 'cure', n: 1 } },
@@ -130,7 +145,7 @@
       extra: ['tide_1a', 'flame_1a'],
       desc: '终年被雷云包裹的高空星球，云层之间闪烁着金色的电弧，空气里有淡淡的臭氧味。',
       areaNames: ['避雷港', '积云回廊', '雷鸣塔顶'],
-      boss: { lv: 36, name: '雷霆领主', intro: ['天空被一道金色的闪电劈成两半。', '一只环绕着电弧的威严星灵悬停在塔顶。', '它的声音像滚雷：渺小的巡航员，让我看看你的勇气有多亮！'] },
+      boss: { lv: 29, hp: 1.1, atk: 0.75, name: '雷霆领主', intro: ['天空被一道金色的闪电劈成两半。', '一只环绕着电弧的威严星灵悬停在塔顶。', '它的声音像滚雷：渺小的巡航员，让我看看你的勇气有多亮！'] },
       npcs: [
         { name: '港务员 闪铃', kind: 'pilot', d: ['避雷港的铜塔每天要挨上百道闪电，所以大家都很淡定。', '雷系星灵最怕岩石，地面上的石头能帮它们卸电。'] },
         { name: '小霹', kind: 'kid', d: ['嘿嘿，我的头发每次打雷都会竖起来！', '麻痹的星灵有时候动不了，这可是翻盘的好机会。'], gift: { item: 'capsule2', n: 2 } },
@@ -145,7 +160,7 @@
       extra: ['flame_1a', 'bolt_1a'],
       desc: '由巨大峡谷和层叠岩柱组成的荒原星球，岩壁上藏着古老的纹路，据说记录着星灵的起源。',
       areaNames: ['赭石营', '回声峡谷', '裂层遗迹'],
-      boss: { lv: 44, name: '岩脊巨像', intro: ['大地发出沉闷的低吼，遗迹的石门缓缓打开。', '一尊布满古老纹路的巨大星灵从岩层中站起。', '它的声音像山崩：刚强的人我见过很多，你的信念够硬吗？'] },
+      boss: { lv: 37, hp: 1.15, atk: 0.85, name: '岩脊巨像', intro: ['大地发出沉闷的低吼，遗迹的石门缓缓打开。', '一尊布满古老纹路的巨大星灵从岩层中站起。', '它的声音像山崩：刚强的人我见过很多，你的信念够硬吗？'] },
       npcs: [
         { name: '勘探队长 岩姐', kind: 'pilot', d: ['赭石营是勘探队的基地，欢迎歇脚。', '岩系星灵怕潮水和苔藤，皮厚但并非无敌。'], gift: { item: 'potion2', n: 2 } },
         { name: '小砾', kind: 'kid', d: ['峡谷里喊一声，要过好久才会听到回声！', '我昨天听到的回声里，好像混进了星灵的叫声。'] },
@@ -160,7 +175,7 @@
       extra: ['moss_1a', 'bolt_1a', 'rock_1a'],
       desc: '漂浮在高空的群岛星球，岛与岛之间由气流桥相连，一抬头就是望不到边的云海。',
       areaNames: ['云阶码头', '浮岛长廊', '苍穹之巅'],
-      boss: { lv: 52, name: '苍穹之翼', intro: ['云海忽然向两侧散开，一道青色的气旋拔地而起。', '一只展开巨大羽翼的星灵从高天缓缓降落。', '它清亮地鸣叫：乘风而来的人，让我看看你能飞多高！'] },
+      boss: { lv: 45, hp: 1.2, atk: 0.9, name: '苍穹之翼', intro: ['云海忽然向两侧散开，一道青色的气旋拔地而起。', '一只展开巨大羽翼的星灵从高天缓缓降落。', '它清亮地鸣叫：乘风而来的人，让我看看你能飞多高！'] },
       npcs: [
         { name: '码头调度 云舟', kind: 'pilot', d: ['云阶码头每天都有飞船靠岸，今天风不大。', '风系星灵不怕苔藤，但怕雷电和岩石，记住啦。'], gift: { item: 'potion2', n: 2 } },
         { name: '小翎', kind: 'kid', d: ['我想有一对会飞的翅膀！', '听说山顶的风里藏着很罕见的星灵，可我不敢去。'], gift: { item: 'capsule2', n: 2 } },
@@ -175,7 +190,7 @@
       extra: ['tide_1a', 'flame_1a', 'gale_1a', 'rock_1a'],
       desc: '悬浮在星云深处的神秘区域，脚下是流动的星光，传说所有星灵都从这里诞生。',
       areaNames: ['微光渡口', '星云回廊', '诞生之环'],
-      boss: { lv: 62, name: '星渊主宰', intro: ['星光汇聚成漩涡，整片星云安静得能听见心跳。', '一只披着银河的星灵缓缓睁开了眼睛。', '它低语道：从翠原到这里，你和你的伙伴走了很远，让我见证最后的羁绊吧！'] },
+      boss: { lv: 54, hp: 1.25, atk: 0.9, name: '星渊主宰', intro: ['星光汇聚成漩涡，整片星云安静得能听见心跳。', '一只披着银河的星灵缓缓睁开了眼睛。', '它低语道：从翠原到这里，你和你的伙伴走了很远，让我见证最后的羁绊吧！'] },
       npcs: [
         { name: '引渡人 辰影', kind: 'elder', d: ['欢迎来到星渊，巡航员。', '这里的每一粒星尘，都曾是某只星灵的第一声啼哭。'], gift: { item: 'potion3', n: 1 } },
         { name: '小萤', kind: 'kid', d: ['你看，星星在跟着我们走呢！', '萤火号也是被星光指引才找到这里的吗？'], gift: { item: 'capsule3', n: 2 } },

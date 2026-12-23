@@ -98,7 +98,7 @@
           if (g.coins) G.S.coins += g.coins;
           if (g.items) Object.keys(g.items).forEach((k) => G.addItem(k, g.items[k]));
           const parts2 = [];
-          if (g.coins) parts2.push(g.coins + ' 金币');
+          if (g.coins) parts2.push(g.coins + ' 星币');
           if (g.items) Object.keys(g.items).forEach((k) => parts2.push((G.ITEMS[k] ? G.ITEMS[k].name : k) + '×' + g.items[k]));
           G.ui.toast(G.monName(sp.mon) + '：「' + g.msg + '」（好感 Lv' + b.lv + '，获得 ' + parts2.join('、') + '）', 4200);
           sfx('coin'); burstHearts(sp.x, sp.y - 40, 14, '#ffd84a');
@@ -151,7 +151,7 @@
     function doFeed() {
       if (!needSel()) return;
       if (snack) { G.ui.toast('零食还没吃完呢。'); return; }
-      if (G.S.coins < 20) { G.ui.toast('金币不够（需要 20）。'); sfx('error'); return; }
+      if (G.S.coins < 20) { G.ui.toast('星币不够（需要 20）。'); sfx('error'); return; }
       G.S.coins -= 20; G.hud.refresh(); sfx('coin');
       snack = { x: G.rand(AREA.x0 + 40, AREA.x1 - 40), y: G.rand(AREA.y0 + 10, AREA.y1), h: -160, who: sel };
       sel.task = { type: 'snack' };
@@ -173,7 +173,7 @@
       return btns[key];
     }
     const bar = G.ui.el('div', { class: 'cabin-bar' }, [
-      mkBtn('pet', '抚摸', doPet), mkBtn('feed', '喂食（20金币）', doFeed), mkBtn('play', '玩耍', doPlay), info,
+      mkBtn('pet', '抚摸', doPet), mkBtn('feed', '喂食（20星币）', doFeed), mkBtn('play', '玩耍', doPlay), info,
     ]);
     wrap.appendChild(cv); wrap.appendChild(bar);
     refreshInfo();
