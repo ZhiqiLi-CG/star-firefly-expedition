@@ -1,64 +1,74 @@
-// rock_4x 星垣巨灵 — planet guardian, the star-bearing titan: a colossal ape-bear standing tall and open, head raised on a thick
-// neck under a stone crown, broad stone-capped shoulders split by cyan crystal clusters, narrow belted waist, wide stance on
-// stone greaves; one stone fist braced out to the side, the other arm lifts high the great gold star it caught. ≈ 165 units tall.
+// rock_4x 擎星岩猿 — planet guardian, the star-bearing titan: a colossal stone-armoured ape-bear in a knuckle-down gorilla
+// stance. Huge stone-capped shoulders and gauntleted forearms (arms far thicker than the short legs), a barrel chest, a broad
+// head sunk low between the shoulders under a heavy stone brow. One fist is planted on the ground, the other is raised in a
+// flex and clutches the great gold star it caught. Cyan crystals grow from the back, the far shoulder and the gauntlets.
+// About 136 units tall to the star's top point, ~130 wide on screen.
 // Units: forward is -x, y up (feet at 0), z towards the viewer. m:1 = mirrored in z.
 (function () {
-  const MAIN = '#4f3529', FACE = '#2e2420', PALE = '#d9c09c', PLATE = '#aaa192', CRYS = '#5ff0ff', STAR = '#ffe27a', INK = '#10183a';
-  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const nz = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-  const panel = (p0, p1, w, th, n, col, extra) => {
-    const ex = nz(sub(p1, p0)); let ez = nz(n); ez = nz(sub(ez, ex.map((v) => v * dot(ez, ex)))); const ey = cross(ez, ex);
-    const ax = Math.atan2(ey[2], ez[2]), ay = Math.asin(-ex[2]), az = Math.atan2(ex[1], ex[0]);
-    return Object.assign({ c: mid(p0, p1), r: [Math.hypot(...sub(p1, p0)) / 2, w, th], rot: [ax, ay, az], col, k: 0.3 }, extra || {});
-  };
-  const xtal = (a, b, ra, m) => ({ a, b, ra, rb: 0.4, col: CRYS, k: 0.5, m: m ? 1 : 0 });
-  // the star: a five-point star facing the camera (screen-right axis SX, up axis)
-  const S = [-18, 141, -33], SX = nz([0.81, 0, 0.59]);
+  const MAIN = '#4f3529', FACE = '#2e2420', PALE = '#d9c09c', PLATE = '#aaa192', PLATED = '#7f776a', CRYS = '#5ff0ff', STAR = '#ffe27a',
+    INK = '#10183a', GOLD = '#ffcf45';
+  const add = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+  // a crystal = a near-prismatic shaft with a short pointed tip (reads as a gem, not a spike)
+  const xtal = (a, b, ra) => { const p = add(a, [b[0] - a[0], b[1] - a[1], b[2] - a[2]], 0.72);
+    return [{ a, b: p, ra, rb: ra * 0.9, col: CRYS, k: 0.5 }, { a: p, b, ra: ra * 0.9, rb: 0.5, col: CRYS, k: 0.4 }]; };
+  // the star: five points in the screen plane (screen-right axis SX, up axis y)
+  const S = [10, 118, 64], SX = [0.814, 0, 0.581];
   const star = [0, 1, 2, 3, 4].map((i) => { const a = Math.PI / 2 + (i * 2 * Math.PI) / 5, d = add([0, Math.sin(a), 0], SX, Math.cos(a));
-    return { a: add(S, d, 4), b: add(S, d, 25), ra: 6, rb: 0.4, col: STAR, k: 1.2 }; });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 90, cy: 82, cx: -4, parts: [
-    // pelvis, narrow waist, broad chest, shoulder masses, neck, raised head, dark muzzle
-    { c: [4, 42, 0], r: [13, 10, 14], col: MAIN, k: 3 },
-    { c: [2, 54, 0], r: [11, 8, 12], col: MAIN, k: 4 },
-    { c: [-2, 76, 0], r: [17, 17, 21], col: MAIN, k: 5 },
-    { c: [-2, 90, 22], r: [12, 11, 11], col: MAIN, k: 4, m: 1 },
-    { a: [-6, 90, 0], b: [-14, 104, 0], ra: 9.5, rb: 8.4, col: MAIN, k: 4 },
-    { c: [-18, 110, 0], r: [10.8, 10.2, 10.8], col: MAIN, k: 4 },
-    { c: [-27, 105.5, 0], r: [6.4, 5.2, 6.6], col: FACE, k: 3 },
-    // stone crown with a crystal at its brow, heavy brow, glowing eyes, tusks
-    { a: [-22, 118, 0], b: [-27, 134, 0], ra: 3.6, rb: 0.4, col: CRYS, k: 0.5 },
-    { a: [-16, 118, 6.5], b: [-15, 129, 10], ra: 3, rb: 0.5, col: PLATE, k: 0.5, m: 1 },
-    { a: [-28.8, 114.6, 5.4], b: [-16.8, 117.4, 9.6], ra: 2.6, rb: 3.2, col: PLATE, k: 0.5, m: 1 },
-    { c: [-25.2, 111.8, 6], r: [2.8, 1.7, 2.1], rot: [0, 0, -0.15], col: CRYS, k: 0.5, m: 1 },
-    { a: [-32, 101.4, 3.4], b: [-32.8, 106.4, 3.6], ra: 1.4, rb: 0.2, col: '#ffffff', k: 0.4, m: 1 },
-    // stone pauldrons split by crystal clusters
-    { c: [-2, 96, 25], r: [13, 7.5, 11], rot: [-0.45, 0, 0.08], col: PLATE, k: 0.6, m: 1 },
-    xtal([-2, 99, 25], [4, 128, 30], 4.8, 1), xtal([4, 98, 21], [18, 120, 20], 3.8, 1), xtal([-8, 98, 28], [-12, 117, 37], 3.6, 1), xtal([8, 96, 28], [22, 107, 37], 3, 1),
-    // stone pectorals, stone belt
-    { c: [-8, 93, 0], r: [11, 4.2, 17], rot: [0, 0, -0.35], col: PLATE, k: 0.6 },
-    // near arm braced out to the side, stone forearm and fist, crystal at the elbow
-    { a: [-2, 90, 26], b: [-4, 74, 50], ra: 9.5, rb: 8, col: MAIN, k: 4 },
-    { a: [-4, 74, 50], b: [-6, 60, 70], ra: 8.8, rb: 8, col: PLATE, k: 0.8 },
-    { c: [-7, 55, 75], r: [9.5, 9, 9], col: PLATE, k: 1.2 },
-    xtal([0, 76, 52], [10, 76, 66], 3.2),
-    // far arm raised high, stone forearm and hand holding the star
-    { a: [-2, 92, -26], b: [-10, 110, -36], ra: 9.5, rb: 8, col: MAIN, k: 4 },
-    { a: [-10, 110, -36], b: [-16, 125, -34], ra: 8.6, rb: 7.4, col: PLATE, k: 0.8 },
-    { c: [-17, 128, -33], r: [7, 6, 7], col: PLATE, k: 1 },
-    // the great star
-    { c: S, r: [11, 11, 11], col: STAR, k: 0.5 }, ...star,
-    // wide stance: fur thighs, stone greaves and feet
-    { a: [4, 40, 12], b: [0, 22, 20], ra: 10, rb: 8.6, col: MAIN, k: 3, m: 1 },
-    { a: [0, 22, 20], b: [-2, 6, 23], ra: 8.6, rb: 7.8, col: PLATE, k: 0.8, m: 1 },
-    { c: [-6, 3.6, 23], r: [11, 3.6, 8], col: PLATE, k: 1, m: 1 },
-    // paint: belt, dark face, pupil, nose, mouth
-    { paint: 1, c: [2, 52, 0], r: [14, 3.2, 15], col: PLATE },
-    { paint: 1, c: [-18, 116.5, 0], r: [12, 2, 12], rot: [0, 0, -0.12], col: PLATE },
-    { paint: 1, c: [-29, 108, 0], r: [7.5, 8.5, 9.5], col: FACE },
-    { paint: 1, c: [-26.2, 111.8, 8.2], r: [0.9, 1.5, 1], col: INK, m: 1 },
-    { paint: 1, c: [-33.4, 107.4, 0], r: [2.2, 1.8, 3.4], col: INK },
-    { paint: 1, a: [-33, 102.4, 1.2], b: [-27, 101.8, 6], ra: 0.5, rb: 0.5, col: PALE, m: 1 },
+    return { a: add(S, d, 3), b: add(S, d, 17.5), ra: 6.4, rb: 0.6, col: STAR, k: 1 }; });
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 74, cy: 62, cx: 11, parts: [
+    // body: pelvis, barrel chest, wide chest yoke, back hump, shoulder masses
+    { c: [6, 38, 0], r: [17, 13, 19], col: MAIN, k: 3 },
+    { c: [-4, 56, 0], r: [22, 22, 25], col: MAIN, k: 7 },
+    { c: [-5, 72, 0], r: [19, 14, 31], col: MAIN, k: 7 },
+    { c: [8, 80, 0], r: [17, 12, 22], col: MAIN, k: 7 },
+    { c: [-2, 76, 31], r: [13, 13, 13], col: MAIN, k: 5, m: 1 },
+    // big head sunk low and forward, pale bear-ape muzzle and jaw, dark nose, small round ears
+    { c: [-27.5, 74.5, 0], r: [14.5, 13.5, 15], col: MAIN, k: 4 },
+    { c: [-40, 67.5, 0], r: [8.5, 6.8, 9.5], col: PALE, k: 2 },
+    { c: [-35, 62, 0], r: [8.5, 4, 8.5], col: PALE, k: 2 },
+    { c: [-48, 70.5, 0], r: [2.6, 2.2, 4], col: FACE, k: 1 },
+    { c: [-17, 86, 12.5], r: [3.8, 4.2, 2.6], col: MAIN, k: 1.5, m: 1 },
+    // eyes under one heavy stone brow bar, hanging fangs
+    { c: [-37, 77, 7], r: [5, 3.8, 3.4], col: '#ffffff', k: 0.6, m: 1 },
+    { a: [-43, 81, 0], b: [-34, 83.6, 13], ra: 3.4, rb: 3.9, col: PLATED, k: 0.8, m: 1 },
+    { a: [-45, 64, 4.4], b: [-46, 58.4, 4.6], ra: 1.5, rb: 0.2, col: '#ffffff', k: 0.4, m: 1 },
+    // stone pauldrons (near one two-layered)
+    { c: [-1, 78, 42], r: [12, 5, 9], rot: [0.95, 0, 0], col: PLATED, k: 0.5 },
+    { c: [-2, 86, 33], r: [14, 6.5, 13], rot: [0.45, 0, 0], col: PLATE, k: 0.6 },
+    { c: [-3, 79, -37], r: [13, 6, 12], rot: [-0.75, 0, 0.25], col: PLATE, k: 0.6 },
+    // back armour: stone slabs down the spine
+    { c: [16, 88, 0], r: [12, 4, 15], rot: [0, 0, -0.5], col: PLATE, k: 0.6 },
+    { c: [24, 72, 0], r: [10, 4, 14], rot: [0, 0, -1.05], col: PLATE, k: 0.6 },
+    // crystal cluster on the back
+    ...xtal([10, 88, 0], [16, 116, 0], 6), ...xtal([14, 86, 9], [28, 106, 14], 4.8), ...xtal([14, 86, -9], [26, 108, -14], 4.8),
+    // near arm raised in a flex: upper arm out level, stone-gauntleted forearm up, fist clutching the star
+    { a: [-2, 77, 32], b: [16, 74, 60], ra: 12, rb: 10.5, col: MAIN, k: 5 },
+    { a: [16, 74, 60], b: [12, 98, 63], ra: 9.5, rb: 10.5, col: MAIN, k: 3 },
+    { a: [15.6, 78, 61], b: [12.6, 95, 63], ra: 10, rb: 13.8, col: PLATE, k: 0.8 },
+    { c: [11, 104, 63], r: [9.5, 8.5, 9.5], col: FACE, k: 1.2 },
+    ...xtal([20, 84, 72], [32, 92, 84], 3.6),
+    { c: S, r: [9, 9, 9], col: STAR, k: 0.5 }, ...star,
+    // far arm planted: upper arm, stone-gauntleted forearm, knuckles on the ground
+    { a: [-2, 76, -32], b: [-12, 46, -44], ra: 12.5, rb: 11.5, col: MAIN, k: 5 },
+    { a: [-12, 46, -44], b: [-20, 18, -42], ra: 10, rb: 11, col: MAIN, k: 3 },
+    { a: [-13, 42, -44], b: [-18.5, 25, -42.5], ra: 10.5, rb: 14.2, col: PLATE, k: 0.8 },
+    { c: [-22, 10, -41], r: [12.5, 10, 12.5], col: FACE, k: 1.5 },
+    ...xtal([-18, 36, -42], [-36, 48, -52], 3.8),
+    ...xtal([-6, 80, -40], [-8, 100, -58], 4.4),
+    // short thick legs, dark feet
+    { a: [8, 36, 14], b: [2, 18, 18], ra: 12, rb: 10.5, col: MAIN, k: 4, m: 1 },
+    { a: [2, 18, 18], b: [0, 6, 19], ra: 10.5, rb: 9.5, col: MAIN, k: 3, m: 1 },
+    { c: [-5, 4.2, 19], r: [13, 4.6, 10], col: FACE, k: 2, m: 1 },
+    // paint: dark bare chest, iris, pupil, mouth, dark stone cuffs on the gauntlets, knuckle grooves, toes
+    { paint: 1, c: [-24, 58, 0], r: [8, 14, 19], col: FACE },
+    { paint: 1, c: [-41.2, 77.2, 8.6], r: [2.7, 2.7, 2.6], col: GOLD, m: 1 },
+    { paint: 1, c: [-41.9, 77.2, 9], r: [1.3, 1.7, 1.4], col: INK, m: 1 },
+    { paint: 1, a: [-47, 63.4, 0], b: [-39, 62.6, 7.6], ra: 0.9, rb: 0.9, col: INK, m: 1 },
+    { paint: 1, c: [13, 93, 62.8], r: [15, 1.8, 15], col: PLATED },
+    { paint: 1, c: [-17.8, 27, -42.7], r: [15.5, 1.8, 15.5], rot: [0, 0, -0.315], col: PLATED },
+    { paint: 1, a: [-32.6, 5, -34.8], b: [-32.6, 14, -34.8], ra: 0.8, rb: 0.8, col: INK },
+    { paint: 1, a: [-34.2, 5, -41.5], b: [-34.2, 14, -41.5], ra: 0.8, rb: 0.8, col: INK },
+    { paint: 1, c: [-17, 3, 23], r: [2.6, 2.4, 2.6], col: PALE, m: 1 },
+    { paint: 1, c: [-17, 3, 15], r: [2.6, 2.4, 2.6], col: PALE, m: 1 },
   ] };
 })();
