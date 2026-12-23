@@ -217,18 +217,22 @@
 
     // ---- tab 3: exp ----
     function buildExp(panel, mon) {
-      panel.appendChild(ui.el('div', { class: 'muted', text: '花费星币进行高强度训练，获得经验。等级越高，费用越高。' }));
+      // daily cap: training tops up a team, it must not replace exploring (5 sessions a day for the whole crew)
+      const day = new Date().toISOString().slice(0, 10);
+      const quota = (G.S.trainExp && G.S.trainExp.day === day) ? G.S.trainExp : (G.S.trainExp = { day, n: 0 });
+      const left = Math.max(0, 5 - quota.n);
+      panel.appendChild(ui.el('div', { class: 'muted', text: '花费星币进行高强度训练，获得经验。等级越高，费用越高。今日还可特训 ' + left + ' 次（每天 5 次）。' }));
       const pk = [['轻量训练', 0.5], ['标准训练', 2], ['极限训练', 6]];
       const btns = ui.el('div', { class: 'train-btns' });
       pk.forEach(([name, mult]) => {
         const amt = Math.round(3 * mon.lv * mon.lv * mult) + 20, cost = Math.ceil(amt * 0.4);
         let why = '';
-        if (mon.lv >= 100) why = '已达最高等级'; else if (G.S.coins < cost) why = '星币不足（需 ' + cost + '）';
+        if (mon.lv >= 100) why = '已达最高等级'; else if (left <= 0) why = '今天的特训次数用完了，明天再来'; else if (G.S.coins < cost) why = '星币不足（需 ' + cost + '）';
         const b = ui.el('button', {
           class: 'btn', text: name + '：+' + amt + ' 经验 / ' + cost + ' 币',
           onclick: () => {
             if (why) { fail(why); return; }
-            G.S.coins -= cost;
+            G.S.coins -= cost; quota.n++;
             const ev = G.gainExp(mon, amt);
             const lines = ['获得 ' + amt + ' 经验。'];
             let big = false;
