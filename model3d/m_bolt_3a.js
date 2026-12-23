@@ -1,61 +1,61 @@
-// bolt_3a 磁铛兽 — young steel-plated runner lizard on two long legs: swept-back pole horns with glowing tips, overlapping
-// back plates, flank lightning stripes, a long tail ending in a brass rattle that clinks. Forward is -x, y up, z to the viewer.
+// bolt_3a — young magnet beast (stage a, ~60 units): a small, low, six-legged steel crawler with a big head. Its two horns
+// form a horseshoe magnet with yellow poles and already hold one floating iron shard; three pale steel back plates, a short
+// tail with a small gold bell-ball, yellow flank zigzag (the line's signature marking). Grows into bolt_3b.
+// Forward is -x, y up (feet at 0), z towards the viewer. m:1 = mirrored in z. Same span as bolt_3b so the growth shows.
 (function () {
-  const MAIN = '#6a7fa8', DARK = '#45557c', PLATE = '#a9bddc', BELLY = '#e6ecf6', GLOW = '#ffe14a', GOLD = '#f2b632', INK = '#10183a', CLAW = '#f4f6fb';
+  const MAIN = '#6a7ea3', DARK = '#3f4c6c', PLATE = '#b9c6d6', BELLY = '#e6ecf5', GLOW = '#ffe14a', GOLD = '#f2b632', INK = '#10183a', CLAW = '#f4f6fb', SHARD = '#d3dcea';
   const parts = [
-    // body: leaning forward, chest up
-    { c: [4, 44, 0], r: [18, 11.5, 10.5], rot: [0, 0, -0.4], col: MAIN, k: 3 },
-    { c: [-10, 53, 0], r: [10.5, 11.5, 9.5], col: MAIN, k: 6 },
-    { c: [14, 40, 0], r: [11, 10.5, 9.5], col: MAIN, k: 6 },
-    // neck + wedge head
-    { a: [-14, 58, 0], b: [-23, 74, 0], ra: 6.8, rb: 5.2, col: MAIN, k: 5 },
-    { c: [-28, 80, 0], r: [10.5, 7.5, 7], rot: [0, 0, 0.1], col: MAIN, k: 4 },
-    { a: [-33, 79.5, 0], b: [-46, 76, 0], ra: 5.8, rb: 3.4, col: MAIN, k: 4 },
-    { c: [-35, 74.5, 0], r: [9, 3.2, 5.2], rot: [0, 0, 0.1], col: MAIN, k: 2 },
-    // eyes + brow ridges
-    { c: [-31, 82.5, 5.2], r: [4.1, 3.5, 2.8], col: '#ffffff', k: 0.6, m: 1, gloss: 1 },
-    { a: [-36, 86, 5.4], b: [-26.5, 87.5, 6.2], ra: 1.1, rb: 1.6, col: DARK, k: 1, m: 1 },
-    // swept-back pole horns
-    { a: [-24, 85, 4], b: [-5, 97, 8.5], ra: 2.8, rb: 0.5, col: DARK, k: 1.5, m: 1, gloss: 0.7 },
-    // overlapping back plates, shoulder → hip, rear edges lifted like shingles
-    { c: [-14, 67, 0], r: [7, 2.8, 6.5], rot: [0, 0, -0.05], col: PLATE, k: 1 },
-    { c: [-3, 63, 0], r: [8, 2.8, 7.5], rot: [0, 0, -0.1], col: PLATE, k: 1 },
-    { c: [8.5, 58, 0], r: [8, 2.8, 7.5], rot: [0, 0, -0.15], col: PLATE, k: 1 },
-    { c: [19.5, 53.5, 0], r: [7.5, 2.6, 7], rot: [0, 0, -0.05], col: PLATE, k: 1 },
-    { c: [30, 51, 0], r: [6, 2.4, 5.5], rot: [0, 0, 0.1], col: PLATE, k: 1 },
-    // digitigrade legs: thigh, shin, foot, two toes with claws
-    { a: [12, 40, 8], b: [4, 24, 8.5], ra: 7, rb: 4.4, col: MAIN, k: 4, m: 1 },
-    { a: [4, 24, 8.5], b: [13, 10, 8.5], ra: 4, rb: 2.6, col: MAIN, k: 2, m: 1 },
-    { a: [13, 10, 8.5], b: [6, 3, 8.5], ra: 2.6, rb: 2.2, col: MAIN, k: 1.5, m: 1 },
-    { a: [6, 2.5, 8.5], b: [-4, 1.8, 10.5], ra: 2, rb: 1.3, col: DARK, k: 1, m: 1 },
-    { a: [6, 2.5, 8.5], b: [-3, 1.8, 6.5], ra: 2, rb: 1.3, col: DARK, k: 1, m: 1 },
-    { a: [-4, 1.8, 10.5], b: [-7.5, 0.6, 11], ra: 1.3, rb: 0.2, col: CLAW, k: 0.4, m: 1, gloss: 1 },
-    { a: [-3, 1.8, 6.5], b: [-6.5, 0.6, 6], ra: 1.3, rb: 0.2, col: CLAW, k: 0.4, m: 1, gloss: 1 },
-    // small forearms with claws
-    { a: [-12, 52, 7.5], b: [-16, 44, 9.5], ra: 2.8, rb: 2.2, col: MAIN, k: 2, m: 1 },
-    { a: [-16, 44, 9.5], b: [-24, 42, 9], ra: 2.2, rb: 1.6, col: MAIN, k: 1.5, m: 1 },
-    { a: [-24, 42, 9], b: [-28, 40, 9], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1, gloss: 1 },
-    // long tail sweeping up, brass rattle at the tip
-    { a: [20, 42, 0], b: [36, 46, 0], ra: 8, rb: 6, col: MAIN, k: 5 },
-    { a: [36, 46, 0], b: [50, 56, 0], ra: 6, rb: 4.4, col: MAIN, k: 3 },
-    { a: [50, 56, 0], b: [57, 70, 0], ra: 4.4, rb: 3.2, col: MAIN, k: 2.5 },
-    { a: [56.5, 69, 0], b: [58.5, 76, 0], ra: 4.4, rb: 3.2, col: GOLD, k: 0.6, gloss: 0.8 },
-    { a: [58.2, 75, 0], b: [60, 81, 0], ra: 3.8, rb: 2.6, col: GOLD, k: 0.6, gloss: 0.8 },
-    { a: [59.8, 80, 0], b: [61.2, 86, 0], ra: 3.1, rb: 0.8, col: GOLD, k: 0.6, gloss: 0.8 },
-    // paint: belly, throat, jaw, iris, pupil, nostril, horn tips, flank stripes
-    { paint: 1, c: [-2, 35, 0], r: [22, 6, 10], rot: [0, 0, -0.4], col: BELLY },
-    { paint: 1, c: [-22, 64, 0], r: [6, 11, 6], rot: [0, 0, -0.5], col: BELLY },
-    { paint: 1, c: [-37, 72.5, 0], r: [10, 2.6, 5], col: BELLY },
-    { paint: 1, c: [-33.2, 82.4, 7.5], r: [2.7, 2.9, 2], col: '#ffd23a', m: 1 },
-    { paint: 1, c: [-33.9, 82.4, 8.1], r: [1.2, 2.1, 1.4], col: INK, m: 1 },
-    { paint: 1, c: [-45, 78, 2.4], r: [1, 0.7, 1], col: INK, m: 1 },
-    { paint: 1, c: [-7, 96, 8], r: [3.2, 3.2, 3.2], col: GLOW, m: 1 },
-    { paint: 1, a: [-5, 54, 9.4], b: [0, 47, 9.8], ra: 2.1, rb: 2.1, col: GLOW, m: 1 },
-    { paint: 1, a: [0, 47, 9.8], b: [-3, 45, 9.8], ra: 2.1, rb: 2.1, col: GLOW, m: 1 },
-    { paint: 1, a: [-3, 45, 9.8], b: [3, 37, 9.4], ra: 2.1, rb: 1.7, col: GLOW, m: 1 },
+    // low body, chest, big head with a blunt snout
+    { c: [4, 20.5, 0], r: [18, 10.5, 12.5], col: MAIN, k: 3 },
+    { c: [-9, 22, 0], r: [10, 10.5, 11.5], col: MAIN, k: 5 },
+    { c: [-24, 26.2, 0], r: [11.5, 11, 11.2], col: MAIN, k: 4 },
+    { a: [-28, 25, 0], b: [-36.5, 23, 0], ra: 7.4, rb: 5.8, col: MAIN, k: 4 },
+    { c: [-29.5, 19.3, 0], r: [8.2, 3.3, 7], rot: [0, 0, 0.06], col: MAIN, k: 2 },
+    // round alert eyes, light brows
+    { c: [-29, 28.8, 8.3], r: [4.2, 4.2, 3.1], col: '#ffffff', k: 0.6, m: 1 },
+    { a: [-33.8, 33.5, 8], b: [-25.5, 34.7, 9.2], ra: 1.1, rb: 1.5, col: DARK, k: 1, m: 1 },
+    // horseshoe horns: a dark bar across the crown, out and up, flared yellow poles; one shard held between them
+    { a: [-20.5, 33.5, 0], b: [-20.5, 36.5, 8], ra: 3.6, rb: 4.2, col: DARK, k: 2.5, m: 1 },
+    { a: [-20.5, 36.5, 8], b: [-20, 42.5, 14], ra: 4.3, rb: 3.9, col: DARK, k: 1, m: 1 },
+    { a: [-20, 42.5, 14], b: [-18.5, 51.5, 14], ra: 3.9, rb: 3.4, col: DARK, k: 1, m: 1 },
+    { c: [-18.2, 54.5, 14], r: [4.3, 3.3, 4.3], col: GLOW, k: 0.3, m: 1 },
+    { a: [-18.5, 53, -1], b: [-18.5, 57.5, 0], ra: 0.3, rb: 2.3, col: SHARD, k: 0.3 },
+    { a: [-18.5, 57.5, 0], b: [-18.5, 62, 1], ra: 2.3, rb: 0.3, col: SHARD, k: 0.3 },
+    // three pale steel back plates
+    { c: [-8, 27, 0], r: [7.5, 8.5, 12.6], rot: [0, 0, 0.05], col: PLATE, k: 0.6 },
+    { c: [4, 26, 0], r: [8, 8.5, 13.6], col: PLATE, k: 0.6 },
+    { c: [15.5, 24, 0], r: [7, 7.6, 12.4], rot: [0, 0, -0.15], col: PLATE, k: 0.6 },
+    // short tail, small gold bell-ball
+    { a: [20, 20.5, 0], b: [30, 22, 0], ra: 6.4, rb: 4.4, col: MAIN, k: 4 },
+    { a: [30, 22, 0], b: [36, 27, 0], ra: 4.4, rb: 3.2, col: MAIN, k: 2.5 },
+    { c: [39, 30.5, 0], r: [5, 5, 5], col: GOLD, k: 0.8 },
+    // six short sprawled legs: upper leg out to the side, lower leg down, dark foot, two claws
+    { a: [-10, 15.5, 8], b: [-15, 11, 15.5], ra: 4.2, rb: 3.2, col: MAIN, k: 3, m: 1 },
+    { a: [-15, 11, 15.5], b: [-17, 3, 16.5], ra: 3.2, rb: 2.8, col: MAIN, k: 1.5, m: 1 },
+    { c: [-19, 1.8, 17], r: [4.4, 1.9, 3.4], col: DARK, k: 1.4, m: 1 },
+    { a: [2, 14.5, 9.5], b: [1.5, 10.5, 16.5], ra: 3.8, rb: 3, col: MAIN, k: 3, m: 1 },
+    { a: [1.5, 10.5, 16.5], b: [0, 3, 17.5], ra: 3, rb: 2.7, col: MAIN, k: 1.5, m: 1 },
+    { c: [-2, 1.8, 18], r: [4.2, 1.9, 3.3], col: DARK, k: 1.4, m: 1 },
+    { a: [14, 15.5, 8.5], b: [18, 11, 15], ra: 4.8, rb: 3.3, col: MAIN, k: 3, m: 1 },
+    { a: [18, 11, 15], b: [16, 3, 16], ra: 3.3, rb: 2.8, col: MAIN, k: 1.5, m: 1 },
+    { c: [14, 1.8, 16.5], r: [4.4, 1.9, 3.4], col: DARK, k: 1.4, m: 1 },
+    { a: [-22.5, 1.8, 18.6], b: [-25, 0.5, 19.2], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1 },
+    { a: [-22.5, 1.8, 15.6], b: [-25, 0.5, 15.4], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1 },
+    { a: [-5.5, 1.8, 19.4], b: [-8, 0.5, 20], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1 },
+    { a: [-5.5, 1.8, 16.6], b: [-8, 0.5, 16.4], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1 },
+    { a: [10.5, 1.8, 18], b: [8, 0.5, 18.6], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1 },
+    { a: [10.5, 1.8, 15], b: [8, 0.5, 14.8], ra: 1.2, rb: 0.2, col: CLAW, k: 0.4, m: 1 },
+    // paint: belly, throat, jaw; iris, pupil, glint, nostrils; yellow flank zigzag
+    { paint: 1, c: [0, 11.5, 0], r: [19, 2.6, 8], col: BELLY },
+    { paint: 1, c: [-15.5, 16.5, 0], r: [6, 6, 7.5], rot: [0, 0, 0.3], col: BELLY },
+    { paint: 1, c: [-30.5, 16.8, 0], r: [9, 2.3, 6], rot: [0, 0, 0.06], col: BELLY },
+    { paint: 1, c: [-30.6, 28.8, 11], r: [2.9, 3.1, 2.1], col: '#ffd23a', m: 1 },
+    { paint: 1, c: [-31.3, 28.8, 11.6], r: [1.5, 2.1, 1.3], col: INK, m: 1 },
+    { paint: 1, c: [-32.1, 30.2, 11.6], r: [0.65, 0.65, 0.8], col: '#ffffff', m: 1 },
+    { paint: 1, c: [-37.6, 25.3, 2.6], r: [0.9, 0.7, 0.9], col: INK, m: 1 },
+    { paint: 1, a: [-9, 22, 11.4], b: [-1, 17, 11.8], ra: 1.5, rb: 1.5, col: GLOW, m: 1 },
+    { paint: 1, a: [-1, 17, 11.8], b: [3, 21, 12.6], ra: 1.5, rb: 1.5, col: GLOW, m: 1 },
+    { paint: 1, a: [3, 21, 12.6], b: [11, 16.5, 11.4], ra: 1.5, rb: 1.3, col: GLOW, m: 1 },
   ];
-  // two-stage line: the young one is built at ~60 units and shares the frame of bolt_3b so the growth shows
-  const S = 0.64, sc = (v) => v.map((x) => x * S);
-  for (const p of parts) { for (const key of ['c', 'a', 'b', 'r']) if (p[key]) p[key] = sc(p[key]); if (p.ra != null) { p.ra *= S; p.rb *= S; } if (p.k != null) p.k *= S; }
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: 8, parts };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 85, cy: 53, cx: 4, parts };
 })();

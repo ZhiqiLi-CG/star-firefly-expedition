@@ -77,7 +77,7 @@
       id: 'flame_3b', name: '烬羽凰', el: ['flame'], base: b(80, 70, 72, 118, 84, 96),
       learn: [[1, 'flame_wave'], [1, 'flame_claw'], [30, 'flame_claw'], [34, 'flame_stoke'], [38, 'flame_lava'], [42, 'c_focus'], [46, 'flame_burst'], [50, 'c_rest'], [55, 'c_glare']],
       evo: null, rate: 60, expY: 220,
-      desc: '双翼从深红渐变到金黄，尾后拖着一束火穗。它掠过天空时，云边会被染成晚霞。',
+      desc: '昂首阔步的火鸟，半张的双翼像披风般从深红烧到金黄，长长的火穗尾羽拖过地面，留下点点余烬。',
       look: { body: 'bird', c1: '#d9441f', c2: '#ffb22e', c3: '#fff0a0', ears: 'long', tail: 'flame', horn: 0, wings: 'big', pattern: 'belly', eyes: 'big', aura: 'flame', scale: 1 },
     },
     // ---- guardian of 炽岩星 ----

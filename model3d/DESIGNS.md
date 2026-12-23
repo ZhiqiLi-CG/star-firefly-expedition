@@ -15,7 +15,7 @@ flame_3a compact ash-grey chick with an ember fan tail | flame_3b ember bird in 
 flame_4x (guardian) upright frilled dragon-beast, three-lobed flame frill, gold crown horns, molten veins
 bolt_1a small navy lightning-rod lizard sitting on its haunches, banded tail with a yellow spike | bolt_1b lean upright one, the tail now a tall banded rod above its head | bolt_1c massive rearing one with a gold cowl mane, gold horn and huge rod tail
 bolt_2a small amber eel floating in the air, wavy violet belly fin, spark nostrils | bolt_2b long eel raised in an S, crown of violet fin-rays | bolt_2c eel-dragon floating in a ring, crest of three lightning bolts, ribbon fins
-bolt_3a young steel runner lizard, back plates, gold rattle on the tail | bolt_3b heavy steel brute, peaked plates, lyre horns, glowing ring on the chest
+bolt_3a small six-legged steel crawler, horseshoe-magnet horns with one floating shard, gold bell on the tail | bolt_3b massive low six-legged steel beast, huge U-shaped magnet crest with three floating shards, gold bell tail mace
 bolt_4x (guardian) storm stag rearing, antlers like forked lightning, bolt mane, cloud tufts at the hooves
 rock_1a ibex kid with sandstone horns tipped amber, stone hooves | rock_1b grown ibex with sabre horns, slate spines down the back, one foreleg raised as if pointing the way | rock_1c ibex king rearing on hind legs, huge amber crystal ram horns
 rock_2a low pebble crab with a quartz-veined shell and amethyst pincers | rock_2b crystal scorpion with a raised five-segment tail and amethyst sting | rock_2c great scorpion, pincers raised, tail ending in a cluster of six crystals

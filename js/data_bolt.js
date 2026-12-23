@@ -56,12 +56,12 @@
     { id: 'bolt_3a', name: '磁铛蜥', el: ['bolt'], base: { hp: 60, atk: 65, def: 80, spa: 50, spd: 55, spe: 40 },
       learn: [[1, 'c_tackle'], [1, 'c_harden'], [8, 'bolt_static'], [13, 'bolt_fang'], [18, 'bolt_magnet'], [23, 'c_guardbreak'], [27, 'bolt_quake']],
       evo: { to: 'bolt_3b', lv: 30 }, rate: 60, expY: 120,
-      desc: '钢灰色的小跑蜥，背上排着甲片，尾尖挂着一只金色响铃。跑起来叮叮当当响个不停。',
+      desc: '六足的钢甲小蜥，头顶一对马蹄形磁角，角间总悬着一枚铁片。尾尖金铃一摇，叮当作响。',
       look: { body: 'biped', c1: '#8a96a8', c2: '#c9d2de', c3: '#f2c832', ears: 'round', tail: 'short', horn: 0, wings: 'none', pattern: 'spots', eyes: 'sleepy', aura: 'dust', scale: 1 } },
     { id: 'bolt_3b', name: '磁岳钢龙', el: ['bolt'], base: { hp: 85, atk: 100, def: 120, spa: 60, spd: 85, spe: 70 },
       learn: [[1, 'bolt_quake'], [1, 'bolt_magnet'], [30, 'bolt_hammer'], [34, 'c_harden'], [38, 'bolt_siphon'], [44, 'bolt_storm'], [50, 'c_rest']],
       evo: null, rate: 60, expY: 200,
-      desc: '浑身披着尖峰般的厚重钢甲，胸口的光环嗡嗡运转。一拳落下便是一声闷雷。',
+      desc: '六足踏地的钢甲巨兽，肩生巨大的马蹄形磁冠，碎铁悬在两极之间。金铃尾锤一甩，便是一声闷雷。',
       look: { body: 'biped', c1: '#6e7b8e', c2: '#aab6c6', c3: '#f6d43a', ears: 'none', tail: 'none', horn: 2, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'spark', scale: 1 } },
 
     // ---- guardian of 霆云星 ----

@@ -1,67 +1,85 @@
-// 鸣筝雀 — the grey songbird grown into a long kite-tailed flier: big fanned wings spread in a V, a swept taupe crest,
-// a golden whistle sac on the throat, and a kite tail — two long wire-thin streamers curving out in a lyre, each ending
-// in a dark racket vane with a yellow tip. Legs tucked out of sight. Units: forward -x, y up, z to the viewer.
+// 鸣筝雀 — the grey songbird grown into a long kite-tailed glider, steady as a kite: a banking glide with the wings spread
+// flat and wide (one sweeping up behind the head, one down toward the viewer), short tail fanned, and two wire-thin streamers
+// curling behind it like the arms of a lyre, each ending in a dark racket vane with a yellow tip; beak open in its whistle,
+// golden whistle sac on the throat, legs tucked.
+// Units: forward -x, y up, z to the viewer. The bird is built level (body frame) and then posed; m:1 parts are mirrored
+// before posing because the banked bird is no longer symmetric in z.
 (function () {
   const MAIN = '#c4bba9', DARK = '#5f5648', BELLY = '#faf6ec', SAC = '#ffc928', INK = '#10183a';
   const nz = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const add = (...v) => [0, 1, 2].map((i) => v.reduce((s, p) => s + p[i], 0)), mul = (v, s) => v.map((x) => x * s);
+  // rotation laying a flat ellipsoid's long axis (local x) along u and its thin axis (local y) along n
   const orient = (u, n) => { u = nz(u); n = nz(n.map((x, i) => x - dot(n, u) * u[i])); const w = cross(u, n); return [Math.atan2(n[2], w[2]), Math.asin(-u[2]), Math.atan2(u[1], u[0])]; };
   const flat = (base, u, L, w, n, col, k, m) => Object.assign({ c: add(base, mul(nz(u), L / 2 - 1.5)), r: [L / 2, 1.3, w], rot: orient(u, n), col, k: k || 1 }, m ? { m: 1 } : {});
-  const xf = (parts, S, piv, th, off) => {
-    const c = Math.cos(th), s = Math.sin(th);
-    const P = (p) => { const x = (p[0] - piv[0]) * S, y = (p[1] - piv[1]) * S; return [piv[0] + x * c - y * s + off[0], piv[1] + x * s + y * c + off[1], p[2] * S]; };
-    return parts.map((q) => {
-      const o = { ...q };
-      if (q.c) { o.c = P(q.c); o.r = q.r.map((v) => v * S); o.rot = q.rot ? [q.rot[0], q.rot[1], q.rot[2] + th] : [0, 0, th]; }
-      else { o.a = P(q.a); o.b = P(q.b); o.ra = q.ra * S; o.rb = q.rb * S; }
-      if (q.k) o.k = q.k * S;
-      return o;
-    });
-  };
-  // big wing spread in a V: coverts, four secondaries, six long fanned primaries
-  const SH = [-4, 63, 7], SP = nz([0.12, 0.68, 0.72]), CH = [1, 0, 0], NW = nz(cross(SP, CH)), HAND = add(SH, mul(SP, 22));
+  // rigid posing: rotation matrices, Euler (R = Rz*Ry*Rx) <-> matrix, mirror expansion, group transform
+  const Rx = (a) => { const c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; };
+  const Ry = (a) => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  const Rz = (a) => { const c = Math.cos(a), s = Math.sin(a); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
+  const mm = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const mv = (A, v) => A.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+  const e2m = ([ax, ay, az]) => mm(Rz(az), mm(Ry(ay), Rx(ax)));
+  const m2e = (R) => [Math.atan2(R[2][1], R[2][2]), Math.asin(Math.max(-1, Math.min(1, -R[2][0]))), Math.atan2(R[1][0], R[0][0])];
+  const unmirror = (ps) => ps.flatMap(({ m, ...q }) => { if (!m) return [q]; const r = JSON.parse(JSON.stringify(q)); if (r.c) r.c[2] = -r.c[2]; if (r.a) { r.a[2] = -r.a[2]; r.b[2] = -r.b[2]; } if (r.rot) r.rot = [-r.rot[0], -r.rot[1], r.rot[2]]; return [q, r]; });
+  const pose = (ps, M, to) => unmirror(ps).map((p) => { const o = { ...p }; if (p.c) { o.c = add(mv(M, p.c), to); o.rot = m2e(mm(M, e2m(p.rot || [0, 0, 0]))); } else { o.a = add(mv(M, p.a), to); o.b = add(mv(M, p.b), to); } return o; });
+  // camera basis (same as the renderer): scr(sx, sy, d) = the world point shown sx, sy units from the frame centre
+  const YAW = 0.62, PIT = 0.14, CX = 13, CY = 62;
+  const FW = [Math.sin(YAW) * Math.cos(PIT), -Math.sin(PIT), -Math.cos(YAW) * Math.cos(PIT)], RT = nz([-FW[2], 0, FW[0]]), UPV = cross(RT, FW);
+  const scr = (sx, sy, d) => add([CX, CY, 0], mul(RT, sx), mul(UPV, sy), mul(FW, d));
+
+  // ---- body frame (origin = body centre) ----
+  // long, broad, flat wings: arm coverts, five secondaries, six fanned primaries
+  const SH = [-5, 4, 7], SP = nz([0.06, 0.04, 1]), CH = [1, 0, 0], NW = nz(cross(SP, CH)), HAND = add(SH, mul(SP, 23));
   const wing = [
-    { c: add(SH, mul(SP, 12), [4.5, 0, 0]), r: [15, 2, 10], rot: orient(SP, NW), col: MAIN, k: 2, m: 1 },
-    ...[[3, 16], [8, 16], [13, 15.5], [18, 15], [22, 14]].map(([d, L]) => flat(add(SH, mul(SP, d)), add(CH, mul(SP, 0.3)), L, 4, NW, MAIN, 1, 1)),
-    ...[[0, 40], [0.2, 38], [0.4, 35], [0.6, 31], [0.8, 26], [1.0, 20]].map(([t, L]) => flat(HAND, add(mul(SP, Math.cos(t)), mul(CH, Math.sin(t))), L, 4.6, NW, DARK, 1, 1)),
+    { c: add(SH, mul(SP, 12), [5, 0, 0]), r: [14, 2, 10], rot: orient(SP, NW), col: MAIN, k: 2, m: 1 },
+    ...[[2, 19], [7, 19.5], [12, 19], [17, 18], [21, 16.5]].map(([d, L]) => flat(add(SH, mul(SP, d)), add(CH, mul(SP, 0.25)), L, 4.4, NW, MAIN, 1, 1)),
+    ...[[0, 38], [0.2, 36], [0.4, 33], [0.6, 29], [0.8, 25], [1.0, 21]].map(([t, L]) => flat(HAND, add(mul(SP, Math.cos(t)), mul(CH, Math.sin(t))), L, 4.6, NW, DARK, 1, 1)),
   ];
-  // kite tail: wire streamer in three segments curving out, back and up, ending in a racket vane with a yellow tip
-  const TB = [15, 57, 0], UP = [0, 1, 0];
-  const streamer = (() => {
-    const out = []; let p = [TB[0], TB[1], 2];
-    for (const [d, L] of [[[1, -0.14, 0.36], 18], [[1, 0, 0.1], 18], [[1, 0.32, -0.1], 14]]) {
-      out.push({ ...flat(p, d, L, 1.3, UP, DARK, 1, 1), r: [L / 2, 0.9, 1.3] }); p = add(p, mul(nz(d), L - 3));
-    }
-    const dv = nz([1, 0.45, -0.1]);
-    out.push(flat(add(p, [-1, 0, 0]), dv, 17, 5, UP, DARK, 1, 1));
-    out.push({ c: add(p, mul(dv, 15)), r: [5, 1.6, 4.4], rot: orient(dv, UP), col: SAC, k: 1, m: 1 });
-    return out;
-  })();
-  const P = [
-    // sleek body, deep chest, smaller head
-    { c: [0, 58, 0], r: [16, 9.5, 9], rot: [0, 0, 0.08], col: MAIN, k: 3 },
-    { c: [-13, 59.5, 0], r: [9.5, 9.5, 9], col: MAIN, k: 5 },
-    { c: [-25, 64, 0], r: [8.2, 7.6, 7.6], col: MAIN, k: 5 },
-    { a: [-32, 64, 0], b: [-41, 62.5, 0], ra: 2.5, rb: 0.4, col: DARK, k: 1 },
-    // golden whistle sac on the throat
-    { c: [-21, 55, 0], r: [7.5, 7, 7.2], col: SAC, k: 2 },
-    // swept taupe crest: a long central plume and two side plumes
-    { a: [-26, 71, 0], b: [-14, 80, 0], ra: 2.6, rb: 1.5, col: DARK, k: 1.2 },
-    { a: [-14, 80, 0], b: [-1, 85, 0], ra: 1.5, rb: 0.3, col: DARK, k: 0.8 },
-    { a: [-25, 70, 2.5], b: [-8, 74, 6], ra: 1.8, rb: 0.3, col: DARK, k: 1, m: 1 },
+  // kite tail: two wire streamers curving out, in and out again like the arms of a lyre, racket vane + yellow tip at each end
+  const cr = (P, n) => { const out = []; for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < n; j++) { const t = j / n, p0 = P[Math.max(i - 1, 0)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, P.length - 1)];
+    out.push([0, 1, 2].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t * t * t))); } out.push(P[P.length - 1]); return out; };
+  const lyre = cr([[16, 0, 1.5], [30, 0.8, 11], [44, 1.8, 13.5], [55, 2.6, 11], [62, 3.3, 13.5], [65.5, 3.8, 19]], 2).filter((_, i) => i !== 1);
+  const streamer = lyre.slice(0, -1).map((p, i) => ({ a: p, b: lyre[i + 1], ra: i ? 1.05 : 1.4, rb: 1.05, col: DARK, k: i ? 0.8 : 1.5, m: 1 }));
+  const L1 = lyre[lyre.length - 1], VD = nz([0.15, 0.05, 1]);
+  streamer.push({ c: add(L1, mul(VD, 6.5)), r: [8, 1.4, 4.4], rot: orient(VD, [0, 1, 0]), col: DARK, k: 1, m: 1 });
+  streamer.push({ c: add(L1, mul(VD, 12.5)), r: [4.6, 1.7, 4.1], rot: orient(VD, [0, 1, 0]), col: SAC, k: 1, m: 1 });
+  const BODY = [
+    { c: [0, 0, 0], r: [16, 9.5, 9], col: MAIN, k: 3 },
+    { c: [-12, 1, 0], r: [10, 10, 9.5], col: MAIN, k: 5 },
+    { c: [-20, 2.5, 0], r: [7.5, 7.5, 7.5], col: MAIN, k: 5 },
     ...wing,
+    // short tail fanned wide between the streamers
+    ...[[-0.42, 16], [-0.21, 18.5], [0, 20], [0.21, 18.5], [0.42, 16]].map(([s, L]) => flat([14, -0.5, 0], [1, -0.03, s], L, 3.8, [0, 1, 0], DARK, 1.2)),
     ...streamer,
-    // short fan between the streamers
-    ...[-0.28, 0, 0.28].map((s) => flat(TB, [1, -0.1, s], 18, 3.8, UP, DARK, 1.2)),
-    // paint: belly, taupe cap, yellow eye-ring, bead eye, lid, shine
-    { paint: 1, c: [0, 50.5, 0], r: [15, 4.2, 9.5], col: BELLY },
-    { paint: 1, c: [-22, 69.5, 0], r: [8.5, 3, 8.5], rot: [0, 0, -0.15], col: DARK },
-    { paint: 1, c: [-28, 65, 7], r: [2.8, 2.8, 2], col: SAC, m: 1 },
-    { paint: 1, c: [-28.5, 65, 6.8], r: [1.9, 1.9, 2], col: INK, m: 1 },
-    { paint: 1, c: [-27.8, 67.2, 6.8], r: [3.4, 1.2, 2.2], rot: [0, 0, 0.2], col: MAIN, m: 1 },
-    { paint: 1, c: [-29.2, 65.8, 6.6], r: [0.6, 0.6, 1.8], col: '#ffffff', m: 1 },
+    // paint: pale belly
+    { paint: 1, c: [-2, -7.5, 0], r: [16, 4.5, 9.5], col: BELLY },
   ];
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cy: 62, cx: 10, parts: xf(P, 1, [0, 58, 0], -0.08, [0, 0, 0]) };  // same span/cy as plain_2a
+  // ---- head frame (origin = head centre) ----
+  const HEAD = [
+    { c: [0, 0, 0], r: [8.4, 7.8, 7.6], col: MAIN, k: 5 },
+    // beak open in a whistle
+    { a: [-6.5, 0.8, 0], b: [-15.5, -1, 0], ra: 2.7, rb: 0.5, col: DARK, k: 1 },
+    { a: [-6, -2, 0], b: [-11.5, -4, 0], ra: 1.7, rb: 0.4, col: DARK, k: 1 },
+    // golden whistle sac on the throat
+    { c: [3, -7.5, 0], r: [7.5, 7.2, 7.2], col: SAC, k: 2 },
+    // swept taupe crest: a long central plume and two side plumes
+    { a: [-1, 7, 0], b: [11, 16, 0], ra: 2.6, rb: 1.5, col: DARK, k: 1.2 },
+    { a: [11, 16, 0], b: [24, 21, 0], ra: 1.5, rb: 0.3, col: DARK, k: 0.8 },
+    { a: [0, 6, 2.5], b: [17, 10, 6], ra: 1.8, rb: 0.3, col: DARK, k: 1, m: 1 },
+    // paint: taupe cap, yellow eye-ring, bead eye, lid, shine
+    { paint: 1, c: [3, 5.5, 0], r: [8.5, 3, 8.5], rot: [0, 0, -0.15], col: DARK },
+    { paint: 1, c: [-3, 1, 7], r: [2.8, 2.8, 2], col: SAC, m: 1 },
+    { paint: 1, c: [-3.5, 1, 6.8], r: [1.9, 1.9, 2], col: INK, m: 1 },
+    { paint: 1, c: [-2.8, 3.2, 6.8], r: [3.4, 1.2, 2.2], rot: [0, 0, 0.2], col: MAIN, m: 1 },
+    { paint: 1, c: [-4.2, 1.8, 6.6], r: [0.6, 0.6, 1.8], col: '#ffffff', m: 1 },
+  ];
+
+  // ---- pose: banking glide — rolled toward the viewer so the whole spread of the wings shows, nose a touch down ----
+  const G = mm(Ry(0.1), mm(Rz(0.08), Rx(0.8)));
+  const BW = scr(-13, -5, 0);
+  const NECK = add(BW, mv(G, [-20, 2.5, 0])), HW = add(BW, mv(G, [-28, 5, 0]));
+  const H = mm(Ry(0.12), Rz(0.04));        // the head stays level in the turn, looking ahead
+  const parts = [...pose(BODY, G, BW), { a: NECK, b: HW, ra: 7.4, rb: 7.2, col: MAIN, k: 5 }, ...pose(HEAD, H, HW)];
+  globalThis.MODEL = { yaw: YAW, pitch: PIT, span: 64, cx: CX, cy: CY, parts };  // same span/cy as plain_2a
 })();
