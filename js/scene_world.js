@@ -416,12 +416,7 @@
       if (!st.armed && nd > EXIT_ARM_DIST) st.armed = true;
       if (st.armed && !blk && nearest && nd < EXIT_DIST) { takeExit(nearest); return; }
 
-      // wild creature bumping into the player
-      if (!blk && G.t >= st.grace) {
-        for (const w of c.wild) {
-          if (w.cool <= G.t && G.t - w.born > 0.6 && dist(p.x, p.y, w.x, w.y) < BUMP_DIST) { startWild(w); return; }
-        }
-      }
+      // battles start only when the player clicks a wild creature and walks up to it; walking past one does nothing
 
       // hover cursor + quest hint
       const m = G.mouse;
