@@ -136,3 +136,9 @@ mon gains `nat` (nature id, `G.NATURES[id] = {id,name,up,down}`; `G.natureText(m
 caps `G.EV_MAX` 252 / `G.EV_TOTAL` 510, `G.addEv(mon, stat, n)` → amount actually added, negative n removes). `G.statsOf` already applies both. Old mons may lack the fields (treat as neutral / zeros).
 `G.potential(mon)` → 1..5 stars (资质) with `G.POTENTIAL_NAMES[stars]`; `G.STAT_NAMES` Chinese stat names; `G.evYield(spId)` → {stat,n} (core awards it to the first able team member on each 'defeat').
 New items in G.ITEMS: `remint` (kind 'nature': reroll nature), `notes` (kind 'ev': +10 effort to a chosen stat), `reset` (kind 'evreset': clear all effort points).
+
+## Bespoke creature art (js/art_core.js + js/art_<el>.js)
+`G.ART[spId] = function (ctx, K) {...}` draws one species by hand in a normalised space (feet centre (0,0), +y down, ~100 units tall, FACING LEFT); art_core.js wraps
+G.drawCreature (same signature/opts) and handles position, size, look.scale, flip, shadow, alpha, squash, silhouette and hurt-flash. See the header of js/art_core.js for the kit `K`
+(K.t, K.wave, K.c colour mapper, K.lin/K.rad gradients, K.paint, K.eye, K.line, K.face). Every colour MUST go through K.c / K.lin / K.rad / K.paint so silhouette and flash work.
+Render check: `node tests/sheet.mjs <el>` → tests/shots/sheet_<el>.png.
