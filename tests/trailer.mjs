@@ -23,34 +23,63 @@ function music(shots, total) {
   const kick = (t, g = 1) => put(t, 0.32, (x) => Math.sin(TAU * (48 * x + 70 * (1 - Math.exp(-x * 26)) / 26)) * Math.exp(-x * 9) * 0.9 * g);
   const snare = (t, g = 1) => put(t, 0.2, (x) => (rnd() * 0.5 + Math.sin(TAU * 190 * x) * 0.3) * Math.exp(-x * 22) * 0.5 * g);
   const hat = (t, g = 1) => { let p = 0; put(t, 0.06, (x) => { const n = rnd(), v = n - p; p = n; return v * Math.exp(-x * 70) * 0.16 * g; }, 0.3); };
-  const tone = (t, dur, m, g, kind, pan) => { const f = hz(m); put(t, dur, (x) => { const e = Math.min(1, x / 0.012) * Math.exp(-x * (kind === 'pad' ? 0.6 : kind === 'bass' ? 5 : 7)) * Math.min(1, (dur - x) / 0.03); const p = TAU * f * x; const w = kind === 'pad' ? Math.sin(p) + 0.35 * Math.sin(2 * p + 0.3) + 0.2 * Math.sin(3 * p) : kind === 'bass' ? Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.25 * Math.sin(3 * p) : Math.sin(p) + 0.33 * Math.sin(3 * p) + 0.2 * Math.sin(5 * p); return w * e * g; }, pan); };
+  const tone = (t, dur, m, g, kind, pan = 0) => { const f = hz(m); put(t, dur, (x) => {
+    const rel = Math.min(1, (dur - x) / 0.04), p = TAU * f * x; let e, w;
+    if (kind === 'pad') { e = Math.min(1, x / 0.08) * Math.exp(-x * 0.5); w = Math.sin(p) + 0.35 * Math.sin(2 * p + 0.3) + 0.2 * Math.sin(3 * p + 1); }
+    else if (kind === 'bass') { e = Math.min(1, x / 0.008) * Math.exp(-x * 5); w = Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.25 * Math.sin(3 * p); }
+    else if (kind === 'flute') { e = Math.min(1, x / 0.07); const v = p + 0.9 * Math.sin(TAU * 5.2 * x) * Math.min(1, x / 0.25); w = Math.sin(v) + 0.18 * Math.sin(2 * v) + 0.06 * Math.sin(3 * v); }
+    else if (kind === 'brass') { e = Math.min(1, x / 0.03) * (0.75 + 0.25 * Math.exp(-x * 4)); w = 0; for (let k = 1; k <= 7; k++) w += Math.sin(k * p) / k; w *= 0.7; }
+    else if (kind === 'bell') { e = Math.exp(-x * 2.2); w = Math.sin(p) + 0.5 * Math.sin(2.76 * p) + 0.25 * Math.sin(5.4 * p); }
+    else { e = Math.min(1, x / 0.005) * Math.exp(-x * 7); w = Math.sin(p) + 0.4 * Math.sin(2 * p) + 0.2 * Math.sin(3 * p); }
+    return w * e * rel * g; }, pan); };
   const boom = (t) => { put(t, 0.7, (x) => (Math.sin(TAU * (36 * x + 50 * (1 - Math.exp(-x * 14)) / 14)) * 0.9 + rnd() * 0.35 * Math.exp(-x * 9)) * Math.exp(-x * 5.5) * 0.85); };
-  // i – VI – III – VII in D minor, one bar (four beats) each
-  const CH = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]];
-  const TUNE = [[74, 0, 77, 81, 0, 79, 77, 0], [74, 0, 70, 74, 0, 77, 74, 0], [72, 0, 77, 81, 0, 84, 81, 0], [79, 0, 76, 72, 0, 76, 79, 0]]; // eighth notes, 0 = rest
+  const crash = (t, g = 1) => put(t, 1.6, (x) => rnd() * Math.exp(-x * 2.6) * 0.26 * g);
+  const riser = (t, dur) => put(t, dur, (x) => { const k = x / dur; return rnd() * 0.2 * k * k + Math.sin(TAU * (110 * x + 165 * x * x / dur)) * 0.1 * k; });
+  // One tune all the way through, in two dresses. Journey: F major (I – V – vi – IV), flute over a rolling arpeggio, hardly any drums.
+  // Battle: the relative minor, D (i – VI – III – VII), the same tune on brass over a sixteenth-note bass and full drums.
+  // Before the battle the low end drops out for a beat under a riser; the last move gets the same gap, then the biggest hit.
+  const MAJ = [[53, 57, 60], [48, 52, 55], [50, 53, 57], [46, 50, 53]], MIN = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]];
+  const TMAJ = [[72, 0, 77, 81, 0, 79, 77, 0], [76, 0, 72, 76, 0, 79, 76, 0], [74, 0, 77, 81, 0, 84, 81, 0], [77, 0, 74, 70, 0, 74, 77, 0]]; // eighth notes, 0 = rest
+  const TMIN = [[74, 0, 77, 81, 0, 79, 77, 0], [74, 0, 70, 74, 0, 77, 74, 0], [72, 0, 77, 81, 0, 84, 81, 0], [79, 0, 76, 72, 0, 76, 79, 0]];
   const at = (label) => shots.find((s) => s.label.startsWith(label));
   const tScene = at('场景').at, tPlay = at('玩法').at, tMove = at('招式').at, tCodex = at('图鉴').at, tEnd = at('片尾').at;
-  const bars = Math.ceil(total / (BEAT * 4));
-  for (let b = 0; b < bars; b++) {
-    const t0 = b * BEAT * 4, ch = CH[b % 4]; if (t0 >= tEnd) break;
-    const lvl = t0 < tScene ? 0 : t0 < tPlay ? 1 : t0 < tMove ? 2 : t0 < tCodex ? 3 : 1;
-    ch.forEach((m, i) => tone(t0, BEAT * 4, m + 12, 0.07, 'pad', i === 0 ? 0 : i === 1 ? 0.4 : -0.4));
-    for (let e = 0; e < 8; e++) {
-      const t = t0 + e * BEAT / 2;
-      tone(t, 0.22, ch[[0, 1, 2, 1, 0, 2, 1, 2][e]] + 24, lvl === 0 ? 0.05 : 0.065, 'pluck', e % 2 ? 0.5 : -0.5);
-      if (lvl >= 1) hat(t, e % 2 ? 0.7 : 1);
-      if (lvl >= 2) tone(t, 0.2, ch[0] - 12, 0.2, 'bass');
-      if (lvl >= 3 && TUNE[b % 4][e]) tone(t, 0.3, TUNE[b % 4][e], 0.11, 'pluck', 0.15);
+  const links = shots.filter((s) => s.label.includes('联携')), tLink = links.length ? links[0].at : tCodex;
+  const fin = shots.filter((s) => s.label.startsWith('招式')).pop(), tFinal = fin.at;
+  const sec = (t) => t < tScene ? 'intro' : t < tPlay ? 'travel' : t < tMove ? 'play' : t < tLink ? 'battle' : t < tCodex ? 'climax' : 'codex';
+  const muted = (t) => (t >= tMove - BEAT && t < tMove) || (t >= tFinal - BEAT && t < tFinal);
+  const len = (row, pos) => { let n = 1; while (pos + n < 8 && !row[pos + n]) n++; return n * BEAT / 2; };
+  for (let e = 0; e * BEAT / 2 < tEnd; e++) {
+    const t = e * BEAT / 2, bar = Math.floor(e / 8), pos = e % 8, s = sec(t); if (muted(t)) continue;
+    const major = s === 'intro' || s === 'travel' || s === 'play' || s === 'codex', ch = (major ? MAJ : MIN)[bar % 4], row = (major ? TMAJ : TMIN)[bar % 4], tn = row[pos];
+    if (pos % 2 === 0) ch.forEach((m, i) => tone(t, BEAT * 1.05, m + 12, { intro: 0.08, travel: 0.065, play: 0.045, battle: 0.045, climax: 0.06, codex: 0.075 }[s], 'pad', i === 0 ? 0 : i === 1 ? 0.4 : -0.4));
+    if (s === 'intro') { if (tn && (pos === 0 || pos === 3)) tone(t, 1.4, tn, 0.07, 'bell', 0.2); }
+    if (s === 'travel' || s === 'codex') {
+      tone(t, 0.22, ch[[0, 1, 2, 1, 0, 2, 1, 2][pos]] + 24, 0.045, 'pluck', pos % 2 ? 0.5 : -0.5);
+      if (tn) tone(t, len(row, pos) * 0.96, tn, 0.1, 'flute', 0.1);
+      if (pos === 0) tone(t, 0.9, ch[0] - 12, 0.17, 'bass'); if (pos === 4) tone(t, 0.9, ch[2] - 12, 0.13, 'bass');
+      if (pos === 0) kick(t, 0.5); if (pos % 2) hat(t, 0.45);
+      if (s === 'codex') { if (tn) tone(t, 0.9, tn + 12, 0.035, 'bell', -0.3); if (pos === 4) kick(t, 0.45); }
     }
-    for (let q = 0; q < 4; q++) {
-      const t = t0 + q * BEAT;
-      if (lvl >= 1 && (lvl >= 2 || q % 2 === 0)) kick(t, lvl >= 3 ? 1 : 0.8);
-      if (lvl >= 2 && q % 2 === 1) snare(t, lvl >= 3 ? 1 : 0.75);
+    if (s === 'play') {
+      if (pos === 0 || pos === 3 || pos === 6) tone(t, 0.18, ch[0] - 12, 0.19, 'bass');
+      if (pos % 2) ch.forEach((m, i) => tone(t, 0.12, m + 12, 0.045, 'pluck', i - 1));
+      if (tn) tone(t, 0.3, tn, 0.1, 'pluck', 0.15);
+      if (pos === 0 || pos === 4) kick(t, 0.8); if (pos === 2 || pos === 6) snare(t, 0.55); hat(t, pos % 2 ? 0.7 : 1);
     }
-    if (lvl >= 3 && b % 4 === 3) for (let k = 0; k < 4; k++) snare(t0 + BEAT * 3 + k * BEAT / 4, 0.5 + k * 0.12);
+    if (s === 'battle' || s === 'climax') {
+      const top = s === 'climax';
+      tone(t, 0.12, ch[0] - 12, 0.17, 'bass'); tone(t + BEAT / 4, 0.12, ch[0] - (pos % 4 === 3 ? 5 : 0), 0.13, 'bass');
+      if (pos % 2 === 0) kick(t, 1); if (pos === 2 || pos === 6) snare(t, 1); hat(t, 1); hat(t + BEAT / 4, 0.6);
+      tone(t, 0.2, ch[[0, 1, 2, 1, 0, 2, 1, 2][pos]] + 24, 0.035, 'pluck', pos % 2 ? 0.5 : -0.5);
+      if (tn) { tone(t, len(row, pos) * 0.94, tn - 12, 0.085, 'brass', -0.1); if (top) tone(t, len(row, pos) * 0.94, tn, 0.05, 'brass', 0.25); }
+      if (top && pos === 0) tone(t, BEAT * 4, ch[2] + 24, 0.035, 'flute', -0.3);
+      if (bar % 4 === 3 && pos === 6) for (let k = 0; k < 4; k++) snare(t + k * BEAT / 4, 0.5 + k * 0.12);
+    }
   }
+  crash(tScene, 0.5); riser(tMove - 2, 2); for (let k = 0; k < 4; k++) snare(tMove - BEAT + k * BEAT / 4, 0.45 + k * 0.15); crash(tMove); boom(tMove);
+  for (const l of links) crash(l.at, 0.8); riser(tFinal - 1, 1); crash(tFinal);
   for (const s of shots) if (s.hit != null) boom(s.at + s.hit);
-  [50, 57, 62, 65, 69, 74].forEach((m, i) => tone(tEnd, total - tEnd, m, 0.1, 'pad', (i % 3 - 1) * 0.4)); boom(tEnd);
+  [41, 48, 53, 57, 60, 65, 69].forEach((m, i) => tone(tEnd, total - tEnd, m, 0.09, 'pad', (i % 3 - 1) * 0.4)); tone(tEnd, 2.5, 77, 0.07, 'bell'); boom(tEnd);
   const buf = Buffer.alloc(44 + N * 4), fadeA = total - 0.9;
   buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
   for (let i = 0; i < N; i++) { const t = i / SR, g = Math.min(1, t / 0.4) * Math.min(1, Math.max(0, (total - t) / (total - fadeA))); buf.writeInt16LE(Math.round(Math.tanh(L[i] * 1.25) * g * 30000), 44 + i * 4); buf.writeInt16LE(Math.round(Math.tanh(R[i] * 1.25) * g * 30000), 46 + i * 4); }

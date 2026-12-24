@@ -301,7 +301,7 @@
   // ---------- toasts ----------
   let toastBox = null;
   // notices raised during a battle wait until it is over, so they never cover the fight; { now: true } shows at once
-  const held = [];
+  const held = [], waiting = [];
   let heldHook = false;
   ui.toast = (text, ms, opts) => {
     if (G.sceneName === 'battle' && !(opts && opts.now)) {
@@ -318,12 +318,15 @@
       root().appendChild(toastBox);
     }
     const t = el('div', { class: 'ui-toast', text: String(text == null ? '' : text) });
-    toastBox.appendChild(t);
-    while (toastBox.children.length > 4) toastBox.firstChild.remove();
-    setTimeout(() => {
-      t.classList.add('out');
-      setTimeout(() => t.remove(), 280);
-    }, dur);
+    // at most two on screen; the rest wait their turn (the newest eight are kept)
+    const show = () => {
+      toastBox.appendChild(t);
+      setTimeout(() => {
+        t.classList.add('out');
+        setTimeout(() => { t.remove(); const n = waiting.shift(); if (n) n(); }, 280);
+      }, dur);
+    };
+    if (toastBox.children.length >= 2) { waiting.push(show); while (waiting.length > 8) waiting.shift(); } else show();
     return t;
   };
 
