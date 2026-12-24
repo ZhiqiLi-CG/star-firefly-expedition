@@ -125,8 +125,8 @@
     c.style.background = elColor(elId); c.style.color = '#10142a';
     return c;
   }
-  function monIcon(sp, size) {
-    if (G.ui.monIcon) { try { return G.ui.monIcon(sp, size); } catch (e) { /* fall through */ } }
+  function monIcon(sp, size, lum) {
+    if (G.ui.monIcon) { try { return G.ui.monIcon(sp, size, lum ? { lum: true } : undefined); } catch (e) { /* fall through */ } }
     const c = h('div'); c.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:${elColor((G.SPECIES[sp] || {}).el ? G.SPECIES[sp].el[0] : null)};opacity:.7`;
     return c;
   }
@@ -403,7 +403,7 @@
   }
   function monRow(mon, i, enabled, note, onPick) {
     const row = h('div', 'bt-row' + (enabled ? '' : ' dis'));
-    row.appendChild(monIcon(mon.sp, 44));
+    row.appendChild(monIcon(mon.sp, 44, mon.lum));
     const info = h('div', 'info');
     const t1 = h('div', 't1');
     t1.appendChild(h('span', null, G.monName(mon)));

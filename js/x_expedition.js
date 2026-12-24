@@ -82,7 +82,7 @@
       const fill = E('div', { class: 'fill' });
       ticks.push({ i, text, fill });
       return E('div', { class: 'card expedition-slot' }, [
-        G.ui.monIcon(sl.mon.sp, 46),
+        G.ui.monIcon(sl.mon.sp, 46, sl.mon.lum ? { lum: true } : undefined),
         E('div', { class: 'info' }, [
           E('div', {}, [E('b', { text: G.monName(sl.mon) }), ' Lv' + sl.mon.lv + ' → ' + pl.name + '（' + d.label + '）' + (m ? ' ' : '')]),
           m ? E('span', { class: 'expedition-match', text: '属性契合 +50% 收获' }) : E('span', { class: 'muted', text: sp ? '' : '' }),
@@ -219,7 +219,7 @@
       mons.forEach((m) => {
         const mt = match(m, pl);
         grid.appendChild(E('div', { class: 'card' + (mt ? ' sel' : ''), onclick: () => start(m, picking.planet, picking.dur) }, [
-          G.ui.monIcon(m.sp, 40),
+          G.ui.monIcon(m.sp, 40, m.lum ? { lum: true } : undefined),
           E('div', {}, [
             E('div', { text: G.monName(m) + ' Lv' + m.lv }),
             mt ? E('div', { class: 'expedition-match', text: '契合 +50%' }) : E('div', { class: 'muted', text: '无加成' }),

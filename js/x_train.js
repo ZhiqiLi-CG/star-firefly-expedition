@@ -100,7 +100,7 @@
           class: 'card train-item' + (m.uid === st.uid ? ' sel' : ''),
           onclick: () => { if (st.uid !== m.uid) { st.uid = m.uid; st.results = []; st.pickUid = null; sfx('click'); render(); } },
         }, [
-          ui.monIcon(m.sp, 40),
+          ui.monIcon(m.sp, 40, m.lum ? { lum: true } : undefined),
           ui.el('div', { class: 'col' }, [
             ui.el('div', { text: G.monName(m) }),
             ui.el('div', { class: 'muted', text: 'Lv.' + m.lv + '  潜能 ' + (m.iv || 0) + '/' + MAX_IV }),
