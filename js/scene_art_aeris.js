@@ -1185,23 +1185,7 @@
     c.beginPath(); c.moveTo(-20, H + 10); for (const p of edge) c.lineTo(p[0], p[1]); c.lineTo(W + 20, H + 10); c.closePath();
     c.fillStyle = lin(c, 0, 300, 0, H, [[0, '#62729e'], [0.3, '#506090'], [0.75, '#3c4878'], [1, '#2e3864']]); c.fill();
     c.strokeStyle = rgba('#bfe8ff', 0.5); c.lineWidth = 1.6; c.beginPath(); edge.forEach((p, i) => (i ? c.lineTo(p[0], p[1] + 0.5) : c.moveTo(p[0], p[1] + 0.5))); c.stroke();
-    // irregular flagstones, wind-scoured
-    for (let i = 0; i < 170; i++) {
-      const y = 312 + Math.pow(R(), 0.8) * 290, x = R.r(-20, W + 20), s = 0.35 + (y - 300) / 300;
-      const w = R.r(16, 34) * s * 1.5, h = w * R.r(0.3, 0.42);
-      const pts = []; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + R.r(-0.25, 0.25); pts.push([x + Math.cos(a) * w * R.r(0.8, 1.1), y + Math.sin(a) * h * R.r(0.8, 1.1)]); }
-      c.fillStyle = rgba(R() < 0.5 ? '#66769f' : '#4a5682', R.r(0.2, 0.35)); smooth(c, pts, true); c.fill();
-    }
-    // moss drifts
-    for (let i = 0; i < 26; i++) { const y = R.r(316, 590), x = R.r(0, W); shadow(c, x, y, R.r(30, 80) * (0.5 + (y - 300) / 300), R.r(6, 14), 0.3, i % 2 ? '#3f7a80' : '#4f8a88'); }
-    // wind lines converging on the dais
-    c.strokeStyle = 'rgba(190,230,255,0.13)'; c.lineWidth = 1.2;
-    for (let i = 0; i < 26; i++) {
-      const a = R.r(0, TAU), r0 = R.r(220, 420), r1 = r0 * 0.6;
-      c.beginPath();
-      for (let k = 0; k <= 12; k++) { const kk = k / 12, aa = a + kk * 0.7, rr = lerp(r0, r1, kk), px = 720 + Math.cos(aa) * rr, py = 432 + Math.sin(aa) * rr * 0.3; k ? c.lineTo(px, py) : c.moveTo(px, py); }
-      c.stroke();
-    }
+    G.SCENE_GROUND.crown(c, rnd);
     // stepping-stone trail: left portal → elder → dais
     const trail = [];
     for (let k = 0; k <= 18; k++) { const t = k / 18; trail.push(cubPt([90, 452], [240, 470], [380, 410], [540, 440], t)); }
@@ -1241,7 +1225,7 @@
     feather(c, 412, 566, 46, -0.18, 'rgba(220,240,255,0.55)', 1, 0.22);
     feather(c, 600, 330, 26, 0.3, 'rgba(220,240,255,0.45)', 1, 0.22);
     // grass, cool and sparse
-    grass(c, R, 1400, 0, 308, W, H, ['#6aa8a0', '#4f8a88', '#8ac0c0', '#3a6a74'], -1, 0.45, (x, y) => Math.hypot((x - dx) / 180, (y - dy) / 54) > 1.05);
+    grass(c, R, 260, 0, 330, W, H, ['#6aa8a0', '#4f8a88', '#8ac0c0', '#3a6a74'], -1, 0.45, (x, y) => Math.hypot((x - dx) / 180, (y - dy) / 54) > 1.05);
     for (const [cx, cy] of [[150, 330], [250, 322], [460, 326], [140, 586], [300, 590], [520, 588]]) for (let k = 0; k < 5; k++) blossom(c, cx + R.r(-12, 12), cy + R.r(-3, 3), 0.7 + (cy - 300) / 320, R.pick(['#bff7ff', '#d8c8ff']), '#a8fff0');
     // portal pad
     c.fillStyle = '#3a4474'; ell(c, 70, 452, 50, 15); c.fill(); c.fillStyle = '#7484b4'; ell(c, 70, 451, 46, 13); c.fill();

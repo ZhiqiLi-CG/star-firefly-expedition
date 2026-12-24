@@ -782,6 +782,7 @@
     ctx.fillStyle = lin(ctx, 0, 300, 0, H, [[0, P.sand0], [0.12, mix(P.sand0, P.sand1, 0.6)], [0.4, P.sand1], [1, P.sand2]]);
     ctx.fill();
     ctx.clip();
+    G.SCENE_GROUND.shore(ctx);
     // wet band with sky reflections
     ctx.beginPath(); ctx.moveTo(0, top(0)); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, top(x)); for (let x = W; x >= 0; x -= 8) ctx.lineTo(x, top(x) + 16 + 7 * Math.sin(x * 0.02 + 2)); ctx.closePath();
     ctx.fillStyle = rgba(P.wet, 0.5); ctx.fill();
@@ -793,14 +794,13 @@
     ctx.fillStyle = radg(ctx, 650, 430, 380, [[0, 'rgba(255,246,222,0.3)'], [1, 'rgba(255,246,222,0)']]); ctx.fillRect(0, 300, W, 300);
     ctx.fillStyle = lin(ctx, 0, 0, W, 0, [[0, 'rgba(140,100,80,0.12)'], [0.4, 'rgba(140,100,80,0)'], [1, 'rgba(140,100,80,0)']]); ctx.fillRect(0, 300, W, 300);
     // ripple marks
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 70; i++) {
       const x = R.r(-10, W), y = R.r(top(x) + 20, H), k = (y - 300) / 300, L = R.r(8, 22) * (0.6 + k);
       ctx.strokeStyle = rgba('#b8925e', 0.13); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L / 2, y - 2.5 * (0.6 + k), x + L, y); ctx.stroke();
       ctx.strokeStyle = rgba('#fff6e2', 0.18); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, y - 1.3); ctx.quadraticCurveTo(x + L / 2, y - 3.8 * (0.6 + k), x + L, y - 1.3); ctx.stroke();
     }
-    speckle(ctx, R, 3200, 0, 300, W, H, [['#fff8e6', 0.5], ['#b08a5a', 0.35], ['#d4a870', 0.4], ['#ffffff', 0.4], ['#9a7a5a', 0.25]], 1.4, (x, y) => y > top(x) + 3);
     // the trodden path from portal to portal, with a branch up to the pier stairs
     const path = [[30, 462], [140, 448], [300, 440], [470, 446], [640, 438], [780, 444], [930, 452]];
     ctx.save();
@@ -1507,7 +1507,6 @@
       ctx.strokeStyle = rgba('#b07a6a', 0.12); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L / 2, y - 2.5, x + L, y); ctx.stroke();
       ctx.strokeStyle = rgba('#fff0e0', 0.16); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - 1.3); ctx.quadraticCurveTo(x + L / 2, y - 3.8, x + L, y - 1.3); ctx.stroke();
     }
-    speckle(ctx, R, 3000, 0, 296, W, H, [['#fff4ea', 0.5], ['#a86a6a', 0.3], ['#ff9a8a', 0.3], ['#ffffff', 0.35], ['#8a5a7a', 0.25]], 1.4, (x, y) => y > top(x) + 3);
     // coral rubble near the waterline
     for (let i = 0; i < 70; i++) {
       const x = R.r(200, 940), y = top(x) + R.r(8, 30);
@@ -1959,25 +1958,7 @@
     ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, top(x)); ctx.lineTo(W, H); ctx.closePath();
     ctx.fillStyle = lin(ctx, 0, 300, 0, H, [[0, '#2a3160'], [0.1, P.g0], [0.5, P.g1], [1, P.g2]]); ctx.fill();
     ctx.clip();
-    // moonlight pooling from the upper left, cool glow from the rift on the right
-    ctx.fillStyle = radg(ctx, 330, 420, 460, [[0, 'rgba(150,170,235,0.34)'], [1, 'rgba(150,170,235,0)']]); ctx.fillRect(0, 290, W, 310);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = radg(ctx, 720, 330, 360, [[0, 'rgba(60,200,230,0.16)'], [1, 'rgba(60,200,230,0)']]); ctx.fillRect(0, 290, W, 310);
-    ctx.restore();
-    // basalt plates; glowing algae along some cracks
-    for (let i = 0; i < 70; i++) {
-      const x = R.r(-20, W + 20), y = R.r(top(x) + 10, H + 10), k = (y - 300) / 300, rx = R.r(26, 60) * (0.6 + k), ry = rx * R.r(0.18, 0.26);
-      const pts = blobPts(R, x, y, rx, ry, 7, 0.22, false);
-      smooth(ctx, pts, true);
-      ctx.fillStyle = rgba(R() < 0.5 ? '#4a5488' : '#262c54', R.r(0.12, 0.3)); ctx.fill();
-      ctx.strokeStyle = rgba('#141a3a', 0.35); ctx.lineWidth = 1; ctx.stroke();
-      if (R() < 0.35) {
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        for (let j = 0; j < 6; j++) { const p = R.pick(pts); ctx.fillStyle = rgba(R.pick([P.glow, P.glow3]), R.r(0.25, 0.6)); circ(ctx, p[0] + R.r(-2, 2), p[1] + R.r(-1, 1), R.r(0.6, 1.2)); ctx.fill(); }
-        ctx.restore();
-      }
-    }
-    speckle(ctx, R, 2400, 0, 298, W, H, [['#9aa8e0', 0.35], ['#141a3a', 0.4], ['#6a78b8', 0.3], ['#c8d4ff', 0.25]], 1.3, (x, y) => y > top(x) + 3);
+    G.SCENE_GROUND.trench(ctx, RND);
     ctx.beginPath(); ctx.moveTo(0, top(0)); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, top(x)); for (let x = W; x >= 0; x -= 8) ctx.lineTo(x, top(x) + 14 + 5 * Math.sin(x * 0.03)); ctx.closePath();
     ctx.fillStyle = rgba('#141a3a', 0.4); ctx.fill();
     for (let i = 0; i < 90; i++) { const x = R.r(0, W), y = top(x) + R.r(2, 14); ctx.fillStyle = rgba(R() < 0.6 ? '#8ab0e8' : P.glow, R.r(0.12, 0.35)); ctx.fillRect(x, y, R.r(6, 24), R.r(0.8, 1.4)); }

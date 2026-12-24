@@ -1219,10 +1219,10 @@
     // crest: capsule emblem
     const ex = (x0 + x1) / 2, ey = y0 + 15;
     glow(c, ex, ey, 18, AMB, 0.5);
-    c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(ex, ey, 8, Math.PI, 0); c.closePath(); c.fill();
-    c.fillStyle = '#f4f7ff'; c.beginPath(); c.arc(ex, ey, 8, 0, Math.PI); c.closePath(); c.fill();
-    c.strokeStyle = INK; c.lineWidth = 1.2; circ(c, ex, ey, 8); c.stroke(); seg(c, ex - 8, ey, ex + 8, ey);
-    c.fillStyle = TEAL; circ(c, ex, ey, 2.6); c.fill(); c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 1.2; circ(c, ex, ey - 10.5, 2.2); c.stroke();
+    rr(c, ex - 5, ey - 8, 10, 16, 4); c.fillStyle = '#d8fff4'; c.fill(); c.stroke(); // our lantern capsule: glass, a light inside, two caps
+    c.fillStyle = '#ffc84a'; ell(c, ex, ey, 2.4, 3.6); c.fill();
+    c.fillStyle = TEAL; rr(c, ex - 6, ey - 9, 12, 4, 1.5); c.fill(); c.stroke(); rr(c, ex - 6, ey + 5, 12, 4, 1.5); c.fill(); c.stroke();
     for (let i = 0; i < 6; i++) habitatCell(c, R, P, i);
     // base drawers
     for (let i = 0; i < 3; i++) { rr(c, x0 + 18 + i * 64, 318, 56, 12, 4); c.fillStyle = lgt(P.ribLo, 0.15); c.fill(); rr(c, x0 + 38 + i * 64, 322, 16, 3, 1.5); c.fillStyle = '#6a5034'; c.fill(); }

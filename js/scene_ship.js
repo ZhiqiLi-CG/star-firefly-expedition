@@ -116,15 +116,12 @@
         break;
       }
       case 'box': { // firefly capsule
-        const r = s * 0.78;
-        ctx.fillStyle = GOLD;
-        ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#f4f7ff';
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+        const w = s * 0.46, h = s * 0.62;
+        ctx.beginPath(); ctx.arc(0, -s * 1.02, s * 0.2, 0, TAU); ctx.stroke(); // carry ring
+        ctx.fillStyle = '#c8fff2'; rr(ctx, -w, -h, w * 2, h * 2, w * 0.7); ctx.fill(); ctx.stroke(); // glass
+        ctx.fillStyle = GOLD; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.22, s * 0.32, 0, 0, TAU); ctx.fill(); // the light inside
         ctx.fillStyle = TEAL;
-        ctx.beginPath(); ctx.arc(0, 0, s * 0.24, 0, TAU); ctx.fill(); ctx.stroke();
+        rr(ctx, -w * 1.15, -h * 1.22, w * 2.3, s * 0.3, 3); ctx.fill(); ctx.stroke(); rr(ctx, -w * 1.15, h * 1.22 - s * 0.3, w * 2.3, s * 0.3, 3); ctx.fill(); ctx.stroke();
         break;
       }
       case 'codex': {

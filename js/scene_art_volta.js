@@ -646,28 +646,7 @@
     c.fillRect(0, hy, W, H - hy);
     eglow(c, sx, hy + 6, 460, 34, '#ffd7a0', 0.42);
     eglow(c, sx, hy + 2, 220, 10, '#fff0d0', 0.4);
-    // big tonal patches (natural rock)
-    for (let i = 0; i < 26; i++) {
-      const y = R.r(320, 600), x = R.r(0, W), rx = R.r(40, 130) * (0.5 + (y - 300) / 300);
-      c.fillStyle = rgba(R() < 0.5 ? '#2c2648' : '#9a8cc0', R.r(0.04, 0.09)); ell(c, x, y, rx, rx * 0.22); c.fill();
-    }
-    c.save(); c.globalCompositeOperation = 'lighter';
-    c.fillStyle = lin(c, 0, hy, 0, H, [[0, rgba('#ffcf9a', 0.16)], [0.5, rgba('#ffcf9a', 0.05)], [1, rgba('#ffcf9a', 0)]]);
-    poly(c, [[sx - 30, hy], [sx + 30, hy], [sx + 160, H], [sx - 160, H]]); c.fill();
-    c.restore();
-    grain(c, R, hy + 4, H, 2600, '#b9aee0', '#231e3e', 0.12);
-    speckle(c, R, hy + 4, H, 1800, ['#c8bfe8', '#2a2446', '#e8c89a'], 0.25);
-    // strata cracks
-    c.save();
-    for (let i = 0; i < 16; i++) {
-      let x = R.r(0, W), y = R.r(340, 590);
-      const pts = [[x, y]];
-      for (let j = 0; j < 5; j++) { x += R.r(14, 40); y += R.r(-4, 4); pts.push([x, y]); }
-      pathPts(c, pts); c.strokeStyle = rgba('#241e3c', 0.35); c.lineWidth = 1.2; c.stroke();
-      c.translate(0, 1.2); pathPts(c, pts); c.strokeStyle = rgba('#b8a8d8', 0.12); c.lineWidth = 1; c.stroke(); c.translate(0, -1.2);
-    }
-    c.restore();
-
+    G.SCENE_GROUND.harbor(c, rnd);
     // quay pavement along the edge
     c.save();
     let y = hy + 1;
@@ -682,8 +661,6 @@
     }
     c.fillStyle = lin(c, 0, 330, 0, 346, [[0, 'rgba(0,0,0,0)'], [1, rgba('#3a3460', 0.0)]]);
     c.restore();
-    // soften pavement into the rock
-    c.fillStyle = lin(c, 0, 326, 0, 350, [[0, rgba('#5f5784', 0)], [1, rgba('#5f5784', 0.9)]]); c.fillRect(0, 326, W, 30);
     eglow(c, sx, hy + 10, 400, 24, '#ffd7a0', 0.22);
     // kerb + rail along the very edge
     c.fillStyle = '#bba8c8'; c.fillRect(0, hy - 1, W, 2.2);
@@ -785,12 +762,7 @@
     castShadow(HB.towerX, hy + 4, 260, 12, 0.22);
     castShadow(150, hy + 2, 120, 4, 0.16); castShadow(338, hy + 2, 120, 4, 0.16);
 
-    // puddles mirroring the gold sky and the tower
     const PP = { wet: '#1e1838', refl: ['#ffdcaa', '#b07c9c', '#2e2858'], lip: '#1a1434', shine: '#fff2d8' };
-    puddle(c, R, 690, 510, 50, 13, PP, [[HB.towerX, '#ffd27a', 0.7, 2.5], [HB.towerX, '#ffe6b0', 0.22, 9], [HB.towerX - 48, '#ffe27a', 0.4, 2], [HB.towerX + 48, '#ffe27a', 0.4, 2]]);
-    puddle(c, R, 392, 526, 40, 11, PP, [[sx, '#fff0c8', 0.55, 7]]);
-    puddle(c, R, 226, 394, 28, 6.5, PP, [[220, '#ffd27a', 0.5, 2]]);
-    puddle(c, R, 842, 548, 36, 10, PP, [[860, '#ffd27a', 0.35, 2]]);
     // fulgurite glass fused into the rock
     const FP = { glass: '#5e6894', glassD: '#29254a', glassHi: '#b8c8ec' };
     fulgurite(c, R, 470, 580, 52, -0.2, FP);
@@ -1738,8 +1710,6 @@
       for (let j = 0; j < 4; j++) { x += R.r(-30, 30); y += R.r(-6, 6); pts.push([x, y]); }
       pathPts(c, pts); c.strokeStyle = rgba('#12122c', 0.35); c.lineWidth = 1; c.stroke();
     }
-    grain(c, R, hy + 4, H, 1100, '#c8d0ff', '#10102a', 0.07);
-    speckle(c, R, hy + 4, H, 600, ['#d8e0ff', '#14142c', '#ffe7a0'], 0.16);
     const PP = { wet: '#141434', refl: ['#7fd8d0', '#4a3a8a', '#141438'], lip: '#10102a', shine: '#d8fff8' };
     puddle(c, R, 404, 524, 40, 10, PP, [[410, SM.teal, 0.3, 5]]);
     puddle(c, R, 168, 384, 30, 6, PP);

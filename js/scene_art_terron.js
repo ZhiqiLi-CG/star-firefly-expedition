@@ -370,7 +370,6 @@
     c.fillRect(0, HZ - 6, W, 40);
     patches(c, R, -40, HZ + 6, W + 40, H, 70, 'rgba(255,236,200,0.07)', 'rgba(120,60,40,0.05)');
     windStreaks(c, R, -40, HZ + 6, W + 40, H, 220, 'rgba(255,238,210,0.09)');
-    grain(c, R, 0, HZ + 4, W, H, 5200, 'rgba(255,240,215,0.16)', 'rgba(110,56,34,0.12)');
     // shadow cast by the right cliff onto the basin floor (sun is up-right, so it falls towards the viewer-left)
     c.save(); c.globalCompositeOperation = 'multiply';
     c.fillStyle = lin(c, 960, 320, 760, 360, [[0, '#c4a8c0'], [0.7, '#e4d4dc'], [1, '#ffffff']]);
@@ -893,12 +892,11 @@
       c.fillRect(L.xl - 200, L.top, L.xr - L.xl + 400, L.fy - L.top + 10);
     });
     // ---- 3. floor (dry wash)
-    const FL = [[-20, 344], [120, 340], [210, 332], [330, 304], [430, 290], [530, 290], [640, 304], [770, 332], [860, 340], [980, 344]];
+    const FL = [[-20, 326], [120, 322], [210, 314], [330, 299], [430, 290], [530, 290], [640, 299], [770, 314], [860, 322], [980, 326]];
     c.beginPath(); c.moveTo(-20, H + 10); for (const p of FL) c.lineTo(p[0], p[1]); c.lineTo(980, H + 10); c.closePath();
     c.fillStyle = lin(c, 0, 286, 0, H, [[0, '#f4d2a2'], [0.08, '#dcb294'], [0.22, '#c49a88'], [0.55, '#b08a84'], [1, '#93727a']]); c.fill();
     c.save(); c.clip();
-    patches(c, R, 0, 296, W, H, 60, 'rgba(255,230,210,0.06)', 'rgba(70,40,60,0.06)');
-    grain(c, R, 0, 290, W, H, 4800, 'rgba(255,236,220,0.14)', 'rgba(60,34,50,0.14)');
+    G.SCENE_GROUND.wash(c, RF);
     c.restore();
     // a little rain-pool far down the canyon reflecting the bright sky
     c.fillStyle = lin(c, 0, 296, 0, 304, [[0, '#fff2cc'], [1, '#e8c8a0']]); ell(c, 474, 300, 30, 3.6); c.fill();
@@ -1080,18 +1078,6 @@
     c.fillStyle = '#ef7d57'; for (const p of [[800, 110], [950, 110], [800, 310], [950, 310]]) { c.fillRect(p[0] - 2, p[1] - 2, 4, 4); }
   }
   function echoGround(c, R) {
-    // dry channel meandering down the wash
-    const ch = [[474, 304], [470, 330], [488, 360], [462, 400], [500, 450], [470, 520], [498, 610]];
-    c.strokeStyle = 'rgba(80,50,70,0.12)'; c.lineWidth = 40; smoothLine(c, ch); c.stroke();
-    c.strokeStyle = 'rgba(80,50,70,0.08)'; c.lineWidth = 22; smoothLine(c, ch); c.stroke();
-    // mud-crack flakes inside it
-    for (let i = 0; i < 70; i++) {
-      const t = R(), k = Math.min(ch.length - 2, Math.floor(t * (ch.length - 1))), f = t * (ch.length - 1) - k;
-      const x = lerp(ch[k][0], ch[k + 1][0], f) + R.range(-16, 16), y = lerp(ch[k][1], ch[k + 1][1], f), s = 0.4 + (y - 290) / 300;
-      c.strokeStyle = 'rgba(60,34,50,0.22)'; c.lineWidth = 0.8;
-      c.beginPath(); c.moveTo(x - 6 * s, y); c.lineTo(x - 2 * s, y - 2.4 * s); c.lineTo(x + 5 * s, y - 1.6 * s); c.lineTo(x + 6 * s, y + 1.4 * s); c.stroke();
-      c.strokeStyle = 'rgba(255,230,210,0.14)'; c.beginPath(); c.moveTo(x - 5 * s, y - 1); c.lineTo(x + 4 * s, y - 2.6 * s); c.stroke();
-    }
     // sand ripple marks
     for (const p of [[268, 392, 90], [712, 520, 110], [360, 566, 120], [650, 376, 70], [150, 470, 80], [840, 440, 70]]) {
       const s = 0.5 + (p[1] - 290) / 300;
@@ -1109,8 +1095,8 @@
     c.save(); c.translate(590, 458); c.scale(1, 0.3); c.translate(-590, -458); c.fillRect(380, 260, 420, 400); c.restore();
     c.restore();
     // river-polished stones
-    for (let i = 0; i < 300; i++) {
-      const x = R.range(-10, W + 10), y = R.range(296, H + 4), edgeD = Math.min(Math.abs(x - 200), Math.abs(x - 780));
+    for (let i = 0; i < 130; i++) {
+      const x = R.range(-10, W + 10), y = R.range(320, H + 4), edgeD = Math.min(Math.abs(x - 200), Math.abs(x - 780));
       if (x > 220 && x < 760 && R() < 0.78) continue;
       const s = (0.3 + (y - 290) / 300) * R.range(0.6, 1.4) * (edgeD < 80 ? 1.2 : 1);
       const lit = Math.hypot((x - 590) / 190, (y - 458) / 60) < 1;
@@ -1395,7 +1381,6 @@
     // sand drifts covering the tiles (left side, along the terrace and bottom edge)
     const drift = (x, y, rx, ry, a) => { for (let i = 0; i < 40; i++) { c.fillStyle = rgba('#a88a8c', a); ell(c, x + R.range(-rx, rx) * 0.7, y + R.range(-ry, ry) * 0.5, rx * R.range(0.3, 0.7), ry * R.range(0.3, 0.7)); c.fill(); } };
     drift(150, 560, 220, 50, 0.06); drift(80, 420, 140, 40, 0.06); drift(330, 338, 220, 18, 0.06); drift(930, 380, 100, 40, 0.05); drift(560, 590, 200, 30, 0.05);
-    grain(c, R, 0, y0, W, H, 3400, 'rgba(255,230,240,0.1)', 'rgba(16,8,30,0.14)');
     // gate light on the plaza
     c.save(); c.globalCompositeOperation = 'screen';
     c.fillStyle = radg(c, 720, 420, 10, 230, [[0, 'rgba(255,176,100,0.3)'], [1, 'rgba(255,176,100,0)']]);

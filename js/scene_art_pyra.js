@@ -255,17 +255,7 @@
     const g = c.createRadialGradient(W / 2, H * 0.5, H * 0.38, W / 2, H * 0.52, W * 0.7);
     g.addColorStop(0, rgba(vcol || '#0c0820', 0)); g.addColorStop(1, rgba(vcol || '#0c0820', vig));
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    const r = mkR(rnd, seed);
-    const m = document.createElement('canvas'); m.width = 120; m.height = 75;
-    const mx = m.getContext('2d'), md = mx.createImageData(120, 75);
-    for (let i = 0; i < md.data.length; i += 4) { const v = 128 + r.s() * 80; md.data[i] = md.data[i + 1] = md.data[i + 2] = v; md.data[i + 3] = 255; }
-    mx.putImageData(md, 0, 0);
-    c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = 0.32; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(m, 0, 0, W, H); c.restore();
-    const f = document.createElement('canvas'); f.width = W; f.height = H;
-    const fx = f.getContext('2d'), fd = fx.createImageData(W, H);
-    for (let i = 0; i < fd.data.length; i += 4) { const v = 128 + r.s() * 110; fd.data[i] = fd.data[i + 1] = fd.data[i + 2] = v; fd.data[i + 3] = 255; }
-    fx.putImageData(fd, 0, 0);
-    c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = grainA; c.drawImage(f, 0, 0); c.restore();
+    void grainA; void seed; void rnd; // flat shapes only: no film grain
   }
   // streaky cloud lit from below
   function cloudBand(c, r, x0, x1, y, th, top, bot, a) {
@@ -577,16 +567,7 @@
   function groundCamp(c, r, rnd, nz) {
     c.fillStyle = lin(c, 0, HY1, 0, H, [[0, P1.g0], [0.1, P1.g1], [0.42, P1.g2], [0.78, P1.g3], [1, P1.g4]]);
     c.fillRect(0, HY1 - 2, W, H - HY1 + 2);
-    // broad dune shading (soft): warm crests, cool troughs
-    softLayer(c, 4, (s) => {
-      for (let i = 0; i < 60; i++) {
-        const y = r.r(HY1 + 6, H + 20), p = persp(y, HY1, H, 0.3);
-        const x = r.r(-60, W + 60), rx = r.r(70, 200) * p, ry = rx * r.r(0.08, 0.16);
-        const warm = r() < 0.5;
-        s.fillStyle = warm ? rgba('#e0a888', 0.12) : rgba('#2a2448', 0.16);
-        ell(s, x, y, rx, ry); s.fill();
-      }
-    });
+    G.SCENE_GROUND.ash(c, rnd, HY1);
     // the trail: landing pad → camp fork → east portal
     const trail = spline([[30, 476, 30], [130, 470, 40], [235, 456, 44], [338, 438, 46], [468, 440, 48], [598, 452, 50], [716, 454, 48], [818, 447, 46], [900, 452, 44], [990, 456, 44]], 10);
     const fork = spline([[336, 446, 34], [334, 410, 30], [334, 372, 24], [337, 336, 19], [338, 306, 15]], 10);
@@ -615,8 +596,8 @@
       c.fillStyle = rgba('#4a3440', 0.22); ell(c, p[0] + r.s() * 2, p[1] + side * 3 - p[2] * 0.08, 2.2, 1.1); c.fill();
     }
     // ash ripples (perspective-scaled)
-    for (let i = 0; i < 2600; i++) {
-      const y = HY1 + 4 + Math.pow(r(), 1.25) * (H - HY1), p = persp(y, HY1, H, 0.25);
+    for (let i = 0; i < 90; i++) {
+      const y = HY1 + 30 + Math.pow(r(), 1.25) * (H - HY1), p = persp(y, HY1, H, 0.25);
       const x = r.r(-10, W + 10), L = r.r(6, 20) * p, bend = r.r(0.5, 2) * p;
       const nearTrail = Math.abs(y - (448 + (x - 480) * -0.01)) < 26;
       c.strokeStyle = rgba('#d8ae98', (nearTrail ? 0.05 : 0.1) * r.r(0.5, 1)); c.lineWidth = Math.max(0.6, 1.1 * p);
@@ -625,7 +606,7 @@
       c.beginPath(); c.moveTo(x - L, y + 1.3 * p); c.quadraticCurveTo(x, y - bend + 1.3 * p, x + L, y + 1.3 * p); c.stroke();
     }
     // scattered pebbles and obsidian chips, each with a small cast shadow
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 110; i++) {
       const y = HY1 + 6 + Math.pow(r(), 1.1) * (H - HY1), p = persp(y, HY1, H, 0.3);
       const x = r.r(0, W), rr = r.r(0.8, 3.4) * p * (r() < 0.06 ? 2.2 : 1);
       c.fillStyle = rgba('#1c1428', 0.3); ell(c, x + rr * 0.5, y + rr * 0.4, rr * 1.4, rr * 0.45); c.fill();

@@ -283,7 +283,6 @@
     c.fillStyle = lin(c, 0, 0, 330, 0, [[0, 'rgba(18,66,78,0.5)'], [0.7, 'rgba(18,66,78,0.28)'], [1, 'rgba(18,66,78,0.2)']]); poly(c, [[0, y0], [262, y0], [330, 356], [250, 420], [150, H], [0, H]]); c.fill();
     floorRing(c, 436, 434, 112, 0.27, 0.3, '#ffe6be');
     floorRing(c, 300, 372, 66, 0.24, 0.24, '#ffe6be'); floorRing(c, 770, 384, 74, 0.24, 0.24, '#ffe6be');
-    grain(c, R, y0, 2200, 0.13);
     // parapet with rope posts; open in the middle where the posts begin
     const wall = (x0, x1) => {
       shadowE(c, (x0 + x1) / 2, y0 + 5, (x1 - x0) * 0.55, 8, 0.4);
@@ -416,7 +415,6 @@
     c.restore();
     // round stepping slabs leading to the rings
     for (let i = 0; i < 11; i++) { const k = i / 10, y = lerp(588, 344, Math.pow(k, 0.72)), s = (y - 296) / 250, x = 500 + Math.sin(k * 5.2 + 0.4) * 46 * (0.4 + s), rx = 38 * s, ry = 10.5 * s; c.fillStyle = 'rgba(16,52,62,0.28)'; ell(c, x, y + 3 * s, rx * 1.04, ry * 1.1); c.fill(); c.fillStyle = i % 2 ? '#cf9474' : '#c4886c'; ell(c, x, y, rx, ry); c.fill(); c.strokeStyle = 'rgba(255,234,196,0.4)'; c.lineWidth = 1.2; ell(c, x, y, rx * 0.72, ry * 0.7); c.stroke(); }
-    grain(c, R, 344, 2400, 0.13);
     // the near ring, foot buried in the canyon floor
     shadowE(c, 480, 344, 170, 13, 0.4);
     c.save(); c.beginPath(); c.rect(0, 0, W, 345); c.clip(); stoneRing(c, R, 484, 176, 196, 0.76, 20, { hz: 0, haze: HZ, n: 26 }); c.restore();
@@ -503,7 +501,6 @@
     c.fillStyle = 'rgba(10,38,50,0.4)'; poly(c, arc(6, 0, -TH, TH, 60).concat(arc(5.8, 0, TH, -TH, 60))); c.fill();
     c.fillStyle = lin(c, 0, 0, 420, 0, [[0, 'rgba(12,56,70,0.42)'], [1, 'rgba(12,56,70,0)']]); c.fillRect(0, 300, 420, 310);
     c.save(); c.translate(720, 446); c.scale(1, 0.34); c.fillStyle = rad(c, 0, 0, 20, 330, [[0, 'rgba(255,196,120,0.4)'], [1, 'rgba(255,196,120,0)']]); c.fillRect(-340, -340, 680, 680); c.restore();
-    grain(c, R, 330, 1800, 0.12);
     c.restore();
     court(c, R, T2.court, 344);
     for (const b of T2.low) brazier(c, b[0], b[1], 1.15);
