@@ -1,0 +1,609 @@
+{
+ "main": {
+  "file": "trailer.mp4",
+  "total": 60.5,
+  "shots": [
+   {
+    "shot": "01",
+    "label": "冰桥：水面拦路",
+    "at": 0,
+    "len": 0.5,
+    "take": "ice",
+    "from": 0,
+    "mood": "open",
+    "captions": []
+   },
+   {
+    "shot": "01",
+    "label": "冰桥：结冰合拢",
+    "at": 0.5,
+    "len": 1.5,
+    "take": "ice",
+    "from": 1.667,
+    "mood": "open",
+    "bell": 1,
+    "captions": []
+   },
+   {
+    "shot": "01",
+    "label": "冰桥：走上去",
+    "at": 2,
+    "len": 1,
+    "take": "ice",
+    "from": 3.8,
+    "mood": "open",
+    "captions": []
+   },
+   {
+    "shot": "02",
+    "label": "选第一位搭档",
+    "at": 3,
+    "len": 2,
+    "take": "starter",
+    "from": 0.1,
+    "mood": "journey",
+    "tick": 1.5,
+    "captions": [
+     {
+      "text": "你会选哪只？",
+      "from": 3,
+      "to": 5
+     }
+    ]
+   },
+   {
+    "shot": "03",
+    "label": "雪地遇见霜棘鼬",
+    "at": 5,
+    "len": 1,
+    "take": "meet",
+    "from": 0,
+    "mood": "journey",
+    "tick": 0.2,
+    "captions": []
+   },
+   {
+    "shot": "04",
+    "label": "点招式",
+    "at": 6,
+    "len": 1,
+    "take": "fight",
+    "from": 0.533,
+    "mood": "journey",
+    "tick": 0.8,
+    "captions": []
+   },
+   {
+    "shot": "05",
+    "label": "命中，掉血",
+    "at": 7,
+    "len": 1,
+    "take": "fight",
+    "from": 2.3,
+    "mood": "journey",
+    "hit": 0.49,
+    "captions": []
+   },
+   {
+    "shot": "06",
+    "label": "抛出胶囊",
+    "at": 8,
+    "len": 1,
+    "take": "catch",
+    "from": 1.4,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "06",
+    "label": "收容成功",
+    "at": 9,
+    "len": 1,
+    "take": "catch",
+    "from": 6.033,
+    "mood": "journey",
+    "bell": 0.334,
+    "captions": []
+   },
+   {
+    "shot": "07",
+    "label": "一起到对岸",
+    "at": 10,
+    "len": 2.5,
+    "take": "ice",
+    "from": 4.8,
+    "mood": "journey",
+    "captions": [
+     {
+      "text": "带它去探路",
+      "from": 10.25,
+      "to": 12.5
+     }
+    ]
+   },
+   {
+    "shot": "08",
+    "label": "星图，飞船启程",
+    "at": 12.5,
+    "len": 3,
+    "take": "map",
+    "from": 0.333,
+    "mood": "quiet",
+    "tick": 0.734,
+    "captions": [
+     {
+      "text": "去星渊，接个人。",
+      "from": 12.75,
+      "to": 15.5
+     }
+    ]
+   },
+   {
+    "shot": "09",
+    "label": "雷灵唤醒旧门",
+    "at": 15.5,
+    "len": 1,
+    "take": "gate",
+    "from": 0.733,
+    "mood": "journey",
+    "bell": 0.734,
+    "captions": []
+   },
+   {
+    "shot": "09",
+    "label": "门开，走进去",
+    "at": 16.5,
+    "len": 1.5,
+    "take": "gate",
+    "from": 4.933,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "10",
+    "label": "云鲸从头顶过去",
+    "at": 18,
+    "len": 3,
+    "take": "whale",
+    "from": 0.2,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "11",
+    "label": "天海倒悬",
+    "at": 21,
+    "len": 1.5,
+    "take": "sea",
+    "from": 0.3,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "12",
+    "label": "坠日",
+    "at": 22.5,
+    "len": 2,
+    "take": "twin",
+    "from": 0.3,
+    "mood": "dusk",
+    "captions": [
+     {
+      "text": "天象改变战局",
+      "from": 22.75,
+      "to": 26.75
+     }
+    ]
+   },
+   {
+    "shot": "13",
+    "label": "坠日下的战斗",
+    "at": 24.5,
+    "len": 2.5,
+    "take": "twinfight",
+    "from": 0.4,
+    "mood": "dusk",
+    "hit": 1.497,
+    "captions": []
+   },
+   {
+    "shot": "14",
+    "label": "裂隙路线，选岔路",
+    "at": 27,
+    "len": 2.5,
+    "take": "rift",
+    "from": 0.267,
+    "mood": "dusk",
+    "tick": 1.6,
+    "captions": [
+     {
+      "text": "每次路线都不同",
+      "from": 27.25,
+      "to": 31
+     }
+    ]
+   },
+   {
+    "shot": "15",
+    "label": "另一次裂隙",
+    "at": 29.5,
+    "len": 1.5,
+    "take": "rift2",
+    "from": 0.3,
+    "mood": "dusk",
+    "captions": []
+   },
+   {
+    "shot": "16",
+    "label": "捧星岩崽",
+    "at": 31,
+    "len": 1.5,
+    "take": "cub",
+    "from": 4.467,
+    "mood": "warm",
+    "captions": [
+     {
+      "text": "捧星岩崽",
+      "from": 31,
+      "to": 32.5
+     }
+    ]
+   },
+   {
+    "shot": "17",
+    "label": "银汉龙",
+    "at": 32.5,
+    "len": 1.5,
+    "take": "star",
+    "from": 1.4,
+    "mood": "warm",
+    "captions": [
+     {
+      "text": "银汉龙",
+      "from": 32.5,
+      "to": 34
+     }
+    ]
+   },
+   {
+    "shot": "18",
+    "label": "千钥守库者",
+    "at": 34,
+    "len": 2,
+    "take": "lock",
+    "from": 4,
+    "mood": "warm",
+    "captions": [
+     {
+      "text": "千钥守库者",
+      "from": 34,
+      "to": 36
+     }
+    ]
+   },
+   {
+    "shot": "19",
+    "label": "图鉴停在千钥守库者",
+    "at": 36,
+    "len": 2.5,
+    "take": "codex",
+    "from": 0.367,
+    "mood": "warm",
+    "tick": 1.5,
+    "captions": [
+     {
+      "text": "140只星灵",
+      "from": 36,
+      "to": 37.75
+     }
+    ]
+   },
+   {
+    "shot": "20",
+    "label": "小屋",
+    "at": 38.5,
+    "len": 2,
+    "take": "cabin",
+    "from": 0.2,
+    "mood": "warm",
+    "captions": []
+   },
+   {
+    "shot": "21",
+    "label": "点快招，命中",
+    "at": 40.5,
+    "len": 0.75,
+    "take": "duel1",
+    "from": 0,
+    "mood": "step1",
+    "tick": 0.5,
+    "captions": []
+   },
+   {
+    "shot": "21",
+    "label": "点快招，命中",
+    "at": 41.25,
+    "len": 0.75,
+    "take": "duel1",
+    "from": 1.533,
+    "mood": "step1",
+    "hit": 0.234,
+    "captions": []
+   },
+   {
+    "shot": "22",
+    "label": "对手反击，我方掉血",
+    "at": 42,
+    "len": 1.5,
+    "take": "duel1",
+    "from": 4.533,
+    "mood": "step1",
+    "hit": 0.51,
+    "captions": []
+   },
+   {
+    "shot": "23",
+    "label": "爆炎反攻",
+    "at": 43.5,
+    "len": 1.5,
+    "take": "duel2",
+    "from": 0.067,
+    "mood": "step2",
+    "hit": 0.733,
+    "rise": 0.5,
+    "captions": []
+   },
+   {
+    "shot": "24",
+    "label": "联携：两位搭档登场",
+    "at": 45,
+    "len": 2,
+    "take": "link",
+    "from": 0.167,
+    "mood": "climax",
+    "captions": []
+   },
+   {
+    "shot": "25",
+    "label": "联携合击「坠日」",
+    "at": 47,
+    "len": 1.5,
+    "take": "link",
+    "from": 2.167,
+    "mood": "climax",
+    "hit": 0.5,
+    "captions": []
+   },
+   {
+    "shot": "26",
+    "label": "传说：周天蛟现身",
+    "at": 48.5,
+    "len": 2,
+    "take": "legend",
+    "from": 0.6,
+    "mood": "climax",
+    "hush": 0.5,
+    "rise": 0.75,
+    "captions": []
+   },
+   {
+    "shot": "27",
+    "label": "三环合度",
+    "at": 50.5,
+    "len": 3,
+    "take": "legend",
+    "from": 2.6,
+    "mood": "climax",
+    "hit": 1.01,
+    "captions": []
+   },
+   {
+    "shot": "28",
+    "label": "飞船独自航行",
+    "at": 53.5,
+    "len": 3.5,
+    "take": "title",
+    "from": 0.4,
+    "mood": "ask",
+    "fade": 0.4,
+    "captions": [
+     {
+      "text": "迟到的光",
+      "from": 54,
+      "to": 55.5
+     },
+     {
+      "text": "还来得及吗？",
+      "from": 55.5,
+      "to": 57
+     }
+    ]
+   },
+   {
+    "shot": "29",
+    "label": "片名",
+    "at": 57,
+    "len": 3.5,
+    "take": "title",
+    "from": 3.9,
+    "mood": "end",
+    "captions": [
+     {
+      "text": "免费，无需下载",
+      "from": 57.75,
+      "to": 59
+     },
+     {
+      "text": "点开就能玩",
+      "from": 59,
+      "to": 60.5
+     }
+    ]
+   }
+  ]
+ },
+ "short": {
+  "file": "trailer_short.mp4",
+  "total": 20,
+  "shots": [
+   {
+    "shot": "01",
+    "label": "选第一位搭档",
+    "at": 0,
+    "len": 1.5,
+    "take": "starter",
+    "from": 0.367,
+    "mood": "journey",
+    "tick": 1.233,
+    "captions": [
+     {
+      "text": "你会选哪只？",
+      "from": 0,
+      "to": 1.5
+     }
+    ]
+   },
+   {
+    "shot": "02",
+    "label": "它的招式命中",
+    "at": 1.5,
+    "len": 1.5,
+    "take": "fight",
+    "from": 2.033,
+    "mood": "journey",
+    "hit": 0.757,
+    "captions": []
+   },
+   {
+    "shot": "03",
+    "label": "收容成功",
+    "at": 3,
+    "len": 0.75,
+    "take": "catch",
+    "from": 1.567,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "03",
+    "label": "收容成功",
+    "at": 3.75,
+    "len": 0.75,
+    "take": "catch",
+    "from": 6.133,
+    "mood": "journey",
+    "bell": 0.234,
+    "captions": []
+   },
+   {
+    "shot": "04",
+    "label": "冰桥",
+    "at": 4.5,
+    "len": 1.5,
+    "take": "ice",
+    "from": 1.433,
+    "mood": "journey",
+    "bell": 1.234,
+    "captions": [
+     {
+      "text": "带它去探路",
+      "from": 4.75,
+      "to": 7.5
+     }
+    ]
+   },
+   {
+    "shot": "04",
+    "label": "走过冰桥",
+    "at": 6,
+    "len": 1.5,
+    "take": "ice",
+    "from": 3.9,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "05",
+    "label": "云鲸",
+    "at": 7.5,
+    "len": 2,
+    "take": "whale",
+    "from": 0.2,
+    "mood": "journey",
+    "captions": []
+   },
+   {
+    "shot": "06",
+    "label": "图鉴",
+    "at": 9.5,
+    "len": 2,
+    "take": "codex",
+    "from": 0.5,
+    "mood": "warm",
+    "tick": 1.367,
+    "rise": 1,
+    "captions": [
+     {
+      "text": "140只星灵",
+      "from": 9.5,
+      "to": 11.1
+     }
+    ]
+   },
+   {
+    "shot": "07",
+    "label": "联携登场",
+    "at": 11.5,
+    "len": 1.5,
+    "take": "link",
+    "from": 0.433,
+    "mood": "climax",
+    "captions": []
+   },
+   {
+    "shot": "08",
+    "label": "联携合击",
+    "at": 13,
+    "len": 1.25,
+    "take": "link",
+    "from": 2.167,
+    "mood": "climax",
+    "hit": 0.5,
+    "captions": []
+   },
+   {
+    "shot": "09",
+    "label": "周天蛟：三环合度",
+    "at": 14.25,
+    "len": 2.25,
+    "take": "legend",
+    "from": 2.367,
+    "mood": "climax",
+    "hit": 1.243,
+    "captions": []
+   },
+   {
+    "shot": "10",
+    "label": "片名",
+    "at": 16.5,
+    "len": 3.5,
+    "take": "title",
+    "from": 4.1,
+    "mood": "end",
+    "fade": 0.25,
+    "captions": [
+     {
+      "text": "免费，无需下载",
+      "from": 17,
+      "to": 18.5
+     },
+     {
+      "text": "点开就能玩",
+      "from": 18.5,
+      "to": 20
+     }
+    ]
+   }
+  ]
+ }
+}

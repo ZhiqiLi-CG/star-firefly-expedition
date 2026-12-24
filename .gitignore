@@ -4,3 +4,6 @@ model3d/out/
 demo/demo_raw.webm
 demo/segments.json
 demo/shots.json
+demo/.takes/
+demo/trailer_raw.webm
+demo/trailer_segments.json
