@@ -84,76 +84,57 @@
   };
 
   // ---------- music ----------
-  // Each track: bpm (per eighth-note step = 60/bpm/2), scale (semitone offsets), root (midi), lead (scale degrees,
-  // one per eighth step, null = rest, negative/over-range degrees move octaves), bass roots (one per 8 steps),
-  // bass style, drum strings (per 16 steps: k kick, s snare, h hat), waves.
-  const MAJ_PENT = [0, 2, 4, 7, 9], MIN = [0, 2, 3, 5, 7, 8, 10], DOR = [0, 2, 3, 5, 7, 9, 10], MIN_PENT = [0, 3, 5, 7, 10];
-  const TRACKS = {
-    title: {
-      bpm: 84, root: 62, scale: MAJ_PENT, leadWave: 'triangle', bassWave: 'sine', leadVol: 1, gate: 1.6,
-      lead: [4, null, 5, 6, 7, null, 6, 5, 4, null, 2, null, 3, 4, null, null,
-             5, null, 6, 7, 9, null, 7, 6, 5, null, 4, 2, 0, null, null, null],
-      bass: [0, -2, -1, -3], bassStyle: 'slow', drums: { k: 'x...............', h: '..x...x...x...x.' },
-    },
-    ship: {
-      bpm: 68, root: 57, scale: MAJ_PENT, leadWave: 'sine', bassWave: 'sine', leadVol: 0.9, gate: 2.4, pad: true,
-      lead: [2, null, null, 4, null, 3, null, null, 1, null, null, 2, null, null, 0, null,
-             4, null, null, 5, null, 4, null, 2, 3, null, 1, null, 2, null, null, null],
-      bass: [-5, -3, -4, -2], bassStyle: 'slow', drums: { h: '....x.......x...' },
-    },
-    planet: {
-      bpm: 112, root: 60, scale: DOR, leadWave: 'square', bassWave: 'triangle', leadVol: 0.55, gate: 1.1,
-      lead: [0, 2, 4, null, 4, 5, 4, 2, 3, null, 2, 0, 1, null, null, null,
-             4, 5, 7, null, 7, 8, 7, 5, 6, 5, 4, null, 2, null, 3, null],
-      bass: [-7, -4, -5, -3], bassStyle: 'walk', drums: { k: 'x.....x...x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
-    },
-    battle: {
-      bpm: 150, root: 57, scale: MIN, leadWave: 'sawtooth', bassWave: 'sawtooth', leadVol: 0.35, gate: 0.8,
-      lead: [7, null, 7, 9, 7, null, 5, 4, 5, null, 5, 7, 5, null, 4, 2,
-             4, null, 4, 5, 7, null, 9, 10, 9, 7, 5, 4, 2, null, 0, null],
-      bass: [-7, -7, -5, -4], bassStyle: 'drive', drums: { k: 'x...x...x...x..x', s: '....x.......x...', h: 'x.xxx.xxx.xxx.xx' },
-    },
-    boss: {
-      bpm: 132, root: 55, scale: MIN, leadWave: 'sawtooth', bassWave: 'square', leadVol: 0.32, gate: 0.7,
-      lead: [0, null, 1, 0, null, -1, 0, null, 3, null, 2, null, 1, null, -1, null,
-             7, null, 8, 7, null, 5, 4, null, 3, 4, 3, 2, 1, null, 0, -1],
-      bass: [-7, -6, -8, -5], bassStyle: 'drive', drums: { k: 'x..xx...x..xx...', s: '....x.......x..x', h: 'x.x.x.x.xxx.x.xx' },
-    },
-    tower: {
-      bpm: 100, root: 59, scale: MIN_PENT, leadWave: 'square', bassWave: 'triangle', leadVol: 0.4, gate: 1.0,
-      lead: [0, null, 2, null, 4, null, 2, 3, 4, null, 7, null, 6, null, 4, null,
-             5, null, 4, 2, 0, null, 2, null, 4, 3, 2, 0, -1, null, 0, null],
-      bass: [-5, -5, -3, -4], bassStyle: 'walk', drums: { k: 'x.......x.......', h: '..x...x...x...x.', s: '........x.......' },
-    },
+  // One tune of our own runs through the whole game, in different dress for each place (the same idea as the trailer):
+  // journey = F major, flute over a rolling arpeggio, light drums; battle = the relative minor, the same tune on brass over a
+  // driving bass and full drums. Form A A B A, four bars each, one chord a bar, eighth-note steps (0 = rest).
+  const CH = {
+    maj: { A: [[53, 57, 60], [48, 52, 55], [50, 53, 57], [46, 50, 53]], B: [[46, 50, 53], [48, 52, 55], [50, 53, 57], [48, 52, 55]] },
+    min: { A: [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]], B: [[46, 50, 53], [48, 52, 55], [50, 53, 57], [45, 49, 52]] },
   };
-
-  function degMidi(tr, d) {
-    const n = tr.scale.length, oct = Math.floor(d / n), i = ((d % n) + n) % n;
-    return tr.root + tr.scale[i] + oct * 12;
-  }
+  const TU = {
+    maj: { A: [[72, 0, 77, 81, 0, 79, 77, 0], [76, 0, 72, 76, 0, 79, 76, 0], [74, 0, 77, 81, 0, 84, 81, 0], [77, 0, 74, 70, 0, 74, 77, 0]],
+           B: [[77, 0, 74, 77, 0, 82, 81, 0], [79, 0, 76, 79, 0, 84, 79, 0], [81, 0, 77, 81, 0, 86, 84, 0], [79, 0, 76, 72, 0, 74, 76, 0]] },
+    min: { A: [[74, 0, 77, 81, 0, 79, 77, 0], [74, 0, 70, 74, 0, 77, 74, 0], [72, 0, 77, 81, 0, 84, 81, 0], [79, 0, 76, 72, 0, 76, 79, 0]],
+           B: [[77, 0, 74, 77, 0, 82, 81, 0], [79, 0, 76, 79, 0, 84, 79, 0], [81, 0, 77, 81, 0, 86, 84, 0], [81, 0, 79, 76, 0, 73, 76, 0]] },
+  };
+  const FORM = ['A', 'A', 'B', 'A'], ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+  // drums: one character per eighth step of a bar
+  const TRACKS = {
+    title: { bpm: 76, mode: 'maj', tr: 0, lead: 'bell', pad: 1, arp: 1, bass: 'slow', drums: {} },
+    ship: { bpm: 70, mode: 'maj', tr: -3, lead: 'flute', sparse: 1, pad: 1, bass: 'slow', drums: { h: '..x...x.' } },
+    planet: { bpm: 104, mode: 'maj', tr: 0, lead: 'flute', arp: 2, bass: 'walk', drums: { k: 'x.......', h: '.x.x.x.x' } },
+    battle: { bpm: 150, mode: 'min', tr: 0, lead: 'brass', bass: 'drive', cut: 2600, drums: { k: 'x.x.x.x.', s: '..x...x.', h: 'xxxxxxxx' } },
+    boss: { bpm: 138, mode: 'min', tr: -2, lead: 'brass', oct: 1, pad: 1, bass: 'drive', cut: 3000, drums: { k: 'x.xxx.x.', s: '..x...xx', h: 'xxxxxxxx' } },
+    tower: { bpm: 112, mode: 'min', tr: 2, lead: 'square', arp: 2, bass: 'walk', drums: { k: 'x...x...', s: '......x.', h: '.x.x.x.x' } },
+  };
+  // each place plays the journey tune in its own key and voice
+  const PLACE_TR = [0, 2, -2, 3, -3, 5, -5], PLACE_LEAD = ['flute', 'bell', 'flute', 'square'];
+  let level = 0; // battle only: 1 = somebody is nearly down, the band thickens
 
   function scheduleStep(st, t) {
-    const tr = st.tr, i = st.step, out = st.bus;
-    const sd = 60 / tr.bpm / 2;
-    const ld = tr.lead[i % tr.lead.length];
-    if (ld != null) tone(mtof(degMidi(tr, ld) + 12), sd * tr.gate, tr.leadWave, MUSIC_VOL * 2.2 * tr.leadVol, t, 0, out, 0.012);
-    // bass
-    const bi = Math.floor(i / 8) % tr.bass.length, br = tr.bass[bi], bpos = i % 8, bt = tr.bassStyle;
-    let bn = null, bd = sd;
-    if (bt === 'slow') { if (bpos === 0) { bn = br; bd = sd * 6; } else if (bpos === 4) { bn = br + 3; bd = sd * 3; } }
-    else if (bt === 'walk') { if (bpos % 2 === 0) { bn = br + [0, 2, 3, 2][bpos / 2]; bd = sd * 1.6; } }
-    else { bn = bpos % 4 === 3 ? br + 2 : br; bd = sd * 0.8; }
-    if (bn != null) tone(mtof(degMidi(tr, bn)), bd, tr.bassWave, MUSIC_VOL * 2.4, t, 0, out, 0.01);
-    // soft pad on chord roots
-    if (tr.pad && bpos === 0) {
-      tone(mtof(degMidi(tr, br + 7)), sd * 8, 'sine', MUSIC_VOL * 0.9, t, 0, out, 0.4);
-      tone(mtof(degMidi(tr, br + 9)), sd * 8, 'sine', MUSIC_VOL * 0.7, t, 0, out, 0.4);
+    const a = st.tr, out = st.bus, sd = 60 / a.bpm / 2, V = MUSIC_VOL, T = a.tr + st.vtr;
+    const bar = Math.floor(st.step / 8), pos = st.step % 8, sect = FORM[Math.floor(bar / 4) % 4];
+    const ch = CH[a.mode][sect][bar % 4], row = TU[a.mode][sect][bar % 4], tn = row[pos], hot = st.fight && level > 0;
+    if (tn && !(a.sparse && pos !== 0 && pos !== 3)) {
+      let n = 1; while (pos + n < 8 && !row[pos + n]) n++;
+      const f = mtof(tn + T), dur = n * sd, lead = st.lead;
+      if (lead === 'flute') { tone(f, dur * 0.95, 'sine', V * 2.0, t, 0, out, 0.06); tone(f * 2, dur * 0.9, 'sine', V * 0.3, t, 0, out, 0.06); }
+      else if (lead === 'bell') { tone(f, Math.max(dur, sd * 3), 'sine', V * 1.8, t, 0, out, 0.005); tone(f * 2.76, sd * 2, 'sine', V * 0.45, t, 0, out, 0.005); }
+      else if (lead === 'brass') { tone(f / 2, dur * 0.92, 'sawtooth', V * 1.3, t, 0, out, 0.03); if (a.oct || hot) tone(f, dur * 0.92, 'sawtooth', V * 0.65, t, 0, out, 0.03); }
+      else tone(f, dur * 0.8, 'square', V * 0.8, t, 0, out, 0.01);
     }
-    // drums (strings repeat each 16 steps)
-    const d = tr.drums, p = i % 16;
-    if (d.k && d.k[p] === 'x') { tone(130, 0.14, 'sine', MUSIC_VOL * 4, t, 45, out); }
-    if (d.s && d.s[p] === 'x') { noise(0.12, MUSIC_VOL * 2.2, t, 'bandpass', 1800, 1200, out); }
-    if (d.h && d.h[p] === 'x') { noise(0.04, MUSIC_VOL * 1.2, t, 'highpass', 7000, 7000, out); }
+    if (a.pad && pos === 0) ch.forEach((m) => tone(mtof(m + 12 + T), sd * 8, 'sine', V * 0.7, t, 0, out, 0.3));
+    if (a.arp === 2 || (a.arp === 1 && pos % 2 === 0)) tone(mtof(ch[ARP[pos]] + 24 + T), sd * 0.9, 'triangle', V * 0.6, t, 0, out, 0.006);
+    const root = ch[0] - 12 + T, fifth = ch[2] - 12 + T;
+    if (a.bass === 'slow') { if (pos === 0) tone(mtof(root), sd * 6, 'sine', V * 2.4, t, 0, out, 0.01); else if (pos === 4) tone(mtof(fifth), sd * 3, 'sine', V * 2.0, t, 0, out, 0.01); }
+    else if (a.bass === 'walk') { if (pos % 2 === 0) tone(mtof([ch[0], ch[1], ch[2], ch[1]][pos / 2] - 12 + T), sd * 1.6, 'triangle', V * 2.4, t, 0, out, 0.01); }
+    else { tone(mtof(pos % 4 === 3 ? fifth : root), sd * 0.8, 'sawtooth', V * 1.6, t, 0, out, 0.01); if (a.oct || hot) tone(mtof(root), sd * 0.4, 'sawtooth', V * 1.0, t + sd / 2, 0, out, 0.01); }
+    const d = a.drums;
+    if (d.k && d.k[pos] === 'x') tone(130, 0.14, 'sine', V * 4, t, 45, out);
+    if (d.s && d.s[pos] === 'x') noise(0.12, V * 2.2, t, 'bandpass', 1800, 1200, out);
+    if (d.h && d.h[pos] === 'x') noise(0.04, V * 1.2, t, 'highpass', 7000, 7000, out);
+    if (hot) noise(0.03, V * 0.8, t + sd / 2, 'highpass', 7000, 7000, out);
+    if (st.fight && bar % 4 === 3 && pos === 7) { noise(0.08, V * 1.6, t, 'bandpass', 1800, 1200, out); noise(0.08, V * 2.0, t + sd / 2, 'bandpass', 1800, 1200, out); }
   }
 
   function stopMusic(fade) {
@@ -172,10 +153,15 @@
 
   function startMusic(name) {
     stopMusic(0.3);
-    const tr = TRACKS[name];
+    const [base, v] = name.split(':'), tr = TRACKS[base];
     if (!tr || !ctx) return;
-    const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(musicBus);
-    const st = (cur = { name, tr, bus, step: 0, next: ctx.currentTime + 0.12 });
+    level = 0;
+    const bus = ctx.createGain(); bus.gain.value = 1;
+    if (tr.cut) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = tr.cut; bus.connect(lp); lp.connect(musicBus); } else bus.connect(musicBus);
+    const k = +v || 0, fight = base === 'battle' || base === 'boss';
+    const st = (cur = { name, tr, bus, step: 0, next: ctx.currentTime + 0.12, fight, vtr: base === 'planet' ? PLACE_TR[k % PLACE_TR.length] : 0, lead: base === 'planet' ? PLACE_LEAD[k % PLACE_LEAD.length] : tr.lead });
+    // entering a fight: a short rise and a low hit, then the band comes in
+    if (fight) { const t = ctx.currentTime + 0.05; noise(0.4, MUSIC_VOL * 2, t, 'bandpass', 400, 6000, bus); tone(90, 0.5, 'sine', MUSIC_VOL * 5, t + 0.4, 40, bus); st.next = t + 0.45; }
     const sd = 60 / tr.bpm / 2;
     const pump = () => {
       if (cur !== st) return;
@@ -224,16 +210,20 @@
     } catch (e) {}
   }
 
-  function music(track) {
+  function music(track, variant) {
     try {
       track = track || 'none';
+      if (track !== 'none' && variant) track += ':' + variant;
       if (track === want && (!ctx || track === 'none' || (cur && cur.name === track))) return;
       want = track;
       if (!ctx) return;
-      if (track === 'none' || !TRACKS[track]) { want = 'none'; stopMusic(0.4); return; }
+      if (track === 'none' || !TRACKS[track.split(':')[0]]) { want = 'none'; stopMusic(0.4); return; }
       startMusic(track);
     } catch (e) {}
   }
+
+  // battle screen reports how tense the fight is (0 or 1)
+  function setLevel(n) { level = n ? 1 : 0; }
 
   function toggle() {
     G.S.sound = !soundOn();
@@ -241,5 +231,5 @@
     return G.S.sound;
   }
 
-  G.audio = { unlock, sfx, music, toggle };
+  G.audio = { unlock, sfx, music, toggle, level: setLevel };
 })();

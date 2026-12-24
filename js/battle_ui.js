@@ -290,6 +290,7 @@
     if (hpR !== d._hp) {
       d._hp = hpR;
       const f = d.max > 0 ? G.clamp(d.hpShown / d.max, 0, 1) : 0;
+      d._f = f; try { if (G.audio.level) G.audio.level(disp.p._f < 0.3 || disp.f._f < 0.3); } catch (e) { /* ignore */ }
       pl.fill.style.width = (f * 100).toFixed(1) + '%';
       pl.fill.style.background = hpColor(f);
       if (pl.hpNum) pl.hpNum.textContent = `${hpR} / ${d.max}`;

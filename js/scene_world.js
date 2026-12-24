@@ -517,7 +517,7 @@
       }
 
       G.hud.show();
-      G.audio.music('planet');
+      G.audio.music('planet', Math.max(0, G.allPlanets().indexOf(planet.id)));
       if (!params.resume) G.emit('enterArea', { planet: planet.id, area: area.id });
     },
 
