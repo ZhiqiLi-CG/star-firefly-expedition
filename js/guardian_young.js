@@ -36,7 +36,7 @@
     Object.keys(G.YOUNG_OF).forEach((pid) => {
       if (!G.S.flags['boss_' + pid] || G.S.flags['young_' + pid]) return;
       const p = G.PLANETS[pid], bossLv = (function () { for (const a of p.areas || []) if (a.boss) return a.boss.lv; return 10; })();
-      const mon = G.makeMon(G.YOUNG_OF[pid], Math.max(5, bossLv - 3)); mon.iv = Math.max(mon.iv, 24);
+      const mon = G.makeMon(G.YOUNG_OF[pid], Math.max(5, bossLv - 3)); mon.iv = Math.max(mon.iv, 24); mon.hp = G.statsOf(mon).hp;
       const where = G.addMon(mon); G.S.flags['young_' + pid] = 1; n++;
       if (G.ui && G.ui.toast) G.ui.toast(`${p.name}的守护者把幼体「${G.SPECIES[mon.sp].name}」托付给了你！` + (where === 'box' ? '（队伍已满，已送到研究室）' : ''), 4200);
       if (G.audio && G.audio.sfx) { try { G.audio.sfx('coin'); } catch (e) {} }

@@ -942,15 +942,16 @@
       g.addColorStop(0, 'rgba(255,250,200,0.9)'); g.addColorStop(1, 'rgba(255,250,200,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = top;
-    ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#1b2747';
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#eef6ff'; ctx.fillRect(-r, -1.6, r * 2, 3.2);
-    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = c.caught ? '#ffe066' : '#fff6c0';
-    ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+    // 萤光胶囊: a small firefly lantern — an upright glass pill with a glowing core, dark metal end caps and a carry ring
+    const w = r * 0.78, hh = r * 1.25, pill = (pw, ph) => { ctx.beginPath(); ctx.moveTo(-pw, -ph + pw); ctx.arc(0, -ph + pw, pw, Math.PI, 0); ctx.lineTo(pw, ph - pw); ctx.arc(0, ph - pw, pw, 0, Math.PI); ctx.closePath(); };
+    ctx.strokeStyle = '#1b2747'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -hh - 3, 3.2, 0, Math.PI * 2); ctx.stroke();
+    pill(w, hh); ctx.fillStyle = 'rgba(20,34,70,0.92)'; ctx.fill();
+    const gl = ctx.createRadialGradient(0, 0, 1, 0, 0, hh); gl.addColorStop(0, c.caught ? '#fff3a8' : '#f6fff0'); gl.addColorStop(0.45, top); gl.addColorStop(1, 'rgba(20,34,70,0)');
+    pill(w - 1.5, hh - 1.5); ctx.fillStyle = gl; ctx.fill();
+    ctx.fillStyle = '#1b2747'; ctx.fillRect(-w - 0.5, -hh + 1, w * 2 + 1, 4.2); ctx.fillRect(-w - 0.5, hh - 5.2, w * 2 + 1, 4.2);
+    ctx.fillStyle = top; ctx.fillRect(-w + 2, -hh + 2.2, w * 2 - 4, 1.4); ctx.fillRect(-w + 2, hh - 3.8, w * 2 - 4, 1.4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-w + 3.2, -hh + 8); ctx.lineTo(-w + 3.2, hh - 9); ctx.stroke();
+    pill(w, hh); ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.restore();
     if (c.caught) {
       ctx.save();

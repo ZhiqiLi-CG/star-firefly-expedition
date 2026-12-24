@@ -1343,10 +1343,13 @@
     E.tanks.push({ x, col });
   }
   function capsuleIcon(c, x, y, s, top) {
-    c.fillStyle = '#f4f7fb'; circle(c, x, y, 7 * s); c.fill();
-    c.fillStyle = top; c.beginPath(); c.arc(x, y, 7 * s, Math.PI, TAU); c.closePath(); c.fill();
-    c.strokeStyle = INK; c.lineWidth = 1.2; circle(c, x, y, 7 * s); c.stroke(); line(c, x - 7 * s, y, x + 7 * s, y);
-    c.fillStyle = '#fffbd0'; circle(c, x, y, 2.2 * s); c.fill(); c.stroke();
+    // firefly lantern capsule: upright glass pill, glowing core, dark end caps, carry ring
+    const w = 4.6 * s, h = 7.4 * s;
+    c.strokeStyle = INK; c.lineWidth = 1.2; circle(c, x, y - h - 1.6 * s, 1.8 * s); c.stroke();
+    rrect(c, x - w, y - h, w * 2, h * 2, w); c.fillStyle = '#172448'; c.fill();
+    c.fillStyle = top; circle(c, x, y, 3.4 * s); c.fill(); c.fillStyle = '#fffbd0'; circle(c, x, y, 1.6 * s); c.fill();
+    c.fillStyle = INK; c.fillRect(x - w, y - h + 1 * s, w * 2, 2 * s); c.fillRect(x - w, y + h - 3 * s, w * 2, 2 * s);
+    rrect(c, x - w, y - h, w * 2, h * 2, w); c.strokeStyle = INK; c.lineWidth = 1.2; c.stroke();
   }
   function crate(c, x, y, w, h, col) {
     rrect(c, x, y - h, w, h, 4); c.fillStyle = col; c.fill(); c.strokeStyle = 'rgba(10,16,40,0.6)'; c.lineWidth = 2; c.stroke();

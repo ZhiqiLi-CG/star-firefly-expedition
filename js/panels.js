@@ -239,8 +239,8 @@
 .sf-cx.unseen:hover{transform:none;border-color:rgba(255,255,255,.08)}
 .sf-cx-no{font-size:10px;opacity:.6;position:absolute;left:6px;top:3px}
 .sf-cx-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.sf-ball{position:absolute;right:5px;top:5px;width:12px;height:12px;border-radius:50%;
-  background:linear-gradient(180deg,#3fe0c5 0 44%,#0b1630 44% 56%,#f4fbff 56%);box-shadow:0 0 6px rgba(63,224,197,.85)}
+.sf-ball{position:absolute;right:6px;top:5px;width:8px;height:13px;border-radius:4px;border:1px solid #0b1630;
+  background:radial-gradient(circle at 50% 50%,#f6fff0 0 18%,#3fe0c5 46%,#14224a 78%);box-shadow:0 0 6px rgba(63,224,197,.85)}
 .sf-prog{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;flex:1;min-width:120px}
 .sf-prog>i{display:block;height:100%;background:linear-gradient(90deg,#3fe0c5,#ffe36e)}
 .sf-evo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

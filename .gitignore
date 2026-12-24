@@ -1,3 +1,6 @@
 tests/shots/
 node_modules/
 model3d/out/
+demo/demo_raw.webm
+demo/segments.json
+demo/shots.json
