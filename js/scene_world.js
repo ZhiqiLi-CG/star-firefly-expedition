@@ -426,6 +426,16 @@
     return (G.S.flags[b.flag] ? BOSS_CALM_SIZE : BOSS_SIZE) * spScale(b.sp);
   }
 
+  // Content modules add their own things to an area (story characters, clue objects, hidden creatures):
+  //   G.worldExt.push((planetId, areaId, area) => [{ id, x, y, hw, h, label, mark, draw(ctx, t, hover), onClick() }])
+  // The list is asked for every frame, so an entry appears or disappears with the module's own state.
+  G.worldExt = G.worldExt || [];
+  function extEnts() {
+    const out = [];
+    if (!st) return out;
+    for (const f of G.worldExt) { try { const l = f(st.planet.id, st.area.id, st.area) || []; for (const e of l) if (e) out.push(e); } catch (err) { console.error(err); } }
+    return out;
+  }
   function hitTest(x, y) {
     let best = null, bestY = -Infinity;
     const consider = (kind, ref, rx, ry, hw, h) => {
@@ -435,6 +445,7 @@
     (a.exits || []).forEach((ex) => consider('exit', ex, ex.x, ex.y, 38, 92));
     (a.ores || []).forEach((o, i) => { if (oreReady(i)) consider('ore', i, o.x, o.y, 22, 40); });
     (a.npcs || []).forEach((n) => consider('npc', n, n.x, n.y, 26, 72));
+    extEnts().forEach((e) => consider('ext', e, e.x, e.y, e.hw || 26, e.h || 72));
     if (a.boss) { const s = bossSize(); consider('boss', a.boss, a.boss.x, a.boss.y, Math.max(30, s * 0.45), s + 10); }
     for (const w of st.c.wild) { const s = WILD_SIZE * spScale(w.sp); consider('wild', w, w.x, w.y, Math.max(22, s * 0.5), s + 8 + w.alt); }
     if (best) return best;
@@ -553,6 +564,7 @@
           } else if (!st.target) {
             st.intent = null;
             if (it.kind === 'npc') talkNpc(it.ref);
+            else if (it.kind === 'ext') { try { it.ref.onClick && it.ref.onClick(); } catch (err) { console.error(err); } }
             else if (it.kind === 'boss') talkBoss();
             else if (it.kind === 'prop' && it.ref.k === 'chest' && !st.T.gateShut()) openChest();
           }
@@ -605,6 +617,9 @@
       } else if (h && h.kind === 'npc') {
         const n = h.ref, side = p.x < n.x ? -1 : 1;
         st.intent = h; goTo(n.x + side * 46, n.y + 2);
+      } else if (h && h.kind === 'ext') {
+        const n = h.ref, side = p.x < n.x ? -1 : 1;
+        st.intent = h; goTo(n.x + side * ((n.hw || 26) + 20), n.y + 2);
       } else if (h && h.kind === 'boss') {
         const b = h.ref, side = p.x < b.x ? -1 : 1;
         st.intent = h; goTo(b.x + side * (bossSize() * 0.45 + 34), b.y + 4);
@@ -678,6 +693,15 @@
           pill(ctx, n.name, n.x, n.y - 80, { size: 12, color: '#fff7d6', border: isHover('npc', n) ? '#ffe27a' : null });
           if (giftLeft) bubble(ctx, n.x + 18, n.y - 100 + Math.sin(t * 4) * 3, '!', '#ffd23f');
           else if (n.heal) bubble(ctx, n.x + 18, n.y - 100 + Math.sin(t * 3) * 2, '+', '#6fe3a1');
+        });
+      });
+      extEnts().forEach((e) => {
+        const hov = !!(st.hover && st.hover.kind === 'ext' && st.hover.ref.id === e.id);
+        sprites.push({ y: e.y, draw: () => { try { e.draw && e.draw(ctx, t, hov); } catch (err) { console.error(err); } } });
+        labels.push(() => {
+          const top = e.y - (e.h || 72) - 8;
+          if (e.label) pill(ctx, e.label, e.x, top, { size: 12, color: '#fff7d6', border: hov ? '#ffe27a' : null });
+          if (e.mark) bubble(ctx, e.x + 18, top - 20 + Math.sin(t * 4) * 3, e.mark, e.markColor || '#ffd23f');
         });
       });
       if (a.boss) {

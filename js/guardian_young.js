@@ -38,7 +38,9 @@
       const p = G.PLANETS[pid], bossLv = (function () { for (const a of p.areas || []) if (a.boss) return a.boss.lv; return 10; })();
       const mon = G.makeMon(G.YOUNG_OF[pid], Math.max(5, bossLv - 3)); mon.iv = Math.max(mon.iv, 24); mon.hp = G.statsOf(mon).hp;
       const where = G.addMon(mon); G.S.flags['young_' + pid] = 1; n++;
-      if (G.ui && G.ui.toast) G.ui.toast(`${p.name}的守护者把幼体「${G.SPECIES[mon.sp].name}」托付给了你！` + (where === 'box' ? '（队伍已满，已送到研究室）' : ''), 4200);
+      // a dialogue, not a toast: it is a story moment, and a blocking box cannot end up on top of a panel
+      const line = `${p.name}的守护者认可了你，把自己的幼体「${G.SPECIES[mon.sp].name}」托付给了你！` + (where === 'box' ? '（队伍已满，它被送到了研究室）' : '（它已加入队伍）');
+      if (G.ui && G.ui.dialog) G.ui.dialog([line], { speaker: '托付' }); else if (G.ui && G.ui.toast) G.ui.toast(line, 4200);
       if (G.audio && G.audio.sfx) { try { G.audio.sfx('coin'); } catch (e) {} }
     });
     if (n) { if (G.save) G.save(); if (G.hud && G.hud.refresh) G.hud.refresh(); }

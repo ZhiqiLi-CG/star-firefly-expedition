@@ -485,6 +485,8 @@
   gap: 8px;
   pointer-events: none;
 }
+/* a panel is open: toasts dock at the bottom edge so they never sit on the panel title */
+#ui:has(> .ui-back) > .ui-toasts { top: auto; bottom: 8px; flex-direction: column-reverse; }
 .ui-toast {
   display: flex;
   align-items: center;
