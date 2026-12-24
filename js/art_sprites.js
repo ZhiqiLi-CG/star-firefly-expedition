@@ -3,21 +3,49 @@
 (function () {
   const G = window.G, META = G.SPRITE_META || {}, store = {};
   const tint = (img, col) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; };
-  let pending = 0;
-  Object.keys(META).forEach((id) => {
-    const e = store[id] = { img: new Image(), ready: false, sil: null, white: null }; pending++;
-    e.img.onload = () => { e.ready = true; if (--pending === 0 && G.emit) G.emit('sprites_ready'); };
-    e.img.onerror = () => { delete G.ART[id]; if (--pending === 0 && G.emit) G.emit('sprites_ready'); };
+  // Sprites load on first use (an animated sprite is a strip of m.fr frames, so loading all 68 up front would be heavy).
+  // luminous variant: the sprite with its hues turned by a per-species angle and slightly brightened, built once
+  const lumCanvas = (img, id) => {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    let hsh = 0; for (let i = 0; i < id.length; i++) hsh = (hsh * 31 + id.charCodeAt(i)) % 997;
+    const ang = (120 + (hsh % 5) * 30) * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang);
+    const m = [0.213 + cs * 0.787 - sn * 0.213, 0.715 - cs * 0.715 - sn * 0.715, 0.072 - cs * 0.072 + sn * 0.928, 0.213 - cs * 0.213 + sn * 0.143, 0.715 + cs * 0.285 + sn * 0.140, 0.072 - cs * 0.072 - sn * 0.283, 0.213 - cs * 0.213 - sn * 0.787, 0.715 - cs * 0.715 + sn * 0.715, 0.072 + cs * 0.928 + sn * 0.072];
+    try {
+      const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2]; d[i] = (m[0] * r + m[1] * g + m[2] * b) * 1.06 + 8; d[i + 1] = (m[3] * r + m[4] * g + m[5] * b) * 1.06 + 8; d[i + 2] = (m[6] * r + m[7] * g + m[8] * b) * 1.06 + 8; }
+      x.putImageData(im, 0, 0);
+    } catch (err) { /* tainted canvas (file://): keep the normal colours */ }
+    return c;
+  };
+  const load = (id) => {
+    const e = store[id]; if (e.state) return; e.state = 1; e.img = new Image();
+    e.img.onload = () => { e.ready = true; e.state = 2; const w = e.wait; e.wait = []; w.forEach((f) => { try { f(); } catch (x) { console.error(x); } }); };
+    e.img.onerror = () => { delete G.ART[id]; e.state = 3; };
     e.img.src = 'assets/creatures/' + id + '.png';
+  };
+  Object.keys(META).forEach((id) => {
+    const e = store[id] = { img: null, ready: false, state: 0, sil: null, white: null, wait: [] };
     G.ART[id] = function (ctx, K) {
-      if (!e.ready) return;
-      const m = META[id], src = K.mode === 'sil' ? (e.sil || (e.sil = tint(e.img, '#141a33'))) : K.mode === 'white' ? (e.white || (e.white = tint(e.img, '#ffffff'))) : e.img;
-      const side = m.span * 2, top = -(m.span + m.cy * Math.cos(m.pitch));
+      if (!e.ready) { load(id); return; }
+      const m = META[id], src = K.mode === 'sil' ? (e.sil || (e.sil = tint(e.img, '#141a33'))) : K.mode === 'white' ? (e.white || (e.white = tint(e.img, '#ffffff'))) : G.artLum ? (e.lum || (e.lum = lumCanvas(e.img, id))) : e.img;
+      const side = m.span * 2, top = -(m.span + m.cy * Math.cos(m.pitch)), fr = m.fr || 1, fw = src.width / (fr + (m.afr || 0) + (m.cfr || 0));
+      // one-shot clip (attack / cast): its frames follow the idle frames in the strip; 'cast' falls back to 'atk'
+      const clip = G.artClip === 'cast' && !m.cfr ? 'atk' : G.artClip, cn = clip === 'atk' ? m.afr : clip === 'cast' ? m.cfr : 0;
+      if (cn) { const k = fr + (clip === 'cast' ? (m.afr || 0) : 0) + Math.min(cn - 1, Math.floor(G.clamp(G.artClipP, 0, 0.999) * cn)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, k * fw, 0, fw, src.height, -m.span, top, side, side); return; }
       ctx.imageSmoothingQuality = 'high';
-      if (!K.t || !m.bb) { ctx.drawImage(src, -m.span, top, side, side); return; }
-      // idle motion: the sprite is drawn in horizontal strips; feet stay planted while the upper body sways and
-      // breathes. Creatures whose outline ends above the ground (fliers, floaters) bob up and down instead.
+      if (!K.t || !m.bb) { ctx.drawImage(src, 0, 0, fw, src.height, -m.span, top, side, side); return; }
       const bb = m.bb, y0 = top + bb[1] * side, y1 = top + bb[3] * side, h = y1 - y0, fly = y1 < -8;
+      if (fr > 1) {
+        // rendered motion cycle: play the frames, cross-fading neighbours so 8 frames read as smooth motion;
+        // a slight breath (and a hover for creatures off the ground) is added on top
+        const f = (((K.t * 0.62 + K.hash) % 1) + 1) % 1 * fr, i0 = Math.floor(f) % fr, i1 = (i0 + 1) % fr, mix = f - Math.floor(f);
+        const sc = 1 + K.wave(2.1) * 0.012, bob = fly ? K.wave(1.7, 0.6) * 3 : 0, dy = top + bob - (y1 - top) * (sc - 1);
+        ctx.drawImage(src, i0 * fw, 0, fw, src.height, -m.span, dy, side, side * sc);
+        if (mix > 0.02) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * mix; ctx.drawImage(src, i1 * fw, 0, fw, src.height, -m.span, dy, side, side * sc); ctx.globalAlpha = ga; }
+        return;
+      }
+      // still sprite: drawn in horizontal strips; feet stay planted while the upper body sways and breathes.
+      // Creatures whose outline ends above the ground (fliers, floaters) bob up and down instead.
       const sc = 1 + K.wave(2.1) * 0.02, sway = K.wave(1.25, 1.7) * h * (fly ? 0.018 : 0.035), bob = fly ? K.wave(1.7, 0.6) * 3.5 : 0;
       const N = 16, ih = src.height, sh = ((bb[3] - bb[1]) * ih) / N, dh = (h / N) * sc;
       for (let i = 0; i < N; i++) {
@@ -27,5 +55,7 @@
       }
     };
   });
-  G.spritesReady = () => pending === 0;
+  G.spriteReady = (id) => !store[id] || store[id].ready || store[id].state === 3;
+  G.spriteWhen = (id, fn) => { const e = store[id]; if (!e || e.ready) return; e.wait.push(fn); load(id); };
+  G.spritesReady = () => true;
 })();

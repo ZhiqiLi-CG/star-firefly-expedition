@@ -40,21 +40,35 @@
   const R = (th, r, h) => { const t = (th * Math.PI) / 180; return add(add(BC, mul(A, h)), add(mul(X, r * Math.cos(t)), mul(Zv, r * Math.sin(t)))); };
   const radial = (th) => { const t = (th * Math.PI) / 180; return add(mul(X, Math.cos(t)), mul(Zv, Math.sin(t))); };
   const bellRot = orient(X, A);
+  // idle motion: a swing about piv that is exactly zero at PHASE 0 (bias cancels the phase lag), so the still pose is kept
+  const sw = (piv, ax, amp, ph, up) => ({ piv, ax, amp, ph, bias: -amp * Math.sin(ph), up });
+  // a tentacle bends in three stretches, each later than the one above it: a travelling wave
+  const anim = { bell: sw(BC, 'z', 0.045, 0) };
+  const joints = {}; // the three bend points of each tentacle, reused by the attack clips
+  const wave = (name, pts, amp, ph) => {
+    joints[name] = [pts[0], pts[2], pts[4]];
+    anim[name + 1] = sw(pts[0], 'z', amp, ph, 'bell'); anim[name + 2] = sw(pts[2], 'z', amp * 1.7, ph - 0.6, name + 1); anim[name + 3] = sw(pts[4], 'z', amp * 2.2, ph - 1.2, name + 2);
+  };
+  const stretch = (name, i) => name + (i < 2 ? 1 : i < 4 ? 2 : 3);
+  // a mantle panel billows outward along its own radius (a z swing plus an x swing), each panel a little later than the one before
+  const billow = (name, th, piv, amp, ph) => { const t = (th * Math.PI) / 180; anim[name + 'x'] = sw(piv, 'x', -amp * Math.sin(t), ph, name + 'z'); anim[name + 'z'] = sw(piv, 'z', amp * Math.cos(t), ph, 'bell'); };
   // one mantle panel: hangs from inside the rim and flares outward to a soft point
   const panels = [], hems = [];
   const panel = (th, sway, drop, m) => {
-    const T = R(th, 13, -11), B = add(R(th, 27, -11), [sway, -drop, 0]), o = m ? { m: 1 } : {};
+    const T = R(th, 13, -11), B = add(R(th, 27, -11), [sway, -drop, 0]), name = 'mantle' + th, o = Object.assign({ g: name + 'x' }, m ? { m: 1 } : {});
+    billow(name, th, T, 0.13, -th / 110);
     const p = plate(lerp(T, B, 0.5), sub(B, T), radial(th), len(sub(B, T)) * 0.56, 1.5, 10.5, DARK, Object.assign({ k: 2 }, o));
     panels.push(p);
     hems.push(Object.assign({}, p, { paint: 1, c: lerp(T, B, 0.95), r: [6.5, 2.6, 10.5], col: CYAN }));
   };
   panel(0, 6, 38); panel(42, 4.5, 38.5, true); panel(84, 2.5, 38, true); panel(124, 0.5, 35, true);
   // a long tentacle flowing down and back in a smooth S-curve, the tip curling up: a glowing gold point
-  const tent = (S, C1, C2, E, r0) => {
+  const tent = (name, ph, S, C1, C2, E, r0) => {
     const N = 7, pts = [];
     for (let i = 0; i <= N; i++) { const t = i / N, u = 1 - t; pts.push(add(add(mul(S, u * u * u), mul(C1, 3 * u * u * t)), add(mul(C2, 3 * u * t * t), mul(E, t * t * t)))); }
     const rr = (i) => r0 - (r0 - 0.35) * (i / N);
-    return pts.slice(0, -1).map((q, i) => bone(q, pts[i + 1], rr(i), rr(i + 1), i >= N - 2 ? CYAN : MAIN, { k: i ? 1.1 : 2, m: 1 }));
+    wave(name, pts, 0.1, ph);
+    return pts.slice(0, -1).map((q, i) => bone(q, pts[i + 1], rr(i), rr(i + 1), i >= N - 2 ? CYAN : MAIN, { g: stretch(name, i), k: i ? 1.1 : 2, m: 1 }));
   };
   const geo = [
     ...panels,
@@ -68,12 +82,13 @@
     ...[22.5, 67.5, 112.5, 157.5].map((th) => ({ c: R(th, 18, -12), r: [6, 3.2, 4.8], rot: orient(radial(th + 90), A), col: CYAN, k: 0.9, m: 1 })),
     { c: R(180, 18.4, -13), r: [3.4, 4.4, 4.4], rot: orient(radial(270), A), col: CYAN, k: 0.9 },
     // six long tentacles
-    ...tent([-6, 58, 7], [-9, 30, 10], [14, 30, 12], [26, 8, 14], 2), ...tent([4, 58, 11], [4, 32, 16], [30, 40, 19], [44, 20, 21], 1.9), ...tent([12, 58, 4], [16, 40, 6], [38, 54, 8], [54, 40, 9], 1.8),
+    ...tent('ta', 0, [-6, 58, 7], [-9, 30, 10], [14, 30, 12], [26, 8, 14], 2), ...tent('tb', -0.4, [4, 58, 11], [4, 32, 16], [30, 40, 19], [44, 20, 21], 1.9), ...tent('tc', -0.8, [12, 58, 4], [16, 40, 6], [38, 54, 8], [54, 40, 9], 1.8),
   ];
   // the three-pointed gold star crest
   const SN = nrm([-0.75, 0, 0.66]), SR = nrm(crs(A, SN)), sc = add(BC, mul(A, 22));
-  geo.push(bone(add(BC, mul(A, 15)), sc, 3.2, 2.4, GOLD, { k: 2 }));
-  for (const [d, l, r] of [[A, 11, 2.8], [nrm(add(A, mul(SR, 1.25))), 7, 2.4], [nrm(add(A, mul(SR, -1.25))), 7, 2.4], [SR, 4.2, 2], [mul(SR, -1), 4.2, 2]]) geo.push(bone(sc, add(sc, mul(d, l)), r, 0.35, GOLD, { k: 0.8 }));
+  geo.push(bone(add(BC, mul(A, 15)), sc, 3.2, 2.4, GOLD, { g: 'star', k: 2 }));
+  for (const [d, l, r] of [[A, 11, 2.8], [nrm(add(A, mul(SR, 1.25))), 7, 2.4], [nrm(add(A, mul(SR, -1.25))), 7, 2.4], [SR, 4.2, 2], [mul(SR, -1), 4.2, 2]]) geo.push(bone(sc, add(sc, mul(d, l)), r, 0.35, GOLD, { g: 'star', k: 0.8 }));
+  anim.star = sw(add(BC, mul(A, 15)), 'z', 0.13, -0.8, 'bell');
   const hit = finder(geo);
   // narrow glowing gold eyes in the shadow
   const E = hit([-200, 69.5, 4.3], [1, 0, 0]), n = nrm(sub(E, [-4, 69.5, 0]));
@@ -86,8 +101,23 @@
     ...hems,
   ];
   // stars on the bell and the mantle
+  // a star belongs to the mantle panel whose surface it lies on, otherwise to the hood
+  const owner = (P) => { let best = 1.2, g; for (const p of panels) { const M = rotM(p.rot), q = sub(P, p.c), l = [0, 1, 2].map((j) => M[0][j] * q[0] + M[1][j] * q[1] + M[2][j] * q[2]), d = Math.abs(sdE(l, p.r)); if (d < best) { best = d; g = p.g; } } return g || 'bell'; };
   for (const [x, y, r] of [[2, 99, 1.8], [10, 93, 1.3], [-6, 103, 1.1], [14, 60, 1.6], [6, 50, 1.2], [20, 70, 1.1], [-4, 58, 1.2]]) {
-    const P = hit(add([x, y, 0], mul(view, 200)), mul(view, -1)); if (P) paints.push({ paint: 1, c: P, r: [r, r, r], col: STAR });
+    const P = hit(add([x, y, 0], mul(view, 200)), mul(view, -1)); if (P) paints.push({ g: owner(P), paint: 1, c: P, r: [r, r, r], col: STAR });
   }
-  globalThis.MODEL = { yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: [...geo, ...paints] };
+  // everything not in a finer group rides on the bell
+  const tagBell = (list) => list.map((p) => (p.g ? p : Object.assign({}, p, { g: 'bell' })));
+  // attack clips: bend a tentacle at its three joints, the tip later than the root; swing a mantle panel out along its radius
+  const bend = (clip, name, ax, amps, d) => joints[name].forEach((piv, i) => { clip[name + (i + 1)] = { piv, ax, amp: amps[i], d: d + i * 0.02, up: i ? name + i : 'bell' }; });
+  const flare = (clip, th, amp, d) => { const t = (th * Math.PI) / 180, n = 'mantle' + th, piv = anim[n + 'z'].piv; clip[n + 'x'] = { piv, ax: 'x', amp: -amp * Math.sin(t), d, up: n + 'z' }; clip[n + 'z'] = { piv, ax: 'z', amp: amp * Math.cos(t), d, up: 'bell' }; };
+  // atk: the hood rears back, the mantle parts in front and six long tentacles lash forward one pair after the other
+  const atk = { bell: { piv: BC, ax: 'z', amp: -0.26 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.25, d: 0.03, up: 'bell' } };
+  bend(atk, 'ta', 'z', [-0.85, -0.5, -0.4], 0); bend(atk, 'tb', 'z', [-1.05, -0.45, -0.35], 0.01); bend(atk, 'tc', 'z', [-0.8, -0.55, -0.4], 0.02);
+  flare(atk, 124, 0.55, 0); flare(atk, 84, 0.4, 0.01); flare(atk, 42, 0.15, 0.02); flare(atk, 0, 0.1, 0.02);
+  // cast: the star crest is levelled at the enemy while the whole mantle is flung open like a cape, two tentacles reach forward and the others trail behind
+  const cast = { bell: { piv: BC, ax: 'z', amp: 0.34 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.6, d: 0.02, up: 'bell' } };
+  bend(cast, 'ta', 'z', [-0.8, -0.7, -0.6], 0.01); bend(cast, 'tb', 'z', [-0.3, -0.1, 0.2], 0); bend(cast, 'tc', 'z', [-0.35, 0.1, 0.3], 0.02);
+  for (const [th, amp] of [[0, 0.75], [42, 0.75], [84, 0.7], [124, 0.45]]) flare(cast, th, amp, 0);
+  globalThis.MODEL = { anim, atk, cast, yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: tagBell([...geo, ...paints]) };
 })();

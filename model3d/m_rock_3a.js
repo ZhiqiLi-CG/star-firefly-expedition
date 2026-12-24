@@ -25,39 +25,66 @@
     for (let i = 0; i < n; i++) {
       const f = (i + 0.5) * step + ring * step * 0.5, ff = ((f % 360) + 360) % 360; if (t < 45 && ff > 160 && ff < 262) continue; // leave the face open
       const A = onBall(t, f - half), T = onBall(t, f + half);
-      plates.push(Object.assign(scale(A, T, R, 0.6), { paint: 1 }));
+      plates.push(Object.assign(scale(A, T, R, 0.6), { g: 'ball', paint: 1 }));
     }
   });
-  plates.push({ paint: 1, c: onBall(90, 0).p, r: [3.4, 3.4, 2], col: PLATE });
+  plates.push({ g: 'ball', paint: 1, c: onBall(90, 0).p, r: [3.4, 3.4, 2], col: PLATE });
   // plated tail lying over the top of the ball and down over the brow
   const tail = [[14, 51, 3, 6.4], [-5, 54, 6, 5.8], [-20, 46, 8, 4.6], [-27, 35, 9, 2.8]];
   const tailParts = tail.slice(0, -1).flatMap((p, i) => {
-    const q = tail[i + 1], o = nz(sub(mid(p, q), C));
-    return [{ a: p.slice(0, 3), b: q.slice(0, 3), ra: p[3], rb: q[3], col: PLATE_D, k: 2 },
-      panel(add(p.slice(0, 3), o, p[3] * 0.6), add(q.slice(0, 3), o, q[3] * 0.6 + 2.4), p[3] * 1.1, 2.2, o, PLATE),
-      { a: add(lerp3(p, q, 0.7), o, q[3] * 0.6 + 2), b: add(lerp3(p, q, 1.3), o, q[3] * 0.6 + 2.6), ra: 2.2, rb: 0.5, col: PLATE, k: 0.3 }];
+    const q = tail[i + 1], o = nz(sub(mid(p, q), C)), g = 'tail' + (i + 1);
+    return [{ g, a: p.slice(0, 3), b: q.slice(0, 3), ra: p[3], rb: q[3], col: PLATE_D, k: 2 },
+      panel(add(p.slice(0, 3), o, p[3] * 0.6), add(q.slice(0, 3), o, q[3] * 0.6 + 2.4), p[3] * 1.1, 2.2, o, PLATE, { g }),
+      { g, a: add(lerp3(p, q, 0.7), o, q[3] * 0.6 + 2), b: add(lerp3(p, q, 1.3), o, q[3] * 0.6 + 2.6), ra: 2.2, rb: 0.5, col: PLATE, k: 0.3 }];
   });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 56, cx: 2, parts: [
+  // idle motion; rest(): with a phase offset, the bias keeps PHASE=0 at the still pose
+  const rest = (a) => ({ ...a, bias: -a.amp * Math.sin(a.ph || 0) });
+  // it sniffs, and the plated tail lifts off the brow in a curl (mostly outward, so it never sinks into the ball)
+  const anim = {
+    head: rest({ piv: [-13, 22, 7], ax: 'z', amp: 0.11, ph: 0.5 }),
+    ear: { piv: [-12, 23.5, 14], ax: 'z', amp: 0.3, f: 2, up: 'head' },
+    tail1: rest({ piv: [14, 51, 3], ax: 'z', amp: 0.04, ph: 1.2 }),
+    tail2: rest({ piv: [-5, 54, 6], ax: 'z', amp: 0.1, ph: 1, up: 'tail1' }),
+    tail3: rest({ piv: [-20, 46, 8], ax: 'z', amp: 0.25, ph: 0.8, up: 'tail2' }),
+  };
+  // attack: rocks back, then rolls forward and the curled tail snaps open over its head like a flail
+  const atk = {
+    lean: { piv: [2, -60, 0], ax: 'z', amp: 0.14 },
+    ball: { piv: C, ax: 'z', amp: 0.38, up: 'lean' }, claw: { piv: [2, -60, 0], ax: 'z', amp: 0.14 }, foot: { piv: [2, -60, 0], ax: 'z', amp: 0.08 },
+    head: { piv: [-13, 22, 7], ax: 'z', amp: -0.65, up: 'ball' }, ear: { piv: [-12, 23.5, 14], ax: 'z', amp: -0.5, d: 0.04, up: 'head' },
+    tail1: { piv: [14, 51, 3], ax: 'z', amp: -0.1, up: 'ball' },
+    tail2: { piv: [-5, 54, 6], ax: 'z', amp: -0.55, up: 'tail1' },
+    tail3: { piv: [-20, 46, 8], ax: 'z', amp: -0.4, d: 0.03, up: 'tail2' },
+  };
+  // cast: sits back on its haunches, snout and claws up, the plated tail standing straight up like a banner
+  const cast = {
+    ball: { piv: C, ax: 'z', amp: -0.45 }, claw: { piv: [-12, 9, 12], ax: 'z', amp: -0.5, up: 'ball' },
+    head: { piv: [-13, 22, 7], ax: 'z', amp: -0.2, d: 0.02, up: 'ball' }, ear: { piv: [-12, 23.5, 14], ax: 'z', amp: -0.5, d: 0.04, up: 'head' },
+    tail1: { piv: [14, 51, 3], ax: 'z', amp: -0.6, up: 'ball' },
+    tail2: { piv: [-5, 54, 6], ax: 'z', amp: -0.5, d: 0.02, up: 'tail1' },
+    tail3: { piv: [-20, 46, 8], ax: 'z', amp: -0.6, d: 0.04, up: 'tail2' },
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 56, cx: 2, anim, atk, cast, parts: [
     // curled body (crevices between plates show the darker sandstone)
-    { c: C, r: E, col: PLATE_D, k: 3 },
+    { g: 'ball', c: C, r: E, col: PLATE_D, k: 3 },
     ...plates,
     // head peeking out at the front, snout down, small ear
-    { c: [-20, 19, 7], r: [10.5, 9.5, 9.5], col: MAIN, k: 3 },
-    { a: [-26, 17, 7], b: [-37, 9, 7], ra: 5.6, rb: 2.4, col: MAIN, k: 3 },
-    { c: [-12, 26, 14.5], r: [2.6, 3.2, 1.6], col: MAIN, k: 1 },
-    { c: [-25, 22.5, 13.4], r: [3.4, 2.9, 2.4], col: '#ffffff', k: 0.6 },
-    { a: [-29.5, 24.6, 13.6], b: [-21, 26.6, 14.6], ra: 1, rb: 1.5, col: MAIN, k: 1 },
+    { g: 'head', c: [-20, 19, 7], r: [10.5, 9.5, 9.5], col: MAIN, k: 3 },
+    { g: 'head', a: [-26, 17, 7], b: [-37, 9, 7], ra: 5.6, rb: 2.4, col: MAIN, k: 3 },
+    { g: 'ear', c: [-12, 26, 14.5], r: [2.6, 3.2, 1.6], col: MAIN, k: 1 },
+    { g: 'head', c: [-25, 22.5, 13.4], r: [3.4, 2.9, 2.4], col: '#ffffff', k: 0.6 },
+    { g: 'head', a: [-29.5, 24.6, 13.6], b: [-21, 26.6, 14.6], ra: 1, rb: 1.5, col: MAIN, k: 1 },
     ...tailParts,
     // little front claws under the chin, hind feet
-    { a: [-12, 9, 12], b: [-19, 5.5, 13.5], ra: 2.8, rb: 2.2, col: MAIN, k: 1.5, m: 1 },
-    { a: [-20, 6, 12], b: [-24.5, 3, 12.5], ra: 1.4, rb: 0.3, col: CLAW, k: 0.4, m: 1 },
-    { a: [-20, 6, 15], b: [-24.5, 3, 16], ra: 1.4, rb: 0.3, col: CLAW, k: 0.4, m: 1 },
-    { c: [6, 3.4, 9.5], r: [6, 3.2, 4], col: MAIN, k: 1.5, m: 1 },
+    { g: 'claw', a: [-12, 9, 12], b: [-19, 5.5, 13.5], ra: 2.8, rb: 2.2, col: MAIN, k: 1.5, m: 1 },
+    { g: 'claw', a: [-20, 6, 12], b: [-24.5, 3, 12.5], ra: 1.4, rb: 0.3, col: CLAW, k: 0.4, m: 1 },
+    { g: 'claw', a: [-20, 6, 15], b: [-24.5, 3, 16], ra: 1.4, rb: 0.3, col: CLAW, k: 0.4, m: 1 },
+    { g: 'foot', c: [6, 3.4, 9.5], r: [6, 3.2, 4], col: MAIN, k: 1.5, m: 1 },
     // paint: snout, iris, pupil, nose, glowing stratum
-    { paint: 1, c: [-31, 12, 7], r: [7, 4, 8], rot: [0, 0, 0.6], col: BELLY },
-    { paint: 1, c: [-26.1, 22.4, 15.4], r: [2.2, 2.4, 1.6], col: GLOW },
-    { paint: 1, c: [-26.5, 22.4, 16.1], r: [1, 2, 1.2], col: INK },
-    { paint: 1, c: [-37.2, 8.6, 7], r: [1.8, 1.6, 2], col: INK },
-    { paint: 1, c: [-26, 37, 9], r: [3.4, 3.4, 4], col: GLOW },
+    { g: 'head', paint: 1, c: [-31, 12, 7], r: [7, 4, 8], rot: [0, 0, 0.6], col: BELLY },
+    { g: 'head', paint: 1, c: [-26.1, 22.4, 15.4], r: [2.2, 2.4, 1.6], col: GLOW },
+    { g: 'head', paint: 1, c: [-26.5, 22.4, 16.1], r: [1, 2, 1.2], col: INK },
+    { g: 'head', paint: 1, c: [-37.2, 8.6, 7], r: [1.8, 1.6, 2], col: INK },
+    { g: 'tail3', paint: 1, c: [-26, 37, 9], r: [3.4, 3.4, 4], col: GLOW },
   ] };
 })();

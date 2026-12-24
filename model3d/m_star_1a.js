@@ -38,55 +38,76 @@
   const MAIN = '#8a2f8c', DARK = '#561d66', BELLY = '#ffe6f4', GOLD = '#ffd24a', CRY = '#ffeeb0', INK = '#10183a';
   const geo = [
     // low body, shoulders, short neck, big broad head with a rounded snout
-    { c: [4, 13, 0], r: [17, 7.5, 9.5], rot: [0, 0, -0.1], col: MAIN, k: 4 },
-    { c: [-11, 19, 0], r: [9, 8.6, 9], col: MAIN, k: 6 },
-    bone([-14, 22, 0], [-21, 30, 0], 6.5, 6, MAIN, { k: 5 }),
-    { c: [-27, 33, 0], r: [11, 8, 9.5], rot: [0, 0, 0.16], col: MAIN, k: 5 },
-    { c: [-36, 31, 0], r: [7.5, 5.6, 7.4], rot: [0, 0, 0.14], col: MAIN, k: 4 },
+    { g: 'torso', c: [4, 13, 0], r: [17, 7.5, 9.5], rot: [0, 0, -0.1], col: MAIN, k: 4 },
+    { g: 'torso', c: [-11, 19, 0], r: [9, 8.6, 9], col: MAIN, k: 6 },
+    bone([-14, 22, 0], [-21, 30, 0], 6.5, 6, MAIN, { g: 'torso', k: 5 }),
+    { g: 'head', c: [-27, 33, 0], r: [11, 8, 9.5], rot: [0, 0, 0.16], col: MAIN, k: 5 },
+    { g: 'head', c: [-36, 31, 0], r: [7.5, 5.6, 7.4], rot: [0, 0, 0.14], col: MAIN, k: 4 },
     // crest bud: three short crystal spikes along the back of the skull
-    bone([-25, 40, 0], [-18, 47.5, 0], 2.4, 0.3, CRY),
-    bone([-20, 38.5, 0], [-12, 44, 0], 2.2, 0.3, CRY),
-    bone([-15, 35.5, 0], [-7, 39, 0], 1.9, 0.3, CRY),
+    bone([-25, 40, 0], [-18, 47.5, 0], 2.4, 0.3, CRY, { g: 'crest' }),
+    bone([-20, 38.5, 0], [-12, 44, 0], 2.2, 0.3, CRY, { g: 'crest' }),
+    bone([-15, 35.5, 0], [-7, 39, 0], 1.9, 0.3, CRY, { g: 'crest' }),
     // front legs sprawled out: upper arm, forearm, three toes
-    bone([-11, 17, 7], [-14, 10, 14.5], 3.8, 3, MAIN, { k: 3, m: 1 }),
-    bone([-14, 10, 14.5], [-16, 2.6, 16], 3, 2.5, MAIN, { k: 2, m: 1 }),
-    bone([-16, 2, 16], [-23, 1.6, 13.5], 1.4, 1.2, MAIN, { k: 1.2, m: 1 }),
-    bone([-16, 2, 16], [-23, 1.6, 18.5], 1.4, 1.2, MAIN, { k: 1.2, m: 1 }),
-    bone([-16, 2, 16], [-18.5, 1.6, 22], 1.4, 1.2, MAIN, { k: 1.2, m: 1 }),
+    bone([-11, 17, 7], [-14, 10, 14.5], 3.8, 3, MAIN, { g: 'armF', k: 3, m: 1 }),
+    bone([-14, 10, 14.5], [-16, 2.6, 16], 3, 2.5, MAIN, { g: 'armF', k: 2, m: 1 }),
+    bone([-16, 2, 16], [-23, 1.6, 13.5], 1.4, 1.2, MAIN, { g: 'armF', k: 1.2, m: 1 }),
+    bone([-16, 2, 16], [-23, 1.6, 18.5], 1.4, 1.2, MAIN, { g: 'armF', k: 1.2, m: 1 }),
+    bone([-16, 2, 16], [-18.5, 1.6, 22], 1.4, 1.2, MAIN, { g: 'armF', k: 1.2, m: 1 }),
     // hind legs
-    bone([13, 12, 7], [18, 11, 15], 4.4, 3.2, MAIN, { k: 3, m: 1 }),
-    bone([18, 11, 15], [14, 2.8, 17], 3, 2.5, MAIN, { k: 2, m: 1 }),
-    bone([14, 2, 17], [7, 1.6, 15], 1.4, 1.2, MAIN, { k: 1.2, m: 1 }),
-    bone([14, 2, 17], [8, 1.6, 20.5], 1.4, 1.2, MAIN, { k: 1.2, m: 1 }),
-    bone([14, 2, 17], [13, 1.6, 23.5], 1.4, 1.2, MAIN, { k: 1.2, m: 1 }),
+    bone([13, 12, 7], [18, 11, 15], 4.4, 3.2, MAIN, { g: 'legH', k: 3, m: 1 }),
+    bone([18, 11, 15], [14, 2.8, 17], 3, 2.5, MAIN, { g: 'legH', k: 2, m: 1 }),
+    bone([14, 2, 17], [7, 1.6, 15], 1.4, 1.2, MAIN, { g: 'legH', k: 1.2, m: 1 }),
+    bone([14, 2, 17], [8, 1.6, 20.5], 1.4, 1.2, MAIN, { g: 'legH', k: 1.2, m: 1 }),
+    bone([14, 2, 17], [13, 1.6, 23.5], 1.4, 1.2, MAIN, { g: 'legH', k: 1.2, m: 1 }),
     // tail curling up at the tip
-    bone([19, 12, 0], [32, 9, 0], 6, 4.6, MAIN, { k: 5 }),
-    bone([32, 9, 0], [42, 10, 0], 4.6, 3.6, MAIN, { k: 3 }),
-    bone([42, 10, 0], [48, 16, 0], 3.6, 3, MAIN, { k: 2.5 }),
-    bone([48, 16, 0], [48, 23, 0], 3, 2.4, MAIN, { k: 2 }),
-    bone([48, 23, 0], [43, 25.5, 0], 2.4, 1.4, MAIN, { k: 2 }),
+    bone([19, 12, 0], [32, 9, 0], 6, 4.6, MAIN, { g: 'tail', k: 5 }),
+    bone([32, 9, 0], [42, 10, 0], 4.6, 3.6, MAIN, { g: 'tail2', k: 3 }),
+    bone([42, 10, 0], [48, 16, 0], 3.6, 3, MAIN, { g: 'tail3', k: 2.5 }),
+    bone([48, 16, 0], [48, 23, 0], 3, 2.4, MAIN, { g: 'tail3', k: 2 }),
+    bone([48, 23, 0], [43, 25.5, 0], 2.4, 1.4, MAIN, { g: 'tail3', k: 2 }),
   ];
   // toe pads: little gold stars
-  const pads = [[-23, 1.6, 13.5], [-23, 1.6, 18.5], [-18.5, 1.6, 22], [7, 1.6, 15], [8, 1.6, 20.5], [13, 1.6, 23.5]].map((p) => ({ c: p, r: [2, 1.5, 2], col: GOLD, k: 0.8, m: 1 }));
+  const pads = [[-23, 1.6, 13.5], [-23, 1.6, 18.5], [-18.5, 1.6, 22], [7, 1.6, 15], [8, 1.6, 20.5], [13, 1.6, 23.5]].map((p) => ({ g: p[0] < 0 ? 'armF' : 'legH', c: p, r: [2, 1.5, 2], col: GOLD, k: 0.8, m: 1 }));
   const all = [...geo, ...pads], hit = finder(all), S = (x, y) => hit([x, y, 200], [0, 0, -1]), T = (x, z) => hit([x, 200, z], [0, -1, 0]);
   // round alert eyes on the sides of the broad head
-  const E = S(-31.5, 34.6), eye = { c: [E[0], E[1], E[2] - 2], r: [4.6, 4.3, 3.4], col: '#ffffff', k: 0.6, m: 1 };
+  const E = S(-31.5, 34.6), eye = { g: 'head', c: [E[0], E[1], E[2] - 2], r: [4.6, 4.3, 3.4], col: '#ffffff', k: 0.6, m: 1 };
   const paints = [
-    { paint: 1, c: [-2, 5.5, 0], r: [24, 3.6, 8], col: BELLY },
-    { paint: 1, c: [-31, 26.5, 0], r: [12, 3.8, 8.4], rot: [0, 0, 0.14], col: BELLY },
-    { paint: 1, c: [-13, 13, 0], r: [8, 4.4, 7], col: BELLY },
+    { g: 'torso', paint: 1, c: [-2, 5.5, 0], r: [24, 3.6, 8], col: BELLY },
+    { g: 'head', paint: 1, c: [-31, 26.5, 0], r: [12, 3.8, 8.4], rot: [0, 0, 0.14], col: BELLY },
+    { g: 'torso', paint: 1, c: [-13, 13, 0], r: [8, 4.4, 7], col: BELLY },
   ];
   // wide gecko smile + nostrils
   const M = [S(-42.5, 29.6), S(-36, 28.4), S(-28, 28.8), S(-22, 30.4)];
-  for (let i = 0; i < 3; i++) paints.push({ paint: 1, a: M[i], b: M[i + 1], ra: 0.6, rb: 0.6, col: INK, m: 1 });
-  paints.push({ paint: 1, c: S(-42.2, 33.2), r: [0.9, 0.7, 1], col: INK, m: 1 });
+  for (let i = 0; i < 3; i++) paints.push({ g: 'head', paint: 1, a: M[i], b: M[i + 1], ra: 0.6, rb: 0.6, col: INK, m: 1 });
+  paints.push({ g: 'head', paint: 1, c: S(-42.2, 33.2), r: [0.9, 0.7, 1], col: INK, m: 1 });
   // gold star spots down the spine and on the tail
-  [[12, 3, 2.8], [1, 3.5, 2.4], [-10, 3, 2.6], [31, 2, 2.2], [-22, 2, 1.8]].forEach(([x, z, r]) => paints.push({ paint: 1, c: T(x, z), r: [r, r, r], col: GOLD }));
+  [[12, 3, 2.8, 'torso'], [1, 3.5, 2.4, 'torso'], [-10, 3, 2.6, 'torso'], [31, 2, 2.2, 'tail'], [-22, 2, 1.8, 'head']].forEach(([x, z, r, g]) => paints.push({ g, paint: 1, c: T(x, z), r: [r, r, r], col: GOLD }));
   // far eye seen past the snout: iris on its forward face
-  paints.push({ paint: 1, c: [E[0] - 3.6, E[1], -E[2] + 1.6], r: [2.2, 3.4, 2.6], col: GOLD }, { paint: 1, c: [E[0] - 4.4, E[1], -E[2] + 1.6], r: [1, 2.8, 2.2], col: INK });
+  paints.push({ g: 'head', paint: 1, c: [E[0] - 3.6, E[1], -E[2] + 1.6], r: [2.2, 3.4, 2.6], col: GOLD }, { g: 'head', paint: 1, c: [E[0] - 4.4, E[1], -E[2] + 1.6], r: [1, 2.8, 2.2], col: INK });
   // iris + slit pupil
-  paints.push({ paint: 1, c: [E[0] - 0.8, E[1], E[2] + 1.8], r: [3.4, 3.6, 2], col: GOLD, m: 1 }, { paint: 1, c: [E[0] - 1.1, E[1], E[2] + 2.4], r: [1, 3, 1.6], col: INK, m: 1 });
+  paints.push({ g: 'head', paint: 1, c: [E[0] - 0.8, E[1], E[2] + 1.8], r: [3.4, 3.6, 2], col: GOLD, m: 1 }, { g: 'head', paint: 1, c: [E[0] - 1.1, E[1], E[2] + 2.4], r: [1, 3, 1.6], col: INK, m: 1 });
   // grow the whole animal to its stage size (stage a of a three-stage line)
   const SC = 1.3, sc = (v) => v.map((x) => x * SC), out = [...all, eye, ...paints].map((p) => { const q = Object.assign({}, p); if (q.c) q.c = sc(q.c); if (q.r) q.r = sc(q.r); if (q.a) { q.a = sc(q.a); q.b = sc(q.b); q.ra *= SC; q.rb *= SC; } if (q.k) q.k *= SC; return q; });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 2, parts: out };
+  // idle animation: bias cancels the phase offset, so PHASE=0 is exactly the still pose
+  const mo = (piv, ax, amp, ph, o) => Object.assign({ piv, ax, amp, ph: ph || 0, bias: -amp * Math.sin(ph || 0) }, o);
+  const anim = {
+    head: mo(sc([-19, 27, 0]), 'z', 0.09), crest: mo(sc([-22, 36, 0]), 'z', 0.14, 0.8, { f: 2, up: 'head' }),
+    tail: mo(sc([19, 12, 0]), 'y', 0.28, 0.5), tail2: mo(sc([32, 9, 0]), 'y', 0.34, 0, { up: 'tail' }), tail3: mo(sc([42, 10, 0]), 'z', 0.24, -0.5, { up: 'tail2' }),
+  };
+  // one-shot clips: st = turn about a joint, shift = small translation (a turn about a very distant pivot)
+  const st = (piv, ax, amp, o) => Object.assign({ piv, ax, amp }, o);
+  const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
+  // atk: a star-pad pounce — crouch back, then leap with both front paws slapping forward, hind legs and tail streaming behind
+  const atk = {
+    leap: shift(sc([0, 13, 0]), -17, 1), torso: st(sc([15, 12, 0]), 'z', -0.2, { up: 'leap' }),
+    armF: st(sc([-11, 17, 7]), 'z', -1.0, { up: 'torso' }), legH: st(sc([13, 12, 7]), 'z', 0.75, { up: 'torso' }),
+    head: st(sc([-19, 27, 0]), 'z', 0.16, { up: 'torso' }), crest: st(sc([-22, 36, 0]), 'z', -0.3, { up: 'head' }),
+    tail: st(sc([19, 12, 0]), 'z', 0.1, { up: 'torso' }), tail2: st(sc([32, 9, 0]), 'z', -0.2, { up: 'tail', d: 0.03 }), tail3: st(sc([42, 10, 0]), 'z', -0.6, { up: 'tail2', d: 0.05 }),
+  };
+  // cast: all four feet planted, head thrown up to the sky with the crest fanned, tail raised high and curled over the back
+  const cast = {
+    head: st(sc([-18, 28, 0]), 'z', -0.5), crest: st(sc([-20, 36, 0]), 'z', 0.45, { up: 'head' }),
+    tail: st(sc([19, 12, 0]), 'z', 0.65), tail2: st(sc([32, 9, 0]), 'z', 0.65, { up: 'tail', d: 0.02 }), tail3: st(sc([42, 10, 0]), 'z', 0.5, { up: 'tail2', d: 0.04 }),
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 2, anim, atk, cast, parts: out };
 })();

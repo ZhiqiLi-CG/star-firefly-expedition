@@ -59,50 +59,80 @@
   const HS = 1.4, Vl = [dot(V, Xw), dot(V, Yw), dot(V, Zw)];
   const HD = nrm([-1, 0.12, 0.05]), HX = mul(HD, -1), HZ = nrm(sub(Vl, mul(HD, dot(Vl, HD)))), HN = crs(HZ, HX), HC = [-50, 7, 2];
   const H = (f, n, z) => L(L(L(HC, HD, f * HS), HN, n * HS), HZ, z * HS);
-  geo.push(Pl(HC, HD, HN, 12 * HS, 8.6 * HS, 9.6 * HS, MAIN, { k: 4 * HS }));
-  geo.push(Bn(H(5, 0, 0), H(23.5, -1.6, 0), 6.2 * HS, 2.6 * HS, MAIN, { k: 4 * HS }));
-  geo.push(Bn(H(3, -5, 0), H(19.5, -7.6, 0), 4.4 * HS, 2.1 * HS, MAIN, { k: 2.2 * HS }));
-  [1, -1].forEach((s) => geo.push(Bn(H(18.5, -4.4, 2 * s), H(18.7, -7.4, 2.2 * s), 1.2 * HS, 0.2, '#ffffff', { k: 0.4 })));
+  geo.push(Pl(HC, HD, HN, 12 * HS, 8.6 * HS, 9.6 * HS, MAIN, { g: 'head', k: 4 * HS }));
+  geo.push(Bn(H(5, 0, 0), H(23.5, -1.6, 0), 6.2 * HS, 2.6 * HS, MAIN, { g: 'head', k: 4 * HS }));
+  geo.push(Bn(H(3, -5, 0), H(19.5, -7.6, 0), 4.4 * HS, 2.1 * HS, MAIN, { g: 'jaw', k: 2.2 * HS }));
+  [1, -1].forEach((s) => geo.push(Bn(H(18.5, -4.4, 2 * s), H(18.7, -7.4, 2.2 * s), 1.2 * HS, 0.2, '#ffffff', { g: 'head', k: 0.4 })));
   // straight tail and its crystal spear-tip
   const TP = [[28, 0, 0], [44, -0.5, 0.5], [60, -1, 1.5], [74, -1, 2], [86, -1, 2]], TR = [7, 5, 3.6, 2.6, 1.8];
-  for (let i = 0; i < TP.length - 1; i++) geo.push(Bn(TP[i], TP[i + 1], TR[i], TR[i + 1], MAIN, { k: i ? 2.5 : 5 }));
+  for (let i = 0; i < TP.length - 1; i++) geo.push(Bn(TP[i], TP[i + 1], TR[i], TR[i + 1], MAIN, { g: i < 2 ? 'tail' : 'tail2', k: i ? 2.5 : 5 }));
   const TD = nrm(sub(TP[4], TP[3]));
-  cry.push(Bn(L(TP[4], TD, -2), L(TP[4], TD, 19), 3.9, 0.3, CRY, { k: 0.8 }));
+  cry.push(Bn(L(TP[4], TD, -2), L(TP[4], TD, 19), 3.9, 0.3, CRY, { g: 'tail2', k: 0.8 }));
   // per side: one swept wing membrane (an oval plate whose rim carries the forelimb and meets the hind foot)
   const PHI = 0.35, WA = 37, WB = 15;
   [1, -1].forEach((s) => {
-    const o = nrm([0, s > 0 ? -0.3 : 0.4, s]), fx = [-1, 0, 0];  // banked: near wing lowered, far wing raised
+    const g = s > 0 ? 'wingN' : 'wingF', o = nrm([0, s > 0 ? -0.3 : 0.4, s]), fx = [-1, 0, 0];  // banked: near wing lowered, far wing raised
     const u = nrm(add(mul(fx, Math.cos(PHI)), mul(o, Math.sin(PHI)))), v = nrm(add(mul(fx, -Math.sin(PHI)), mul(o, Math.cos(PHI))));
     const N = nrm(crs(u, v)), C = L([0, 1, 0], o, 22), P = (th) => L(L(C, u, WA * Math.cos(th)), v, WB * Math.sin(th));
-    geo.push(Pl(C, u, N, WA, 0.9, WB, CRY, { k: 1.8 }));
-    wings.push({ C, u, v, N });
+    geo.push(Pl(C, u, N, WA, 0.9, WB, CRY, { g, k: 1.8 }));
+    wings.push({ C, u, v, N, g });
     const sh = [-17, 0.5, 7.5 * s], el = P(-0.9), wr = P(-0.12);
-    geo.push(Bn(sh, el, 4.6, 3.6, MAIN, { k: 2.4 }), Bn(el, wr, 3.6, 2.6, MAIN, { k: 1.5 }));
-    gold.push(Bn(wr, L(wr, nrm(add(u, mul(v, -0.3))), 8), 1.8, 0.3, GOLD, { k: 0.5 }), Bn(wr, L(wr, nrm(add(u, mul(v, 0.45))), 7), 1.7, 0.3, GOLD, { k: 0.5 }));
+    geo.push(Bn(sh, el, 4.6, 3.6, MAIN, { g, k: 2.4 }), Bn(el, wr, 3.6, 2.6, MAIN, { g, k: 1.5 }));
+    gold.push(Bn(wr, L(wr, nrm(add(u, mul(v, -0.3))), 8), 1.8, 0.3, GOLD, { g, k: 0.5 }), Bn(wr, L(wr, nrm(add(u, mul(v, 0.45))), 7), 1.7, 0.3, GOLD, { g, k: 0.5 }));
     const hip = [21, -1, 6.5 * s], kn = [26, 1, 15 * s], an = P(2.45), fd = nrm(sub(an, kn));
-    geo.push(Bn(hip, kn, 5, 3.6, MAIN, { k: 3 }), Bn(kn, an, 3.6, 2.6, MAIN, { k: 2 }), Pl(L(an, fd, 3.5), fd, N, 5, 1.8, 3.6, MAIN, { k: 1.5 }));
+    geo.push(Bn(hip, kn, 5, 3.6, MAIN, { g, k: 3 }), Bn(kn, an, 3.6, 2.6, MAIN, { g, k: 2 }), Pl(L(an, fd, 3.5), fd, N, 5, 1.8, 3.6, MAIN, { g, k: 1.5 }));
   });
   // crown: the frill of 1b grown into a large swept crown of crystal spikes behind the skull
   const FC = H(-6, 4.5, 0), PH = [-0.5, -0.08, 0.34, 0.76, 1.18], CL = (i) => [32, 42, 46, 40, 31][i];
   const CD = (ph, i) => nrm(add(add(mul(HN, Math.cos(ph)), mul(HX, Math.sin(ph))), mul(HZ, (i % 2 ? 0.2 : -0.12))));
-  PH.forEach((ph, i) => { cry.push(Bn(FC, L(FC, CD(ph, i), CL(i)), 4.4, 0.5, CRY, { k: 0.7 })); paints.push(El(L(FC, CD(ph, i), CL(i) - 3.4), [3.8, 3.8, 3.8], GOLD, { paint: 1 })); });
+  const CG = (i) => (i < 2 ? 'crownA' : i > 2 ? 'crownB' : 'head');  // the crown fans open and closed around its middle spike
+  PH.forEach((ph, i) => { cry.push(Bn(FC, L(FC, CD(ph, i), CL(i)), 4.4, 0.5, CRY, { g: CG(i), k: 0.7 })); paints.push(El(L(FC, CD(ph, i), CL(i) - 3.4), [3.8, 3.8, 3.8], GOLD, { g: CG(i), paint: 1 })); });
   const hit = finder(geo), top = (p) => hit(add(W(p), mul(Yw, 60)), mul(Yw, -1));
   // narrow fierce eye on the near side of the head, heavy brow
   const HDw = Wd(HD), HNw = Wd(HN), HZw = Wd(HZ), ES = SC * 1.45;
   const Ep = hit(add(W(H(1, 2.4, 0)), mul(HZw, 60)), mul(HZw, -1));
-  const eye = plate(sub(Ep, mul(HZw, 1.4 * ES)), HDw, HZw, 4.8 * ES, 2.8 * ES, 3.2 * ES, '#ffffff', { k: 0.6 });
+  const eye = plate(sub(Ep, mul(HZw, 1.4 * ES)), HDw, HZw, 4.8 * ES, 2.8 * ES, 3.2 * ES, '#ffffff', { g: 'head', k: 0.6 });
   const EW = (dx, dy, dz) => add(Ep, add(add(mul(HDw, dx * ES), mul(HNw, dy * ES)), mul(HZw, dz * ES)));
-  const brow = bone(EW(5.5, 2.8, -0.4), EW(-5.5, 5, -0.9), 1.6 * ES, 2.4 * ES, DARK, { k: 1.2 * ES });
+  const brow = bone(EW(5.5, 2.8, -0.4), EW(-5.5, 5, -0.9), 1.6 * ES, 2.4 * ES, DARK, { g: 'head', k: 1.2 * ES });
   // pale underside and jaw; night-sky fill inside each crystal-rimmed wing
-  paints.unshift(El([-6, -6.5, 0], [28, 4, 9], BELLY, { paint: 1 }), Pl(H(9, -10.4, 0), HD, HN, 10 * HS, 2.2 * HS, 5.5 * HS, BELLY, { paint: 1 }));
-  wings.forEach(({ C, u, v, N }) => paints.push(Pl(L(C, v, -3.2), u, N, WA - 3.6, 4, WB, SKY, { paint: 1 })));
+  paints.unshift(El([-6, -6.5, 0], [28, 4, 9], BELLY, { paint: 1 }), Pl(H(9, -10.4, 0), HD, HN, 10 * HS, 2.2 * HS, 5.5 * HS, BELLY, { g: 'jaw', paint: 1 }));
+  wings.forEach(({ C, u, v, N, g }) => paints.push(Pl(L(C, v, -3.2), u, N, WA - 3.6, 4, WB, SKY, { g, paint: 1 })));
   // the Milky Way down the spine: a dark band strewn with gold stars; a few stars out on the wings
   const MW = [[-34, 0], [-18, 0], [-2, 0], [12, 0], [26, 0], [TP[1][0], TP[1][2]], [TP[2][0], TP[2][2]], [TP[3][0], TP[3][2]]].map(([x, z]) => top([x, 0, z]));
   const MWr = [4, 5.4, 6, 5.6, 4.6, 3.6, 2.8, 2.2];
-  for (let i = 0; i < MW.length - 1; i++) if (MW[i] && MW[i + 1]) paints.push({ paint: 1, a: MW[i], b: MW[i + 1], ra: MWr[i] * SC, rb: MWr[i + 1] * SC, col: DARK });
-  [[0, 0.6, 2], [1, 0.4, 2.8], [2, 0.6, 2.2], [3, 0.5, 2.8], [5, 0.4, 1.8]].forEach(([i, t, r]) => { const p = lerp(MW[i], MW[i + 1], t); paints.push({ paint: 1, c: p, r: [r * SC, r * SC, r * SC], col: GOLD }); });
-  wings.forEach(({ C, u, v }) => [[10, -3, 2.4], [-9, 5, 2]].forEach(([a, b, r]) => paints.push(El(L(L(C, u, a), v, b), [r, r, r], GOLD, { paint: 1 }))));
-  paints.push(plate(add(Ep, mul(HZw, 1.5 * ES)), HDw, HZw, 2.9 * ES, 1.8 * ES, 2.7 * ES, GOLD, { paint: 1 }), plate(add(add(Ep, mul(HZw, 2.1 * ES)), mul(HDw, 0.3 * ES)), HDw, HZw, 0.8 * ES, 1.4 * ES, 2.5 * ES, INK, { paint: 1 }));
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 14, parts: [...geo, ...cry, ...gold, eye, brow, ...paints] };
+  for (let i = 0; i < MW.length - 1; i++) if (MW[i] && MW[i + 1]) paints.push({ g: i < 4 ? undefined : i < 6 ? 'tail' : 'tail2', paint: 1, a: MW[i], b: MW[i + 1], ra: MWr[i] * SC, rb: MWr[i + 1] * SC, col: DARK });
+  [[0, 0.6, 2], [1, 0.4, 2.8], [2, 0.6, 2.2], [3, 0.5, 2.8], [5, 0.4, 1.8]].forEach(([i, t, r]) => { const p = lerp(MW[i], MW[i + 1], t); paints.push({ g: i < 4 ? undefined : 'tail', paint: 1, c: p, r: [r * SC, r * SC, r * SC], col: GOLD }); });
+  wings.forEach(({ C, u, v, g }) => [[10, -3, 2.4], [-9, 5, 2]].forEach(([a, b, r]) => paints.push(El(L(L(C, u, a), v, b), [r, r, r], GOLD, { g, paint: 1 }))));
+  paints.push(plate(add(Ep, mul(HZw, 1.5 * ES)), HDw, HZw, 2.9 * ES, 1.8 * ES, 2.7 * ES, GOLD, { g: 'head', paint: 1 }), plate(add(add(Ep, mul(HZw, 2.1 * ES)), mul(HDw, 0.3 * ES)), HDw, HZw, 0.8 * ES, 1.4 * ES, 2.5 * ES, INK, { g: 'head', paint: 1 }));
+  // idle animation: bias cancels the phase offset, so PHASE=0 is exactly the still pose
+  const mo = (piv, ax, amp, ph, o) => Object.assign({ piv, ax, amp, ph: ph || 0, bias: -amp * Math.sin(ph || 0) }, o);
+  // the wings beat about the body axis Xw, which is not a world axis: three chained turns about x, y, z in proportion to Xw
+  const flap = (g, piv, amp) => ({ [g]: mo(piv, 'x', amp * Xw[0], 0, { up: g + 'y' }), [g + 'y']: mo(piv, 'y', amp * Xw[1], 0, { up: g + 'z' }), [g + 'z']: mo(piv, 'z', amp * Xw[2]) });
+  const anim = {
+    ...flap('wingN', W([0, 0.5, 7]), 0.44), ...flap('wingF', W([0, 0.5, -7]), -0.3),
+    head: mo(W([-40, 5, 1]), 'z', 0.07, 0.4), jaw: mo(W(H(3, -4, 0)), 'z', 0, 0, { up: 'head' }), crownA: mo(W(FC), 'z', 0.08, 0, { up: 'head' }), crownB: mo(W(FC), 'z', -0.08, 0, { up: 'head' }),
+    tail: mo(W(TP[0]), 'z', 0.13, 0.3), tail2: mo(W(TP[2]), 'z', 0.26, -0.4, { up: 'tail' }),
+  };
+  // one-shot clips: st = turn about a joint, shift = small translation (a turn about a very distant pivot)
+  const st = (piv, ax, amp, o) => Object.assign({ piv, ax, amp }, o);
+  const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
+  // clips move the whole glider ('body' = every otherwise untagged part); a wing turns about the body axis, then with the body
+  const beat = (g, piv, amp) => ({ [g]: st(piv, 'x', amp * Xw[0], { up: g + 'y' }), [g + 'y']: st(piv, 'y', amp * Xw[1], { up: g + 'z' }), [g + 'z']: st(piv, 'z', amp * Xw[2], { up: 'body' }) });
+  // atk: a diving strike — rears up, then the whole dragon tips over into a level dive to the front, jaws wide, crown swept back, tail lashing up behind
+  const atk = {
+    body: st([12, 60, 0], 'z', 0.62, { up: 'dive' }), dive: shift([12, 60, 0], -4, -5),
+    head: st(W([-34, 4, 0]), 'z', -0.02, { up: 'body', d: 0.02 }), jaw: st(W(H(3, -4, 0)), 'z', 0.5, { up: 'head' }),
+    crownA: st(W(FC), 'z', -0.2, { up: 'head' }), crownB: st(W(FC), 'z', -0.05, { up: 'head' }),
+    ...beat('wingN', W([0, 0.5, 7]), -0.5), ...beat('wingF', W([0, 0.5, -7]), 0.35),
+    tail: st(W(TP[0]), 'z', 0.25, { up: 'body', d: 0.03 }), tail2: st(W(TP[2]), 'z', 0.5, { up: 'tail', d: 0.06 }),
+  };
+  // cast: hangs upright in the air, wings flung wide, crown fanned fully open, jaws roaring to the front, tail coiled under
+  const cast = {
+    body: st([12, 60, 0], 'z', -0.22), head: st(W([-34, 4, 0]), 'z', 0.4, { up: 'body' }), jaw: st(W(H(3, -4, 0)), 'z', 0.6, { up: 'head' }),
+    crownA: st(W(FC), 'z', 0.35, { up: 'head' }), crownB: st(W(FC), 'z', -0.3, { up: 'head' }),
+    ...beat('wingN', W([0, 0.5, 7]), 0.6), ...beat('wingF', W([0, 0.5, -7]), -0.4),
+    tail: st(W(TP[0]), 'z', -0.4, { up: 'body', d: 0.03 }), tail2: st(W(TP[2]), 'z', -0.9, { up: 'tail', d: 0.05 }),
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 14, anim, atk, cast, parts: [...geo, ...cry, ...gold, eye, brow, ...paints].map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
   globalThis.MODEL_DEBUG = { headSideToViewer: dot(HZw, V), eyeFound: !!Ep };
 })();

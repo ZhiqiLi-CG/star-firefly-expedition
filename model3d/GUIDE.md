@@ -114,3 +114,51 @@ at a time across all agents) and previews are 420 px without supersampling — e
 at a time, never in parallel or in background loops; think and edit several things between renders instead of re-rendering after
 every small tweak; do not run `sheet.mjs` more than once per few minutes. The renderer also changed again: lines are now uniform-width
 outlines (silhouette + where one part overlaps another), shading is two flat tones by light direction only.
+
+## Idle animation (part groups)
+
+Every creature has a looping idle motion, rendered as 8 frames over one cycle. A model declares it like this
+(see `m_tide_1a.js` for a finished example):
+
+- Tag parts with a group: `{ g: 'tail', a: [...], ... }`. Paint decals that sit on a moving part (eyes on the head,
+  stripes on a wing) MUST carry the same tag, or they stay behind while the part moves.
+- Declare the groups on the model: `anim: { tail: { piv: [x, y, z], ax: 'y', amp: 0.3, ph: 0.6, f: 1, up: 'body' } }`.
+  The group turns about pivot `piv` around world axis `ax` ('x' | 'y' | 'z') by `amp * sin(2π·f·phase + ph) + bias` radians.
+  `f` must be an integer (1 or 2) so the cycle loops. `up` names a parent group: the part turns with its own group
+  first, then with the parent (tail tip on tail base, ears on head, forearm on upper arm).
+- Mirrored parts (`m: 1`): the copy uses the mirrored pivot and the opposite turn for x/y axes, so wings flap together
+  and tails stay symmetric. `alt: 1` puts the copy half a cycle later (alternating legs, antennae, fins).
+- Axes, with forward = -x, up = y, z towards the viewer: 'z' nods/bows in the side view (head nod, tail up-down, leg
+  swing); 'y' swings sideways (tail wag, head turn); 'x' rolls (wing flap for wings that extend along z, body rock).
+
+What a good idle looks like:
+- 3–6 groups. Always something large enough to read at 100 px: a tail wag, wing flap, head bob, ear/antenna flick,
+  claw open-close, fin wave, floating shards orbiting, flame flicker (flame parts rocking with f: 2).
+- Feet that stand on the ground do not move. Bodies of ground creatures stay put (the game adds a slight breath).
+- Fliers and floaters: wings/fins/tentacles move clearly (amp 0.25–0.5); the game adds the hover.
+- Keep amplitudes moderate so smooth-blended joints do not tear: head 0.05–0.10, tail 0.2–0.4 (tip more than base,
+  with a phase lag of about -0.6 for a whip), ears 0.1–0.2, wings 0.25–0.5, heavy limbs ≤ 0.08.
+- Put the pivot at the joint where the part meets the body, and check both extremes for gaps or parts poking through.
+
+Preview two extremes (each ≈10 s, one at a time):
+`PHASE=0.25 BG=1 node model3d/render.mjs <id> model3d/out/<id>_a.png` and the same with `PHASE=0.75` → `<id>_b.png`.
+`PHASE=0` must still look like the approved still pose (use `bias` only when really needed).
+
+## Attack clips (one-shot)
+
+Besides `anim` (idle loop) a model declares two one-shot clips with the same group mechanism:
+- `atk: {...}` — a physical strike with the creature's own weapon: tail lash, claw swipe, bite, horn thrust, wing buffet,
+  pounce, stinger jab, body slam.
+- `cast: {...}` — the pose for ranged / special moves: head thrown up with open jaws, wings spread, crest or horns
+  tipped forward, tail raised, tentacles flared, floating pieces flung forward.
+Each entry is `{ piv, ax, amp, d, up }`. All groups follow the same strike curve over the clip: wind back to
+-0.4·amp, snap to +1·amp at 45 % of the clip, ease back to rest. So the SIGN of `amp` decides the direction of the
+strike (positive = the direction the snap goes; the wind-up goes the other way). `d` (0..0.3) delays a group, e.g. a
+tail tip after its base, or the head after the body. Clips reuse the `g` tags of the idle animation; add tags for parts
+that only move in a clip (a jaw, a whole upper body via a 'torso' group with head/arms chained to it by `up`).
+Amplitudes are larger than idle (0.3–0.9) — the strike must read at 100 px — but joints must not tear.
+The enemy stands to the creature's front (-x). The game adds a forward lunge of the whole sprite for `atk`.
+
+Preview the wind-up and the strike (one at a time):
+`CLIP=atk PHASE=0.25 BG=1 node model3d/render.mjs <id> model3d/out/atk_<id>_a.png`, the same with `PHASE=0.48` → `_b.png`;
+`CLIP=cast PHASE=0.48 BG=1 node model3d/render.mjs <id> model3d/out/cast_<id>.png`.

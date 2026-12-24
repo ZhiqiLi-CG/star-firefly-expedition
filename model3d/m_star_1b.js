@@ -38,15 +38,15 @@
   const geo = [
     // pelvis, rising torso, chest, neck, head with a long snout
     { c: [12, 44, 0], r: [11, 9.5, 9], col: MAIN, k: 4 },
-    { c: [-2, 51, 0], r: [17, 10, 9.5], rot: [0, 0, -0.45], col: MAIN, k: 6 },
-    { c: [-13, 58, 0], r: [9.5, 10.5, 9], col: MAIN, k: 6 },
-    bone([-15, 62, 0], [-22, 73, 0], 6, 5, MAIN, { k: 5 }),
-    { c: [-28, 77, 0], r: [10, 7, 7.4], rot: [0, 0, -0.08], col: MAIN, k: 4 },
-    bone([-32, 76, 0], [-46, 73, 0], 5.2, 2.6, MAIN, { k: 4 }),
-    bone([-29, 72, 0], [-43, 70, 0], 3.8, 2, MAIN, { k: 3 }),
+    { g: 'torso', c: [-2, 51, 0], r: [17, 10, 9.5], rot: [0, 0, -0.45], col: MAIN, k: 6 },
+    { g: 'torso', c: [-13, 58, 0], r: [9.5, 10.5, 9], col: MAIN, k: 6 },
+    bone([-15, 62, 0], [-22, 73, 0], 6, 5, MAIN, { g: 'torso', k: 5 }),
+    { g: 'head', c: [-28, 77, 0], r: [10, 7, 7.4], rot: [0, 0, -0.08], col: MAIN, k: 4 },
+    bone([-32, 76, 0], [-46, 73, 0], 5.2, 2.6, MAIN, { g: 'head', k: 4 }),
+    bone([-29, 72, 0], [-43, 70, 0], 3.8, 2, MAIN, { g: 'jaw', k: 3 }),
     // small hands tucked to the chest
-    bone([-14, 56, 7], [-20, 50, 9.5], 3, 2.4, MAIN, { k: 3, m: 1 }),
-    bone([-20, 50, 9.5], [-25, 52.5, 9], 2.2, 1.8, MAIN, { k: 2, m: 1 }),
+    bone([-14, 56, 7], [-20, 50, 9.5], 3, 2.4, MAIN, { g: 'hand', k: 3, m: 1 }),
+    bone([-20, 50, 9.5], [-25, 52.5, 9], 2.2, 1.8, MAIN, { g: 'hand', k: 2, m: 1 }),
     // near leg planted forward: thigh, shin, long foot, three toes
     { c: [9, 38, 8.5], r: [8.5, 11.5, 6.4], rot: [0, 0, -0.5], col: MAIN, k: 5 },
     bone([3.5, 28.5, 8.5], [10, 12, 8.5], 4, 2.8, MAIN, { k: 2.5 }),
@@ -61,34 +61,61 @@
     bone([34, 6, -8.5], [33, 1.6, -6], 1.3, 1.1, MAIN, { k: 1.2 }),
     bone([34, 6, -8.5], [31, 1.6, -9.5], 1.3, 1.1, MAIN, { k: 1.2 }),
     // long counterbalance tail held straight back
-    bone([22, 46, 0], [38, 48, 0], 6.5, 4.6, MAIN, { k: 5 }),
-    bone([38, 48, 0], [56, 48, 0], 4.6, 3, MAIN, { k: 3 }),
-    bone([56, 48, 0], [72, 46, 0], 3, 1.4, MAIN, { k: 2 }),
+    bone([22, 46, 0], [38, 48, 0], 6.5, 4.6, MAIN, { g: 'tail', k: 5 }),
+    bone([38, 48, 0], [56, 48, 0], 4.6, 3, MAIN, { g: 'tail2', k: 3 }),
+    bone([56, 48, 0], [72, 46, 0], 3, 1.4, MAIN, { g: 'tail3', k: 2 }),
   ];
   // gold toe pads
   const pads = [[-5, 1.6, 6], [-6, 1.6, 9.5], [-2, 1.6, 12.5], [33, 1.6, -6], [31, 1.6, -9.5]].map((p) => ({ c: p, r: [1.8, 1.4, 1.8], col: GOLD, k: 0.8 }));
   // the fan-frill: crystal blades radiating around the neck, facing forward
   const FC = [-18, 73, 0], FN = nrm([-1, 0.1, 0.3]), PH = [0, 0.6, -0.6, 1.2, -1.2, 1.75, -1.75], FL = (ph) => 13 - Math.abs(ph) * 1.6, frill = [];
+  // blade groups: near / far half of the fan open and close, the outer blades swing further
+  const FG = (ph) => (ph ? (ph > 0 ? 'fanN' : 'fanF') + (Math.abs(ph) > 1 ? '2' : '') : 'head');
   for (const ph of PH) {
     const D = nrm([0.45, Math.cos(ph), Math.sin(ph)]), L = FL(ph);
-    frill.push(plate(add(FC, mul(D, L + 2)), D, FN, L, 1.2, 3.6, CRY, { k: 0.5 }));
+    frill.push(plate(add(FC, mul(D, L + 2)), D, FN, L, 1.2, 3.6, CRY, { g: FG(ph), k: 0.5 }));
   }
-  frill.push(plate(add(FC, [1, 4, 0]), [0, 1, 0], FN, 8, 1, 8, CRY, { k: 1 }));
+  frill.push(plate(add(FC, [1, 4, 0]), [0, 1, 0], FN, 8, 1, 8, CRY, { g: 'head', k: 1 }));
   const all = [...geo, ...pads, ...frill], hit = finder(geo), S = (x, y) => hit([x, y, 200], [0, 0, -1]), T = (x, z) => hit([x, 200, z], [0, -1, 0]);
   // narrower, confident eyes
-  const E = S(-31.5, 78.5), eye = { c: [E[0], E[1], E[2] - 1.6], r: [4.4, 3.3, 3], col: '#ffffff', k: 0.6, m: 1 };
+  const E = S(-31.5, 78.5), eye = { g: 'head', c: [E[0], E[1], E[2] - 1.6], r: [4.4, 3.3, 3], col: '#ffffff', k: 0.6, m: 1 };
   const paints = [
-    { paint: 1, c: [-17, 54, 0], r: [15, 7, 5.4], rot: [0, 0, -0.95], col: BELLY },
-    { paint: 1, c: [-37, 70, 0], r: [11, 2.8, 6.4], rot: [0, 0, 0.12], col: BELLY },
+    { g: 'torso', paint: 1, c: [-17, 54, 0], r: [15, 7, 5.4], rot: [0, 0, -0.95], col: BELLY },
+    { g: 'jaw', paint: 1, c: [-37, 70, 0], r: [11, 2.8, 6.4], rot: [0, 0, 0.12], col: BELLY },
   ];
   // frill blade tips glow gold
-  for (const ph of PH) { const D = nrm([0.45, Math.cos(ph), Math.sin(ph)]), L = FL(ph); paints.push({ paint: 1, c: add(FC, mul(D, 2 * L + 1)), r: [3.4, 3.4, 3.4], col: GOLD }); }
+  for (const ph of PH) { const D = nrm([0.45, Math.cos(ph), Math.sin(ph)]), L = FL(ph); paints.push({ g: FG(ph), paint: 1, c: add(FC, mul(D, 2 * L + 1)), r: [3.4, 3.4, 3.4], col: GOLD }); }
   // mouth line + nostril
   const M = [S(-46, 72.4), S(-38, 70.6), S(-30, 71.4)];
-  for (let i = 0; i < 2; i++) paints.push({ paint: 1, a: M[i], b: M[i + 1], ra: 0.55, rb: 0.55, col: INK, m: 1 });
-  paints.push({ paint: 1, c: S(-45, 75.4), r: [0.9, 0.7, 1], col: INK, m: 1 });
+  for (let i = 0; i < 2; i++) paints.push({ g: 'head', paint: 1, a: M[i], b: M[i + 1], ra: 0.55, rb: 0.55, col: INK, m: 1 });
+  paints.push({ g: 'head', paint: 1, c: S(-45, 75.4), r: [0.9, 0.7, 1], col: INK, m: 1 });
   // gold star spots down the spine and tail
-  [[6, 2, 2.6], [-6, 2, 2.2], [22, 1.5, 2.4], [36, 1.5, 2.2], [50, 1, 1.9], [63, 0.8, 1.5]].forEach(([x, z, r]) => paints.push({ paint: 1, c: T(x, z), r: [r, r, r], col: GOLD }));
-  paints.push({ paint: 1, c: [E[0] - 0.7, E[1], E[2] + 1.7], r: [3, 2.8, 1.8], col: GOLD, m: 1 }, { paint: 1, c: [E[0] - 1, E[1], E[2] + 2.2], r: [0.9, 2.5, 1.4], col: INK, m: 1 });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 2, parts: [...all, eye, ...paints] };
+  [[6, 2, 2.6, 'torso'], [-6, 2, 2.2, 'torso'], [22, 1.5, 2.4], [36, 1.5, 2.2, 'tail'], [50, 1, 1.9, 'tail2'], [63, 0.8, 1.5, 'tail3']].forEach(([x, z, r, g]) => paints.push({ g, paint: 1, c: T(x, z), r: [r, r, r], col: GOLD }));
+  paints.push({ g: 'head', paint: 1, c: [E[0] - 0.7, E[1], E[2] + 1.7], r: [3, 2.8, 1.8], col: GOLD, m: 1 }, { g: 'head', paint: 1, c: [E[0] - 1, E[1], E[2] + 2.2], r: [0.9, 2.5, 1.4], col: INK, m: 1 });
+  // idle animation: bias cancels the phase offset, so PHASE=0 is exactly the still pose
+  const mo = (piv, ax, amp, ph, o) => Object.assign({ piv, ax, amp, ph: ph || 0, bias: -amp * Math.sin(ph || 0) }, o);
+  const anim = {
+    head: mo([-21, 71, 0], 'z', 0.08), jaw: mo([-29, 73, 0], 'z', 0, 0, { up: 'head' }), hand: mo([-14, 57, 7], 'z', 0.16, 0.6),
+    fanN: mo(FC, 'x', -0.1, 0, { up: 'head' }), fanN2: mo(FC, 'x', -0.12, 0, { up: 'fanN' }),
+    fanF: mo(FC, 'x', 0.1, 0, { up: 'head' }), fanF2: mo(FC, 'x', 0.12, 0, { up: 'fanF' }),
+    tail: mo([22, 46, 0], 'y', 0.17, 0.5), tail2: mo([38, 48, 0], 'y', 0.24, 0, { up: 'tail' }), tail3: mo([56, 48, 0], 'y', 0.24, -0.4, { up: 'tail2' }),
+  };
+  // one-shot clips: st = turn about a joint, shift = small translation (a turn about a very distant pivot)
+  const st = (piv, ax, amp, o) => Object.assign({ piv, ax, amp }, o);
+  const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
+  // atk: a striding lunge bite — the upper body drives forward and down over the planted legs, jaws wide, hands clawing, frill folded back, tail up as counterweight
+  const atk = {
+    torso: st([10, 46, 0], 'z', 0.42), head: st([-19, 68, 0], 'z', -0.2, { up: 'torso', d: 0.02 }), jaw: st([-29, 73, 0], 'z', 0.48, { up: 'head' }),
+    hand: st([-14, 57, 7], 'z', -0.8, { up: 'torso' }),
+    fanN: st(FC, 'x', -0.22, { up: 'head' }), fanN2: st(FC, 'x', -0.25, { up: 'fanN' }), fanF: st(FC, 'x', 0.22, { up: 'head' }), fanF2: st(FC, 'x', 0.25, { up: 'fanF' }),
+    tail: st([20, 46, 0], 'z', 0.25), tail2: st([38, 48, 0], 'z', 0.15, { up: 'tail', d: 0.03 }), tail3: st([56, 48, 0], 'z', 0.2, { up: 'tail2', d: 0.05 }),
+  };
+  // cast: stands tall and screeches upward, the fan-frill thrown open into a full crystal disc, arms flung out, tail curled up
+  const cast = {
+    torso: st([10, 46, 0], 'z', -0.25), head: st([-21, 71, 0], 'z', -0.25, { up: 'torso' }), jaw: st([-29, 73, 0], 'z', 0.55, { up: 'head' }),
+    hand: st([-14, 57, 7], 'y', 0.6, { up: 'torso' }),
+    fanN: st(FC, 'x', 0.32, { up: 'head' }), fanN2: st(FC, 'x', 0.28, { up: 'fanN' }), fanF: st(FC, 'x', -0.32, { up: 'head' }), fanF2: st(FC, 'x', -0.28, { up: 'fanF' }),
+    tail: st([20, 46, 0], 'z', 0.2), tail2: st([38, 48, 0], 'z', 0.5, { up: 'tail', d: 0.03 }), tail3: st([56, 48, 0], 'z', 0.6, { up: 'tail2', d: 0.05 }),
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 2, anim, atk, cast, parts: [...all, eye, ...paints] };
 })();

@@ -38,34 +38,34 @@
   const MAIN = '#3438a6', DARK = '#23266e', BELLY = '#cdd3ff', GOLD = '#ffd24a', CRY = '#aee8ff', INK = '#10183a';
   const TT = [84, 70, 0];
   const FR = [-22, 40, 13], FX = nrm([0.62, -0.55, 0.56]), FN = [-0.4, 0.45, 0.8], FL = 25;
-  const fin = plate(add(FR, mul(FX, FL - 1)), FX, FN, FL, 2.2, 7.5, MAIN, { k: 2.5 });
+  const fin = plate(add(FR, mul(FX, FL - 1)), FX, FN, FL, 2.2, 7.5, MAIN, { g: 'finN', k: 2.5 });
   const FZ = nrm(crs(FX, nrm(sub(FN, mul(FX, dot(FN, FX))))));
   // the far fin sweeps back along the belly, so only its tip shows below the body
   const FR2 = [-22, 40, -13], FX2 = nrm([0.8, -0.5, -0.3]), FN2 = [-0.3, 0.45, -0.85];
-  const fin2 = plate(add(FR2, mul(FX2, 21)), FX2, FN2, 22, 2.2, 6.5, MAIN, { k: 2.5 });
+  const fin2 = plate(add(FR2, mul(FX2, 21)), FX2, FN2, 22, 2.2, 6.5, MAIN, { g: 'finF', k: 2.5 });
   const FZ2 = nrm(crs(FX2, nrm(sub(FN2, mul(FX2, dot(FN2, FX2))))));
   const up = nrm([0.5, 1, 0]), dn = nrm([0.8, -0.6, 0]);
   const geo = [
     // body: torso, head, tapered rostrum, lower jaw (crisp seam = mouth line)
     { c: [2, 52, 0], r: [40, 20, 19.5], col: MAIN, k: 4 },
-    { c: [-36, 52, 0], r: [28, 16.5, 16], col: MAIN, k: 10 },
-    { c: [-62, 48, 0], r: [12, 9.5, 11], col: MAIN, k: 7 },
-    { c: [-46, 40, 0], r: [29, 6.5, 12.5], rot: [0, 0, 0.04], col: MAIN, k: 2 },
+    { g: 'head', c: [-36, 52, 0], r: [28, 16.5, 16], col: MAIN, k: 10 },
+    { g: 'head', c: [-62, 48, 0], r: [12, 9.5, 11], col: MAIN, k: 7 },
+    { g: 'jaw', c: [-46, 40, 0], r: [29, 6.5, 12.5], rot: [0, 0, 0.04], col: MAIN, k: 2 },
     // tail stock and the tall crescent tail
-    { a: [30, 53, 0], b: [58, 59, 0], ra: 16.5, rb: 9.5, col: MAIN, k: 7 },
-    { a: [58, 59, 0], b: [76, 66, 0], ra: 9.5, rb: 5.5, col: MAIN, k: 4 },
-    { a: [76, 66, 0], b: TT, ra: 5.5, rb: 3.8, col: MAIN, k: 3 },
-    plate(add(TT, mul(up, 15)), up, [0, 0, 1], 18, 2.6, 7, MAIN, { k: 2.5 }),
-    plate(add(TT, mul(dn, 9.5)), dn, [0, 0, 1], 12.5, 2.4, 5.5, MAIN, { k: 2.5 }),
+    { g: 'tail', a: [30, 53, 0], b: [58, 59, 0], ra: 16.5, rb: 9.5, col: MAIN, k: 7 },
+    { g: 'tail2', a: [58, 59, 0], b: [76, 66, 0], ra: 9.5, rb: 5.5, col: MAIN, k: 4 },
+    { g: 'fluke', a: [76, 66, 0], b: TT, ra: 5.5, rb: 3.8, col: MAIN, k: 3 },
+    plate(add(TT, mul(up, 15)), up, [0, 0, 1], 18, 2.6, 7, MAIN, { g: 'fluke', k: 2.5 }),
+    plate(add(TT, mul(dn, 9.5)), dn, [0, 0, 1], 12.5, 2.4, 5.5, MAIN, { g: 'fluke', k: 2.5 }),
     // pectoral wing-fins
     fin, fin2,
     // crystal dorsal blade and crystal lance horn
-    plate([10, 82, 0], [0.55, 0.84, 0], [0, 0, 1], 15, 2.2, 6, CRY, { k: 1.6 }),
-    bone([-54, 60, 0], [-84, 92, 0], 4.6, 0.4, CRY, { k: 1.2 }),
+    plate([10, 82, 0], [0.55, 0.84, 0], [0, 0, 1], 15, 2.2, 6, CRY, { g: 'dorsal', k: 1.6 }),
+    bone([-54, 60, 0], [-84, 92, 0], 4.6, 0.4, CRY, { g: 'head', k: 1.2 }),
   ];
   const hit = finder(geo), S = (x, y) => hit([x, y, 200], [0, 0, -1]);
-  const E = S(-45, 53.5), eye = { c: [E[0], E[1], E[2] - 1.4], r: [5, 3.8, 3.2], col: '#ffffff', k: 0.6, m: 1 };
-  const brow = { a: [E[0] - 6, E[1] + 3.6, E[2] - 0.6], b: [E[0] + 6.5, E[1] + 5.6, E[2] - 1.2], ra: 1.4, rb: 2.2, col: DARK, k: 1.2, m: 1 };
+  const E = S(-45, 53.5), eye = { g: 'head', c: [E[0], E[1], E[2] - 1.4], r: [5, 3.8, 3.2], col: '#ffffff', k: 0.6, m: 1 };
+  const brow = { g: 'head', a: [E[0] - 6, E[1] + 3.6, E[2] - 0.6], b: [E[0] + 6.5, E[1] + 5.6, E[2] - 1.2], ra: 1.4, rb: 2.2, col: DARK, k: 1.2, m: 1 };
   const paints = [
     // pale throat + belly band; the fin repainted over it; gold leading edge; crystal tail tips; blowhole
     { paint: 1, c: [-12, 32, 0], r: [68, 13.5, 40], col: BELLY },
@@ -74,18 +74,41 @@
     // gold leading edges: a band of the fin's own shape shifted to the front edge
     Object.assign({}, fin, { paint: 1, c: add(fin.c, mul(FZ, 6.2)), r: [FL * 0.96, 3.2, 2.6], col: GOLD }),
     Object.assign({}, fin2, { paint: 1, c: add(fin2.c, mul(FZ2, 5.3)), r: [22 * 0.96, 3.2, 2.4], col: GOLD }),
-    { paint: 1, c: add(TT, mul(up, 31)), r: [6.5, 6.5, 5], col: CRY },
-    { paint: 1, c: add(TT, mul(dn, 20)), r: [4.6, 4.6, 5], col: CRY },
-    { paint: 1, c: [-30, 68.6, 2.6], r: [2.6, 3, 1.2], col: INK, m: 1 },
+    { g: 'fluke', paint: 1, c: add(TT, mul(up, 31)), r: [6.5, 6.5, 5], col: CRY },
+    { g: 'fluke', paint: 1, c: add(TT, mul(dn, 20)), r: [4.6, 4.6, 5], col: CRY },
+    { g: 'head', paint: 1, c: [-30, 68.6, 2.6], r: [2.6, 3, 1.2], col: INK, m: 1 },
   ];
   // the constellation along the flank
   const ST = [[-22, 61], [-7, 66], [8, 61], [23, 65], [38, 59]].map(([x, y]) => S(x, y));
   ST.forEach((p, i) => paints.push({ paint: 1, c: p, r: [i % 2 ? 2.4 : 3.2, i % 2 ? 2.4 : 3.2, 3], col: GOLD, m: 1 }));
   for (let i = 0; i < ST.length - 1; i++) { const m = S((ST[i][0] + ST[i + 1][0]) / 2, (ST[i][1] + ST[i + 1][1]) / 2); paints.push({ paint: 1, a: ST[i], b: m, ra: 0.95, rb: 0.95, col: GOLD, m: 1 }, { paint: 1, a: m, b: ST[i + 1], ra: 0.95, rb: 0.95, col: GOLD, m: 1 }); }
   // iris + slit pupil on the outer face of the eyeball
-  paints.push({ paint: 1, c: [E[0] - 1, E[1] - 0.2, E[2] + 1.6], r: [2.8, 3.1, 2], col: GOLD, m: 1 }, { paint: 1, c: [E[0] - 1.4, E[1] - 0.2, E[2] + 2.2], r: [0.9, 2.8, 1.6], col: INK, m: 1 });
+  paints.push({ g: 'head', paint: 1, c: [E[0] - 1, E[1] - 0.2, E[2] + 1.6], r: [2.8, 3.1, 2], col: GOLD, m: 1 }, { g: 'head', paint: 1, c: [E[0] - 1.4, E[1] - 0.2, E[2] + 2.2], r: [0.9, 2.8, 1.6], col: INK, m: 1 });
   // level the long body for the 3/4 camera (it tilts up towards the tail otherwise)
   const lv = (v) => [v[0], v[1] - 0.06 * v[0], v[2]];
   const level = (p) => { const q = Object.assign({}, p); if (q.c) q.c = lv(q.c); if (q.a) { q.a = lv(q.a); q.b = lv(q.b); } return q; };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 88, cy: 52, cx: 10, parts: [...geo, eye, brow, ...paints].map(level) };
+  // idle animation: bias cancels the phase offset, so PHASE=0 is exactly the still pose
+  const mo = (piv, ax, amp, ph, o) => Object.assign({ piv, ax, amp, ph: ph || 0, bias: -amp * Math.sin(ph || 0) }, o);
+  // slow majestic swimming: a wave runs down the tail to the flukes, the long wing-fins beat, the head and lance rise against the tail
+  const anim = {
+    head: mo(lv([-22, 54, 0]), 'z', 0.05), jaw: mo(lv([-24, 42, 0]), 'z', 0, 0, { up: 'head' }), dorsal: mo(lv([3, 71, 0]), 'z', 0.08, -0.4),
+    finN: mo(lv(FR), 'x', -0.32, -0.4), finF: mo(lv(FR2), 'x', 0.32, -0.4),
+    tail: mo(lv([38, 55, 0]), 'z', 0.08, 0.5), tail2: mo(lv([58, 59, 0]), 'z', 0.15, 0, { up: 'tail' }), fluke: mo(lv([76, 66, 0]), 'z', 0.24, -0.5, { up: 'tail2' }),
+  };
+  // one-shot clips: st = turn about a joint, shift = small translation (a turn about a very distant pivot)
+  const st = (piv, ax, amp, o) => Object.assign({ piv, ax, amp }, o);
+  const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
+  // atk: a breaching lance charge — the whale heaves up, then crashes forward with the horn levelled, jaws open, dorsal blade tipped forward, flukes kicking high
+  const atk = {
+    dash: shift([0, 52, 0], 4, -5), body: st([6, 52, 0], 'z', 0.32, { up: 'dash' }), head: st(lv([-22, 54, 0]), 'z', 0.24, { up: 'body' }), jaw: st(lv([-24, 42, 0]), 'z', 0.22, { up: 'head' }),
+    dorsal: st(lv([3, 71, 0]), 'z', 0.4, { up: 'body' }), finN: st(lv(FR), 'z', 0.5, { up: 'body' }), finF: st(lv(FR2), 'z', 0.3, { up: 'body' }),
+    tail: st(lv([38, 55, 0]), 'z', 0.08, { up: 'body', d: 0.02 }), tail2: st(lv([58, 59, 0]), 'z', 0.15, { up: 'tail', d: 0.04 }), fluke: st(lv([76, 66, 0]), 'z', 0.4, { up: 'tail2', d: 0.06 }),
+  };
+  // cast: the whole whale rises and calls, jaws gaping, great fins spread like wings, horn to the sky, tail arched up
+  const cast = {
+    body: st([6, 52, 0], 'z', -0.3), head: st(lv([-22, 54, 0]), 'z', -0.14, { up: 'body' }), jaw: st(lv([-24, 42, 0]), 'z', 0.4, { up: 'head' }),
+    dorsal: st(lv([3, 71, 0]), 'z', -0.3, { up: 'body' }), finN: st(lv(FR), 'z', -0.55, { up: 'body' }), finF: st(lv(FR2), 'z', -1.25, { up: 'body' }),
+    tail: st(lv([38, 55, 0]), 'z', 0.22, { up: 'body', d: 0.02 }), tail2: st(lv([58, 59, 0]), 'z', 0.35, { up: 'tail', d: 0.04 }), fluke: st(lv([76, 66, 0]), 'z', 0.45, { up: 'tail2', d: 0.06 }),
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 88, cy: 52, cx: 10, anim, atk, cast, parts: [...geo, eye, brow, ...paints].map(level).map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
 })();

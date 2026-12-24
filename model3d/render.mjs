@@ -14,7 +14,7 @@ const client = fs.readFileSync(path.join(here, 'client.js'), 'utf8'), model = fs
 const browser = await pw.chromium.launch({ executablePath: chrome, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-await page.setContent(`<!DOCTYPE html><body style="margin:0"><canvas id="gl" width="${SIZE}" height="${SIZE}"></canvas><script>window.SS=${process.env.HQ ? 1.5 : 1};</script><script>${model}</script><script>${client}</script>`);
+await page.setContent(`<!DOCTYPE html><body style="margin:0"><canvas id="gl" width="${SIZE}" height="${SIZE}"></canvas><script>window.SS=${process.env.HQ ? 1.5 : 1};window.PHASE=${+(process.env.PHASE || 0)};window.CLIP=${JSON.stringify(process.env.CLIP || '')};</script><script>${model}</script><script>${client}</script>`);
 const url = await page.evaluate((bg) => window.renderModel(MODEL, bg), process.env.BG || '');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 if (url) fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));

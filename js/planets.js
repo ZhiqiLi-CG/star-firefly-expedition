@@ -2,11 +2,30 @@
 (function () {
   const WALK = { x0: 40, y0: 320, x1: 920, y1: 570 };
 
-  // Fixed layouts (all entities >= 90px apart, all inside WALK).
+  // Where exits, people, ores and the guardian stand, per area (land / mid / deep). Ponds, rocks, plants and
+  // habitats around them are in js/terrain.js (same coordinates); keep every spot on walkable ground.
   const LAYOUT = {
-    land: { exitBack: [70, 450], exitNext: [890, 450], npcs: [[300, 380], [560, 520]], ores: [[200, 540], [450, 400], [750, 380]] },
-    mid: { exitBack: [70, 450], exitNext: [890, 450], npcs: [[330, 400], [620, 530]], ores: [[200, 540], [520, 380], [780, 400]] },
-    deep: { exitBack: [70, 450], boss: [720, 430], npcs: [[300, 400]], ores: [[200, 540], [480, 540], [560, 360]] },
+    verda: [{ back: [232, 356], next: [884, 408], npcs: [[372, 396], [690, 404]], ores: [[120, 448], [470, 545], [668, 548]] },
+      { back: [76, 455], next: [880, 366], npcs: [[215, 368], [690, 548]], ores: [[690, 350], [330, 556], [905, 440]] },
+      { back: [80, 420], boss: [720, 445], npcs: [[245, 408]], ores: [[90, 540], [565, 510], [905, 520]] }],
+    marea: [{ back: [76, 450], next: [880, 362], npcs: [[440, 372], [250, 500]], ores: [[130, 552], [640, 470], [810, 400]] },
+      { back: [76, 455], next: [888, 462], npcs: [[545, 352], [628, 556]], ores: [[740, 352], [376, 362], [330, 446]] },
+      { back: [76, 432], boss: [720, 445], npcs: [[470, 356]], ores: [[196, 500], [500, 486], [902, 500]] }],
+    pyra: [{ back: [76, 450], next: [846, 372], npcs: [[330, 372], [500, 462]], ores: [[400, 348], [890, 470], [600, 555]] },
+      { back: [76, 392], next: [884, 530], npcs: [[222, 392], [706, 352]], ores: [[466, 350], [100, 480], [486, 556]] },
+      { back: [122, 362], boss: [720, 445], npcs: [[222, 400]], ores: [[90, 540], [640, 520], [620, 362]] }],
+    volta: [{ back: [130, 466], next: [886, 450], npcs: [[620, 362], [560, 470]], ores: [[215, 546], [120, 352], [765, 438]] },
+      { back: [76, 462], next: [880, 372], npcs: [[575, 372], [636, 540]], ores: [[224, 352], [120, 552], [785, 472]] },
+      { back: [76, 440], boss: [720, 445], npcs: [[258, 424]], ores: [[100, 548], [520, 420], [904, 480]] }],
+    terron: [{ back: [76, 420], next: [886, 360], npcs: [[310, 366], [470, 470]], ores: [[545, 346], [200, 460], [880, 468]] },
+      { back: [76, 425], next: [470, 356], npcs: [[372, 346], [462, 520]], ores: [[776, 350], [215, 545], [905, 420]] },
+      { back: [76, 440], boss: [720, 440], npcs: [[272, 400]], ores: [[140, 502], [270, 556], [900, 500]] }],
+    aeris: [{ back: [76, 446], next: [886, 446], npcs: [[262, 380], [590, 440]], ores: [[90, 552], [470, 352], [800, 520]] },
+      { back: [76, 450], next: [886, 450], npcs: [[508, 444], [735, 530]], ores: [[496, 352], [228, 360], [368, 556]] },
+      { back: [76, 446], boss: [720, 442], npcs: [[262, 398]], ores: [[110, 352], [500, 400], [905, 500]] }],
+    nebula: [{ back: [140, 366], next: [878, 388], npcs: [[232, 440], [640, 460]], ores: [[110, 545], [540, 470], [890, 530]] },
+      { back: [76, 460], next: [484, 362], npcs: [[572, 400], [650, 540]], ores: [[742, 352], [90, 360], [330, 480]] },
+      { back: [76, 432], boss: [720, 440], npcs: [[330, 478]], ores: [[800, 495], [600, 500], [905, 460]] }],
   };
 
   function spawnsFor(cfg, kind, lvMin, lvMax) {
@@ -28,6 +47,7 @@
       add(e + '_2a', 25, lvMin, lvMax);
       add(e + '_1b', 25, lvMin + 1, lvMax);
       add(e + '_2b', 10, lvMin + 1, lvMax);
+      add(e + '_3a', 6, lvMin + 1, lvMax); // the hidden line: only at the area's rare spot (js/terrain.js)
     } else {
       add(e + '_1b', 30, lvMin, lvMax);
       add(e + '_2b', 25, lvMin, lvMax);
@@ -59,37 +79,37 @@
       return { id: cfg.id + '_n' + (i + 1), name: n.name, kind: n.kind, x, y, dialog: n.d, gift: n.gift || null, heal: !!n.heal };
     };
     const ores = (lay) => lay.ores.slice(0, 3).map((p) => ({ item: 'ore_' + cfg.el, x: p[0], y: p[1] }));
-    const L = LAYOUT;
+    const [land, mid, deep] = LAYOUT[cfg.id];
     const areas = [
       {
         id: ids[0], name: names[0], backdrop: { theme: cfg.theme, variant: 0, seed: cfg.seed },
         walk: Object.assign({}, WALK), spawns: spawnsFor(cfg, 0, ranges[0][0], ranges[0][1]), maxWild: 3,
-        ores: ores(L.land),
+        ores: ores(land),
         exits: [
-          { x: L.land.exitBack[0], y: L.land.exitBack[1], to: 'ship', label: '返回萤火号' },
-          { x: L.land.exitNext[0], y: L.land.exitNext[1], to: ids[1], label: '前往 ' + names[1] },
+          { x: land.back[0], y: land.back[1], to: 'ship', label: '返回萤火号' },
+          { x: land.next[0], y: land.next[1], to: ids[1], label: '前往 ' + names[1] },
         ],
-        npcs: [npc(0, ...L.land.npcs[0]), npc(1, ...L.land.npcs[1])],
+        npcs: [npc(0, ...land.npcs[0]), npc(1, ...land.npcs[1])],
         boss: null,
       },
       {
         id: ids[1], name: names[1], backdrop: { theme: cfg.theme, variant: 1, seed: cfg.seed + 37 },
         walk: Object.assign({}, WALK), spawns: spawnsFor(cfg, 1, ranges[1][0], ranges[1][1]), maxWild: 4,
-        ores: ores(L.mid),
+        ores: ores(mid),
         exits: [
-          { x: L.mid.exitBack[0], y: L.mid.exitBack[1], to: ids[0], label: '返回 ' + names[0] },
-          { x: L.mid.exitNext[0], y: L.mid.exitNext[1], to: ids[2], label: '前往 ' + names[2] },
+          { x: mid.back[0], y: mid.back[1], to: ids[0], label: '返回 ' + names[0] },
+          { x: mid.next[0], y: mid.next[1], to: ids[2], label: '前往 ' + names[2] },
         ],
-        npcs: [npc(2, ...L.mid.npcs[0]), npc(3, ...L.mid.npcs[1])],
+        npcs: [npc(2, ...mid.npcs[0]), npc(3, ...mid.npcs[1])],
         boss: null,
       },
       {
         id: ids[2], name: names[2], backdrop: { theme: cfg.theme, variant: 2, seed: cfg.seed + 71 },
         walk: Object.assign({}, WALK), spawns: spawnsFor(cfg, 2, ranges[2][0], ranges[2][1]), maxWild: 5,
-        ores: ores(L.deep),
-        exits: [{ x: L.deep.exitBack[0], y: L.deep.exitBack[1], to: ids[1], label: '返回 ' + names[1] }],
-        npcs: [npc(4, ...L.deep.npcs[0])],
-        boss: { sp: cfg.el + '_4x', lv: cfg.boss.lv, hp: cfg.boss.hp || 1, atk: cfg.boss.atk || 1, def: cfg.boss.def || 1, x: L.deep.boss[0], y: L.deep.boss[1], name: cfg.boss.name, intro: cfg.boss.intro, flag: 'boss_' + cfg.id },
+        ores: ores(deep),
+        exits: [{ x: deep.back[0], y: deep.back[1], to: ids[1], label: '返回 ' + names[1] }],
+        npcs: [npc(4, ...deep.npcs[0])],
+        boss: { sp: cfg.el + '_4x', lv: cfg.boss.lv, hp: cfg.boss.hp || 1, atk: cfg.boss.atk || 1, def: cfg.boss.def || 1, x: deep.boss[0], y: deep.boss[1], name: cfg.boss.name, intro: cfg.boss.intro, flag: 'boss_' + cfg.id },
       },
     ];
     return { id: cfg.id, name: cfg.name, el: cfg.el, desc: cfg.desc, color: cfg.color, unlock: cfg.unlock, lv: cfg.lv, areas };

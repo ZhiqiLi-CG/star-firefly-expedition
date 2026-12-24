@@ -24,31 +24,72 @@
   };
   // wing: spread up and out in a V; arm coverts, three secondaries, five fanned primaries
   const SH = [1, 38, 6], SP = nz([0.12, 0.66, 0.74]), CH = [1, 0, 0], NW = nz(cross(SP, CH)), HAND = add(SH, mul(SP, 14));
+  const G = (g, o) => ({ g, ...o });  // tag a part with an animation group
   const wing = [
-    { c: add(SH, mul(SP, 8), [3, 0, 0]), r: [10, 1.8, 7], rot: orient(SP, NW), col: MAIN, k: 2, m: 1 },
-    ...[[3, 11], [7, 11], [11, 10.5], [14, 10]].map(([d, L]) => flat(add(SH, mul(SP, d)), add(CH, mul(SP, 0.3)), L, 3.2, NW, MAIN, 1, 1)),
-    ...[[0, 24], [0.25, 22.5], [0.5, 20], [0.75, 17], [1.0, 14]].map(([t, L]) => flat(HAND, add(mul(SP, Math.cos(t)), mul(CH, Math.sin(t))), L, 3.4, NW, DARK, 1, 1)),
+    { g: 'wing', c: add(SH, mul(SP, 8), [3, 0, 0]), r: [10, 1.8, 7], rot: orient(SP, NW), col: MAIN, k: 2, m: 1 },
+    ...[[3, 11], [7, 11], [11, 10.5], [14, 10]].map(([d, L]) => G('wing', flat(add(SH, mul(SP, d)), add(CH, mul(SP, 0.3)), L, 3.2, NW, MAIN, 1, 1))),
+    ...[[0, 24], [0.25, 22.5], [0.5, 20], [0.75, 17], [1.0, 14]].map(([t, L]) => G('hand', flat(HAND, add(mul(SP, Math.cos(t)), mul(CH, Math.sin(t))), L, 3.4, NW, DARK, 1, 1))),
   ];
   const TB = [10, 33, 0];
   const P = [
     // plump body, big round head
-    { c: [0, 33, 0], r: [11.5, 9, 8.5], rot: [0, 0, 0.1], col: MAIN, k: 3 },
-    { c: [-11, 38, 0], r: [8.5, 8, 8], col: MAIN, k: 5 },
+    { g: 'body', c: [0, 33, 0], r: [11.5, 9, 8.5], rot: [0, 0, 0.1], col: MAIN, k: 3 },
+    { g: 'head', c: [-11, 38, 0], r: [8.5, 8, 8], col: MAIN, k: 5 },
     // short taupe beak
-    { a: [-18.5, 38, 0], b: [-24.5, 37, 0], ra: 2.5, rb: 0.5, col: DARK, k: 1 },
+    { g: 'head', a: [-18.5, 38, 0], b: [-24.5, 37, 0], ra: 2.5, rb: 0.5, col: DARK, k: 1 },
     // puffed yellow whistle sac under the throat
-    { c: [-10.5, 29.5, 0], r: [6.5, 6, 6.5], col: SAC, k: 2 },
+    { g: 'head', c: [-10.5, 29.5, 0], r: [6.5, 6, 6.5], col: SAC, k: 2 },
+    // hidden inside the beak and the sac at rest; they come out only in the clips (open beak, blown-up sac)
+    { g: 'jaw', a: [-18, 37.6, 0], b: [-23.2, 37, 0], ra: 1.5, rb: 0.3, col: DARK, k: 0.3 },
+    { g: 'puff', c: [-10.5, 29.8, 0], r: [5.4, 5, 5.4], col: SAC, k: 0.4 },
     // small swept crest
-    { a: [-12, 45, 0], b: [-2, 50, 0], ra: 2.6, rb: 0.4, col: DARK, k: 1.2 },
+    { g: 'crest', a: [-12, 45, 0], b: [-2, 50, 0], ra: 2.6, rb: 0.4, col: DARK, k: 1.2 },
     ...wing,
     // short fan tail, centre feather longest
-    ...[[-0.36, 12], [0, 15], [0.36, 12]].map(([s, L]) => flat(TB, [1, -0.18, s], L, 3.4, [0, 1, 0], DARK, 1.2)),
+    ...[[-0.36, 12], [0, 15], [0.36, 12]].map(([s, L]) => G('tail', flat(TB, [1, -0.18, s], L, 3.4, [0, 1, 0], DARK, 1.2))),
     // paint: belly, taupe cap, yellow eye-ring, bead eye, shine
-    { paint: 1, c: [3, 26, 0], r: [12, 4.5, 9.5], col: BELLY },
-    { paint: 1, c: [-10, 45, 0], r: [9.5, 4.2, 9.5], rot: [0, 0, -0.15], col: DARK },
-    { paint: 1, c: [-15, 39.5, 7.2], r: [3, 3.2, 2], col: SAC, m: 1 },
-    { paint: 1, c: [-15.5, 39.6, 7], r: [2.1, 2.4, 2], col: INK, m: 1 },
-    { paint: 1, c: [-16.4, 40.8, 6.8], r: [0.7, 0.7, 1.8], col: '#ffffff', m: 1 },
+    { g: 'body', paint: 1, c: [3, 26, 0], r: [12, 4.5, 9.5], col: BELLY },
+    { g: 'head', paint: 1, c: [-10, 45, 0], r: [9.5, 4.2, 9.5], rot: [0, 0, -0.15], col: DARK },
+    { g: 'head', paint: 1, c: [-15, 39.5, 7.2], r: [3, 3.2, 2], col: SAC, m: 1 },
+    { g: 'head', paint: 1, c: [-15.5, 39.6, 7], r: [2.1, 2.4, 2], col: INK, m: 1 },
+    { g: 'head', paint: 1, c: [-16.4, 40.8, 6.8], r: [0.7, 0.7, 1.8], col: '#ffffff', m: 1 },
   ];
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cy: 62, cx: 10, parts: xf(P, 1.2, [0, 33, 0], -0.1, [0, 9, 0]) };  // same span/cy as plain_2b
+  const put = (ps) => xf(ps, 1.2, [0, 33, 0], -0.1, [0, 9, 0]), piv = (p) => put([{ c: p, r: [1, 1, 1] }])[0].c;
+  // Idle loop. Where a group lags (ph), bias = -amp*sin(ph) keeps PHASE=0 identical to the still pose.
+  const lag = (amp, ph) => ({ amp, ph, bias: -amp * Math.sin(ph) });
+  const anim = {
+    wing: { piv: piv(SH), ax: 'x', amp: -0.36 },
+    hand: { piv: piv(HAND), ax: 'x', ...lag(-0.2, -0.6), up: 'wing' },
+    tail: { piv: piv(TB), ax: 'z', amp: 0.24 },
+    head: { piv: piv([-4, 35, 0]), ax: 'z', amp: 0.08 },
+    jaw: { piv: piv([-4, 35, 0]), ax: 'z', amp: 0, up: 'head' }, puff: { piv: piv([-4, 35, 0]), ax: 'z', amp: 0, up: 'head' },
+    crest: { piv: piv([-11, 45, 0]), ax: 'z', ...lag(0.16, -0.5), up: 'head' },
+  };
+  const HP = piv([-4, 35, 0]);
+  // Attack: a dart — wings snap back, body tips down and spears forward beak first.
+  // dart + dart2 turn by opposite angles about two pivots, which moves the bird without turning it.
+  const atk = {
+    dart2: { piv: [0, 58, 0], ax: 'z', amp: -0.9 },
+    dart: { piv: [4, 38, 0], ax: 'z', amp: 0.9, up: 'dart2' },
+    body: { piv: piv([0, 33, 0]), ax: 'z', amp: 0.45, up: 'dart' },
+    head: { piv: HP, ax: 'z', amp: -0.1, up: 'body' },
+    jaw: { piv: piv([-17, 37.6, 0]), ax: 'z', amp: 0, up: 'head' },
+    puff: { piv: HP, ax: 'z', amp: 0, up: 'head' },
+    crest: { piv: piv([-11, 45, 0]), ax: 'z', amp: -0.3, d: 0.04, up: 'head' },
+    wing: { piv: piv(SH), ax: 'z', amp: -1.15, up: 'body' },
+    hand: { piv: piv(HAND), ax: 'z', amp: -0.3, d: 0.04, up: 'wing' },
+    tail: { piv: piv(TB), ax: 'z', amp: 0.2, d: 0.04, up: 'body' },
+  };
+  // Special: the whistle — chest up, beak open, throat sac blown up, wings thrown up and forward, tail pressed down.
+  const cast = {
+    body: { piv: piv([0, 33, 0]), ax: 'z', amp: -0.3 },
+    head: { piv: HP, ax: 'z', amp: -0.12, up: 'body' },
+    jaw: { piv: piv([-17, 37.6, 0]), ax: 'z', amp: 0.7, up: 'head' },
+    puff: { piv: piv([0, 24, 0]), ax: 'z', amp: 0.42, up: 'head' },
+    crest: { piv: piv([-11, 45, 0]), ax: 'z', amp: 0.6, up: 'head' },
+    wing: { piv: piv(SH), ax: 'y', amp: -0.95, up: 'body' },
+    hand: { piv: piv(HAND), ax: 'y', amp: -0.2, d: 0.04, up: 'wing' },
+    tail: { piv: piv(TB), ax: 'z', amp: -0.5, up: 'body' },
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cy: 62, cx: 10, anim, atk, cast, parts: put(P) };  // same span/cy as plain_2b
 })();

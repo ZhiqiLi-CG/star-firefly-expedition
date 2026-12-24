@@ -415,7 +415,7 @@
     function snap(side) {
       const m = side.mon, ab = abilityOf(m);
       const s = {
-        uid: m.uid, sp: m.sp, name: nm(m), lv: m.lv, hp: m.hp, max: maxHp(m), status: m.status, els: elsOf(m),
+        uid: m.uid, sp: m.sp, lum: m.lum ? 1 : 0, name: nm(m), lv: m.lv, hp: m.hp, max: maxHp(m), status: m.status, els: elsOf(m),
         ab: ab ? { id: ab.id, name: ab.name, desc: ab.desc } : null, shield: side.shield || 0, rule: null, ruleState: null,
       };
       const r = ruleOf(side);

@@ -13,26 +13,50 @@
     { c: [0, 18, 0], r: [16, 10.5, 16.5], col: MAIN, k: 3 },
     { c: [0, 12, 0], r: [14, 6, 12.5], col: DARK, k: 2 },
     // eye stalks + eyes
-    { a: [-11, 23, 4.5], b: [-13, 31, 5.5], ra: 1.9, rb: 1.6, col: MAIN, k: 1.5, m: 1 },
-    { c: [-13.4, 33, 5.6], r: [3.2, 3.2, 3], col: CRY, k: 0.8, m: 1 },
+    { g: 'eye', a: [-11, 23, 4.5], b: [-13, 31, 5.5], ra: 1.9, rb: 1.6, col: MAIN, k: 1.5, m: 1 },
+    { g: 'eye', c: [-13.4, 33, 5.6], r: [3.2, 3.2, 3], col: CRY, k: 0.8, m: 1 },
     // pincers with amethyst fingers
-    { a: [-12, 14, 10], b: [-19, 17, 15], ra: 3, rb: 2.6, col: MAIN, k: 1.5, m: 1 },
-    { a: [-19, 17, 15], b: [-25, 21, 12], ra: 2.6, rb: 2.4, col: MAIN, k: 1.2, m: 1 },
-    { c: [-30, 22.5, 10], r: [6.5, 5, 4.4], rot: [0, 0, 0.3], col: MAIN, k: 1.2, m: 1 },
-    { a: [-33.5, 26, 10], b: [-39.5, 28, 9.4], ra: 2, rb: 0.4, col: CRY, k: 0.6, m: 1 },
-    { a: [-34.5, 21, 10], b: [-39, 22.8, 10], ra: 1.7, rb: 0.4, col: CRY, k: 0.6, m: 1 },
+    { g: 'claw', a: [-12, 14, 10], b: [-19, 17, 15], ra: 3, rb: 2.6, col: MAIN, k: 1.5, m: 1 },
+    { g: 'claw', a: [-19, 17, 15], b: [-25, 21, 12], ra: 2.6, rb: 2.4, col: MAIN, k: 1.2, m: 1 },
+    { g: 'claw', c: [-30, 22.5, 10], r: [6.5, 5, 4.4], rot: [0, 0, 0.3], col: MAIN, k: 1.2, m: 1 },
+    { g: 'fingU', a: [-33.5, 26, 10], b: [-39.5, 28, 9.4], ra: 2, rb: 0.4, col: CRY, k: 0.6, m: 1 },
+    { g: 'fingL', a: [-34.5, 21, 10], b: [-39, 22.8, 10], ra: 1.7, rb: 0.4, col: CRY, k: 0.6, m: 1 },
     // eight stout armoured legs: stone thigh, dark-stone shin, crystal tip
-    ...legs.flatMap(([b, kn, an, f]) => [{ a: b, b: kn, ra: 3.4, rb: 3.1, col: MAIN, k: 0.8, m: 1 }, { a: kn, b: an, ra: 3, rb: 2.3, col: DARK, k: 0.6, m: 1 }, { a: an, b: f, ra: 2.1, rb: 0.5, col: CRY, k: 0.4, m: 1 }]),
+    ...legs.flatMap(([b, kn, an, f]) => [{ g: 'leg', a: b, b: kn, ra: 3.4, rb: 3.1, col: MAIN, k: 0.8, m: 1 }, { g: 'leg', a: kn, b: an, ra: 3, rb: 2.3, col: DARK, k: 0.6, m: 1 }, { g: 'leg', a: an, b: f, ra: 2.1, rb: 0.5, col: CRY, k: 0.4, m: 1 }]),
     // amethyst cluster on the back
-    { a: [0, 26, 0], b: [-2, 38, 0], ra: 3.6, rb: 0.4, col: CRY, k: 0.6 },
-    { a: [5, 25.5, 3.5], b: [8, 34, 6], ra: 2.6, rb: 0.3, col: CRY, k: 0.6 },
-    { a: [-5, 26, -3], b: [-9, 34, -5.5], ra: 2.4, rb: 0.3, col: CRY, k: 0.6 },
+    { g: 'bell', a: [0, 26, 0], b: [-2, 38, 0], ra: 3.6, rb: 0.4, col: CRY, k: 0.6 },
+    { g: 'bell', a: [5, 25.5, 3.5], b: [8, 34, 6], ra: 2.6, rb: 0.3, col: CRY, k: 0.6 },
+    { g: 'bell', a: [-5, 26, -3], b: [-9, 34, -5.5], ra: 2.4, rb: 0.3, col: CRY, k: 0.6 },
     // paint: quartz band, pale underside, iris, pupil, mouth, crystal facets
     { paint: 1, c: [5, 21, 0], r: [2.2, 13, 17], rot: [0, 0, 0.35], col: QUARTZ },
     { paint: 1, c: [-4, 8.5, 0], r: [12, 3.5, 11], col: BELLY },
-        { paint: 1, c: [-15.6, 33.4, 7.6], r: [1.4, 1.7, 1.5], col: INK, m: 1 },
+        { g: 'eye', paint: 1, c: [-15.6, 33.4, 7.6], r: [1.4, 1.7, 1.5], col: INK, m: 1 },
     { paint: 1, a: [-17, 15, 2.5], b: [-14, 13.5, 7], ra: 0.5, rb: 0.5, col: INK, m: 1 },
-    { paint: 1, a: [0.6, 27, 1.6], b: [-1.6, 37, 0.6], ra: 1, rb: 0.4, col: CRY_D },
+    { g: 'bell', paint: 1, a: [0.6, 27, 1.6], b: [-1.6, 37, 0.6], ra: 1, rb: 0.4, col: CRY_D },
   ].map(dn).map(sc);
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: 6, parts };
+  // everything but the legs belongs to the body group, which only moves in the attack clips (no entry in anim)
+  for (const p of parts) if (!p.g) p.g = 'body';
+  // idle: the pincers lift in turn and pinch, the eye stalks sway against each other, the back crystals quiver like a bell
+  const pv = (x, y, z) => [x * F, (y + DY) * F, z * F];
+  const anim = {
+    claw: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.14, alt: 1 },
+    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: -0.22, alt: 1, up: 'claw' }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: 0.2, alt: 1, up: 'claw' },
+    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.16, alt: 1 }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: 0.09, f: 2 },
+  };
+  // clip helper: 'push' slides the body (a tiny turn about a pivot far below = a shift along -x), the feet stay planted
+  // atk: darts forward with a one-two pinch, near pincer first, far one right behind; cast: rears up with both pincers
+  // thrown high and open, the crystals on its back tipped at the enemy
+  const atk = {
+    push: { piv: [0, -500, 0], ax: 'z', amp: 0.018 }, body: { piv: pv(0, 12, 0), ax: 'z', amp: -0.1, up: 'push' },
+    arms: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.22, alt: 1, up: 'body' }, claw: { piv: pv(-12, 14, 10), ax: 'y', amp: -0.22, alt: 1, up: 'arms' },
+    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: 0.4, alt: 1, up: 'claw' }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: -0.3, alt: 1, up: 'claw' },
+    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.2, up: 'body' }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: -0.25, up: 'body' },
+  };
+  const cast = {
+    body: { piv: pv(8, 11, 0), ax: 'z', amp: -0.28 },
+    arms: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.65, up: 'body' }, claw: { piv: pv(-12, 14, 10), ax: 'y', amp: 0.8, up: 'arms' },
+    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: -0.4, up: 'claw' }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: 0.35, up: 'claw' },
+    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.35, up: 'body' }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: 0.65, d: 0.03, up: 'body' },
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 72, cy: 62, cx: 6, parts };
 })();

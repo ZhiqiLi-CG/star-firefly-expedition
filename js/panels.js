@@ -651,7 +651,8 @@
       const p = G.PLANETS[pid];
       if (!p || !p.areas) return;
       p.areas.forEach((a) => {
-        if ((a.spawns || []).some((s) => s.sp === spId)) out.push(`${p.name} · ${a.name}`);
+        const at = (a.spawns || []).find((s) => s.sp === spId); // .hab: habitat name from js/terrain.js
+        if (at) out.push(`${p.name} · ${a.name}` + (at.hab ? ' · ' + at.hab : ''));
         if (a.boss && a.boss.sp === spId) out.push(`${p.name} · ${a.name}（首领）`);
       });
     });
@@ -712,8 +713,7 @@
         w.appendChild(row);
       }
       const hab = habitats(spId);
-      w.appendChild(h('div', { class: 'sf-sec' }, '栖息地'));
-      w.appendChild(h('div', { class: 'sf-desc' }, hab.length ? hab.join('，') : (chain[0].id !== spId ? '通过进化获得。' : '尚无记录。')));
+      w.appendChild(h('div', { class: 'sf-desc' }, '栖息地：' + (hab.length ? hab.join('；') : (chain[0].id !== spId ? '通过进化获得。' : '尚无记录。'))));
     }, { wide: false });
   }
   function codex() {

@@ -4,7 +4,28 @@ window.renderModel = function (M, bg) {
   if (!gl) { console.error('no webgl2'); return null; }
   // expand parts (mirror in z), build uniforms
   const parts = [];
-  for (const p of M.parts) { parts.push(p); if (p.m) { const q = JSON.parse(JSON.stringify(p)); if (q.c) q.c[2] = -q.c[2]; if (q.a) { q.a[2] = -q.a[2]; q.b[2] = -q.b[2]; } if (q.rot) { q.rot = [-q.rot[0], -q.rot[1], q.rot[2]]; } parts.push(q); } }
+  // Animation: a part tagged g:'name' turns about anim[name].piv around axis ax ('x'|'y'|'z') by amp*sin(2*pi*(f*phase)+ph).
+  // Mirrored copies mirror the pivot and negate x/y turns (so wings flap together); alt:1 puts the copy half a cycle later.
+  // window.CLIP === 'atk' (physical strike) or 'cast' (ranged / special move) plays the one-shot clip M.atk / M.cast instead: every group follows the strike curve
+  // (wind back to -0.4, snap to +1 at 45% of the clip, ease back to rest), optionally delayed by d (0..0.3).
+  const phase = window.PHASE || 0, ATK = window.CLIP === 'atk' || window.CLIP === 'cast', AN = (ATK ? M[window.CLIP] : M.anim) || {};
+  const strike = (p) => p <= 0 ? 0 : p < 0.28 ? -0.4 * Math.sin(Math.PI * p / 0.28 * 0.5) : p < 0.45 ? -0.4 + 1.4 * (0.5 - 0.5 * Math.cos(Math.PI * (p - 0.28) / 0.17)) : p < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * (p - 0.45) / 0.55) : 0;
+  const rotM = (ax, t) => { const c = Math.cos(t), s = Math.sin(t); return ax === 'x' ? [[1, 0, 0], [0, c, -s], [0, s, c]] : ax === 'y' ? [[c, 0, s], [0, 1, 0], [-s, 0, c]] : [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
+  const mv = (A, v) => A.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+  const pose = (q, mir) => {
+    let g = q.g; const seen = {};
+    while (g && AN[g] && !seen[g]) {
+      seen[g] = 1; const a = AN[g], piv = [a.piv[0], a.piv[1], mir ? -a.piv[2] : a.piv[2]];
+      let t = ATK ? (a.amp || 0) * strike(phase - (a.d || 0) - (mir && a.alt ? 0.12 : 0)) : (a.amp || 0) * Math.sin(6.2831853 * ((a.f || 1) * phase + (mir && a.alt ? 0.5 : 0)) + (a.ph || 0)) + (a.bias || 0);
+      if (mir && a.ax !== 'z') t = -t;
+      const A = rotM(a.ax || 'z', t), mvp = (v) => { const w = mv(A, [v[0] - piv[0], v[1] - piv[1], v[2] - piv[2]]); return [w[0] + piv[0], w[1] + piv[1], w[2] + piv[2]]; };
+      if (q.c) q.c = mvp(q.c); if (q.a) { q.a = mvp(q.a); q.b = mvp(q.b); }
+      q._A = q._A ? A.map((r, i) => [0, 1, 2].map((j) => r[0] * q._A[0][j] + r[1] * q._A[1][j] + r[2] * q._A[2][j])) : A;
+      g = a.up; // chain to a parent group (e.g. tail tip rides on tail base)
+    }
+    return q;
+  };
+  for (const p of M.parts) { parts.push(pose(JSON.parse(JSON.stringify(p)), false)); if (p.m) { const q = JSON.parse(JSON.stringify(p)); if (q.c) q.c[2] = -q.c[2]; if (q.a) { q.a[2] = -q.a[2]; q.b[2] = -q.b[2]; } if (q.rot) { q.rot = [-q.rot[0], -q.rot[1], q.rot[2]]; } parts.push(pose(q, true)); } }
   if (parts.length > N) console.error('too many parts', parts.length);
   const P = [0, 1, 2, 3, 4].map(() => new Float32Array(N * 4));
   const hex = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
@@ -14,7 +35,8 @@ window.renderModel = function (M, bg) {
     else {
       const [ax, ay, az] = p.rot || [0, 0, 0], cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
       // R = Rz*Ry*Rx ; we need rows of R^T (world→local) = columns of R
-      const R = [[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]];
+      let R = [[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]];
+      if (p._A) { const A = p._A, R0 = R; R = A.map((r) => [0, 1, 2].map((j) => r[0] * R0[0][j] + r[1] * R0[1][j] + r[2] * R0[2][j])); }
       P[0].set([...p.c, type], i * 4); P[1].set([...p.r, p.k == null ? 3 : p.k], i * 4); P[2].set([...col, p.gloss == null ? 0.35 : p.gloss], i * 4);
       P[3].set([R[0][0], R[1][0], R[2][0], R[0][1]], i * 4); P[4].set([R[1][1], R[2][1], R[0][2], R[1][2]], i * 4);
       // third column z comp stored via cross product in shader

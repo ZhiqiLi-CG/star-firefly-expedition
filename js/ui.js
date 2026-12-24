@@ -357,8 +357,8 @@
   };
   // icons made before the sprites finished loading are drawn again once they have
   const redraw = (cv, ctx, spId, size, opts) => {
-    if (!G.spritesReady || G.spritesReady()) return;
-    G.on('sprites_ready', () => { ctx.clearRect(0, 0, size, size); ctx.save(); try { ui.drawMonFit(ctx, spId, size, opts); } finally { ctx.restore(); } });
+    if (!G.spriteWhen || G.spriteReady(spId)) return;
+    G.spriteWhen(spId, () => { ctx.clearRect(0, 0, size, size); ctx.save(); try { ui.drawMonFit(ctx, spId, size, opts); } finally { ctx.restore(); } });
   };
   ui.monIconRedraw = redraw;
 

@@ -43,20 +43,20 @@
     { c: [-20, 50, 0], r: [19, 16.5, 16], col: MAIN, k: 4 },
     { c: [-34, 47, 0], r: [8, 9, 10], col: MAIN, k: 6 },
   ];
-  for (let i = 0; i < TP.length - 1; i++) geo.push(bone(TP[i], TP[i + 1], TR[i], TR[i + 1], MAIN, { k: i ? 2.5 : 6 }));
+  for (let i = 0; i < TP.length - 1; i++) geo.push(bone(TP[i], TP[i + 1], TR[i], TR[i + 1], MAIN, { g: ['tail0', 'tail', 'tail2', 'tail3'][i], k: i ? 2.5 : 6 }));
   // tail fin membrane above and below the tail
   const fins = [
-    plate([31, 56, 0], nrm([1, 0.02, 0]), [0, 0, 1], 26, 0.9, 10, CRY, { k: 0.8 }),
+    plate([31, 56, 0], nrm([1, 0.02, 0]), [0, 0, 1], 26, 0.9, 10, CRY, { g: 'tail', k: 0.8 }),
   ];
   // crystal tail tip: a small two-pronged crescent
   const up = nrm([0.55, 1, 0]), dn = nrm([0.9, -0.5, 0]);
   const tip = [];
   // wing-fin buds
   const FR = [-12, 45, 14], FX = nrm([0.82, -0.4, 0.4]), FN = [-0.3, 0.5, 0.8], FL = 8;
-  const fin = plate(add(FR, mul(FX, FL - 1)), FX, FN, FL, 1.6, 4.2, MAIN, { k: 1.6, m: 1 });
+  const fin = plate(add(FR, mul(FX, FL - 1)), FX, FN, FL, 1.6, 4.2, MAIN, { g: 'fin', k: 1.6, m: 1 });
   const FZ = nrm(crs(FX, nrm(sub(FN, mul(FX, dot(FN, FX))))));
   // crystal brow bud
-  const bud = bone([-26, 62, 0], [-33, 73, 0], 3.6, 0.5, CRY, { k: 1.2 });
+  const bud = bone([-26, 62, 0], [-33, 73, 0], 3.6, 0.5, CRY, { g: 'bud', k: 1.2 });
   const body = [...geo, ...fins, fin], hit = finder(geo), S = (x, y) => hit([x, y, 200], [0, 0, -1]);
   const V = nrm([-0.58, 0.14, 0.8]), see = (p) => hit(add(p, mul(V, 120)), mul(V, -1));
   // big round alert eye
@@ -65,14 +65,36 @@
     // pale belly from chin to tail root
     { paint: 1, c: [-18, 36, 0], r: [24, 9, 22], col: BELLY },
     Object.assign({}, fin, { paint: 1, r: [fin.r[0] + 0.5, fin.r[1] + 0.5, fin.r[2] + 0.5], col: MAIN }),
-    { paint: 1, a: add(FR, mul(FZ, 3.6)), b: add(add(FR, mul(FX, FL * 2 - 2)), mul(FZ, 0.6)), ra: 1.4, rb: 0.9, col: GOLD, m: 1 },
+    { g: 'fin', paint: 1, a: add(FR, mul(FZ, 3.6)), b: add(add(FR, mul(FX, FL * 2 - 2)), mul(FZ, 0.6)), ra: 1.4, rb: 0.9, col: GOLD, m: 1 },
   ];
   // three gold stars on the back
-  [[-18, 64, 3.6], [-6, 63, 2.8], [5, 60, 2.2]].forEach(([x, y, r]) => { const q = see([x, y, 6]); if (q) paints.push({ paint: 1, c: q, r: [r, r, r], col: GOLD }); });
+  [[-18, 64, 3.6], [-6, 63, 2.8], [5, 60, 2.2]].forEach(([x, y, r]) => { const q = see([x, y, 6]); if (q) paints.push({ g: x > 0 ? 'tail0' : undefined, paint: 1, c: q, r: [r, r, r], col: GOLD }); });
   // small smile
   const M = [S(-41, 45.5), S(-37, 44.2), S(-32, 44.6)];
   for (let i = 0; i < 2; i++) paints.push({ paint: 1, a: M[i], b: M[i + 1], ra: 0.6, rb: 0.6, col: INK, m: 1 });
   // iris + round pupil + catchlight-free
   paints.push({ paint: 1, c: [E[0] - 1, E[1] - 0.2, E[2] + 1.8], r: [3.4, 3.8, 2.2], col: GOLD, m: 1 }, { paint: 1, c: [E[0] - 1.4, E[1] - 0.2, E[2] + 2.4], r: [2, 2.5, 1.6], col: INK, m: 1 });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 88, cy: 52, cx: 10, parts: [...body, ...tip, bud, eye, ...paints] };
+  // idle animation: bias cancels the phase offset, so PHASE=0 is exactly the still pose
+  const mo = (piv, ax, amp, ph, o) => Object.assign({ piv, ax, amp, ph: ph || 0, bias: -amp * Math.sin(ph || 0) }, o);
+  // the tail swims sideways with its fin while the spine inside ripples up and down; the fin buds paddle (lift + row)
+  const anim = {
+    tail: mo([10, 53, 0], 'y', 0.36, 0.3), tail2: mo(TP[2], 'z', 0.08, -0.3, { up: 'tail' }), tail3: mo(TP[3], 'z', 0.15, -0.6, { up: 'tail2' }),
+    fin: mo(FR, 'x', -0.35, 0, { up: 'finRow' }), finRow: mo(FR, 'z', 0.32), bud: mo([-26, 62, 0], 'z', 0.13, 0.5),
+  };
+  // one-shot clips: st = turn about a joint, shift = small translation (a turn about a very distant pivot)
+  const st = (piv, ax, amp, o) => Object.assign({ piv, ax, amp }, o);
+  const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
+  // atk: a tumbling headbutt — rocks back, then dives forward brow-bud first, tail flicking up behind ('body' = every otherwise untagged part)
+  const atk = {
+    dash: shift([-10, 50, 0], -14, -3), body: st([-14, 50, 0], 'z', 0.7, { up: 'dash' }), bud: st([-26, 62, 0], 'z', 0.25, { up: 'body' }),
+    tail0: st(TP[0], 'z', -0.05, { up: 'body', d: 0.02 }), tail: st(TP[1], 'z', -0.15, { up: 'tail0', d: 0.04 }), tail2: st(TP[2], 'z', 0.1, { up: 'tail', d: 0.05 }), tail3: st(TP[3], 'z', 0.15, { up: 'tail2', d: 0.06 }),
+    fin: st(FR, 'z', 0.5, { up: 'body' }),
+  };
+  // cast: tips back with the face to the sky, little fins flung forward, the tail fin raised behind like a glowing sail
+  const cast = {
+    body: st([-14, 50, 0], 'z', -0.52), bud: st([-26, 62, 0], 'z', 0.45, { up: 'body' }),
+    tail0: st(TP[0], 'z', 0.65, { up: 'body', d: 0.01 }), tail: st(TP[1], 'z', 0.5, { up: 'tail0', d: 0.03 }), tail2: st(TP[2], 'z', 0.08, { up: 'tail', d: 0.04 }), tail3: st(TP[3], 'z', 0.1, { up: 'tail2', d: 0.05 }),
+    fin: st(FR, 'z', -0.8, { up: 'body' }),
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 88, cy: 52, cx: 10, anim, atk, cast, parts: [...body, ...tip, bud, eye, ...paints].map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
 })();

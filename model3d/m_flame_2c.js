@@ -33,27 +33,27 @@
     { a: [24, 40, 11.5], b: [27, 55, 12.5], ra: 8, rb: 4.5, col: DARK, k: 3 },
     { c: [27.2, 56.6, 12.5], r: [3.4, 1, 3.4], col: HOT, k: 0.6 },
     // flame plume out of the crater
-    { c: [10.5, 75, 0], r: [10, 7, 10], col: EMB, k: 2 },
-    { a: [10.5, 78, 0], b: [8, 88, 0], ra: 8, rb: 5, col: EMB, k: 2 },
-    { a: [8, 88, 0], b: [12.5, 101, 0], ra: 5, rb: 0.5, col: EMB, k: 1.5 },
-    { a: [12.5, 76, 5], b: [17, 84, 8], ra: 5, rb: 3.2, col: EMB, k: 1.5, m: 1 },
-    { a: [17, 84, 8], b: [15, 93, 9.5], ra: 3.2, rb: 0.4, col: EMB, k: 1.2, m: 1 },
+    { g: 'plume', c: [10.5, 75, 0], r: [10, 7, 10], col: EMB, k: 2 },
+    { g: 'plume', a: [10.5, 78, 0], b: [8, 88, 0], ra: 8, rb: 5, col: EMB, k: 2 },
+    { g: 'tip', a: [8, 88, 0], b: [12.5, 101, 0], ra: 5, rb: 0.5, col: EMB, k: 1.5 },
+    { g: 'tongue', a: [12.5, 76, 5], b: [17, 84, 8], ra: 5, rb: 3.2, col: EMB, k: 1.5, m: 1 },
+    { g: 'tongue', a: [17, 84, 8], b: [15, 93, 9.5], ra: 3.2, rb: 0.4, col: EMB, k: 1.2, m: 1 },
     // eyes on stalks, with a dark ridge over each
-    { a: [-22, 32, 6.5], b: [-27, 50.5, 9], ra: 2.7, rb: 2.2, col: MAIN, k: 1.5, m: 1 },
-    { c: [-27.5, 53, 9.4], r: [3.3, 3.7, 3.3], col: '#ffffff', k: 0.6, m: 1 },
-    { a: [-31, 56, 9.6], b: [-24, 57.2, 10.4], ra: 1.2, rb: 1.9, col: DARK, k: 0.8, m: 1 },
+    { g: 'eye', a: [-22, 32, 6.5], b: [-27, 50.5, 9], ra: 2.7, rb: 2.2, col: MAIN, k: 1.5, m: 1 },
+    { g: 'eye', c: [-27.5, 53, 9.4], r: [3.3, 3.7, 3.3], col: '#ffffff', k: 0.6, m: 1 },
+    { g: 'eye', a: [-31, 56, 9.6], b: [-24, 57.2, 10.4], ra: 1.2, rb: 1.9, col: DARK, k: 0.8, m: 1 },
     // huge raised pincers: merus, carpus, hammer palm, open fingers
-    { a: [-20, 26, 22], b: [-30, 38, 28], ra: 7, rb: 5.5, col: MAIN, k: 2.5, m: 1 },
-    { a: [-30, 38, 28], b: [-40, 40, 26], ra: 5.5, rb: 6.5, col: MAIN, k: 2, m: 1 },
-    { c: [-53, 42, 24], r: [15, 12, 9.5], rot: [0, 0, 0.25], col: MAIN, k: 2.5, m: 1 },
-    { a: [-63, 35, 24], b: [-76.5, 35, 23], ra: 6, rb: 1.2, col: DARK, k: 1.6, m: 1 },
-    { a: [-61, 49, 24], b: [-76.5, 43, 23], ra: 5.5, rb: 1, col: DARK, k: 1.6, m: 1 },
+    { g: 'claw', a: [-20, 26, 22], b: [-30, 38, 28], ra: 7, rb: 5.5, col: MAIN, k: 2.5, m: 1 },
+    { g: 'claw', a: [-30, 38, 28], b: [-40, 40, 26], ra: 5.5, rb: 6.5, col: MAIN, k: 2, m: 1 },
+    { g: 'claw', c: [-53, 42, 24], r: [15, 12, 9.5], rot: [0, 0, 0.25], col: MAIN, k: 2.5, m: 1 },
+    { g: 'fingL', a: [-63, 35, 24], b: [-76.5, 35, 23], ra: 6, rb: 1.2, col: DARK, k: 1.6, m: 1 },
+    { g: 'fingU', a: [-61, 49, 24], b: [-76.5, 43, 23], ra: 5.5, rb: 1, col: DARK, k: 1.6, m: 1 },
   );
   // six stout crab legs, two thick segments each, set wide and low; ember tips (the line's mark)
   for (const [x0, dx] of [[-10, -14], [3, 0], [16, 12]]) {
     const B = [x0, 18, 28], Kn = [x0 + dx * 0.6, 24, 41], T = [x0 + dx, 0.5, 48];
-    P.push({ a: B, b: Kn, ra: 7.5, rb: 6.5, col: MAIN, k: 2, m: 1 }, { a: Kn, b: T, ra: 6.5, rb: 2.2, col: MAIN, k: 1.5, m: 1 });
-    P.push({ paint: 1, c: [T[0], 3.5, T[2]], r: [5, 4.5, 5], col: EMB, m: 1 });
+    P.push({ g: 'leg', a: B, b: Kn, ra: 7.5, rb: 6.5, col: MAIN, k: 2, m: 1 }, { g: 'leg', a: Kn, b: T, ra: 6.5, rb: 2.2, col: MAIN, k: 1.5, m: 1 });
+    P.push({ g: 'leg', paint: 1, c: [T[0], 3.5, T[2]], r: [5, 4.5, 5], col: EMB, m: 1 });
   }
   // lava spilling over the crater lip in two meandering flows (one forks), laid onto the surface
   P.push(...flow([[68, 2.1], [62, 2.25], [56, 2.1], [50, 2.22], [44, 2.12], [39, 2.2]], 2.6, 1.5),
@@ -62,20 +62,51 @@
   P.push(
     // paint: ash underside, molten claw edges, ash claw tips, mouth, eyes
     { paint: 1, c: [0, 13.5, 0], r: [29, 2.8, 33], col: ASH },
-    { paint: 1, a: [10.5, 74, 9], b: [9.5, 90, 5], ra: 5, rb: 2.5, col: HOT },
-    { paint: 1, a: [14, 80, 13], b: [15.5, 90, 10.5], ra: 2.6, rb: 1.2, col: HOT },
-    { paint: 1, a: [-65, 38, 24], b: [-74.5, 36.5, 23], ra: 1.4, rb: 0.8, col: EMB, m: 1 },
-    { paint: 1, a: [-64, 44.5, 24], b: [-74.5, 41.3, 23], ra: 1.4, rb: 0.8, col: EMB, m: 1 },
-    { paint: 1, a: [-45, 46, 32], b: [-61, 40, 31.5], ra: 1.7, rb: 1.3, col: EMB, m: 1 },
-    { paint: 1, c: [-76, 35, 23], r: [2.6, 2.6, 2.6], col: ASH, m: 1 },
-    { paint: 1, c: [-76, 43, 23], r: [2.6, 2.6, 2.6], col: ASH, m: 1 },
+    { g: 'plume', paint: 1, a: [10.5, 74, 9], b: [9.5, 90, 5], ra: 5, rb: 2.5, col: HOT },
+    { g: 'tongue', paint: 1, a: [14, 80, 13], b: [15.5, 90, 10.5], ra: 2.6, rb: 1.2, col: HOT },
+    { g: 'fingL', paint: 1, a: [-65, 38, 24], b: [-74.5, 36.5, 23], ra: 1.4, rb: 0.8, col: EMB, m: 1 },
+    { g: 'fingU', paint: 1, a: [-64, 44.5, 24], b: [-74.5, 41.3, 23], ra: 1.4, rb: 0.8, col: EMB, m: 1 },
+    { g: 'claw', paint: 1, a: [-45, 46, 32], b: [-61, 40, 31.5], ra: 1.7, rb: 1.3, col: EMB, m: 1 },
+    { g: 'fingL', paint: 1, c: [-76, 35, 23], r: [2.6, 2.6, 2.6], col: ASH, m: 1 },
+    { g: 'fingU', paint: 1, c: [-76, 43, 23], r: [2.6, 2.6, 2.6], col: ASH, m: 1 },
     { paint: 1, c: [-31, 20.5, 0], r: [2, 2, 5], col: DARK },
-    { paint: 1, c: [-29.6, 53, -6.9], r: [2, 2.6, 2], col: IRIS },
-    { paint: 1, c: [-30.1, 53, -6.3], r: [0.7, 2, 1.2], col: INK },
-    { paint: 1, c: [-29.6, 53, 11.2], r: [2.4, 2.8, 2.2], col: IRIS, m: 1 },
-    { paint: 1, c: [-30.3, 53, 11.8], r: [0.7, 2.2, 1.5], col: INK, m: 1 },
+    { g: 'eyeM', paint: 1, c: [-29.6, 53, -6.9], r: [2, 2.6, 2], col: IRIS },
+    { g: 'eyeM', paint: 1, c: [-30.1, 53, -6.3], r: [0.7, 2, 1.2], col: INK },
+    { g: 'eye', paint: 1, c: [-29.6, 53, 11.2], r: [2.4, 2.8, 2.2], col: IRIS, m: 1 },
+    { g: 'eye', paint: 1, c: [-30.3, 53, 11.8], r: [0.7, 2.2, 1.5], col: INK, m: 1 },
     { paint: 1, c: [-32.5, 27.8, 20], r: [2, 2, 2], col: ASH, m: 1 },
     { paint: 1, c: [-21.4, 27.8, 33.8], r: [2, 2, 2], col: ASH, m: 1 },
   );
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 68, cx: -13, cy: 46, parts: P };
+  // everything but the legs belongs to the body group, which only moves in the attack clips (no entry in anim)
+  for (const p of P) if (!p.g) p.g = 'body';
+  // idle motion: sw(amp, lag) swings by amp with a phase lag, offset so that phase 0 is exactly the still pose
+  const sw = (amp, ph = 0) => ({ amp, ph, bias: -amp * Math.sin(ph) });
+  // idle: the flame plume leans and its tips flicker, the huge pincers heave in turn and snap, the eye stalks sway
+  const anim = {
+    plume: { piv: [10.5, 70, 0], ax: 'z', ...sw(0.12) }, tip: { piv: [8, 88, 0], ax: 'z', ...sw(0.32, -0.7), up: 'plume' },
+    tongue: { piv: [12.5, 76, 5], ax: 'z', ...sw(-0.2), f: 2, up: 'plume' },
+    claw: { piv: [-20, 26, 22], ax: 'z', amp: -0.07, alt: 1 },
+    fingU: { piv: [-61, 49, 24], ax: 'z', amp: -0.15, alt: 1, up: 'claw' }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: 0.12, alt: 1, up: 'claw' },
+    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: -0.1, alt: 1 }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: 0.1 },
+  };
+  // clip helper: 'push' slides the body (a tiny turn about a pivot far below = a shift along -x), the feet stay planted
+  // atk: heaves both hammer pincers up, then the whole bulk lurches forward and they crash down together, the flame whipping along;
+  // cast: tips the volcano at the enemy, the plume streaming forward out of the crater, both pincers flung up wide open
+  const atk = {
+    push: { piv: [0, -500, 0], ax: 'z', amp: 0.02 }, body: { piv: [0, 16, 0], ax: 'z', amp: 0.14, up: 'push' },
+    ham: { piv: [-20, 26, 22], ax: 'z', amp: 0.3, up: 'body' }, claw: { piv: [-20, 26, 22], ax: 'y', amp: -0.3, up: 'ham' },
+    fingU: { piv: [-61, 49, 24], ax: 'z', amp: 0.25, d: 0.02, up: 'claw' }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: -0.2, d: 0.02, up: 'claw' },
+    plume: { piv: [10.5, 70, 0], ax: 'z', amp: -0.35, up: 'body' }, tip: { piv: [8, 88, 0], ax: 'z', amp: -0.5, d: 0.04, up: 'plume' },
+    tongue: { piv: [12.5, 76, 5], ax: 'z', amp: -0.2, up: 'plume' },
+    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: 0.2, up: 'body' }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: 0.2, up: 'body' },
+  };
+  const cast = {
+    push: { piv: [0, -500, 0], ax: 'z', amp: -0.024 }, body: { piv: [2, 20, 0], ax: 'z', amp: 0.36, up: 'push' },
+    lift: { piv: [-20, 26, 22], ax: 'z', amp: -0.64, up: 'body' }, claw: { piv: [-20, 26, 22], ax: 'y', amp: 0.62, up: 'lift' },
+    fingU: { piv: [-61, 49, 24], ax: 'z', amp: -0.35, up: 'claw' }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: 0.2, up: 'claw' },
+    plume: { piv: [10.5, 70, 0], ax: 'z', amp: 0.5, d: 0.02, up: 'body' }, tip: { piv: [8, 88, 0], ax: 'z', amp: 0.4, d: 0.04, up: 'plume' },
+    tongue: { piv: [12.5, 76, 5], ax: 'z', amp: 0.25, d: 0.02, up: 'plume' },
+    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: -0.2, up: 'body' }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: -0.2, up: 'body' },
+  };
+  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 68, cx: -13, cy: 46, parts: P };
 })();

@@ -167,7 +167,7 @@
     const hp = Math.floor(((b.hp * 2 + iv + Math.floor((e.hp || 0) / 4)) * L) / 100) + L + 10;
     return { hp: mon.wild ? Math.max(1, Math.floor(hp * G.TUNE.wildHp)) : hp, atk: f('atk'), def: f('def'), spa: f('spa'), spd: f('spd'), spe: f('spe') };
   };
-  G.monName = (mon) => mon.nick || G.SPECIES[mon.sp].name;
+  G.monName = (mon) => mon.nick || (mon.lum ? '辉光·' : '') + G.SPECIES[mon.sp].name;
   // Which known move makes room for a new one (ids). Returns the id to forget, or null to skip learning.
   // Keeps at least two attacking moves and never trades a stronger attack for a weaker one.
   G.forgetFor = (known, newId) => {
@@ -206,8 +206,12 @@
     }
     return mon;
   };
-  G.makeWild = (spId, lv) => {
+  // 辉光体 (luminous variant): a rare wild individual with its own colours and a guaranteed high potential.
+  // G.rollLum(k) is true with chance k/40 (k = 1 for ordinary spawns, higher at rare spots).
+  G.rollLum = (k) => Math.random() < G.clamp(((G.TUNE && G.TUNE.lumRate) || 1 / 40) * (k || 1), 0, 1);
+  G.makeWild = (spId, lv, opts) => {
     const mon = G.gentle(G.makeMon(spId, lv)); mon.wild = 1;
+    if (opts && opts.lum) { mon.lum = 1; mon.iv = Math.max(mon.iv, G.randInt(26, 31)); }
     mon.hp = G.statsOf(mon).hp;
     return mon;
   };

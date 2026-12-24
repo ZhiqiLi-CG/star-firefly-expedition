@@ -89,7 +89,7 @@
   // ---------------- module state ----------------
   let b = null, opts = {}, layer = null, dom = null, disp = null;
   let alive = false, busy = true, ended = false, menuMode = 'none';
-  let timers = [], tweens = [], projs = [], capsule = null, evo = null, msg = null, flash = 0;
+  let timers = [], tweens = [], moveFx = [], capsule = null, evo = null, msg = null, flash = 0;
   let stars = null;
 
   // ---------------- small helpers ----------------
@@ -139,9 +139,10 @@
     return bar;
   }
   const blankDisp = () => ({
-    uid: 0, sp: null, name: '', lv: 1, hp: 0, max: 1, status: null, els: [], frac: 0,
+    uid: 0, sp: null, lum: 0, name: '', lv: 1, hp: 0, max: 1, status: null, els: [], frac: 0,
     ab: null, rule: null, ruleState: null, shield: 0,
     hpShown: 0, expShown: 0, visible: false, alpha: 1, scale: 1, dx: 0, dy: 0, hurt: 0, flash: 0, shake: 0, evoHide: false,
+    clip: '', clipP: 0, clipN: 0, // one-shot attack / cast clip of the sprite and its progress 0..1
     _hp: -1, _exp: -1,
   });
 
@@ -586,27 +587,30 @@
     showPlate(e.side, false);
   }
 
-  function projectile(from, to, col, dur) {
-    return new Promise((res) => projs.push({ x0: from.x, y0: from.y, x1: to.x, y1: to.y, col, t: 0, d: dur, res }));
+  // The clip's strike frame (45 % of CLIP_DUR = 0.25 s) falls on the lunge peak / the launch of the effect. The
+  // effect's look comes from js/move_fx.js; playback goes on at its impact while the tail of the effect fades out.
+  const CLIP_DUR = 0.55;
+  function playClip(d, clip) {
+    const n = ++d.clipN;
+    d.clip = clip; d.clipP = 0;
+    tween(d, 'clipP', 1, CLIP_DUR, linear).then(() => { if (d.clipN === n) { d.clip = ''; d.clipP = 0; } });
   }
 
   async function animUse(e) {
-    const side = e.side, d = disp[side], pos = POS[side], foeSide = side === 'p' ? 'f' : 'p';
-    const dir = side === 'p' ? 1 : -1;
-    const col = elColor(e.el);
-    if (e.cat === 'phys') {
-      await Promise.all([tween(d, 'dx', 52 * dir, 0.13), tween(d, 'dy', -16 * dir, 0.13)]);
+    const side = e.side, d = disp[side], foeSide = side === 'p' ? 'f' : 'p', dir = side === 'p' ? 1 : -1;
+    const fx = G.MoveFx.make(e.move, e.el, e.cat, POS[side], POS[foeSide]);
+    moveFx.push({ fx, t: 0 });
+    playClip(d, e.cat === 'phys' ? 'atk' : 'cast');
+    const impact = wait(fx.hit);
+    if (e.cat === 'phys') { // crouch back, lunge, return
+      await Promise.all([tween(d, 'dx', -12 * dir, 0.11), tween(d, 'dy', 4 * dir, 0.11)]);
+      await Promise.all([tween(d, 'dx', 52 * dir, 0.14, easeIn), tween(d, 'dy', -16 * dir, 0.14, easeIn)]);
       tween(d, 'dx', 0, 0.24); tween(d, 'dy', 0, 0.24);
-    } else if (e.cat === 'spec') {
-      G.fx.burst(pos.x + 30 * dir, pos.y - pos.size * 0.6, col, 8);
-      await tween(d, 'dy', -8, 0.08);
-      tween(d, 'dy', 0, 0.15);
-      await projectile(center(side), center(foeSide), col, 0.34);
     } else {
-      G.fx.burst(pos.x, pos.y - pos.size * 0.5, col, 10);
-      await tween(d, 'dy', -16, 0.12);
-      await tween(d, 'dy', 0, 0.16, easeIn);
+      await tween(d, 'dy', e.cat === 'spec' ? -8 : -14, 0.25);
+      tween(d, 'dy', 0, 0.18, easeIn);
     }
+    await impact;
   }
 
   async function animMiss(e) {
@@ -903,7 +907,8 @@
     const hurt = G.clamp(Math.max(d.hurt, blink), 0, 1);
     ctx.save();
     if (d.dy > 0) { ctx.beginPath(); ctx.rect(0, 0, G.W, pos.y + 6); ctx.clip(); }
-    drawCreatureSafe(ctx, d.sp, x, y, pos.size * d.scale, { flip: pos.flip, t: G.t, alpha: d.alpha, hurt });
+    drawCreatureSafe(ctx, d.sp, x, y, pos.size * d.scale, { flip: pos.flip, t: G.t, alpha: d.alpha, hurt, lum: !!d.lum, clip: d.clip, clipP: d.clipP });
+    if (d.lum && d.visible && d.alpha > 0.6 && Math.random() < 0.12) G.fx.burst(x + (Math.random() - 0.5) * pos.size * 0.8, y - Math.random() * pos.size * 0.9, '#fff3b0', 1);
     ctx.restore();
     if (d.status === 'sleep' && d.alpha > 0.5) {
       const k = (G.t * 0.7) % 1;
@@ -956,24 +961,6 @@
     }
   }
 
-  function drawProjectiles(ctx) {
-    for (const p of projs) {
-      const k = G.clamp(p.t / p.d, 0, 1);
-      for (let i = 4; i >= 0; i--) {
-        const kk = Math.max(0, k - i * 0.05);
-        const x = lerp(p.x0, p.x1, kk), y = lerp(p.y0, p.y1, kk) - Math.sin(Math.PI * kk) * 36;
-        const r = (i === 0 ? 14 : 10 - i * 1.6);
-        ctx.save();
-        ctx.globalAlpha = i === 0 ? 1 : 0.5 - i * 0.08;
-        const g = ctx.createRadialGradient(x, y, 1, x, y, r * 1.8);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, p.col); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, y, r * 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-    }
-  }
-
   function drawEvolution(ctx) {
     const pos = POS.p, k = G.clamp(evo.t / evo.dur, 0, 1);
     const cx = pos.x, cy = pos.y - pos.size * 0.5;
@@ -1001,7 +988,7 @@
     enter(o) {
       opts = o || {};
       alive = true; ended = false; busy = true; menuMode = 'none';
-      timers = []; tweens = []; projs = []; capsule = null; evo = null; msg = null; flash = 0;
+      timers = []; tweens = []; moveFx = []; capsule = null; evo = null; msg = null; flash = 0;
       try { G.hud.hide(); } catch (e) { /* ignore */ }
       G.audio.music(opts.kind === 'boss' ? 'boss' : opts.kind === 'tower' ? 'tower' : 'battle');
       injectStyle();
@@ -1013,7 +1000,7 @@
 
     exit() {
       alive = false;
-      timers = []; tweens = []; projs = [];
+      timers = []; tweens = []; moveFx = [];
       msg = null; capsule = null; evo = null;
       if (G.ui.removeLayer) { try { G.ui.removeLayer('battle'); } catch (e) { /* ignore */ } }
       if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
@@ -1033,11 +1020,7 @@
         tw.obj[tw.key] = tw.a + (tw.b - tw.a) * tw.ease(k);
         if (k >= 1) { tweens.splice(i, 1); tw.res(); }
       }
-      for (let i = projs.length - 1; i >= 0; i--) {
-        const p = projs[i];
-        p.t += dt;
-        if (p.t >= p.d) { projs.splice(i, 1); p.res(); }
-      }
+      for (let i = moveFx.length - 1; i >= 0; i--) if ((moveFx[i].t += dt) >= moveFx[i].fx.end) moveFx.splice(i, 1);
       if (msg) {
         if (!msg.done) {
           msg.n += dt * TYPE_SPEED;
@@ -1065,6 +1048,11 @@
     draw(ctx) {
       if (!disp) return;
       const t = G.t;
+      ctx.save();
+      for (const m of moveFx) { // camera shake at a strong move's impact, zoomed a little so no edge shows
+        const s = m.fx.shake(m.t);
+        if (s) { ctx.translate(G.W / 2 + s.x, G.H / 2 + s.y); ctx.scale(s.z, s.z); ctx.translate(-G.W / 2, -G.H / 2); }
+      }
       if (opts.backdrop && G.drawBackdrop) {
         try { G.drawBackdrop(ctx, opts.backdrop, t); } catch (e) { drawArena(ctx, t); }
       } else drawArena(ctx, t);
@@ -1074,11 +1062,13 @@
       ctx.fillStyle = sh; ctx.fillRect(0, 380, G.W, G.H - 380);
       drawPlatform(ctx, POS.f, t);
       drawPlatform(ctx, POS.p, t);
+      for (const m of moveFx) m.fx.back(ctx, m.t);
       drawMon(ctx, 'f');
       if (capsule) drawCapsule(ctx);
       drawMon(ctx, 'p');
       if (evo) drawEvolution(ctx);
-      drawProjectiles(ctx);
+      for (const m of moveFx) m.fx.draw(ctx, m.t);
+      ctx.restore();
       if (flash > 0) {
         ctx.save(); ctx.globalAlpha = flash * 0.8; ctx.fillStyle = '#fffbe6';
         ctx.fillRect(0, 0, G.W, G.H); ctx.restore();

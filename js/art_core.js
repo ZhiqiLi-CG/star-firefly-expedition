@@ -47,6 +47,8 @@
       if (!o.noShadow) { ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 34 * s, 7 * s, 0, 0, 7); ctx.fillStyle = 'rgba(8,10,30,0.28)'; ctx.fill(); }
       ctx.translate(x, y); ctx.scale((o.flip ? -1 : 1) * s * (1 + sq * 0.35), s * (1 - sq));
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      G.artClip = o.clip || ''; G.artClipP = o.clipP || 0; // one-shot clip ('atk' | 'cast') and its progress 0..1
+      G.artLum = !!o.lum; // read by sprite art: draw the luminous variant's colours
       const pass = (mode, a) => { ctx.save(); ctx.globalAlpha *= a; try { art(ctx, makeKit(ctx, spId, o.t || 0, mode)); } finally { ctx.restore(); } };
       pass(o.silhouette ? 'sil' : 'normal', 1);
       if (o.hurt > 0 && !o.silhouette) pass('white', Math.min(1, o.hurt));

@@ -39,12 +39,23 @@
   // point on the bell frame: angle th (0 = back/+x, 90 = viewer side), radius r, height h along the axis
   const R = (th, r, h) => { const t = (th * Math.PI) / 180; return add(add(BC, mul(A, h)), add(mul(X, r * Math.cos(t)), mul(Zv, r * Math.sin(t)))); };
   const bellRot = orient(X, A);
+  // idle motion: a swing about piv that is exactly zero at PHASE 0 (bias cancels the phase lag), so the still pose is kept
+  const sw = (piv, ax, amp, ph, up) => ({ piv, ax, amp, ph, bias: -amp * Math.sin(ph), up });
+  // a tentacle bends in three stretches, each later than the one above it: a travelling wave
+  const anim = { bell: sw(BC, 'z', 0.07, 0) };
+  const joints = {}; // the three bend points of each tentacle, reused by the attack clips
+  const wave = (name, pts, amp, ph) => {
+    joints[name] = [pts[0], pts[2], pts[4]];
+    anim[name + 1] = sw(pts[0], 'z', amp, ph, 'bell'); anim[name + 2] = sw(pts[2], 'z', amp * 1.7, ph - 0.6, name + 1); anim[name + 3] = sw(pts[4], 'z', amp * 2.2, ph - 1.2, name + 2);
+  };
+  const stretch = (name, i) => name + (i < 2 ? 1 : i < 4 ? 2 : 3);
   // a trailing tentacle: a smooth S-curve of tapering cones, the tip glowing cyan like the rim
-  const tentacle = (th, C1, C2, E, r0, m) => {
+  const tentacle = (name, ph, th, C1, C2, E, r0, m) => {
     const S = R(th, 10, -8.5), o = m ? { m: 1 } : {}, N = 7, pts = [];
     for (let i = 0; i <= N; i++) { const t = i / N, u = 1 - t; pts.push(add(add(mul(S, u * u * u), mul(C1, 3 * u * u * t)), add(mul(C2, 3 * u * t * t), mul(E, t * t * t)))); }
     const rr = (i) => r0 - (r0 - 0.35) * (i / N);
-    return pts.slice(0, -1).map((q, i) => bone(q, pts[i + 1], rr(i), rr(i + 1), i >= N - 2 ? CYAN : MAIN, Object.assign({ k: i ? 1.1 : 2.4 }, o)));
+    wave(name, pts, m ? 0.14 : 0.09, ph);
+    return pts.slice(0, -1).map((q, i) => bone(q, pts[i + 1], rr(i), rr(i + 1), i >= N - 2 ? CYAN : MAIN, Object.assign({ g: stretch(name, i), k: i ? 1.1 : 2.4 }, o)));
   };
   const geo = [
     // the bell: dome + flared rim
@@ -56,12 +67,13 @@
     // core under the bell
     { c: add(BC, mul(A, -9)), r: [7, 4.2, 7], rot: bellRot, col: PALE, k: 2 },
     // four trailing tentacles
-    ...tentacle(60, [6, 22, 12], [24, 22, 15], [32, 9, 15], 2.2, true), ...tentacle(125, [0, 20, 9], [16, 16, 9], [22, 4, 8], 2.1, true), ...tentacle(0, [16, 26, 0], [28, 34, 0], [44, 24, 0], 2.3),
+    ...tentacle('ta', 0, 60, [6, 22, 12], [24, 22, 15], [32, 9, 15], 2.2, true), ...tentacle('tb', -0.4, 125, [0, 20, 9], [16, 16, 9], [22, 4, 8], 2.1, true), ...tentacle('tc', -0.8, 0, [16, 26, 0], [28, 34, 0], [44, 24, 0], 2.3),
   ];
   // the gold star sprouting from the crown (a four-point sparkle facing the viewer)
   const SN = nrm([-0.75, 0, 0.66]), SR = nrm(crs(A, SN)), sc = add(BC, mul(A, 17.4));
-  geo.push(bone(add(BC, mul(A, 11)), sc, 2.2, 1.6, GOLD, { k: 1.6 }));
-  for (const [d, l] of [[A, 6.4], [SR, 4.6], [mul(SR, -1), 4.6]]) geo.push(bone(sc, add(sc, mul(d, l)), 1.9, 0.3, GOLD, { k: 0.8 }));
+  geo.push(bone(add(BC, mul(A, 11)), sc, 2.2, 1.6, GOLD, { g: 'star', k: 1.6 }));
+  for (const [d, l] of [[A, 6.4], [SR, 4.6], [mul(SR, -1), 4.6]]) geo.push(bone(sc, add(sc, mul(d, l)), 1.9, 0.3, GOLD, { g: 'star', k: 0.8 }));
+  anim.star = sw(add(BC, mul(A, 11)), 'z', 0.12, 0, 'bell');
   const hit = finder(geo);
   // eyes: glowing gold almond eyes with slit pupils, set in a dark mask band (the "crack" it hides in)
   const E = hit([-200, 46.5, 5.6], [1, 0, 0]), n = nrm(sub(E, add(BC, [2, 0, 0])));
@@ -78,5 +90,15 @@
   // star specks: hit the bell from the viewer side
   const view = nrm([-0.75, 0.14, 0.66]);
   for (const [x, y, r] of [[2, 57, 1.5], [9, 51, 1.1], [-6, 60, 1], [8, 42, 0.9]]) { const P = hit(add([x, y, 0], mul(view, 200)), mul(view, -1)); if (P) paints.push({ paint: 1, c: P, r: [r, r, r], col: STAR }); }
-  globalThis.MODEL = { yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: [...geo, ...paints] };
+  // everything not in a finer group rides on the bell
+  const tagBell = (list) => list.map((p) => (p.g ? p : Object.assign({}, p, { g: 'bell' })));
+  // attack clips: bend a tentacle at its three joints, the tip later than the root
+  const bend = (clip, name, ax, amps, d) => joints[name].forEach((piv, i) => { clip[name + (i + 1)] = { piv, ax, amp: amps[i], d: d + i * 0.02, up: i ? name + i : 'bell' }; });
+  // atk: the bell rocks back and all five tentacles crack forward under it like whips
+  const atk = { bell: { piv: BC, ax: 'z', amp: -0.32 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.3, d: 0.03, up: 'bell' } };
+  bend(atk, 'tb', 'z', [-1.15, -0.5, -0.3], 0); bend(atk, 'ta', 'z', [-1.2, -0.6, -0.4], 0.01); bend(atk, 'tc', 'z', [-0.9, -0.6, -0.4], 0.02);
+  // cast: the bell bows so the crown star points at the enemy, the tentacles are thrown up and out behind it like a fan of rays
+  const cast = { bell: { piv: BC, ax: 'z', amp: 0.42 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.4, d: 0.02, up: 'bell' } };
+  bend(cast, 'ta', 'z', [0.75, 0.4, 0.35], 0); bend(cast, 'tb', 'x', [-0.6, -0.4, -0.3], 0); bend(cast, 'tc', 'z', [0.85, 0.45, 0.35], 0);
+  globalThis.MODEL = { anim, atk, cast, yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: tagBell([...geo, ...paints]) };
 })();
