@@ -16,18 +16,18 @@
   // =====================================================================
   // rewards
   // =====================================================================
-  const COIN = { seen: 20, own: 60, kin: 60, def: 60, weak: 50, hab: 80, full: 60, win: 80, mv: 80, evo: 120, lv: 150, bond: 100, strike: 60, watch: 60, lum: 600 };
+  const COIN = { seen: 20, own: 60, kin: 60, def: 60, weak: 50, hab: 80, full: 60, win: 80, mv: 80, evo: 120, lv: 150, bond: 100, strike: 60, watch: 60, lum: 300 };
   const TIER_K = [1, 1.2, 1.5, 2];
   const PAGE = [ // whole page, by rarity tier
-    { coins: 200, items: { capsule: 3 } }, { coins: 350, items: { capsule2: 2 } },
-    { coins: 600, items: { capsule2: 2, notes: 1 } }, { coins: 1000, items: { capsule3: 2 } },
+    { coins: 150, items: { capsule: 3 } }, { coins: 250, items: { capsule2: 2 } },
+    { coins: 450, items: { capsule2: 2, notes: 1 } }, { coins: 750, items: { capsule3: 2 } },
   ];
   const LINE = { coins: 500, items: { notes: 2 } };
   const EL_MIN = 5; // an element chapter with fewer species is still being bound: no chapter rewards yet
   const CHAPTER = [
-    { at: 1 / 3, reward: { coins: 800, items: { capsule2: 3 } } },
-    { at: 2 / 3, reward: { coins: 1800, items: { battery: 2, notes: 2 } } },
-    { at: 1, reward: { coins: 5000, items: { capsule3: 5, remint: 2 } } },
+    { at: 1 / 3, reward: { coins: 600, items: { capsule2: 3 } } },
+    { at: 2 / 3, reward: { coins: 1200, items: { battery: 2, notes: 2 } } },
+    { at: 1, reward: { coins: 3000, items: { capsule3: 5, remint: 2 } } },
   ];
   const EL_TITLE = {
     moss: '听苔人', tide: '记潮人', flame: '守烬人', bolt: '数雷人', rock: '叩岩人', gale: '逐风人', star: '牧星人', frost: '问雪人',
@@ -100,7 +100,7 @@
     plain_1: '哪颗星球都有它。我问过为什么，它把耳朵转向了我们的船。',
     plain_2: '船舱里那段没人教过的口哨，现在全船都会吹了。',
     legend_bell: '钟声停下以后，请再等一会儿。它在听有没有人答。',
-    legend_ray: '第七盏灯照着的那颗星球，星图上没有。我没有把它划掉。',
+    legend_ray: '第七盏灯照着星渊里面的一颗星，星图上没有它。我没有把它划掉。',
     legend_mantis: '它低下头的那一刻，环里的火全灭了。这一页我写了很久。',
     legend_tort: '塔里的花今年换了颜色。它走慢了一些，好让花不掉下来。',
   };

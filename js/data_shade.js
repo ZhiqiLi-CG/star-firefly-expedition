@@ -38,7 +38,7 @@
       look: { body: 'quad', c1: '#2f2945', c2: '#dcd6ca', c3: '#a49bc0', ears: 'long', tail: 'flame', horn: 0, wings: 'none', pattern: 'stripes', eyes: 'sharp', aura: 'dust', scale: 1.02 },
     },
     {
-      id: 'shade_1c', name: '噬月豺王', el: ['shade'], base: { hp: 78, atk: 120, def: 70, spa: 62, spd: 74, spe: 116 },
+      id: 'shade_1c', name: '噬月豺王', el: ['shade'], base: { hp: 78, atk: 112, def: 70, spa: 62, spd: 74, spe: 110 },
       learn: [[1, 'shade_graze'], [44, 'shade_behind'], [49, 'shade_scissor'], [51, 'shade_twofold'], [58, 'shade_moongulp']],
       evo: null, rate: 190, expY: 204,
       desc: '双耳弯成两片月牙刃，背后立着另一个它。胸口那轮白月缺了一角，没人知道是谁咬的，它也从不解释。',
@@ -111,8 +111,8 @@
   function register() {
     const A = G.ABILITIES, M = G.SPECIES_ABILITY;
     if (!A || !M) return false;
-    A.shade_ambush = { id: 'thunderclap', name: '伏影', desc: '从暗处扑出的那一下最狠：每次登场后，第一次命中的伤害招式威力 ×1.5。' };
-    A.shade_decoy = { id: 'bedrock', name: '墨替身', desc: '被打散的只是一团墨：体力全满时，即使受到致命的一击，也会以 1 点体力撑住。' };
+    A.shade_ambush = { id: 'thunderclap', name: '伏影', desc: '从暗处扑出的那一下最狠：每次登场后，第一次命中的伤害招式威力 ×1.5。', tell: '影子先动了，这一下快得看不清！' };
+    A.shade_decoy = { id: 'bedrock', name: '墨替身', desc: '被打散的只是一团墨：体力全满时，即使受到致命的一击，也会以 1 点体力撑住。', tell: '散开的只是一团墨！' };
     A.shade_corona = { id: 'starcrown', name: '冷环', desc: '登场时头顶的光环缓缓亮起：特防提高 1 级。' };
     A.shade_curtain = { id: 'bristle', name: '夜幕压境', desc: '登场时四周骤然暗下，对手不敢上前，攻击降低 1 级。' };
     ['1a', '1b', '1c'].forEach((s) => { M['shade_' + s] = 'shade_ambush'; });

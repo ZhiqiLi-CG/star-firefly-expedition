@@ -86,7 +86,7 @@
     // ---- 腐沼星守护者（扎根水底的瓶草，所以兼有苔系） ----
     {
       id: 'venom_4x', name: '万涎沼母', el: ['venom', 'moss'], base: { hp: 122, atk: 84, def: 104, spa: 118, spd: 112, spe: 60 },
-      learn: [[1, 'venom_drool'], [1, 'venom_seep'], [14, 'venom_lacquer'], [20, 'venom_urn'], [26, 'venom_wilt'], [32, 'moss_bloom'], [38, 'venom_sporefall'], [46, 'venom_mudbath'], [54, 'venom_deluge']],
+      learn: [[1, 'venom_drool'], [1, 'venom_seep'], [14, 'venom_lacquer'], [24, 'venom_urn'], [26, 'venom_wilt'], [32, 'moss_bloom'], [38, 'venom_sporefall'], [46, 'venom_mudbath'], [54, 'venom_deluge']],
       evo: null, rate: 20, expY: 250,
       desc: '腐沼星的守护者，三只巨瓶各有各的脾气：一只装雨，一只装毒，一只从来不肯打开给人看。',
       look: { body: 'serpent', c1: '#5a7a4a', c2: '#c06aa0', c3: '#cbe860', ears: 'leaf', tail: 'leaf', horn: 3, wings: 'none', pattern: 'spots', eyes: 'sleepy', aura: 'bubble', scale: 1.2 },

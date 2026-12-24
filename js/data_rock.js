@@ -9,7 +9,7 @@
     { id: 'rock_glint', name: '晶光', el: 'rock', cat: 'spec', pow: 60, acc: 100, pp: 25, desc: '晶体折射出刺眼的光束，有时会降低对手特防。', fx: [{ k: 'stage', stat: 'spd', n: -1, to: 'foe', ch: 20 }] },
     { id: 'rock_roll', name: '滚岩', el: 'rock', cat: 'phys', pow: 70, acc: 90, pp: 20, desc: '缩成一团猛烈滚动撞击，有时让对手畏缩。', fx: [{ k: 'flinch', ch: 20 }] },
     { id: 'rock_armor', name: '岩甲', el: 'rock', cat: 'stat', pow: 0, acc: 0, pp: 15, desc: '让岩石覆盖全身，大幅提高防御。', fx: [{ k: 'stage', stat: 'def', n: 2, to: 'self' }] },
-    { id: 'rock_gravel', name: '碎砾雨', el: 'rock', cat: 'phys', pow: 25, acc: 90, pp: 25, desc: '连续抛出多颗碎砾，一次打中 2 到 5 下。', fx: [{ k: 'multi', min: 2, max: 5 }] },
+    { id: 'rock_gravel', name: '碎砾雨', el: 'rock', cat: 'phys', pow: 25, acc: 90, pp: 18, desc: '连续抛出多颗碎砾，一次打中 2 到 5 下。', fx: [{ k: 'multi', min: 2, max: 5 }] },
     { id: 'rock_sandstorm', name: '沙暴', el: 'rock', cat: 'spec', pow: 75, acc: 90, pp: 15, desc: '卷起呼啸的沙暴，有机会降低对手命中。', fx: [{ k: 'stage', stat: 'acc', n: -1, to: 'foe', ch: 30 }] },
     { id: 'rock_hardshell', name: '晶壳', el: 'rock', cat: 'stat', pow: 0, acc: 0, pp: 20, desc: '结出一层晶壳，提高自己的防御和特防。', fx: [{ k: 'stage', stat: 'def', n: 1, to: 'self' }, { k: 'stage', stat: 'spd', n: 1, to: 'self' }] },
     { id: 'rock_gem', name: '宝石光束', el: 'rock', cat: 'spec', pow: 80, acc: 100, pp: 15, desc: '聚起宝石般的光芒射出，有时降低对手特攻。', fx: [{ k: 'stage', stat: 'spa', n: -1, to: 'foe', ch: 30 }] },
@@ -39,7 +39,7 @@
     },
     {
       id: 'rock_1c', name: '琥角磐王', el: ['rock'],
-      base: { hp: 80, atk: 100, def: 110, spa: 55, spd: 70, spe: 110 },
+      base: { hp: 76, atk: 96, def: 110, spa: 55, spd: 66, spe: 100 },
       learn: [[1, 'rock_roll'], [1, 'rock_shard'], [18, 'rock_armor'], [26, 'rock_gravel'], [30, 'rock_quake'], [34, 'rock_canyon'], [38, 'c_focus'], [42, 'rock_boulder'], [48, 'c_rest']],
       evo: null, rate: 190, expY: 175,
       desc: '人立而起的岩羊之王，一对琥珀晶石大角盘旋如山。荒原上的旅人只要追着它，就永远不会迷路。',
@@ -65,7 +65,7 @@
     },
     {
       id: 'rock_2c', name: '簇晶蝎王', el: ['rock'],
-      base: { hp: 75, atk: 70, def: 100, spa: 120, spd: 95, spe: 65 },
+      base: { hp: 72, atk: 70, def: 96, spa: 112, spd: 90, spe: 60 },
       learn: [[1, 'rock_gem'], [1, 'rock_sandstorm'], [22, 'rock_hardshell'], [30, 'rock_prism'], [34, 'c_focus'], [38, 'rock_canyon'], [42, 'rock_armor'], [46, 'rock_boulder'], [52, 'c_rest']],
       evo: null, rate: 120, expY: 190,
       desc: '高举巨螯的晶洞霸主，尾端绽开六枚晶簇。尾巴一扫，阳光便被折成七色光束。',
@@ -83,7 +83,7 @@
     },
     {
       id: 'rock_3b', name: '穿岩鳞王', el: ['rock'],
-      base: { hp: 90, atk: 115, def: 115, spa: 50, spd: 80, spe: 70 },
+      base: { hp: 84, atk: 108, def: 110, spa: 50, spd: 74, spe: 66 },
       learn: [[1, 'rock_sandstorm'], [1, 'rock_roll'], [26, 'rock_gravel'], [30, 'rock_quake'], [34, 'rock_armor'], [38, 'rock_canyon'], [42, 'c_slam'], [46, 'rock_boulder'], [50, 'c_rest']],
       evo: null, rate: 60, expY: 185,
       desc: '直立行走的鳞甲掘士，一双大爪能掘穿整座山丘。它挖过的隧道里会留下绿松石色的微光。',

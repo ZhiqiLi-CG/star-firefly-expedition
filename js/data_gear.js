@@ -37,7 +37,7 @@
       look: { body: 'biped', c1: '#b5883a', c2: '#dcc48a', c3: '#f0813a', ears: 'none', tail: 'none', horn: 0, wings: 'none', pattern: 'belly', eyes: 'big', aura: 'spark', scale: 1 },
     },
     {
-      id: 'gear_1c', name: '飞轮蛙将', el: ['gear'], base: { hp: 82, atk: 114, def: 106, spa: 56, spd: 70, spe: 96 },
+      id: 'gear_1c', name: '飞轮蛙将', el: ['gear'], base: { hp: 88, atk: 114, def: 106, spa: 56, spd: 76, spe: 96 },
       learn: [[1, 'gear_uncoil'], [1, 'gear_rivet'], [20, 'gear_teeth'], [28, 'gear_revup'], [36, 'gear_auger'], [44, 'gear_press'], [52, 'gear_runaway']],
       evo: null, rate: 190, expY: 200,
       desc: '肩后立着一轮巨大的辐条飞轮，两只眼是气压表。指针都压到红格时，整座船坞的灯会跟着它一起亮。',
@@ -60,7 +60,7 @@
       look: { body: 'serpent', c1: '#6b7784', c2: '#b98f42', c3: '#ffd06a', ears: 'none', tail: 'long', horn: 2, wings: 'none', pattern: 'stripes', eyes: 'big', aura: 'dust', scale: 1 },
     },
     {
-      id: 'gear_2c', name: '钻首龙车', el: ['gear'], base: { hp: 90, atk: 108, def: 126, spa: 62, spd: 78, spe: 58 },
+      id: 'gear_2c', name: '钻首龙车', el: ['gear'], base: { hp: 96, atk: 114, def: 126, spa: 62, spd: 84, spe: 58 },
       learn: [[1, 'gear_teeth'], [1, 'gear_rivet'], [28, 'gear_seam'], [32, 'gear_auger'], [38, 'gear_press'], [46, 'gear_revup'], [54, 'gear_runaway']],
       evo: null, rate: 120, expY: 204,
       desc: '钻头为首，排气鳍沿着脊背一路竖到挂钩尾。锈环站里那些不在图纸上的隧道，全是它散步走出来的。',

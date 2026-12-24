@@ -6,6 +6,9 @@
 
   let run = null; // {floor, earned}
 
+  // what a won floor really gives back (G.endBattle in core.js)
+  const restText = () => `每赢一层，还站着的星灵恢复 ${Math.round(G.TUNE.winRegen * 100)}% 体力和 25% 技能次数；倒下的不会醒来，异常状态也还在。`;
+
   function levelFor(n) { return Math.min(100, Math.round(5 + 2.2 * n)); }
 
   function pickSpecies(n) {
@@ -56,7 +59,7 @@
       S.tower = S.tower || { best: 0 };
       if (n > (S.tower.best || 0)) S.tower.best = n;
       G.emit('towerFloor', { floor: n });
-      const coins = 30 + 12 * n;
+      const coins = 20 + 3 * n;
       S.coins += coins; run.earned += coins;
       let itemId = null;
       if (n % 5 === 0) { itemId = ITEM_CYCLE[(n / 5 - 1) % ITEM_CYCLE.length]; G.addItem(itemId, 1); }
@@ -75,7 +78,7 @@
       el('div', { html: `获得 <b class="num">${coins}</b> 星币` }),
     ]);
     if (itemId) body.appendChild(el('div', { text: `额外奖励：${G.ITEMS[itemId].name} ×1` }));
-    body.appendChild(el('div', { class: 'muted', text: `本次已累计 ${run.earned} 星币。队伍不会自动恢复，请量力而行。` }));
+    body.appendChild(el('div', { class: 'muted', text: `本次已累计 ${run.earned} 星币。${restText()}` }));
     G.ui.modal({
       title: '试炼之塔', body, closable: false,
       buttons: [
@@ -98,9 +101,9 @@
   function open() {
     const best = (G.S.tower && G.S.tower.best) || 0;
     const rules = el('ul', { class: 'muted', style: 'margin:0;padding-left:18px;line-height:1.7' }, [
-      el('li', { text: '无尽的楼层，每层一场战斗，不能捕捉、不能逃跑。' }),
+      el('li', { text: '无尽的楼层，每层一场战斗，不能收容、不能逃跑。' }),
       el('li', { text: '层数越高，对手越多、越强；每 10 层有守关星灵。' }),
-      el('li', { text: '层与层之间不会恢复体力，可随时带着奖励离开。' }),
+      el('li', { text: `${restText()}随时可以带着奖励离开。` }),
       el('li', { text: '每层奖励星币，每 5 层额外获得道具。' }),
     ]);
     const body = el('div', { class: 'col', style: 'gap:10px' }, [

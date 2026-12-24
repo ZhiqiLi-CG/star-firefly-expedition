@@ -8,7 +8,7 @@
     { id: 'tide_dash', name: '浪冲', el: 'tide', cat: 'phys', pow: 40, acc: 100, pp: 30, pri: 1, desc: '乘着浪头抢先撞向对手。', fx: [] },
     { id: 'tide_ram', name: '潮涌撞', el: 'tide', cat: 'phys', pow: 55, acc: 100, pp: 20, desc: '裹着水流猛撞，可能让对手愣住。', fx: [{ k: 'flinch', ch: 30 }] },
     { id: 'tide_fin', name: '鳍刃', el: 'tide', cat: 'phys', pow: 70, acc: 100, pp: 20, desc: '把鳍磨成薄刃，容易打中要害。', fx: [{ k: 'crit' }] },
-    { id: 'tide_pearl', name: '珠雨', el: 'tide', cat: 'spec', pow: 25, acc: 95, pp: 25, desc: '连续射出 2 到 5 颗水珠。', fx: [{ k: 'multi', min: 2, max: 5 }] },
+    { id: 'tide_pearl', name: '珠雨', el: 'tide', cat: 'spec', pow: 25, acc: 95, pp: 18, desc: '连续射出 2 到 5 颗水珠。', fx: [{ k: 'multi', min: 2, max: 5 }] },
     { id: 'tide_frost', name: '寒流', el: 'tide', cat: 'spec', pow: 65, acc: 100, pp: 20, desc: '带着冰凉气息的水流，会拖慢对手的速度。', fx: [{ k: 'stage', stat: 'spe', n: -1, to: 'foe', ch: 30 }] },
     { id: 'tide_wave', name: '浪涌', el: 'tide', cat: 'spec', pow: 80, acc: 100, pp: 15, desc: '掀起一道大浪席卷全场。', fx: [] },
     { id: 'tide_crash', name: '碎浪冲击', el: 'tide', cat: 'phys', pow: 95, acc: 90, pp: 10, desc: '全力撞向对手，自己也会受到一点反震。', fx: [{ k: 'recoil', pct: 20 }] },
@@ -81,7 +81,7 @@
     },
     {
       id: 'tide_3b', name: '霜角灯鳐', el: ['tide'],
-      base: { hp: 100, atk: 70, def: 110, spa: 100, spd: 110, spe: 30 },
+      base: { hp: 96, atk: 70, def: 106, spa: 100, spd: 104, spe: 30 },
       learn: [[1, 'tide_frost'], [1, 'tide_lull'], [30, 'tide_deep'], [34, 'tide_cure'], [38, 'tide_wave'], [44, 'tide_pearl'], [50, 'tide_tsunami']],
       evo: null, rate: 60, expY: 210,
       desc: '头生霜角的巨鳐，身后垂着冰蓝的发光长须。它会提着颔下的灯，为迷路的小星灵引路。',
@@ -91,7 +91,7 @@
     {
       id: 'tide_4x', name: '抱月渊龙', el: ['tide', 'star'],
       base: { hp: 105, atk: 90, def: 100, spa: 120, spd: 110, spe: 75 },
-      learn: [[1, 'tide_wave'], [1, 'tide_frost'], [20, 'tide_deep'], [30, 'tide_cure'], [40, 'tide_crash'], [50, 'tide_lull'], [60, 'tide_tsunami'], [70, 'c_focus']],
+      learn: [[1, 'tide_bubble'], [1, 'tide_ram'], [16, 'tide_frost'], [18, 'tide_wave'], [20, 'tide_deep'], [30, 'tide_cure'], [40, 'tide_crash'], [50, 'tide_lull'], [60, 'tide_tsunami'], [70, 'c_focus']],
       evo: null, rate: 20, expY: 250,
       desc: '澜海星的守护者，长躯环抱着一轮苍白的明月，尾端卷起漩涡。新月角一亮，整片海洋都随之涨潮。',
       look: { body: 'serpent', c1: '#1f5fc4', c2: '#8fe3ff', c3: '#ffe66b', ears: 'fin', tail: 'fin', horn: 3, wings: 'big', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1 },

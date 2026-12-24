@@ -38,7 +38,7 @@
     },
     {
       id: 'chime_1c', name: '万弦蝉师', el: ['chime'], base: { hp: 78, atk: 54, def: 78, spa: 122, spd: 80, spe: 112 },
-      learn: [[1, 'chime_pluck'], [55, 'chime_tuneup'], [64, 'chime_resonance'], [75, 'chime_finale']],
+      learn: [[1, 'chime_ting'], [1, 'chime_pluck'], [55, 'chime_tuneup'], [64, 'chime_resonance'], [75, 'chime_finale']],
       evo: null, rate: 190, expY: 208,
       desc: '双翅合拢便是一张大琴，两根触须是弓。它一生只写一首曲子，每年夏天改掉其中一个音。',
       look: { body: 'biped', c1: '#b27f45', c2: '#f8ead2', c3: '#e06a92', ears: 'antenna', tail: 'none', horn: 0, wings: 'big', pattern: 'stripes', eyes: 'sharp', aura: 'star', scale: 1.12 },
@@ -77,7 +77,7 @@
     },
     {
       id: 'chime_3b', name: '编钟羚王', el: ['chime'], base: { hp: 78, atk: 116, def: 80, spa: 58, spd: 80, spe: 108 },
-      learn: [[46, 'chime_strike'], [58, 'c_guardbreak'], [64, 'chime_carillon'], [73, 'chime_dunefall']],
+      learn: [[1, 'chime_offbeat'], [1, 'chime_patter'], [46, 'chime_strike'], [58, 'c_guardbreak'], [64, 'chime_carillon'], [73, 'chime_dunefall']],
       evo: null, rate: 60, expY: 212,
       desc: '枝角上悬着一整架编钟，由小到大，从不重音。它踏沙而行，步子就是节拍，整片沙海都跟着它换调。',
       look: { body: 'quad', c1: '#c99a5c', c2: '#fff4e2', c3: '#e8829e', ears: 'point', tail: 'long', horn: 3, wings: 'none', pattern: 'belly', eyes: 'sharp', aura: 'star', scale: 1.15 },
@@ -113,7 +113,7 @@
     A.chime_pitch = { id: 'sharpquill', name: '绝对音准', desc: '每个音都落在最脆弱的那一点上：击中要害的几率翻倍。' };
     A.chime_selftune = { id: 'whalesong', name: '自鸣调音', desc: '听见自己哪里不对，就吹一声校正：每回合结束时，有 30% 的几率治愈自己的异常状态。' };
     A.chime_upbeat = { id: 'dash', name: '弱起', desc: '曲子还没开始，它已经起步：体力全满时，所用技能的先制度 +1。' };
-    A.chime_overture = { id: 'thunderclap', name: '第一声', desc: '沉默了很久才开口：每次登场后，第一次命中的伤害招式威力 ×1.5。' };
+    A.chime_overture = { id: 'thunderclap', name: '第一声', desc: '沉默了很久才开口：每次登场后，第一次命中的伤害招式威力 ×1.5。', tell: '憋了很久的第一个音，震得沙子都跳了起来！' };
     ['1a', '1b', '1c'].forEach((s) => { M['chime_' + s] = 'chime_pitch'; });
     ['2a', '2b', '2c'].forEach((s) => { M['chime_' + s] = 'chime_selftune'; });
     ['3a', '3b'].forEach((s) => { M['chime_' + s] = 'chime_upbeat'; });

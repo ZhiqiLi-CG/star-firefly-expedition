@@ -22,7 +22,7 @@
       learn: [[1, 'c_tackle'], [1, 'c_quick'], [8, 'plain_headbutt'], [11, 'plain_rally'], [15, 'plain_flurry'], [19, 'plain_tumble'], [24, 'c_rest'], [28, 'c_guardbreak'], [33, 'plain_burst']],
       desc: '后腿又长又有力，一跳能越过半艘登陆艇。颈间的云絮围领跑起来会呼呼鼓起。',
       look: { body: 'quad', c1: '#ecd9b0', c2: '#b98d55', c3: '#ff8a55', ears: 'long', tail: 'long', horn: 0, wings: 'none', pattern: 'stripes', eyes: 'big', aura: 'dust', scale: 1 } },
-    { id: 'plain_1c', name: '云鬃跃王', el: ['plain'], base: { hp: 95, atk: 100, def: 80, spa: 65, spd: 80, spe: 105 }, evo: null, rate: 60, expY: 205,
+    { id: 'plain_1c', name: '云鬃跃王', el: ['plain'], base: { hp: 100, atk: 110, def: 86, spa: 65, spd: 86, spe: 108 }, evo: null, rate: 60, expY: 205,
       learn: [[1, 'c_quick'], [1, 'plain_headbutt'], [11, 'plain_rally'], [15, 'plain_flurry'], [19, 'plain_tumble'], [24, 'c_rest'], [28, 'c_guardbreak'], [33, 'plain_burst'], [40, 'c_slam'], [46, 'plain_chorus']],
       desc: '靠粗壮的后腿和长尾稳稳站立，黑色弯角向后飞扬。它一跃落地，云鬃便如浪翻卷。',
       look: { body: 'quad', c1: '#e8d2a2', c2: '#a87a44', c3: '#ff7a3d', ears: 'long', tail: 'long', horn: 1, wings: 'none', pattern: 'stripes', eyes: 'sharp', aura: 'wind', scale: 1 } },

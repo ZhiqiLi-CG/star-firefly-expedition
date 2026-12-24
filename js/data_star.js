@@ -18,7 +18,7 @@
     // ---- star moves ----
     { id: 'star_glimmer', name: '微光闪烁', el: 'star', cat: 'spec', pow: 40, acc: 100, pp: 30, desc: '放出一束柔和的星光。', fx: [] },
     { id: 'star_dust', name: '星尘飞散', el: 'star', cat: 'spec', pow: 55, acc: 100, pp: 25, desc: '撒出闪亮的宇宙尘埃，可能迷住对手，降低其速度。', fx: [{ k: 'stage', stat: 'spe', n: -1, to: 'foe', ch: 30 }] },
-    { id: 'star_shower', name: '流光连射', el: 'star', cat: 'phys', pow: 30, acc: 95, pp: 20, desc: '连续射出 2 到 5 道细小流光。', fx: [{ k: 'multi', min: 2, max: 5 }] },
+    { id: 'star_shower', name: '流光连射', el: 'star', cat: 'phys', pow: 27, acc: 95, pp: 15, desc: '连续射出 2 到 5 道细小流光。', fx: [{ k: 'multi', min: 2, max: 5 }] },
     { id: 'star_comet', name: '彗尾横扫', el: 'star', cat: 'phys', pow: 75, acc: 100, pp: 20, desc: '拖着长长的尾焰横扫，可能让对手畏缩。', fx: [{ k: 'flinch', ch: 20 }] },
     { id: 'star_meteor', name: '陨星冲击', el: 'star', cat: 'phys', pow: 90, acc: 90, pp: 15, desc: '像陨星般砸下，容易打出会心一击。', fx: [{ k: 'crit' }] },
     { id: 'star_siphon', name: '汲星', el: 'star', cat: 'spec', pow: 60, acc: 100, pp: 20, desc: '吸取对手的星能，恢复造成伤害一半的体力。', fx: [{ k: 'drain', pct: 50 }] },
@@ -79,7 +79,7 @@
     },
     {
       id: 'star_2c', name: '寰宇鲸', el: ['star'],
-      base: { hp: 92, atk: 108, def: 85, spa: 80, spd: 80, spe: 80 },
+      base: { hp: 92, atk: 94, def: 90, spa: 108, spd: 88, spe: 80 },
       learn: [[1, 'star_meteor'], [1, 'star_comet'], [24, 'star_warp'], [32, 'star_flare'], [38, 'c_slam'], [42, 'star_void'], [46, 'star_gravity'], [50, 'star_nova'], [56, 'c_rest']],
       evo: null, rate: 120, expY: 220,
       desc: '身侧的金星终于连成星座，水晶长角如一柄长矛。据说迷路的飞船会循着它的歌声回家。',
@@ -97,7 +97,7 @@
     },
     {
       id: 'star_3b', name: '虚渊使', el: ['star'],
-      base: { hp: 85, atk: 70, def: 100, spa: 105, spd: 105, spe: 55 },
+      base: { hp: 92, atk: 70, def: 100, spa: 112, spd: 105, spe: 62 },
       learn: [[1, 'star_gravity'], [1, 'star_void'], [20, 'star_nebula'], [26, 'star_veil'], [30, 'star_pulse'], [34, 'star_flare'], [38, 'c_guardbreak'], [42, 'star_siphon'], [48, 'star_nova']],
       evo: null, rate: 60, expY: 210,
       desc: '披着星幕斗篷的高大水母，脸藏在兜帽深处。它能让一小片空间悄悄弯折。',

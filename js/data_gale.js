@@ -36,7 +36,7 @@
       look: { body: 'quad', c1: '#eaf8ff', c2: '#9fdcf0', c3: '#ffd978', ears: 'long', tail: 'long', horn: 0, wings: 'small', pattern: 'belly', eyes: 'big', aura: 'wind', scale: 1 },
     },
     {
-      id: 'gale_1c', name: '穹云蛾王', el: ['gale'], base: { hp: 78, atk: 70, def: 78, spa: 105, spd: 88, spe: 106 },
+      id: 'gale_1c', name: '穹云蛾王', el: ['gale'], base: { hp: 82, atk: 70, def: 84, spa: 105, spd: 88, spe: 106 },
       learn: [[1, 'gale_whirl'], [1, 'gale_gust'], [20, 'gale_siphon'], [26, 'gale_tailwind'], [30, 'gale_cloudveil'], [34, 'gale_cyclone'], [38, 'c_focus'], [42, 'gale_sky'], [46, 'c_rest']],
       evo: null, rate: 190, expY: 190,
       desc: '悬停在半空的巨大天蛾，后翅是两团云，颈间一圈云鬃。传说它飞过的地方，第二天总会放晴。',
@@ -75,7 +75,7 @@
       look: { body: 'serpent', c1: '#bde7ff', c2: '#e9f6ff', c3: '#8e7bff', ears: 'fin', tail: 'long', horn: 0, wings: 'none', pattern: 'stripes', eyes: 'sleepy', aura: 'dust', scale: 1 },
     },
     {
-      id: 'gale_3b', name: '飘霭天龙', el: ['gale'], base: { hp: 80, atk: 82, def: 78, spa: 112, spd: 84, spe: 84 },
+      id: 'gale_3b', name: '飘霭天龙', el: ['gale'], base: { hp: 88, atk: 82, def: 86, spa: 116, spd: 90, spe: 84 },
       learn: [[1, 'gale_whirl'], [1, 'gale_lull'], [20, 'gale_siphon'], [28, 'gale_cloudveil'], [32, 'gale_cyclone'], [36, 'c_focus'], [40, 'gale_tailwind'], [44, 'gale_sky'], [48, 'c_rest']],
       evo: null, rate: 60, expY: 210,
       desc: '头生珍珠色鹿角的天龙，身披珊瑚色的晚霞云带。它在天际盘旋，一口吐息就让云海安然入眠。',

@@ -7,7 +7,7 @@
     { id: 'moss_leaf', name: '飞叶刃', el: 'moss', cat: 'spec', pow: 55, acc: 95, pp: 25, desc: '射出锋利的叶片，容易击中要害。', fx: [{ k: 'crit' }] },
     { id: 'moss_absorb', name: '汲取', el: 'moss', cat: 'spec', pow: 40, acc: 100, pp: 25, desc: '吸取对手的体力，恢复自己。', fx: [{ k: 'drain', pct: 50 }] },
     { id: 'moss_megadrain', name: '苔泉汲取', el: 'moss', cat: 'spec', pow: 75, acc: 100, pp: 12, desc: '像清泉一样大量吸收对手的体力。', fx: [{ k: 'drain', pct: 50 }] },
-    { id: 'moss_thorn', name: '棘刺连射', el: 'moss', cat: 'phys', pow: 25, acc: 95, pp: 25, desc: '连续射出 2 到 5 根小刺。', fx: [{ k: 'multi', min: 2, max: 5 }] },
+    { id: 'moss_thorn', name: '棘刺连射', el: 'moss', cat: 'phys', pow: 25, acc: 95, pp: 18, desc: '连续射出 2 到 5 根小刺。', fx: [{ k: 'multi', min: 2, max: 5 }] },
     { id: 'moss_spore', name: '催眠孢子', el: 'moss', cat: 'stat', pow: 0, acc: 75, pp: 15, desc: '撒出甜甜的孢子，让对手睡着。', fx: [{ k: 'status', s: 'sleep', to: 'foe' }] },
     { id: 'moss_poisonpowder', name: '毒雾花粉', el: 'moss', cat: 'stat', pow: 0, acc: 85, pp: 20, desc: '飘散紫色花粉，使对手中毒。', fx: [{ k: 'status', s: 'poison', to: 'foe' }] },
     { id: 'moss_sprout', name: '新芽回复', el: 'moss', cat: 'stat', pow: 0, acc: 0, pp: 10, desc: '长出新芽，恢复一半体力。', fx: [{ k: 'heal', pct: 50 }] },
@@ -39,7 +39,7 @@
     },
     {
       id: 'moss_1c', name: '森冠巨甲', el: ['moss'],
-      base: { hp: 88, atk: 82, def: 88, spa: 100, spd: 90, spe: 72 }, // 520
+      base: { hp: 92, atk: 82, def: 88, spa: 104, spd: 94, spe: 76 }, // 520
       learn: [[1, 'moss_vine'], [1, 'moss_leaf'], [16, 'moss_spore'], [20, 'moss_growth'], [24, 'moss_toxin'], [30, 'moss_megadrain'], [34, 'moss_bloom'], [40, 'moss_shell'], [46, 'moss_stomp'], [52, 'moss_canopy']],
       evo: null, rate: 190, expY: 190,
       desc: '背上驮着一整片小树林，鸟儿在枝间筑巢。它慢慢走过，脚下的土地便泛起新绿。',

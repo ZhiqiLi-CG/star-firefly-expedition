@@ -4,7 +4,7 @@
 
   G.addMoves([
     { id: 'ray_curtain', name: '极光垂幕', el: 'gale', cat: 'spec', pow: 90, acc: 100, pp: 10, pri: 0, desc: '放下整面极光，光幕卷着高空的风扫过战场，有时会晃乱对手，使其命中降低。', fx: [{ k: 'stage', stat: 'acc', n: -1, to: 'foe', ch: 30 }] },
-    { id: 'ray_seven', name: '七灯巡天', el: 'star', cat: 'spec', pow: 22, acc: 100, pp: 10, pri: 0, desc: '尾上的灯一盏接一盏地亮起，连续落下 4 到 7 道灯光。', fx: [{ k: 'multi', min: 4, max: 7 }] },
+    { id: 'ray_seven', name: '七灯巡天', el: 'star', cat: 'spec', pow: 22, acc: 100, pp: 5, pri: 0, desc: '尾上的灯一盏接一盏地亮起，连续落下 4 到 7 道灯光。', fx: [{ k: 'multi', min: 4, max: 7 }] },
   ]);
 
   G.addSpecies([{

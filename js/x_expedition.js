@@ -28,7 +28,7 @@
   function base(pi, di) {
     const d = DURS[di];
     return {
-      coins: Math.round((40 + 30 * pi) * d.coin),
+      coins: Math.round((40 + 12 * pi) * d.coin),
       ore: d.ore,
       cap: d.cap,
       capItem: pi >= 5 ? 'capsule3' : pi >= 2 ? 'capsule2' : 'capsule',
@@ -160,6 +160,7 @@
       for (const ev of evs) {
         if (ev.t === 'lv') notes.push('升到 Lv' + ev.lv);
         else if (ev.t === 'learn') notes.push('学会了 ' + (G.MOVES[ev.move] ? G.MOVES[ev.move].name : ev.move));
+        else if (ev.t === 'pend') notes.push('想学 ' + (G.MOVES[ev.move] ? G.MOVES[ev.move].name : ev.move));
         else if (ev.t === 'evolve') notes.push('进化：' + G.SPECIES[ev.from].name + ' → ' + G.SPECIES[ev.to].name + '！');
       }
       G.S.box.push(mon);
@@ -170,6 +171,7 @@
       G.hud.refresh(); G.save();
       G.ui.toast('派遣完成！' + parts.join('，') + (notes.length ? '。' + name0 + ' ' + notes.join('，') : ''), 4500);
       if (!closed) render();
+      if (mon.pend && G.learn) G.learn.run();
     }
 
     function start(mon, planetId, di) {
@@ -257,7 +259,7 @@
         if (G.S.box.length === 0 && !S.slots.some((s) => s)) {
           right.appendChild(E('div', { class: 'card expedition-empty' }, [
             E('div', { text: '仓库里还没有可派遣的星灵。' }),
-            E('div', { class: 'muted', text: '队伍满 6 只之后，多捕获的星灵会自动送入仓库；也可以在飞船实验室的“仓库”里把队伍中的星灵移到仓库。' }),
+            E('div', { class: 'muted', text: '队伍满 6 只之后，多收容的星灵会自动送入仓库；也可以在飞船研究室的“仓库”里把队伍中的星灵移到仓库。' }),
           ]));
         } else if (G.S.box.length === 0) {
           right.appendChild(E('div', { class: 'muted', text: '仓库已空：没有更多可派遣的星灵。' }));

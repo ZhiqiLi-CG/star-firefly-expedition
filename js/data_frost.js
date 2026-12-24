@@ -15,7 +15,7 @@
     { id: 'frost_leech', name: '融雪回流', el: 'frost', cat: 'spec', pow: 60, acc: 100, pp: 15, pri: 0, desc: '抽走对手的体温化开一捧雪，恢复造成伤害的一半。', fx: [{ k: 'drain', pct: 50 }] },
     { id: 'frost_facet', name: '六出折光', el: 'frost', cat: 'spec', pow: 90, acc: 100, pp: 10, pri: 0, desc: '六片冰晶来回折射同一束冷光，最后一齐射出，有小概率降低特防。', fx: [{ k: 'stage', stat: 'spd', n: -1, to: 'foe', ch: 10 }] },
     { id: 'frost_rift', name: '裂川', el: 'frost', cat: 'phys', pow: 95, acc: 90, pp: 10, pri: 0, desc: '一击落地，裂缝沿着冰面追到对手脚下，有时使其速度下降。', fx: [{ k: 'stage', stat: 'spe', n: -1, to: 'foe', ch: 30 }] },
-    { id: 'frost_longnight', name: '长冬将至', el: 'frost', cat: 'spec', pow: 115, acc: 80, pp: 5, pri: 0, desc: '唤来一整个冬天的风雪，倾泻之后自己的特攻会下降。', fx: [{ k: 'stage', stat: 'spa', n: -1, to: 'self' }] },
+    { id: 'frost_longnight', name: '长冬将至', el: 'frost', cat: 'spec', pow: 120, acc: 80, pp: 5, pri: 0, desc: '唤来一整个冬天的风雪，倾泻之后自己的特攻会下降。', fx: [{ k: 'stage', stat: 'spa', n: -1, to: 'self' }] },
     { id: 'frost_pillar', name: '倾柱', el: 'frost', cat: 'phys', pow: 120, acc: 80, pp: 5, pri: 0, desc: '推倒一根撑天的冰柱，砸得地动山摇，自己也会受到反震。', fx: [{ k: 'recoil', pct: 25 }] },
   ]);
 
@@ -36,7 +36,7 @@
       look: { body: 'quad', c1: '#a4bfd3', c2: '#e4f3fb', c3: '#66c6ee', ears: 'point', tail: 'long', horn: 0, wings: 'fin', pattern: 'crystal', eyes: 'sharp', aura: 'wind', scale: 1 },
     },
     {
-      id: 'frost_1c', name: '裂川猎手', el: ['frost'], base: { hp: 80, atk: 120, def: 78, spa: 52, spd: 78, spe: 117 },
+      id: 'frost_1c', name: '裂川猎手', el: ['frost'], base: { hp: 86, atk: 120, def: 84, spa: 52, spd: 84, spe: 117 },
       learn: [[1, 'frost_sail'], [1, 'frost_skate'], [30, 'frost_quills'], [38, 'c_slam'], [44, 'frost_rift'], [50, 'c_guardbreak'], [54, 'frost_pillar']],
       evo: null, rate: 190, expY: 192,
       desc: '从肩到尾倒伏着一排长刃，奔跑时会一片片张开。冰川上那些笔直的裂缝，据说有一半是它追猎时留下的。',
@@ -59,7 +59,7 @@
       look: { body: 'orb', c1: '#a9d9f0', c2: '#ecfaff', c3: '#6ccbff', ears: 'none', tail: 'none', horn: 3, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1 },
     },
     {
-      id: 'frost_2c', name: '寒枝灯灵', el: ['frost'], base: { hp: 78, atk: 50, def: 98, spa: 122, spd: 104, spe: 68 },
+      id: 'frost_2c', name: '寒枝灯灵', el: ['frost'], base: { hp: 90, atk: 50, def: 102, spa: 122, spd: 104, spe: 74 },
       learn: [[1, 'frost_lantern'], [1, 'frost_breath'], [30, 'frost_hush'], [36, 'frost_leech'], [40, 'c_focus'], [45, 'frost_facet'], [50, 'frost_drift'], [55, 'frost_longnight']],
       evo: null, rate: 120, expY: 194,
       desc: '冰片叠成兜帽，垂下的冰枝像一盏冻住的吊灯。它在冰窟深处替迷路的人点灯，只是从不说那条路通向哪里。',
@@ -75,7 +75,7 @@
       look: { body: 'orb', c1: '#5f87a8', c2: '#dff3fd', c3: '#9fe0ff', ears: 'none', tail: 'none', horn: 1, wings: 'none', pattern: 'crystal', eyes: 'dot', aura: 'none', scale: 1 },
     },
     {
-      id: 'frost_3b', name: '冰堡巨蟹', el: ['frost'], base: { hp: 95, atk: 112, def: 122, spa: 58, spd: 85, spe: 48 },
+      id: 'frost_3b', name: '冰堡巨蟹', el: ['frost'], base: { hp: 106, atk: 118, def: 122, spa: 58, spd: 96, spe: 52 },
       learn: [[1, 'frost_quills'], [1, 'frost_sail'], [28, 'frost_drift'], [34, 'c_slam'], [42, 'frost_rift'], [48, 'c_rest'], [54, 'frost_pillar']],
       evo: null, rate: 60, expY: 205,
       desc: '冰山长成了有拱门和冻瀑布的堡垒，许多小生灵住在里面过冬。它走得极慢，因为它记得每一位房客。',

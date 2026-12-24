@@ -34,7 +34,7 @@
      ['苍穹', '离银河星冠只差一步，别在这里倒下哦。', '你已经站在最亮的那一级台阶上了。']],
     [['星野', '银河星冠的守门人就是我，欢迎来挑战！', '你的光芒已经照到我这里了，恭喜！'],
      ['月见', '这场比试，我想看到你全部的实力。', '原来这就是萤火号巡航员的真正实力。'],
-     ['萤火长官', '我是竞技场的最后一位对手，让守护星灵与你同台吧！', '你就是新的银河星冠，萤火号以你为荣！']],
+     ['萤火长官', '最后一场了。输赢都有夜宵，放开打。', '银河星冠归你了。夜宵也归你。']],
   ];
 
   // reward items at each rank's last pilot
@@ -201,7 +201,7 @@
   }
 
   function rewardText(p, rematch) {
-    const coins = rematch ? Math.floor(p.coins * 0.25) : p.coins;
+    const coins = rematch ? Math.floor(p.coins * 0.1) : p.coins;
     let s = '🪙 ' + coins;
     if (p.item && !rematch) s += ' + ' + G.ITEMS[p.item.item].name + '×' + p.item.n;
     return s;
@@ -244,7 +244,7 @@
     }));
     const rk = LADDER[tabRank - 1];
     const total = ALL.filter(isBeaten).length;
-    main.appendChild(G.ui.el('div', { class: 'muted', style: 'margin-bottom:6px', text: '竞技场进度 ' + total + '/21 ——击败前一位对手即可解锁下一位。首胜奖励丰厚，重赛只有 25% 的星币。' }));
+    main.appendChild(G.ui.el('div', { class: 'muted', style: 'margin-bottom:6px', text: '竞技场进度 ' + total + '/21 ——击败前一位对手即可解锁下一位。首胜奖励丰厚，重赛只有 10% 的星币。' }));
     main.appendChild(tabs);
     main.appendChild(G.ui.el('div', { class: 'arena-list scroll' }, rk.pilots.map(card)));
   }
@@ -286,7 +286,7 @@
     let body, title, sub;
     if (res && res.win) {
       const first = !S.beaten[p.id];
-      const coins = first ? p.coins : Math.floor(p.coins * 0.25);
+      const coins = first ? p.coins : Math.floor(p.coins * 0.1);
       G.S.coins += coins;
       let itemTxt = '';
       if (first && p.item) { G.addItem(p.item.item, p.item.n); itemTxt = '，' + G.ITEMS[p.item.item].name + ' ×' + p.item.n; }
@@ -294,7 +294,7 @@
       G.hud.refresh(); G.save();
       G.audio.sfx('win'); setTimeout(() => G.audio.sfx('coin'), 350);
       title = first ? '挑战成功！' : '重赛获胜！';
-      sub = '获得 🪙 ' + coins + itemTxt + (first ? '' : '（重赛 25%）');
+      sub = '获得 🪙 ' + coins + itemTxt + (first ? '' : '（重赛 10%）');
       const next = ALL[p.idx + 1];
       if (first && next) sub += '　已解锁：' + next.name;
       body = p.lose;
