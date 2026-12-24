@@ -71,14 +71,14 @@
   const at = (piv, ax, amp, d, up) => ({ piv, ax, amp, d, up });
   // atk: doubles over and lashes the tall rod-tail over its back while both claws rake; cast: arms flung up, howls, tail kinks into a tall bolt
   const atk = {
-    torso: at([7, 25, 0], 'z', 0.75, 0), head: at([-5, 69, 0], 'z', -0.45, 0, 'torso'), jaw: at([-11, 71.5, 0], 'z', 0.3, 0, 'head'), ear: at([-5, 81, 4.5], 'z', -0.45, 0.03, 'head'),
-    shoulder: at([-4, 55, 7.5], 'z', -0.6, 0, 'torso'), arm: at([-10, 47, 9], 'z', 0.5, 0, 'shoulder'),
-    tail: at([12, 22, 0], 'z', 0.25, 0), tail2: at([30, 50, 0], 'z', 0.65, 0.01, 'tail'), tail3: at([33, 74, 0], 'z', 0.45, 0.02, 'tail2'),
+    torso: at([7, 25, 0], 'z', 0.75, 0), head: at([-5, 69, 0], 'z', -0.45, 0.05, 'torso'), jaw: at([-11, 71.5, 0], 'z', 0.3, 0.06, 'head'), ear: at([-5, 81, 4.5], 'z', -0.45, 0.13, 'head'),
+    shoulder: at([-4, 55, 7.5], 'z', -0.6, 0.03, 'torso'), arm: at([-10, 47, 9], 'z', 0.5, 0.07, 'shoulder'),
+    tail: at([12, 22, 0], 'z', 0.25, 0.02), tail2: at([30, 50, 0], 'z', 0.65, 0.08, 'tail'), tail3: at([33, 74, 0], 'z', 0.53, 0.15, 'tail2'),
   };
   const cast = {
-    torso: at([7, 25, 0], 'z', -0.14, 0), head: at([-5, 69, 0], 'z', -0.5, 0, 'torso'), jaw: at([-11, 71.5, 0], 'z', 0.5, 0, 'head'), ear: at([-5, 81, 4.5], 'z', 0.45, 0.02, 'head'),
-    shoulder: at([-4, 55, 7.5], 'z', -0.7, 0, 'torso'), arm: at([-10, 47, 9], 'z', 0.55, 0, 'shoulder'),
-    tail: at([12, 22, 0], 'z', -0.25, 0), tail2: at([30, 50, 0], 'z', 0.8, 0.01, 'tail'), tail3: at([33, 74, 0], 'z', -0.95, 0.02, 'tail2'),
+    torso: at([7, 25, 0], 'z', -0.14, 0), head: at([-5, 69, 0], 'z', -0.5, 0.04, 'torso'), jaw: at([-11, 71.5, 0], 'z', 0.5, 0.07, 'head'), ear: at([-5, 81, 4.5], 'z', 0.45, 0.13, 'head'),
+    shoulder: at([-4, 55, 7.5], 'z', -0.7, 0.05, 'torso'), arm: at([-10, 47, 9], 'z', 0.55, 0.09, 'shoulder'),
+    tail: at([12, 22, 0], 'z', -0.25, 0.04), tail2: at([30, 50, 0], 'z', 0.8, 0.11, 'tail'), tail3: at([33, 74, 0], 'z', -0.95, 0.18, 'tail2'),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 8, anim, atk, cast, parts: P };
 })();

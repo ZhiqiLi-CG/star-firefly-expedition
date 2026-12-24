@@ -65,12 +65,12 @@
   const at = (piv, ax, amp, d, up) => ({ piv, ax, amp, d, up });
   // atk: ducks forward and snaps the zigzag tail over its back; cast: sits bolt upright, paws up, squeaks at the sky, tail kinks into a bolt
   const atk = {
-    torso: at([7, 16, 0], 'z', 0.8, 0), head: at([-3, 36, 0], 'z', -0.5, 0, 'torso'), jaw: at([-8, 39.5, 0], 'z', 0, 0, 'head'), ear: at([-2, 49, 5], 'z', -0.45, 0.03, 'head'),
-    paw: at([-5, 30, 7], 'z', -0.5, 0, 'torso'), tail: at([12, 9, 0], 'z', 0.2, 0), tail2: at([28, 27, 0], 'z', 0.5, 0.01, 'tail'), tail3: at([30, 39, 0], 'z', 0.45, 0.02, 'tail2'),
+    torso: at([7, 16, 0], 'z', 0.72, 0), head: at([-3, 36, 0], 'z', -0.5, 0.04, 'torso'), jaw: at([-8, 39.5, 0], 'z', 0, 0, 'head'), ear: at([-2, 49, 5], 'z', -0.45, 0.12, 'head'),
+    paw: at([-5, 30, 7], 'z', -0.5, 0.06, 'torso'), tail: at([12, 9, 0], 'z', 0.2, 0.02), tail2: at([28, 27, 0], 'z', 0.5, 0.07, 'tail'), tail3: at([30, 39, 0], 'z', 0.55, 0.13, 'tail2'),
   };
   const cast = {
-    torso: at([7, 9, 0], 'z', -0.12, 0), head: at([-3, 36, 0], 'z', -0.5, 0, 'torso'), jaw: at([-8, 39.5, 0], 'z', 0.5, 0, 'head'), ear: at([-2, 49, 5], 'z', 0.5, 0.02, 'head'),
-    paw: at([-5, 30, 7], 'z', -1.3, 0, 'torso'), tail: at([12, 9, 0], 'z', -0.2, 0), tail2: at([28, 27, 0], 'z', 0.7, 0.01, 'tail'), tail3: at([30, 39, 0], 'z', -0.9, 0.02, 'tail2'),
+    torso: at([7, 9, 0], 'z', -0.12, 0), head: at([-3, 36, 0], 'z', -0.5, 0.04, 'torso'), jaw: at([-8, 39.5, 0], 'z', 0.5, 0.06, 'head'), ear: at([-2, 49, 5], 'z', 0.5, 0.11, 'head'),
+    paw: at([-5, 30, 7], 'z', -1.3, 0.07, 'torso'), tail: at([12, 9, 0], 'z', -0.2, 0.03), tail2: at([28, 27, 0], 'z', 0.7, 0.09, 'tail'), tail3: at([30, 39, 0], 'z', -0.9, 0.17, 'tail2'),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 8, anim, atk, cast, parts: P };
 })();

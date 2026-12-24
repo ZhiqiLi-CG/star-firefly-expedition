@@ -2,6 +2,15 @@
 // Registers G.ART[id] for every sprite; load after art_core.js and creature_sprites.js. Sprites preload at script load.
 (function () {
   const G = window.G, META = G.SPRITE_META || {}, store = {};
+  // Nearest sampled cel, without a double outline across large pose changes.
+  // Legacy strips used uniform samples at 1/7 ... 6/7.
+  const phases = [0.1, 0.23, 0.30, 0.36, 0.41, 0.46, 0.53, 0.61, 0.72, 0.84];
+  function poseIndex(p, count) {
+    if (count !== phases.length) return G.clamp(Math.round(p * (count + 1)) - 1, 0, count - 1);
+    let i = 0;
+    while (i + 1 < count && 2 * p >= phases[i] + phases[i + 1]) i++;
+    return i;
+  }
   const tint = (img, col) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; };
   // Sprites load on first use (an animated sprite is a strip of m.fr frames, so loading all 68 up front would be heavy).
   // luminous variant: the sprite with its hues turned by a per-species angle and slightly brightened, built once
@@ -31,14 +40,22 @@
       const side = m.span * 2, top = -(m.span + m.cy * Math.cos(m.pitch)), fr = m.fr || 1, fw = src.width / (fr + (m.afr || 0) + (m.cfr || 0));
       // one-shot clip (attack / cast): its frames follow the idle frames in the strip; 'cast' falls back to 'atk'
       const clip = G.artClip === 'cast' && !m.cfr ? 'atk' : G.artClip, cn = clip === 'atk' ? m.afr : clip === 'cast' ? m.cfr : 0;
-      if (cn) { const k = fr + (clip === 'cast' ? (m.afr || 0) : 0) + Math.min(cn - 1, Math.floor(G.clamp(G.artClipP, 0, 0.999) * cn)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, k * fw, 0, fw, src.height, -m.span, top, side, side); return; }
       ctx.imageSmoothingQuality = 'high';
+      if (cn) {
+        const p = G.clamp(G.artClipP, 0, 1);
+        const start = fr + (clip === 'cast' ? (m.afr || 0) : 0);
+        // Settle through the neutral cel before the idle cycle resumes.
+        const k = p >= 0.94 ? 0 : start + poseIndex(p, cn);
+        ctx.drawImage(src, k * fw, 0, fw, src.height, -m.span, top, side, side);
+        return;
+      }
       if (!K.t || !m.bb) { ctx.drawImage(src, 0, 0, fw, src.height, -m.span, top, side, side); return; }
       const bb = m.bb, y0 = top + bb[1] * side, y1 = top + bb[3] * side, h = y1 - y0, fly = y1 < -8;
       if (fr > 1) {
         // rendered motion cycle: play the frames, cross-fading neighbours so 8 frames read as smooth motion;
         // a slight breath (and a hover for creatures off the ground) is added on top
-        const f = (((K.t * 0.62 + K.hash) % 1) + 1) % 1 * fr, i0 = Math.floor(f) % fr, i1 = (i0 + 1) % fr, mix = f - Math.floor(f);
+        const phase = K.idleT == null ? K.t * 0.62 + K.hash : K.idleT * 0.62;
+        const f = ((phase % 1) + 1) % 1 * fr, i0 = Math.floor(f) % fr, i1 = (i0 + 1) % fr, mix = f - Math.floor(f);
         const sc = 1 + K.wave(2.1) * 0.012, bob = fly ? K.wave(1.7, 0.6) * 3 : 0, dy = top + bob - (y1 - top) * (sc - 1);
         ctx.drawImage(src, i0 * fw, 0, fw, src.height, -m.span, dy, side, side * sc);
         if (mix > 0.02) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * mix; ctx.drawImage(src, i1 * fw, 0, fw, src.height, -m.span, dy, side, side * sc); ctx.globalAlpha = ga; }

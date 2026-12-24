@@ -90,15 +90,15 @@
   const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
   // atk: a tusk thrust — tusk raised in the wind-up, then levelled and driven straight forward by a tail kick, fins swept back
   const atk = {
-    dash: shift([0, 52, 0], -6, -2), body: st([0, 52, 0], 'z', 0.32, { up: 'dash' }), head: st(lv([-14, 52, 0]), 'z', 0.16, { up: 'body' }), jaw: st(lv([-17, 45, 0]), 'z', 0, { up: 'head' }),
-    fin: st(lv(FR), 'z', 0.55, { up: 'body' }),
-    tail: st(lv([20, 54, 0]), 'z', 0.12, { up: 'body', d: 0.02 }), tail2: st(lv([38, 57, 0]), 'z', 0.25, { up: 'tail', d: 0.04 }), fluke: st(lv(TT), 'z', 0.45, { up: 'tail2', d: 0.06 }),
+    dash: shift([0, 52, 0], -6, -2), body: st([0, 52, 0], 'z', 0.32, { up: 'dash' }), head: st(lv([-14, 52, 0]), 'z', 0.16, { up: 'body', d: 0.04 }), jaw: st(lv([-17, 45, 0]), 'z', 0, { up: 'head' }),
+    fin: st(lv(FR), 'z', 0.61, { up: 'body', d: 0.06 }),
+    tail: st(lv([20, 54, 0]), 'z', 0.12, { up: 'body', d: 0.05 }), tail2: st(lv([38, 57, 0]), 'z', 0.25, { up: 'tail', d: 0.1 }), fluke: st(lv(TT), 'z', 0.45, { up: 'tail2', d: 0.17 }),
   };
   // cast: rears up singing with open jaw, tusk pointed at the stars, wing-fins flung forward, tail curled up behind
   const cast = {
-    body: st([0, 52, 0], 'z', -0.36), head: st(lv([-14, 52, 0]), 'z', -0.16, { up: 'body' }), jaw: st(lv([-17, 45, 0]), 'z', 0.33, { up: 'head' }),
-    fin: st(lv(FR), 'z', -0.85, { up: 'body' }),
-    tail: st(lv([20, 54, 0]), 'z', 0.28, { up: 'body', d: 0.02 }), tail2: st(lv([38, 57, 0]), 'z', 0.4, { up: 'tail', d: 0.04 }), fluke: st(lv(TT), 'z', 0.4, { up: 'tail2', d: 0.06 }),
+    body: st([0, 52, 0], 'z', -0.36), head: st(lv([-14, 52, 0]), 'z', -0.16, { up: 'body', d: 0.05 }), jaw: st(lv([-17, 45, 0]), 'z', 0.33, { up: 'head', d: 0.08 }),
+    fin: st(lv(FR), 'z', -0.85, { up: 'body', d: 0.06 }),
+    tail: st(lv([20, 54, 0]), 'z', 0.28, { up: 'body', d: 0.05 }), tail2: st(lv([38, 57, 0]), 'z', 0.4, { up: 'tail', d: 0.12 }), fluke: st(lv(TT), 'z', 0.4, { up: 'tail2', d: 0.19 }),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 88, cy: 52, cx: 10, anim, atk, cast, parts: [...all, eye, ...paints].map(level).map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
 })();

@@ -15,23 +15,24 @@
   // atk: rearing claw slash — springs up on the hind legs, near then far foreleg rake forward, jaws open, sail folded back, tail lashing
   const ATK = {
     torso: { piv: [24, 32, 0], ax: 'z', amp: -0.29 }, neck: { piv: [-18, 47, 0], ax: 'z', amp: 0.12, up: 'torso' }, head: { piv: [-30, 68, 0], ax: 'z', amp: 0.35, d: 0.02, up: 'neck' },
-    jaw: { piv: [-38, 70, 0], ax: 'z', amp: 0.35, d: 0.02, up: 'head' }, ear: { piv: [-30, 80, 0], ax: 'z', amp: -0.25, d: 0.04, up: 'head' },
-    fore: { piv: [-15, 38, 9], ax: 'z', amp: -0.75, alt: 1, up: 'torso' }, fore2: { piv: [-12, 20, 9.4], ax: 'z', amp: -0.85, alt: 1, up: 'fore' },
-    paw: { piv: [-17, 5, 9.4], ax: 'z', amp: 1.6, alt: 1, up: 'fore2' },
-    sail: { piv: [-4, 50, 0], ax: 'z', amp: -0.08, d: 0.03, up: 'torso' }, sail2: { piv: [10, 49, 0], ax: 'z', amp: -0.06, d: 0.05, up: 'torso' },
-    tail: { piv: [36, 40, 0], ax: 'z', amp: 0.2, up: 'torso' }, tail2: { piv: [52, 44, 0], ax: 'z', amp: -0.15, d: 0.03, up: 'tail' },
-    tail3: { piv: [63, 56, 0], ax: 'z', amp: -0.2, d: 0.06, up: 'tail2' },
+    jaw: { piv: [-38, 70, 0], ax: 'z', amp: 0.35, d: 0.02, up: 'head' }, ear: { piv: [-30, 80, 0], ax: 'z', amp: -0.25, d: 0.11, up: 'head' },
+    fore: { piv: [-15, 38, 9], ax: 'z', amp: -0.75, alt: 1, up: 'torso' }, fore2: { piv: [-12, 20, 9.4], ax: 'z', amp: -0.85, alt: 1, up: 'fore', d: 0.05 },
+    paw: { piv: [-17, 5, 9.4], ax: 'z', amp: 1.6, alt: 1, up: 'fore2', d: 0.05 },
+    sail: { piv: [-4, 50, 0], ax: 'z', amp: -0.08, d: 0.07, up: 'torso' }, sail2: { piv: [10, 49, 0], ax: 'z', amp: -0.06, d: 0.14, up: 'torso' },
+    tail: { piv: [36, 40, 0], ax: 'z', amp: 0.2, up: 'torso', d: 0.06 }, tail2: { piv: [52, 44, 0], ax: 'z', amp: -0.15, d: 0.11, up: 'tail' },
+    tail3: { piv: [63, 56, 0], ax: 'z', amp: -0.2, d: 0.18, up: 'tail2' },
   };
   // cast: wave call — paws planted, roaring with the head thrown up, the sail fans open and the long tail arches over the back
   const CAST = {
-    neck: { piv: [-18, 47, 0], ax: 'z', amp: -0.32 }, head: { piv: [-30, 68, 0], ax: 'z', amp: -0.3, d: 0.02, up: 'neck' }, jaw: { piv: [-38, 70, 0], ax: 'z', amp: 0.6, up: 'head' },
-    ear: { piv: [-30, 80, 0], ax: 'z', amp: 0.4, d: 0.03, up: 'head' },
-    sail: { piv: [-4, 50, 0], ax: 'z', amp: 0.3 }, sail2: { piv: [10, 49, 0], ax: 'z', amp: 0.1, d: 0.03 },
-    tail: { piv: [36, 40, 0], ax: 'z', amp: 0.3 }, tail2: { piv: [52, 44, 0], ax: 'z', amp: 0.25, d: 0.02, up: 'tail' },
-    tail3: { piv: [63, 56, 0], ax: 'z', amp: 0.45, d: 0.04, up: 'tail2' },
+    torso: { piv: [24, 32, 0], ax: 'z', amp: -0.065 },
+    neck: { piv: [-18, 47, 0], ax: 'z', amp: -0.27, d: 0.03, up: 'torso' }, head: { piv: [-30, 68, 0], ax: 'z', amp: -0.3, d: 0.06, up: 'neck' }, jaw: { piv: [-38, 70, 0], ax: 'z', amp: 0.6, up: 'head', d: 0.07 },
+    ear: { piv: [-30, 80, 0], ax: 'z', amp: 0.4, d: 0.12, up: 'head' },
+    sail: { piv: [-4, 50, 0], ax: 'z', amp: 0.33, d: 0.07, up: 'torso' }, sail2: { piv: [10, 49, 0], ax: 'z', amp: 0.18, d: 0.15, up: 'torso' },
+    tail: { piv: [36, 40, 0], ax: 'z', amp: 0.3, d: 0.05 }, tail2: { piv: [52, 44, 0], ax: 'z', amp: 0.25, d: 0.1, up: 'tail' },
+    tail3: { piv: [63, 56, 0], ax: 'z', amp: 0.45, d: 0.17, up: 'tail2' },
   };
   for (const a of Object.values(ANIM)) a.bias = -a.amp * Math.sin(a.ph || 0); // phase 0 = the still pose
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 80, cy: 76, cx: 8, anim: ANIM, atk: ATK, cast: CAST, parts: [
+  globalThis.MODEL = { pad: 3, yaw: 0.62, pitch: 0.14, span: 80, cy: 76, cx: 8, anim: ANIM, atk: ATK, cast: CAST, parts: [
     // body, neck, head
     { g: 'torso', c: [10, 40, 0], r: [27, 11, 10.5], rot: [0, 0, -0.06], col: MAIN, k: 4 },
     { g: 'torso', c: [-15, 43, 0], r: [12.5, 14.5, 11.5], col: MAIN, k: 7 },

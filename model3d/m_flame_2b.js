@@ -92,21 +92,21 @@
   // cast: bows the glowing cinder hump at the enemy with both pincers flung wide open
   const atk = {
     push: { piv: [0, -500, 0], ax: 'z', amp: 0.018 }, body: { piv: [0, 14, 0], ax: 'z', amp: 0.12, up: 'push' },
-    hamF: { piv: [-12, 29, -18], ax: 'z', amp: 0.62, up: 'body' }, armF: { piv: [-12, 29, -18], ax: 'y', amp: 0.55, up: 'hamF' },
-    clawF: { piv: [-32, 50, -29], ax: 'z', amp: 0.5, d: 0.02, up: 'armF' },
-    fingFU: { piv: [-40, 68, -27], ax: 'z', amp: 0.3, d: 0.03, up: 'clawF' }, fingFL: { piv: [-46, 63, -27], ax: 'z', amp: -0.3, d: 0.03, up: 'clawF' },
-    armN: { piv: [-12, 24, 18], ax: 'y', amp: 0.5, up: 'body' },
-    fingNU: { piv: [-55, 30.5, 28], ax: 'z', amp: -0.2, up: 'armN' }, fingNL: { piv: [-55, 21, 28], ax: 'z', amp: 0.2, up: 'armN' },
-    eye: { piv: [-17, 33, 7], ax: 'z', amp: 0.25, up: 'body' }, eyeM: { piv: [-17, 33, -7], ax: 'z', amp: 0.25, up: 'body' },
+    hamF: { piv: [-12, 29, -18], ax: 'z', amp: 0.62, up: 'body', d: 0.02 }, armF: { piv: [-12, 29, -18], ax: 'y', amp: 0.55, up: 'hamF', d: 0.04 },
+    clawF: { piv: [-32, 50, -29], ax: 'z', amp: 0.5, d: 0.06, up: 'armF' },
+    fingFU: { piv: [-40, 68, -27], ax: 'z', amp: 0.3, d: 0.09, up: 'clawF' }, fingFL: { piv: [-46, 63, -27], ax: 'z', amp: -0.3, d: 0.09, up: 'clawF' },
+    armN: { piv: [-12, 24, 18], ax: 'y', amp: 0.5, up: 'body', d: 0.1 },
+    fingNU: { piv: [-55, 30.5, 28], ax: 'z', amp: -0.2, up: 'armN', d: 0.15 }, fingNL: { piv: [-55, 21, 28], ax: 'z', amp: 0.2, up: 'armN', d: 0.15 },
+    eye: { piv: [-17, 33, 7], ax: 'z', amp: 0.25, up: 'body', d: 0.13 }, eyeM: { piv: [-17, 33, -7], ax: 'z', amp: 0.25, up: 'body', d: 0.13 },
   };
   const cast = {
     body: { piv: [4, 20, 0], ax: 'z', amp: 0.38 },
-    liftF: { piv: [-12, 29, -18], ax: 'z', amp: -0.5, up: 'body' }, armF: { piv: [-12, 29, -18], ax: 'y', amp: -0.5, up: 'liftF' },
-    clawF: { piv: [-32, 50, -29], ax: 'z', amp: 0.2, up: 'armF' },
-    fingFU: { piv: [-40, 68, -27], ax: 'z', amp: -0.4, up: 'clawF' }, fingFL: { piv: [-46, 63, -27], ax: 'z', amp: 0.4, up: 'clawF' },
-    liftN: { piv: [-12, 24, 18], ax: 'z', amp: -0.5, up: 'body' }, armN: { piv: [-12, 24, 18], ax: 'y', amp: 0.75, up: 'liftN' },
-    fingNU: { piv: [-55, 30.5, 28], ax: 'z', amp: -0.4, up: 'armN' }, fingNL: { piv: [-55, 21, 28], ax: 'z', amp: 0.4, up: 'armN' },
-    eye: { piv: [-17, 33, 7], ax: 'z', amp: -0.2, up: 'body' }, eyeM: { piv: [-17, 33, -7], ax: 'z', amp: -0.2, up: 'body' },
+    liftF: { piv: [-12, 29, -18], ax: 'z', amp: -0.5, up: 'body', d: 0.03 }, armF: { piv: [-12, 29, -18], ax: 'y', amp: -0.5, up: 'liftF', d: 0.06 },
+    clawF: { piv: [-32, 50, -29], ax: 'z', amp: 0.2, up: 'armF', d: 0.09 },
+    fingFU: { piv: [-40, 68, -27], ax: 'z', amp: -0.4, up: 'clawF', d: 0.14 }, fingFL: { piv: [-46, 63, -27], ax: 'z', amp: 0.4, up: 'clawF', d: 0.14 },
+    liftN: { piv: [-12, 24, 18], ax: 'z', amp: -0.5, up: 'body', d: 0.06 }, armN: { piv: [-12, 24, 18], ax: 'y', amp: 0.75, up: 'liftN', d: 0.09 },
+    fingNU: { piv: [-55, 30.5, 28], ax: 'z', amp: -0.4, up: 'armN', d: 0.16 }, fingNL: { piv: [-55, 21, 28], ax: 'z', amp: 0.4, up: 'armN', d: 0.16 },
+    eye: { piv: [-17, 33, 7], ax: 'z', amp: -0.2, up: 'body', d: 0.12 }, eyeM: { piv: [-17, 33, -7], ax: 'z', amp: -0.2, up: 'body', d: 0.12 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 68, cx: -11, cy: 46, parts: P };  // same span/cy as flame_2a and flame_2c
 })();

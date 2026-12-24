@@ -100,15 +100,15 @@
   };
   // atk: rears back, then drives the crown nubs into the enemy; the tail kicks up behind
   const atk = {
-    bud: { piv: P.bud, ax: 'x', amp: -0.35, up: 'neck' },
-    neck: { piv: P.neck, ax: 'z', amp: 0.45 }, head: { piv: P.head, ax: 'z', amp: 0.3, d: 0.02, up: 'neck' }, ant: { piv: P.ant, ax: 'z', amp: -0.4, d: 0.05, up: 'head' },
-    arm: { piv: P.arm, ax: 'z', amp: 0.5, up: 'neck' }, tail: { piv: P.tail, ax: 'z', amp: 0.12, d: 0.02 }, tail2: { piv: P.tail2, ax: 'z', amp: 0.4, d: 0.04, up: 'tail' },
+    bud: { piv: P.bud, ax: 'x', amp: -0.35, up: 'neck', d: 0.1 },
+    neck: { piv: P.neck, ax: 'z', amp: 0.45 }, head: { piv: P.head, ax: 'z', amp: 0.3, d: 0.05, up: 'neck' }, ant: { piv: P.ant, ax: 'z', amp: -0.4, d: 0.14, up: 'head' },
+    arm: { piv: P.arm, ax: 'z', amp: 0.5, up: 'neck', d: 0.06 }, tail: { piv: P.tail, ax: 'z', amp: 0.12, d: 0.07 }, tail2: { piv: P.tail2, ax: 'z', amp: 0.4, d: 0.17, up: 'tail' },
   };
   // cast: stands tall with the head thrown up, forelegs spread, antennae and tail tip raised
   const cast = {
-    bud: { piv: P.bud, ax: 'x', amp: 0.35, up: 'neck' },
-    neck: { piv: P.neck, ax: 'z', amp: -0.27 }, head: { piv: P.head, ax: 'z', amp: -0.3, d: 0.02, up: 'neck' }, ant: { piv: P.ant, ax: 'z', amp: 0.5, d: 0.03, up: 'head' },
-    arm: { piv: P.arm, ax: 'z', amp: -0.8, up: 'neck' }, tail: { piv: P.tail, ax: 'z', amp: 0.12 }, tail2: { piv: P.tail2, ax: 'z', amp: 0.5, d: 0.03, up: 'tail' },
+    bud: { piv: P.bud, ax: 'x', amp: 0.35, up: 'neck', d: 0.09 },
+    neck: { piv: P.neck, ax: 'z', amp: -0.27 }, head: { piv: P.head, ax: 'z', amp: -0.3, d: 0.05, up: 'neck' }, ant: { piv: P.ant, ax: 'z', amp: 0.5, d: 0.14, up: 'head' },
+    arm: { piv: P.arm, ax: 'z', amp: -0.8, up: 'neck', d: 0.06 }, tail: { piv: P.tail, ax: 'z', amp: 0.12, d: 0.06 }, tail2: { piv: P.tail2, ax: 'z', amp: 0.5, d: 0.16, up: 'tail' },
   };
   globalThis.MODEL = { anim, atk, cast, yaw: 0.8, pitch: 0.14, span: 80, cy: 66, cx: 2, parts: [...geo, eye, brow, ...paints] };
 })();

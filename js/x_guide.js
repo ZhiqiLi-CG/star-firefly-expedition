@@ -214,7 +214,7 @@
     const hpMult = (G.Battle && G.Battle.BOSS_HP_MULT) || 1.6;
     box.appendChild(E('div', { class: 'muted', text: '只在星球首领战中生效：开战时会宣告，战斗界面里首领名牌下的橙色标记可以查看说明。首领战中守护者体力 ×' + hpMult + '。遇见守护者后才会记录它的机制。' }));
     const rt = E('table', { class: 'guide-tbl' });
-    G.PLANET_ORDER.forEach((pid) => {
+    G.allPlanets().forEach((pid) => {
       const p = G.PLANETS[pid];
       const area = p && (p.areas || []).find((a) => a.boss);
       const sp = area ? area.boss.sp : p ? p.el + '_4x' : null;
@@ -234,7 +234,7 @@
   // ---------- tab 4 ----------
   function tabPlanets() {
     const box = E('div', {});
-    G.PLANET_ORDER.forEach((pid) => {
+    G.allPlanets().forEach((pid) => {
       const p = G.PLANETS[pid];
       const ids = new Set();
       (p.areas || []).forEach((a) => (a.spawns || []).forEach((s) => ids.add(s.sp)));

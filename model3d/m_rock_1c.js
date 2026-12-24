@@ -71,26 +71,26 @@
     tail: rest({ piv: [32, 44, 0], ax: 'z', amp: -0.2, ph: -0.6 }),
   };
   // attack: the king comes crashing down from his rear — whole upper body falls forward off the hips, crystal horns first, forelegs punching out
-  const spines = (amp, up) => Object.fromEntries([[-14, 92], [-6, 82], [5, 73], [15, 65], [25, 56]].map(([x, y], i) => ['s' + (i + 1), { piv: [x, y, 0], ax: 'z', amp, d: 0.02 * i, up }]));
+  const spines = (amp, up) => Object.fromEntries([[-14, 92], [-6, 82], [5, 73], [15, 65], [25, 56]].map(([x, y], i) => ['s' + (i + 1), { piv: [x, y, 0], ax: 'z', amp, d: 0.02 + 0.04 * i, up }]));
   const atk = {
     hl: { piv: [18, 5, 0], ax: 'z', amp: 0.16 }, tail: { piv: [32, 44, 0], ax: 'z', amp: 0.5, d: 0.05, up: 'hl' },
     body: { piv: [20, 42, 0], ax: 'z', amp: 0.32, up: 'hl' }, ...spines(-0.2, 'body'),
-    near: { piv: [-20, 72, 12], ax: 'z', amp: -0.2, up: 'body' }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: -0.95, d: 0.02, up: 'near' },
-    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.2, up: 'body' }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.3, d: 0.05, up: 'far' },
-    neck: { piv: [-17, 84, 0], ax: 'z', amp: 0.3, up: 'body' },
-    head: { piv: [-26, 101, 0], ax: 'z', amp: 0.5, d: 0.02, up: 'neck' },
-    ear: { piv: [-26.5, 109, 6], ax: 'z', amp: -0.3, d: 0.05, up: 'head' },
-    beard: { piv: [-43, 99, 0], ax: 'z', amp: -0.8, d: 0.04, up: 'head' },
+    near: { piv: [-20, 72, 12], ax: 'z', amp: -0.2, up: 'body' }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: -0.95, d: 0.05, up: 'near' },
+    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.2, up: 'body' }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.3, d: 0.11, up: 'far' },
+    neck: { piv: [-17, 84, 0], ax: 'z', amp: 0.3, up: 'body', d: 0.03 },
+    head: { piv: [-26, 101, 0], ax: 'z', amp: 0.5, d: 0.06, up: 'neck' },
+    ear: { piv: [-26.5, 109, 6], ax: 'z', amp: -0.3, d: 0.13, up: 'head' },
+    beard: { piv: [-43, 99, 0], ax: 'z', amp: -0.8, d: 0.17, up: 'head' },
   };
   // cast: stands to full height, chest and forelegs flung open, head thrown back, the slate mane fanned out
   const cast = {
-    body: { piv: [20, 42, 0], ax: 'z', amp: -0.28 }, ...spines(0.5, 'body'), tail: { piv: [32, 44, 0], ax: 'z', amp: 0.5 },
-    near: { piv: [-20, 72, 12], ax: 'z', amp: -0.4, up: 'body' }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: -0.6, d: 0.02, up: 'near' },
-    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.3, up: 'body' }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.9, d: 0.04, up: 'far' },
+    body: { piv: [20, 42, 0], ax: 'z', amp: -0.28 }, ...spines(0.5, 'body'), tail: { piv: [32, 44, 0], ax: 'z', amp: 0.5, d: 0.12 },
+    near: { piv: [-20, 72, 12], ax: 'z', amp: -0.4, up: 'body' }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: -0.6, d: 0.05, up: 'near' },
+    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.3, up: 'body' }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.9, d: 0.1, up: 'far' },
     neck: { piv: [-17, 84, 0], ax: 'z', amp: -0.05, up: 'body' },
-    head: { piv: [-26, 101, 0], ax: 'z', amp: -0.4, d: 0.03, up: 'neck' },
+    head: { piv: [-26, 101, 0], ax: 'z', amp: -0.4, d: 0.06, up: 'neck' },
     ear: { piv: [-26.5, 109, 6], ax: 'z', amp: -0.3, d: 0.05, up: 'head' },
-    beard: { piv: [-43, 99, 0], ax: 'z', amp: 0.7, d: 0.04, up: 'head' },
+    beard: { piv: [-43, 99, 0], ax: 'z', amp: 0.7, d: 0.14, up: 'head' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 66, cx: 0, anim, atk, cast, parts };
 })();

@@ -98,23 +98,23 @@
   const ATK = {
     torso: { piv: [19, 38, 0], ax: 'z', amp: 0.42 }, head: { piv: [-18, 114, 0], ax: 'z', amp: -0.12, d: 0.02, up: 'torso' },
     jaw: { piv: [-30, 115, 0], ax: 'z', amp: 0.4, d: 0.02, up: 'head' },
-    mane1: { piv: [-10, 124, 1], ax: 'z', amp: -0.3, d: 0.04, up: 'torso' }, mane2: { piv: [-1, 112, 2], ax: 'z', amp: -0.3, d: 0.05, up: 'torso' }, mane3: { piv: [4, 99, 1], ax: 'z', amp: -0.3, d: 0.06, up: 'torso' },
-    armN: { piv: [-8, 84, 12], ax: 'z', amp: 0.55, up: 'torso' }, armF: { piv: [-8, 80, -12], ax: 'z', amp: 0.35, d: 0.05, up: 'torso' },
-    wingN: { piv: [14, 82, 11], ax: 'z', amp: -0.25, up: 'torso' }, wingF: { piv: [26, 84, -11], ax: 'z', amp: -0.25, up: 'torso' },
-    finN1: { piv: [10, 88, 11], ax: 'z', amp: -0.2, up: 'wingN' }, finN2: { piv: [15, 82, 11], ax: 'z', amp: 0, up: 'wingN' }, finN3: { piv: [20, 74, 11], ax: 'z', amp: 0.2, up: 'wingN' },
+    mane1: { piv: [-10, 124, 1], ax: 'z', amp: -0.3, d: 0.04, up: 'torso' }, mane2: { piv: [-1, 112, 2], ax: 'z', amp: -0.3, d: 0.1, up: 'torso' }, mane3: { piv: [4, 99, 1], ax: 'z', amp: -0.3, d: 0.15, up: 'torso' },
+    armN: { piv: [-8, 84, 12], ax: 'z', amp: 0.55, up: 'torso', d: 0.03 }, armF: { piv: [-8, 80, -12], ax: 'z', amp: 0.35, d: 0.1, up: 'torso' },
+    wingN: { piv: [14, 82, 11], ax: 'z', amp: -0.25, up: 'torso', d: 0.05 }, wingF: { piv: [26, 84, -11], ax: 'z', amp: -0.25, up: 'torso', d: 0.05 },
+    finN1: { piv: [10, 88, 11], ax: 'z', amp: -0.2, up: 'wingN', d: 0.08 }, finN2: { piv: [15, 82, 11], ax: 'z', amp: 0, up: 'wingN' }, finN3: { piv: [20, 74, 11], ax: 'z', amp: 0.2, up: 'wingN', d: 0.14 },
     finF1: { piv: [24, 88, -11], ax: 'z', amp: 0, up: 'wingF' }, finF2: { piv: [30, 80, -11], ax: 'z', amp: 0, up: 'wingF' },
-    tail: { piv: [57, 12, 0], ax: 'z', amp: 0.25 }, tail2: { piv: [68, 18, 0], ax: 'z', amp: -0.6, d: 0.04, up: 'tail' },
+    tail: { piv: [57, 12, 0], ax: 'z', amp: 0.25 }, tail2: { piv: [68, 18, 0], ax: 'z', amp: -0.6, d: 0.16, up: 'tail' },
   };
   // cast: tidal roar — chest out, head thrown up with open jaws, forelegs flung apart, sail-fins swung wide open, mane flared, tail raised
   const CAST = {
-    torso: { piv: [19, 38, 0], ax: 'z', amp: -0.18 }, head: { piv: [-18, 114, 0], ax: 'z', amp: -0.4, up: 'torso' },
-    jaw: { piv: [-30, 115, 0], ax: 'z', amp: 0.6, up: 'head' },
-    mane1: { piv: [-10, 124, 1], ax: 'z', amp: 0.12, d: 0.02, up: 'torso' }, mane2: { piv: [-1, 112, 2], ax: 'z', amp: 0.15, d: 0.03, up: 'torso' }, mane3: { piv: [4, 99, 1], ax: 'z', amp: 0.15, d: 0.04, up: 'torso' },
+    torso: { piv: [19, 38, 0], ax: 'z', amp: -0.18 }, head: { piv: [-18, 114, 0], ax: 'z', amp: -0.4, up: 'torso', d: 0.06 },
+    jaw: { piv: [-30, 115, 0], ax: 'z', amp: 0.6, up: 'head', d: 0.07 },
+    mane1: { piv: [-10, 124, 1], ax: 'z', amp: 0.12, d: 0.02, up: 'torso' }, mane2: { piv: [-1, 112, 2], ax: 'z', amp: 0.15, d: 0.09, up: 'torso' }, mane3: { piv: [4, 99, 1], ax: 'z', amp: 0.15, d: 0.14, up: 'torso' },
     armN: { piv: [-8, 84, 12], ax: 'z', amp: 0.45, up: 'torso' }, armF: { piv: [-8, 80, -12], ax: 'z', amp: -0.1, up: 'torso' },
-    wingN: { piv: [14, 82, 11], ax: 'y', amp: -0.65, up: 'torso' }, wingF: { piv: [26, 84, -11], ax: 'y', amp: 0.1, up: 'torso' },
-    finN1: { piv: [10, 88, 11], ax: 'z', amp: -0.12, up: 'wingN' }, finN2: { piv: [15, 82, 11], ax: 'z', amp: 0.1, d: 0.02, up: 'wingN' }, finN3: { piv: [20, 74, 11], ax: 'z', amp: -0.3, d: 0.03, up: 'wingN' },
-    finF1: { piv: [24, 88, -11], ax: 'z', amp: 0.05, up: 'wingF' }, finF2: { piv: [30, 80, -11], ax: 'z', amp: -0.15, up: 'wingF' },
-    tail: { piv: [57, 12, 0], ax: 'z', amp: 0.35 }, tail2: { piv: [68, 18, 0], ax: 'z', amp: 0.1, d: 0.04, up: 'tail' },
+    wingN: { piv: [14, 82, 11], ax: 'y', amp: -0.65, up: 'torso', d: 0.04 }, wingF: { piv: [26, 84, -11], ax: 'y', amp: 0.1, up: 'torso', d: 0.04 },
+    finN1: { piv: [10, 88, 11], ax: 'z', amp: -0.12, up: 'wingN', d: 0.07 }, finN2: { piv: [15, 82, 11], ax: 'z', amp: 0.1, d: 0.11, up: 'wingN' }, finN3: { piv: [20, 74, 11], ax: 'z', amp: -0.3, d: 0.16, up: 'wingN' },
+    finF1: { piv: [24, 88, -11], ax: 'z', amp: 0.05, up: 'wingF', d: 0.07 }, finF2: { piv: [30, 80, -11], ax: 'z', amp: -0.15, up: 'wingF', d: 0.16 },
+    tail: { piv: [57, 12, 0], ax: 'z', amp: 0.35 }, tail2: { piv: [68, 18, 0], ax: 'z', amp: 0.1, d: 0.14, up: 'tail' },
   };
   for (const A of [ATK, CAST]) for (const a of Object.values(A)) a.piv = a.piv.map((v) => v * SC);
   for (const a of Object.values(ANIM)) { a.piv = a.piv.map((v) => v * SC); a.bias = -a.amp * Math.sin(a.ph || 0); } // phase 0 = the still pose

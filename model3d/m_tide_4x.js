@@ -103,16 +103,16 @@
   const st = (g, amp, up, d) => ({ piv: anim[g].piv, ax: 'z', amp, up, d }), base = (amp) => ({ piv: top, ax: 'z', amp });
   // atk: the coil holds, the neck rears back and lunges down past the moon with gaping jaws; mane and fins sweep back
   const atk = {
-    neck0: base(0.14), neck: st('neck', 0.28, 'neck0', 0.01), head: st('head', -0.3, 'neck', 0.02), jaw: st('jaw', 0.75, 'head'),
-    mane1: st('mane1', 0.4, 'head', 0.04), mane2: st('mane2', 0.35, 'head', 0.04), mane3: st('mane3', 0.25, 'neck', 0.04),
-    fin: st('fin', 0.5, 'neck0', 0.03), fin2: st('fin2', 0.35, 'neck0', 0.03), fluke: st('fluke', 0.5),
+    neck0: base(0.14), neck: st('neck', 0.28, 'neck0', 0.04), head: st('head', -0.3, 'neck', 0.06), jaw: st('jaw', 0.75, 'head', 0.05),
+    mane1: st('mane1', 0.4, 'head', 0.08), mane2: st('mane2', 0.35, 'head', 0.12), mane3: st('mane3', 0.25, 'neck', 0.17),
+    fin: st('fin', 0.5, 'neck0', 0.07), fin2: st('fin2', 0.35, 'neck0', 0.14), fluke: st('fluke', 0.5, undefined, 0.18),
   };
   // cast: head thrown up in a roar, mane, great fins and coil sails flared, the moon rolling in the coil
   const cast = {
-    neck0: base(-0.1), neck: st('neck', -0.12, 'neck0', 0.01), head: st('head', -0.4, 'neck', 0.02), jaw: st('jaw', 0.65, 'head'),
-    mane1: st('mane1', 0.75, 'head', 0.03), mane2: st('mane2', 0.4, 'head', 0.03), mane3: st('mane3', 0.45, 'neck', 0.03),
-    fin: st('fin', 0.6, 'neck0', 0.03), fin2: st('fin2', -0.3, 'neck0', 0.03), sail1: st('sail1', 0.5), sail2: st('sail2', 0.5, undefined, 0.02), sail3: st('sail3', 0.5, undefined, 0.04),
-    fluke: st('fluke', -0.5), moon: { piv: C, ax: 'z', amp: 0.8 },
+    neck0: base(-0.1), neck: st('neck', -0.12, 'neck0', 0.04), head: st('head', -0.4, 'neck', 0.06), jaw: st('jaw', 0.65, 'head', 0.08),
+    mane1: st('mane1', 0.75, 'head', 0.07), mane2: st('mane2', 0.4, 'head', 0.11), mane3: st('mane3', 0.45, 'neck', 0.16),
+    fin: st('fin', 0.6, 'neck0', 0.06), fin2: st('fin2', -0.3, 'neck0', 0.13), sail1: st('sail1', 0.5, undefined, 0.07), sail2: st('sail2', 0.5, undefined, 0.12), sail3: st('sail3', 0.5, undefined, 0.17),
+    fluke: st('fluke', -0.5, undefined, 0.15), moon: { piv: C, ax: 'z', amp: 0.8 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 78, cx: 6, cy: 74, anim, atk, cast, parts };
 })();

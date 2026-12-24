@@ -63,15 +63,15 @@
     flA: { piv: [30, 57, 0], ax: 'z', amp: 0.16, f: 2, up: 'tail3' }, flB: { piv: [30, 57, 0], ax: 'z', amp: -0.16, f: 2, up: 'tail3' },
     jaw: { piv: [-19, 58, 0], ax: 'z', amp: 0, up: 'head' }, maw: { piv: [-19, 58, 0], ax: 'z', amp: 0, up: 'head' } };
   // atk: mousing pounce — rocks back on its haunches, then dives forward with both forepaws stretched out and jaws open, tail streaming behind
-  const atk = { torso: { piv: [8, 10, 0], ax: 'z', amp: 0.42 }, head: { piv: [-11, 54, 0], ax: 'z', amp: -0.22, up: 'torso' }, ear: { piv: [-12, 69, 5.5], ax: 'z', amp: -0.45, d: 0.03, up: 'head' },
-    jaw: { piv: [-19, 58, 0], ax: 'z', amp: 0.65, up: 'head' }, maw: { piv: [-19, 58, 0], ax: 'z', amp: 0.42, up: 'head' }, fleg: { piv: [-8, 35, 6], ax: 'z', amp: -1.3, up: 'torso' },
-    tail: { piv: [15, 9, -2], ax: 'z', amp: -0.2 }, tail2: { piv: [29, 17, -3], ax: 'z', amp: -0.35, d: 0.03, up: 'tail' }, tail3: { piv: [34, 33, -2], ax: 'z', amp: -0.35, d: 0.06, up: 'tail2' },
-    flA: { piv: [30, 57, 0], ax: 'z', amp: 0.2, up: 'tail3' }, flB: { piv: [30, 57, 0], ax: 'z', amp: -0.2, up: 'tail3' } };
+  const atk = { torso: { piv: [8, 10, 0], ax: 'z', amp: 0.42 }, head: { piv: [-11, 54, 0], ax: 'z', amp: -0.22, up: 'torso', d: 0.04 }, ear: { piv: [-12, 69, 5.5], ax: 'z', amp: -0.45, d: 0.12, up: 'head' },
+    jaw: { piv: [-19, 58, 0], ax: 'z', amp: 0.65, up: 'head', d: 0.05, wind: 0.0, rebound: 0.0 }, maw: { piv: [-19, 58, 0], ax: 'z', amp: 0.42, up: 'head', d: 0.05, wind: 0.0, rebound: 0.0 }, fleg: { piv: [-8, 35, 6], ax: 'z', amp: -1.3, up: 'torso', d: 0.03 },
+    tail: { piv: [15, 9, -2], ax: 'z', amp: -0.2, d: 0.04 }, tail2: { piv: [29, 17, -3], ax: 'z', amp: -0.35, d: 0.1, up: 'tail' }, tail3: { piv: [34, 33, -2], ax: 'z', amp: -0.35, d: 0.15, up: 'tail2' },
+    flA: { piv: [30, 57, 0], ax: 'z', amp: 0.2, up: 'tail3', d: 0.2 }, flB: { piv: [30, 57, 0], ax: 'z', amp: -0.2, up: 'tail3', d: 0.2 } };
   // cast: sits up begging-tall, yips at the sky with the paws lifted, tail stretched high and the dandelion fire bursting open
-  const cast = { torso: { piv: [8, 10, 0], ax: 'z', amp: -0.14 }, head: { piv: [-11, 54, 0], ax: 'z', amp: -0.45, up: 'torso' }, ear: { piv: [-12, 69, 5.5], ax: 'z', amp: 0.35, d: 0.03, up: 'head' },
-    jaw: { piv: [-19, 58, 0], ax: 'z', amp: 0.65, up: 'head' }, maw: { piv: [-19, 58, 0], ax: 'z', amp: 0.42, up: 'head' }, fleg: { piv: [-8, 35, 6], ax: 'z', amp: -0.6, up: 'torso' },
-    tail: { piv: [15, 9, -2], ax: 'z', amp: -0.12 }, tail2: { piv: [29, 17, -3], ax: 'z', amp: -0.12, up: 'tail' }, tail3: { piv: [34, 33, -2], ax: 'z', amp: 0.1, up: 'tail2' },
-    flA: { piv: [30, 57, 0], ax: 'z', amp: 0.5, up: 'tail3' }, flB: { piv: [30, 57, 0], ax: 'z', amp: -0.5, up: 'tail3' } };
+  const cast = { torso: { piv: [8, 10, 0], ax: 'z', amp: -0.14 }, head: { piv: [-11, 54, 0], ax: 'z', amp: -0.45, up: 'torso', d: 0.05 }, ear: { piv: [-12, 69, 5.5], ax: 'z', amp: 0.35, d: 0.11, up: 'head' },
+    jaw: { piv: [-19, 58, 0], ax: 'z', amp: 0.65, up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 }, maw: { piv: [-19, 58, 0], ax: 'z', amp: 0.42, up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 }, fleg: { piv: [-8, 35, 6], ax: 'z', amp: -0.6, up: 'torso', d: 0.06 },
+    tail: { piv: [15, 9, -2], ax: 'z', amp: -0.12, d: 0.04 }, tail2: { piv: [29, 17, -3], ax: 'z', amp: -0.12, up: 'tail', d: 0.1 }, tail3: { piv: [34, 33, -2], ax: 'z', amp: 0.1, up: 'tail2', d: 0.14 },
+    flA: { piv: [30, 57, 0], ax: 'z', amp: 0.5, up: 'tail3', d: 0.19 }, flB: { piv: [30, 57, 0], ax: 'z', amp: -0.5, up: 'tail3', d: 0.19 } };
   // bias = -amp*sin(ph): phase lags without changing the still pose at phase 0
   for (const C of [atk, cast]) for (const q of Object.values(C)) q.piv = q.piv.map((v) => v * SC);
   for (const q of Object.values(anim)) { q.bias = -q.amp * Math.sin(q.ph || 0); q.piv = q.piv.map((v) => v * SC); }

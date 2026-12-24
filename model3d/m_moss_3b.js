@@ -43,21 +43,21 @@
   const sway = (piv, ax, amp, ph, f, up) => ({ piv, ax, amp, ph, f, up, bias: -amp * Math.sin(ph) });
   // one-shot clips: every group follows the strike curve (wind back -0.4, snap to +1, ease back); d = delay
   const hit = (piv, ax, amp, up, d) => ({ piv, ax, amp, d: d || 0, up });
-  const spikes = (amp) => Object.fromEntries(thorns.slice(0, 4).map((t, i) => ['spike' + i, hit(t.a, 'z', amp, 'torso', 0.02 * i)]));
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cy: 56, cx: 12,
+  const spikes = (amp) => Object.fromEntries(thorns.slice(0, 4).map((t, i) => ['spike' + i, hit(t.a, 'z', amp, 'torso', 0.04 + 0.045 * i)]));
+  globalThis.MODEL = { pad: 6, yaw: 0.62, pitch: 0.14, span: 64, cy: 56, cx: 12,
     // pivots are given before the forward lean and get it with the parts (see the end of the file)
     anim: { head: sway([-10, 84, 0], 'z', 0.09, 0), crest: sway([-15, 97, 0], 'z', 0.16, 0.7, 1, 'head'),
       arm: { piv: [-8, 74, 11], ax: 'z', amp: 0.1, alt: 1 }, fore: { piv: [-15, 60, 13], ax: 'z', amp: 0.16, alt: 1, up: 'arm' }, claw: { piv: [-28, 55.5, 12], ax: 'z', amp: 0.22, alt: 1, up: 'fore' },
       tail: sway(TL1[0], 'y', 0.12, 0), tail2: sway(TL2[0], 'y', 0.16, -0.5, 1, 'tail'), tail3: sway(TL3[0], 'y', 0.26, -0.9, 1, 'tail2'),
       jaw: { piv: [-19, 86, 0], ax: 'z', amp: 0, up: 'head' } },
     // atk: the hatchling's rake grown up — the whole torso drives forward and both scythe hands, cocked back, thrust out
-    atk: { torso: hit([10, 38, 0], 'z', 0.05), armIn: hit([-8, 74, 11], 'y', -0.2, 'torso', 0.01), arm: hit([-8, 74, 11], 'z', -1.05, 'armIn', 0.01), fore: hit([-15, 60, 13], 'z', 0.55, 'arm', 0.01), claw: hit([-28, 55.5, 12], 'z', 0.35, 'fore', 0.02),
-      head: hit([-10, 84, 0], 'z', -0.2, 'torso', 0.02), crest: hit([-15, 97, 0], 'z', -0.25, 'head', 0.04), jaw: hit([-19, 86, 0], 'z', 0.45, 'head'), ...spikes(0),
-      tail: hit(TL1[0], 'y', -0.2), tail2: hit(TL2[0], 'y', -0.3, 'tail', 0.03), tail3: hit(TL3[0], 'y', -0.4, 'tail2', 0.05) },
+    atk: { torso: hit([10, 38, 0], 'z', 0.11), armIn: hit([-8, 74, 11], 'y', -0.2, 'torso', 0.01), arm: hit([-8, 74, 11], 'z', -1.05, 'armIn', 0.01), fore: hit([-15, 60, 13], 'z', 0.55, 'arm', 0.05), claw: hit([-28, 55.5, 12], 'z', 0.35, 'fore', 0.08),
+      head: hit([-10, 84, 0], 'z', -0.2, 'torso', 0.02), crest: hit([-15, 97, 0], 'z', -0.25, 'head', 0.13), jaw: hit([-19, 86, 0], 'z', 0.45, 'head'), ...spikes(-0.18),
+      tail: hit(TL1[0], 'y', -0.2), tail2: hit(TL2[0], 'y', -0.3, 'tail', 0.1), tail3: hit(TL3[0], 'y', -0.4, 'tail2', 0.17) },
     // cast: rears back and roars at the sky, arms flung wide, spine thorns bristling and the armoured tail heaved up
-    cast: { torso: hit([10, 38, 0], 'z', -0.2), armOut: hit([-8, 74, 11], 'y', 0.75, 'torso'), arm: hit([-8, 74, 11], 'z', -1.2, 'armOut', 0.03), fore: hit([-15, 60, 13], 'y', 0.6, 'arm', 0.02), claw: hit([-28, 55.5, 12], 'z', 0, 'fore', 0.03),
-      head: hit([-10, 84, 0], 'z', -0.25, 'torso', 0.02), crest: hit([-15, 97, 0], 'z', 0.5, 'head', 0.03), jaw: hit([-19, 86, 0], 'z', 0.6, 'head'), ...spikes(0.6),
-      tail: hit(TL1[0], 'z', 0), tail2: hit(TL2[0], 'z', 0.25, 'tail', 0.02), tail3: hit(TL3[0], 'z', 0.7, 'tail2', 0.04) }, parts: [
+    cast: { torso: hit([10, 38, 0], 'z', -0.2), armOut: hit([-8, 74, 11], 'y', 0.75, 'torso'), arm: hit([-8, 74, 11], 'z', -1.2, 'armOut', 0.03), fore: hit([-15, 60, 13], 'y', 0.6, 'arm', 0.07), claw: hit([-28, 55.5, 12], 'z', 0.18, 'fore', 0.13),
+      head: hit([-10, 84, 0], 'z', -0.25, 'torso', 0.05), crest: hit([-15, 97, 0], 'z', 0.5, 'head', 0.11), jaw: hit([-19, 86, 0], 'z', 0.6, 'head'), ...spikes(0.6),
+      tail: hit(TL1[0], 'z', 0), tail2: hit(TL2[0], 'z', 0.25, 'tail', 0.09), tail3: hit(TL3[0], 'z', 0.7, 'tail2', 0.16) }, parts: [
     // hind legs: big thighs, shins, long feet with claws
     { c: [10, 32, 9], r: [11, 15, 8], rot: [0, 0, 0.25], col: SKIN, k: 5, m: 1 },
     { a: [12, 22, 9.5], b: [6, 7, 10], ra: 6.4, rb: 4.6, col: SKIN, k: 3, m: 1 },

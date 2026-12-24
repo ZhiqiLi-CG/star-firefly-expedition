@@ -93,14 +93,14 @@
     },
     // strike: the raised neck whips down and forward, fanged jaws gaping, crest laid flat
     atk: {
-      b2: Z(S[12], 0.53), b1: Z(S[6], 0.1, 'b2', 0.02), head: Z(S[2], -0.45, 'b1', 0.03), jaw: Z([-30, 78.5, 0], 0.65, 'head'), maw: Z([-30, 78.5, 0], 0.32, 'head'),
-      crest: Z([-24, 84, 0], -0.4, 'head'), fin: Z([-18, 72.5, 6.8], -0.4, 'b1'),
-      tail: Z(S[14], 0.35), tail2: Z(S[17], 0.25, 'tail', 0.03), tail3: Z(S[19], 0.3, 'tail2', 0.06),
+      b2: Z(S[12], 0.53), b1: Z(S[6], 0.1, 'b2', 0.04), head: Z(S[2], -0.45, 'b1', 0.06), jaw: Z([-30, 78.5, 0], 0.65, 'head', 0.05), maw: Z([-30, 78.5, 0], 0.32, 'head', 0.05),
+      crest: Z([-24, 84, 0], -0.4, 'head', 0.11), fin: Z([-18, 72.5, 6.8], -0.4, 'b1', 0.09),
+      tail: Z(S[14], 0.35, undefined, 0.05), tail2: Z(S[17], 0.25, 'tail', 0.11), tail3: Z(S[19], 0.3, 'tail2', 0.18),
     },
     // cast: neck arched back, mouth open to the sky, crest fanned forward, frilled tail curled up overhead with its spark forward
     cast: {
-      b2: Z(S[12], 0.12), b1: Z(S[6], -0.25, 'b2'), head: Z(S[2], -0.4, 'b1'), jaw: Z([-30, 78.5, 0], 0.7, 'head'), maw: Z([-30, 78.5, 0], 0.35, 'head'),
-      crest: Z([-24, 84, 0], 0.95, 'head'), fin: Z([-18, 72.5, 6.8], 0.8, 'b1'),
-      tail: Z(S[14], 0.65), tail2: Z(S[17], 0.6, 'tail', 0.03), tail3: Z(S[19], 0.7, 'tail2', 0.06),
+      b2: Z(S[12], 0.12), b1: Z(S[6], -0.25, 'b2', 0.05), head: Z(S[2], -0.4, 'b1', 0.07), jaw: Z([-30, 78.5, 0], 0.7, 'head'), maw: Z([-30, 78.5, 0], 0.35, 'head'),
+      crest: Z([-24, 84, 0], 0.82, 'head', 0.13), fin: Z([-18, 72.5, 6.8], 0.8, 'b1', 0.1),
+      tail: Z(S[14], 0.65, undefined, 0.04), tail2: Z(S[17], 0.6, 'tail', 0.09), tail3: Z(S[19], 0.7, 'tail2', 0.15),
     }, parts: P };
 })();

@@ -121,18 +121,18 @@
   // atk: a diving strike — rears up, then the whole dragon tips over into a level dive to the front, jaws wide, crown swept back, tail lashing up behind
   const atk = {
     body: st([12, 60, 0], 'z', 0.62, { up: 'dive' }), dive: shift([12, 60, 0], -4, -5),
-    head: st(W([-34, 4, 0]), 'z', -0.02, { up: 'body', d: 0.02 }), jaw: st(W(H(3, -4, 0)), 'z', 0.5, { up: 'head' }),
-    crownA: st(W(FC), 'z', -0.2, { up: 'head' }), crownB: st(W(FC), 'z', -0.05, { up: 'head' }),
+    head: st(W([-34, 4, 0]), 'z', -0.02, { up: 'body', d: 0.04 }), jaw: st(W(H(3, -4, 0)), 'z', 0.5, { up: 'head', d: 0.05, wind: 0.0, rebound: 0.0 }),
+    crownA: st(W(FC), 'z', -0.2, { up: 'head', d: 0.08 }), crownB: st(W(FC), 'z', -0.16, { up: 'head', d: 0.15 }),
     ...beat('wingN', W([0, 0.5, 7]), -0.5), ...beat('wingF', W([0, 0.5, -7]), 0.35),
-    tail: st(W(TP[0]), 'z', 0.25, { up: 'body', d: 0.03 }), tail2: st(W(TP[2]), 'z', 0.5, { up: 'tail', d: 0.06 }),
+    tail: st(W(TP[0]), 'z', 0.25, { up: 'body', d: 0.06 }), tail2: st(W(TP[2]), 'z', 0.5, { up: 'tail', d: 0.15 }),
   };
   // cast: hangs upright in the air, wings flung wide, crown fanned fully open, jaws roaring to the front, tail coiled under
   const cast = {
-    body: st([12, 60, 0], 'z', -0.22), head: st(W([-34, 4, 0]), 'z', 0.4, { up: 'body' }), jaw: st(W(H(3, -4, 0)), 'z', 0.6, { up: 'head' }),
-    crownA: st(W(FC), 'z', 0.35, { up: 'head' }), crownB: st(W(FC), 'z', -0.3, { up: 'head' }),
+    body: st([12, 60, 0], 'z', -0.22), head: st(W([-34, 4, 0]), 'z', 0.4, { up: 'body', d: 0.05 }), jaw: st(W(H(3, -4, 0)), 'z', 0.6, { up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 }),
+    crownA: st(W(FC), 'z', 0.35, { up: 'head', d: 0.07 }), crownB: st(W(FC), 'z', -0.3, { up: 'head', d: 0.13 }),
     ...beat('wingN', W([0, 0.5, 7]), 0.6), ...beat('wingF', W([0, 0.5, -7]), -0.4),
-    tail: st(W(TP[0]), 'z', -0.4, { up: 'body', d: 0.03 }), tail2: st(W(TP[2]), 'z', -0.9, { up: 'tail', d: 0.05 }),
+    tail: st(W(TP[0]), 'z', -0.4, { up: 'body', d: 0.05 }), tail2: st(W(TP[2]), 'z', -0.78, { up: 'tail', d: 0.15 }),
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 14, anim, atk, cast, parts: [...geo, ...cry, ...gold, eye, brow, ...paints].map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 14, anim, atk, cast, parts: [...geo, ...cry, ...gold, eye, brow, ...paints].map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
   globalThis.MODEL_DEBUG = { headSideToViewer: dot(HZw, V), eyeFound: !!Ep };
 })();

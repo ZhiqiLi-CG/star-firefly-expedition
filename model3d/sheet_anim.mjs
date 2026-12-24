@@ -21,7 +21,7 @@ for (let k = 0; k * per < ids.length; k++) {
       const m = it.m, fr = m.fr || 1, n = fr + (m.afr || 0) + (m.cfr || 0), fw = im.width / n, ox = (i % COLS) * (C * 4 + 20), oy = Math.floor(i / COLS) * (C + 22);
       const g = x.createLinearGradient(0, oy + 20, 0, oy + 20 + C); g.addColorStop(0, '#8fd0ff'); g.addColorStop(1, '#e4f3d4'); x.fillStyle = g; x.fillRect(ox, oy + 20, C * 4, C);
       x.fillStyle = '#fff'; x.fillText(`${it.id}  ${it.name}      待机 / 待机 / 近身出击 / 施放`, ox + 4, oy + 3);
-      const pick = [0, Math.floor(fr / 2) - 1 + 2, m.afr ? fr + 2 : 0, m.cfr ? fr + m.afr + 2 : 0];
+      const pick = [0, Math.floor(fr / 2) - 1 + 2, m.afr ? fr + (m.afr === 10 ? 5 : 2) : 0, m.cfr ? fr + (m.afr || 0) + (m.cfr === 10 ? 5 : 2) : 0];
       pick.forEach((f, j) => x.drawImage(im, f * fw, 0, fw, im.height, ox + j * C, oy + 20, C, C));
     }
   }, { items, C, COLS });

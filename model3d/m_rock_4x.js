@@ -29,23 +29,23 @@
   // attack: the overhead star hammer — the raised arm swings round and brings the caught star down in front, weight on the planted fist
   const atk = {
     torso: { piv: [4, 40, 0], ax: 'z', amp: 0.2 },
-    head: { piv: [-15, 75, 0], ax: 'z', amp: -0.1, up: 'torso' }, jaw: { piv: [-28, 64, 0], ax: 'z', amp: 0.35, up: 'head' },
-    ear: { piv: [-17, 82.5, 12], ax: 'x', amp: 0.4, up: 'head' },
-    arm: { piv: [-2, 77, 32], ax: 'y', amp: -1.7, up: 'torso' },
-    fore: { piv: [16, 74, 60], ax: 'x', amp: 1.8, up: 'arm' },
-    star: { piv: [11, 104, 63], ax: 'z', amp: 0.3, d: 0.03, up: 'fore' },
+    head: { piv: [-15, 75, 0], ax: 'z', amp: -0.1, up: 'torso', d: 0.04 }, jaw: { piv: [-28, 64, 0], ax: 'z', amp: 0.35, up: 'head', d: 0.06 },
+    ear: { piv: [-17, 82.5, 12], ax: 'x', amp: 0.4, up: 'head', d: 0.13 },
+    arm: { piv: [-2, 77, 32], ax: 'y', amp: -1.64, up: 'torso', d: 0.02 },
+    fore: { piv: [16, 74, 60], ax: 'x', amp: 1.75, up: 'arm', d: 0.05 },
+    star: { piv: [11, 104, 63], ax: 'z', amp: 0.3, d: 0.08, up: 'fore' },
   };
   // cast: titan's roar — chest up, head thrown back with open jaws, the far fist torn off the ground and raised beside the star
   const cast = {
     torso: { piv: [4, 40, 0], ax: 'z', amp: -0.2 },
-    head: { piv: [-15, 75, 0], ax: 'z', amp: -0.3, d: 0.02, up: 'torso' }, jaw: { piv: [-28, 64, 0], ax: 'z', amp: 0.45, d: 0.03, up: 'head' },
-    ear: { piv: [-17, 82.5, 12], ax: 'x', amp: 0.4, up: 'head' },
-    farm: { piv: [-2, 76, -32], ax: 'z', amp: -0.6, d: 0.02, up: 'torso' }, ffore: { piv: [-12, 46, -44], ax: 'z', amp: -2.8, up: 'ftwist' },
-    ftwist: { piv: [-12, 46, -44], ax: 'y', amp: 1.4, d: 0.02, up: 'fturn' }, fturn: { piv: [-12, 46, -44], ax: 'z', amp: 0.85, d: 0.02, up: 'farm' }, // brings the fist up across the chest, not out past the frame
-    arm: { piv: [-2, 77, 32], ax: 'x', amp: 0.1, up: 'torso' },
-    fore: { piv: [16, 74, 60], ax: 'z', amp: 0.5, up: 'arm' }, star: { piv: [11, 104, 63], ax: 'z', amp: 0.6, up: 'fore' },
+    head: { piv: [-15, 75, 0], ax: 'z', amp: -0.3, d: 0.06, up: 'torso' }, jaw: { piv: [-28, 64, 0], ax: 'z', amp: 0.45, d: 0.03, up: 'head' },
+    ear: { piv: [-17, 82.5, 12], ax: 'x', amp: 0.4, up: 'head', d: 0.15 },
+    farm: { piv: [-2, 76, -32], ax: 'z', amp: -0.69, d: 0.03, up: 'torso' }, ffore: { piv: [-12, 46, -44], ax: 'z', amp: -2.8, up: 'ftwist', d: 0.06, wind: 0.16 },
+    ftwist: { piv: [-12, 46, -44], ax: 'y', amp: 1.35, d: 0.04, up: 'fturn' }, fturn: { piv: [-12, 46, -44], ax: 'z', amp: 0.87, d: 0.06, up: 'farm' }, // brings the fist up across the chest, not out past the frame
+    arm: { piv: [-2, 77, 32], ax: 'x', amp: 0.1, up: 'torso', d: 0.05 },
+    fore: { piv: [16, 74, 60], ax: 'z', amp: 0.5, up: 'arm', d: 0.11 }, star: { piv: [11, 104, 63], ax: 'z', amp: 0.6, up: 'fore', d: 0.14 },
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 74, cy: 62, cx: 11, anim, atk, cast, parts: [
+  globalThis.MODEL = { pad: 8, yaw: 0.62, pitch: 0.14, span: 74, cy: 62, cx: 11, anim, atk, cast, parts: [
     // body: pelvis, barrel chest, wide chest yoke, back hump, shoulder masses
     { c: [6, 38, 0], r: [17, 13, 19], col: MAIN, k: 3 },
     { g: 'torso', c: [-4, 56, 0], r: [22, 22, 25], col: MAIN, k: 7 },

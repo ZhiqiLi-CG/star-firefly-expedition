@@ -24,17 +24,17 @@
   };
   // atk: nip — the whole little body bucks: tail kicks up, nose dives at the enemy with the mouth open
   const ATK = {
-    body: { piv: [0, 27, 0], ax: 'z', amp: 0.38 }, head: { piv: [-12, 27, 0], ax: 'z', amp: -0.3, d: 0.02, up: 'body' },
-    jaw: { piv: [-20, 22, 0], ax: 'z', amp: 0.55, d: 0.02, up: 'head' }, pec: { piv: [-14, 20, 7], ax: 'z', amp: 0.5, up: 'body' },
-    wave: { piv: [0, 38, 0], ax: 'z', amp: -0.25, d: 0.03, up: 'body' }, curl: { piv: [-5, 46, 0], ax: 'z', amp: -0.35, d: 0.05, up: 'wave' },
-    tail: { piv: [22, 29.5, 0], ax: 'z', amp: 0.35, d: 0.02, up: 'body' }, fluke: { piv: [28, 32, 0], ax: 'z', amp: 0.35, d: 0.04, up: 'tail' },
+    body: { piv: [0, 27, 0], ax: 'z', amp: 0.38 }, head: { piv: [-12, 27, 0], ax: 'z', amp: -0.3, d: 0.04, up: 'body' },
+    jaw: { piv: [-20, 22, 0], ax: 'z', amp: 0.66, d: 0.06, up: 'head' }, pec: { piv: [-14, 20, 7], ax: 'z', amp: 0.5, up: 'body', d: 0.07 },
+    wave: { piv: [0, 38, 0], ax: 'z', amp: -0.25, d: 0.09, up: 'body' }, curl: { piv: [-5, 46, 0], ax: 'z', amp: -0.35, d: 0.16, up: 'wave' },
+    tail: { piv: [22, 29.5, 0], ax: 'z', amp: 0.35, d: 0.06, up: 'body' }, fluke: { piv: [28, 32, 0], ax: 'z', amp: 0.35, d: 0.14, up: 'tail' },
   };
   // cast: wave flick — sits up on its tail, the little wave on its back tips over the head, pectorals spread
   const CAST = {
-    body: { piv: [0, 27, 0], ax: 'z', amp: -0.45 }, head: { piv: [-12, 27, 0], ax: 'z', amp: 0.1, up: 'body' },
-    jaw: { piv: [-20, 22, 0], ax: 'z', amp: 0.12, up: 'head' }, pec: { piv: [-14, 20, 7], ax: 'x', amp: -0.35, up: 'body' },
-    wave: { piv: [0, 38, 0], ax: 'z', amp: 0.32, d: 0.02, up: 'body' }, curl: { piv: [-5, 46, 0], ax: 'z', amp: -0.12, d: 0.04, up: 'wave' },
-    tail: { piv: [22, 29.5, 0], ax: 'z', amp: 0.4, up: 'body' }, fluke: { piv: [28, 32, 0], ax: 'z', amp: 0.35, d: 0.03, up: 'tail' },
+    body: { piv: [0, 27, 0], ax: 'z', amp: -0.45 }, head: { piv: [-12, 27, 0], ax: 'z', amp: 0.1, up: 'body', d: 0.05 },
+    jaw: { piv: [-20, 22, 0], ax: 'z', amp: 0.35, up: 'head', d: 0.07 }, pec: { piv: [-14, 20, 7], ax: 'x', amp: -0.35, up: 'body', d: 0.04 },
+    wave: { piv: [0, 38, 0], ax: 'z', amp: 0.32, d: 0.07, up: 'body' }, curl: { piv: [-5, 46, 0], ax: 'z', amp: -0.12, d: 0.14, up: 'wave' },
+    tail: { piv: [22, 29.5, 0], ax: 'z', amp: 0.4, up: 'body', d: 0.06 }, fluke: { piv: [28, 32, 0], ax: 'z', amp: 0.35, d: 0.16, up: 'tail' },
   };
   for (const a of Object.values(ANIM)) a.bias = -a.amp * Math.sin(a.ph || 0); // phase 0 = the still pose
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 66, cx: -6, anim: ANIM, atk: ATK, cast: CAST, parts: [

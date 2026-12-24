@@ -29,17 +29,17 @@
   const sway = (piv, ax, amp, ph, f, up) => ({ piv, ax, amp, ph, f, up, bias: -amp * Math.sin(ph) });
   // one-shot clips: every group follows the strike curve (wind back -0.4, snap to +1, ease back); d = delay
   const hit = (piv, ax, amp, up, d) => ({ piv, ax, amp, d: d || 0, up });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.16, span: 66, cy: 58, cx: 2,
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.16, span: 66, cy: 58, cx: 2,
     anim: { neck: sway([-16, 36, 6], 'z', 0.07, 1), neck2: sway(L[14], 'z', 0.08, 0.7, 1, 'neck'), head: sway(L[16], 'z', 0.08, 0.4, 1, 'neck2'),
       hood: sway(H, 'y', 0.14, -0.4, 1, 'neck'), tongue: sway([-61, 89.1, 0], 'z', 0.3, 0.8, 2, 'head'),
       tail: sway(L[2], 'y', 0.06, 0), tail2: sway(L[1], 'y', 0.4, -0.6, 1, 'tail'),
       jaw: { piv: JAW, ax: 'z', amp: 0, up: 'head' } },
     // atk: king's strike — the whole neck and hood rear back, then crash down on the enemy with gaping jaws
-    atk: { neck: hit([-16, 36, 6], 'z', 0.15), neck2: hit(L[14], 'z', 0.34, 'neck', 0.01), head: hit(L[16], 'z', 0, 'neck2', 0.02), jaw: hit(JAW, 'z', 0.5, 'head'),
-      hood: hit(H, 'z', -0.1, 'neck2', 0.02), tongue: hit([-50, 90, 0], 'z', -0.2, 'jaw'), tail: hit(L[2], 'y', -0.1), tail2: hit(L[1], 'y', -0.6, 'tail', 0.04) },
+    atk: { neck: hit([-16, 36, 6], 'z', 0.15), neck2: hit(L[14], 'z', 0.34, 'neck', 0.04), head: hit(L[16], 'z', 0.13, 'neck2', 0.07), jaw: hit(JAW, 'z', 0.5, 'head', 0.04),
+      hood: hit(H, 'z', -0.1, 'neck2', 0.11), tongue: hit([-50, 90, 0], 'z', -0.2, 'jaw', 0.12), tail: hit(L[2], 'y', -0.1), tail2: hit(L[1], 'y', -0.6, 'tail', 0.15) },
     // cast: head flung up and roaring, hood swung wide open to the front, glowing tail bud raised
-    cast: { neck: hit([-16, 36, 6], 'z', -0.05), neck2: hit(L[14], 'z', -0.1, 'neck', 0.01), head: hit(L[16], 'z', -0.4, 'neck2', 0.02), jaw: hit(JAW, 'z', 0.7, 'head'),
-      hood: hit(H, 'y', 0.45, 'hoodTip', 0.02), hoodTip: hit(H, 'z', 0.3, 'neck', 0.02), tongue: hit([-50, 90, 0], 'z', -0.2, 'jaw'), tail: hit(L[2], 'z', 0.12), tail2: hit(L[1], 'z', 0.8, 'tail', 0.03) }, parts: [
+    cast: { neck: hit([-16, 36, 6], 'z', -0.05), neck2: hit(L[14], 'z', -0.1, 'neck', 0.04), head: hit(L[16], 'z', -0.4, 'neck2', 0.07), jaw: hit(JAW, 'z', 0.7, 'head', 0.05),
+      hood: hit(H, 'y', 0.45, 'hoodTip', 0.08), hoodTip: hit(H, 'z', 0.3, 'neck', 0.15), tongue: hit([-50, 90, 0], 'z', -0.2, 'jaw', 0.13), tail: hit(L[2], 'z', 0.12), tail2: hit(L[1], 'z', 0.8, 'tail', 0.16) }, parts: [
     ...body,
     // hood: domed violet cap behind, pale gill face in front
     { g: 'hood', c: on(3.5, 0, 0), r: [6.5, 33, 32], rot: [0, ay, ang], col: CAP, k: 1.2 },

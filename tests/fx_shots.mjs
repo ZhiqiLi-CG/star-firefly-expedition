@@ -2,6 +2,7 @@
 //   real   plays real turns through the menu and screenshots the page mid-effect  → tests/shots/fx/<move>.png
 //   foe    like sheet, but the wild creature on the right uses the move → sheet_foe_<n>.png
 //   sheet  fires every move (or the given ones) from the battle scene, three moments each → tests/shots/fx/sheet_<n>.png
+// FX_OUT selects a subdirectory of tests/shots. FX_HITS=1 adds a damage event to sheet captures.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), require = createRequire(import.meta.url);
@@ -13,7 +14,7 @@ const T = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', 
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(root, u), (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': T[path.extname(u)] || 'application/octet-stream' }); r.end(d); } }); });
 await new Promise((r) => srv.listen(0, r));
 const b = await pw.chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
-const OUT = path.join(here, 'shots', 'fx'); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.join(here, 'shots', process.env.FX_OUT || 'fx'); fs.mkdirSync(OUT, { recursive: true });
 const errs = [], args = process.argv.slice(2), foe = args[0] === 'foe', mode = foe || args[0] === 'sheet' ? 'sheet' : 'real', want = args.slice(/^(sheet|real|foe)$/.test(args[0]) ? 1 : 0);
 // a creature of the move's element fights; freeze(k) stops the scene clock at the moment the effect reaches time t
 async function battle(sp, foe, moves, backdrop) {
@@ -24,7 +25,7 @@ async function battle(sp, foe, moves, backdrop) {
   await page.evaluate(({ sp, foe, moves, backdrop }) => {
     G.S.started = true; G.S.flags.ship_intro = 1; G.go('ship', { room: 'bridge' }); G.S.team.length = 0;
     const make = G.MoveFx.make; window.__cap = null;
-    G.MoveFx.make = (...a) => { const fx = make(...a), draw = fx.draw, c = window.__cap; if (c && c.id === a[0]) fx.draw = (x, t) => { draw(x, t); while (c.at.length && t >= c.at[0] * (c.abs ? 1 : fx.end)) { c.at.shift(); c.out.push(Promise.resolve().then(() => G.canvas.toDataURL('image/jpeg', 0.85))); } }; return fx; };
+    G.MoveFx.make = (...a) => { const fx = make(...a), draw = fx.draw, c = window.__cap; if (c && c.id === a[0]) fx.draw = (x, t, pose) => { draw(x, t, pose); while (c.at.length && t >= c.at[0] * (c.abs ? 1 : fx.end)) { c.at.shift(); c.out.push(Promise.resolve().then(() => G.canvas.toDataURL('image/jpeg', 0.85))); } }; return fx; };
     const dc = G.drawCreature; window.__clips = {}; G.drawCreature = (c, id, x, y, s, o) => { if (o && o.clip) { const r = window.__clips[o.clip] = window.__clips[o.clip] || [1, 0]; r[0] = Math.min(r[0], o.clipP); r[1] = Math.max(r[1], o.clipP); } else window.__clips.none = 1; return dc(c, id, x, y, s, o); };
     const create = G.Battle.create; G.Battle.create = (o) => (window.__b = create(o));
     const mk = (s, lv, mv) => { const m = G.makeMon(s, lv); if (mv) m.moves = mv.map((id) => ({ id, pp: 40 })); return m; };
@@ -48,7 +49,7 @@ const SP = { moss: 'moss_2a', tide: 'tide_2a', flame: 'flame_2a', bolt: 'bolt_2a
       for (const m of four) {
         await menu(pg); await pg.locator('.bt-menu button', { hasText: '技能' }).first().click();
         // stop the animation loop at the wanted moment so that the page screenshot (with the DOM plates) is exact
-        await pg.evaluate((id) => { const make = G.MoveFx.make; G.MoveFx.make = (...a) => { const fx = make(...a), draw = fx.draw; if (a[0] !== id || window.__held) return fx; let held = 0; const stop = fx.hit + Math.min(0.12, (fx.end - fx.hit) * 0.4) - (a[2] === 'stat' ? 0.05 : 0); fx.draw = (x, t) => { draw(x, t); if (t >= stop && !held) { held = window.__held = 1; const raf = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { window.__go = () => { window.requestAnimationFrame = raf; raf(f); }; return 0; }; } }; return fx; }; }, m.id);
+        await pg.evaluate((id) => { const make = G.MoveFx.make; G.MoveFx.make = (...a) => { const fx = make(...a), draw = fx.draw; if (a[0] !== id || window.__held) return fx; let held = 0; const stop = fx.hit + Math.min(0.12, (fx.end - fx.hit) * 0.4) - (a[2] === 'stat' ? 0.05 : 0); fx.draw = (x, t, pose) => { draw(x, t, pose); if (t >= stop && !held) { held = window.__held = 1; const raf = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { window.__go = () => { window.requestAnimationFrame = raf; raf(f); }; return 0; }; } }; return fx; }; }, m.id);
         await pg.locator('.bt-menu .bt-mv', { hasText: m.name }).first().click();
         for (let k = 0; k < 200 && !(await pg.evaluate(() => !!window.__go)); k++) { if (k % 12 === 11) await pg.mouse.click(480, 520); await pg.waitForTimeout(30); }
         await pg.screenshot({ path: path.join(OUT, m.id + '.png') }); console.log('real', m.id, m.name);
@@ -60,7 +61,14 @@ const SP = { moss: 'moss_2a', tide: 'tide_2a', flame: 'flame_2a', bolt: 'bolt_2a
       const pg = await battle(SP[el], 'rock_1a', ['c_tackle'], BG[el]); await menu(pg);
       for (const m of L) {
         await menu(pg);
-        await pg.evaluate(({ m, side }) => { const c = (window.__cap = { id: m.id, at: [], out: [], abs: 1 }); const fx = G.MoveFx.make(m.id, m.el, m.cat, { x: 250, y: 430, size: 150 }, { x: 700, y: 300, size: 130 }); c.at = [fx.lead + (fx.hit - fx.lead) * 0.6, fx.hit + 0.06, fx.hit + (fx.end - fx.hit) * 0.5]; window.__b.act = window.__b.turn = () => [{ t: 'use', side, move: m.id, el: m.el, cat: m.cat }]; }, { m, side: foe ? 'f' : 'p' });
+        await pg.evaluate(({ m, side, hits }) => {
+          const c = (window.__cap = { id: m.id, at: [], out: [], abs: 1 });
+          const fx = G.MoveFx.make(m.id, m.el, m.cat, { x: 250, y: 430, size: 150 }, { x: 700, y: 300, size: 130 });
+          c.at = hits ? [fx.hit, fx.hit + 0.1, fx.hit + Math.min(0.3, (fx.end - fx.hit) * 0.85)] : [fx.lead + (fx.hit - fx.lead) * 0.6, fx.hit + 0.06, fx.hit + (fx.end - fx.hit) * 0.5];
+          const events = [{ t: 'use', side, move: m.id, el: m.el, cat: m.cat }];
+          if (hits && m.cat !== 'stat') events.push({ t: 'hit', side: side === 'p' ? 'f' : 'p', el: m.el, cat: m.cat, hp: 92, max: 100, amt: 8, mult: 1 });
+          window.__b.act = window.__b.turn = () => events;
+        }, { m, side: foe ? 'f' : 'p', hits: !!process.env.FX_HITS });
         await pg.locator('.bt-menu button', { hasText: '技能' }).first().click(); await pg.locator('.bt-menu .bt-mv').first().click();
         let out = []; for (let k = 0; k < 120; k++) { await pg.waitForTimeout(50); if ((await pg.evaluate(() => window.__cap.out.length)) === 3) break; }
         out = await pg.evaluate(() => Promise.all(window.__cap.out)); if (out.length < 3) errs.push(m.id + ' captured ' + out.length); shots.push({ m, out });

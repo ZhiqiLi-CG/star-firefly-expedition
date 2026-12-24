@@ -72,24 +72,24 @@
     dart2: { piv: [0, 58, 0], ax: 'z', amp: -0.9 },
     dart: { piv: [4, 38, 0], ax: 'z', amp: 0.9, up: 'dart2' },
     body: { piv: piv([0, 33, 0]), ax: 'z', amp: 0.45, up: 'dart' },
-    head: { piv: HP, ax: 'z', amp: -0.1, up: 'body' },
+    head: { piv: HP, ax: 'z', amp: -0.1, up: 'body', d: 0.04 },
     jaw: { piv: piv([-17, 37.6, 0]), ax: 'z', amp: 0, up: 'head' },
     puff: { piv: HP, ax: 'z', amp: 0, up: 'head' },
-    crest: { piv: piv([-11, 45, 0]), ax: 'z', amp: -0.3, d: 0.04, up: 'head' },
-    wing: { piv: piv(SH), ax: 'z', amp: -1.15, up: 'body' },
-    hand: { piv: piv(HAND), ax: 'z', amp: -0.3, d: 0.04, up: 'wing' },
-    tail: { piv: piv(TB), ax: 'z', amp: 0.2, d: 0.04, up: 'body' },
+    crest: { piv: piv([-11, 45, 0]), ax: 'z', amp: -0.3, d: 0.13, up: 'head' },
+    wing: { piv: piv(SH), ax: 'z', amp: -1.15, up: 'body', d: 0.03 },
+    hand: { piv: piv(HAND), ax: 'z', amp: -0.3, d: 0.1, up: 'wing' },
+    tail: { piv: piv(TB), ax: 'z', amp: 0.3, d: 0.15, up: 'body' },
   };
   // Special: the whistle — chest up, beak open, throat sac blown up, wings thrown up and forward, tail pressed down.
   const cast = {
     body: { piv: piv([0, 33, 0]), ax: 'z', amp: -0.3 },
-    head: { piv: HP, ax: 'z', amp: -0.12, up: 'body' },
-    jaw: { piv: piv([-17, 37.6, 0]), ax: 'z', amp: 0.7, up: 'head' },
-    puff: { piv: piv([0, 24, 0]), ax: 'z', amp: 0.42, up: 'head' },
-    crest: { piv: piv([-11, 45, 0]), ax: 'z', amp: 0.6, up: 'head' },
-    wing: { piv: piv(SH), ax: 'y', amp: -0.95, up: 'body' },
-    hand: { piv: piv(HAND), ax: 'y', amp: -0.2, d: 0.04, up: 'wing' },
-    tail: { piv: piv(TB), ax: 'z', amp: -0.5, up: 'body' },
+    head: { piv: HP, ax: 'z', amp: -0.12, up: 'body', d: 0.04 },
+    jaw: { piv: piv([-17, 37.6, 0]), ax: 'z', amp: 0.7, up: 'head', d: 0.06 },
+    puff: { piv: piv([0, 24, 0]), ax: 'z', amp: 0.51, up: 'head', d: 0.1 },
+    crest: { piv: piv([-11, 45, 0]), ax: 'z', amp: 0.6, up: 'head', d: 0.14 },
+    wing: { piv: piv(SH), ax: 'y', amp: -0.95, up: 'body', d: 0.03 },
+    hand: { piv: piv(HAND), ax: 'y', amp: -0.2, d: 0.1, up: 'wing' },
+    tail: { piv: piv(TB), ax: 'z', amp: -0.5, up: 'body', d: 0.12 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cy: 62, cx: 10, anim, atk, cast, parts: put(P) };  // same span/cy as plain_2b
 })();

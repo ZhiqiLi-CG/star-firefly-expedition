@@ -267,6 +267,12 @@
 .chip.el-rock { background: #b08a5a; }
 .chip.el-gale { background: #8fd6c8; }
 .chip.el-star { background: #b48cf0; }
+.chip.el-frost { background: #9fdcf5; color: #123a52; }
+.chip.el-brawl { background: #d9624c; }
+.chip.el-shade { background: #6a5d9a; }
+.chip.el-gear { background: #8fa3b5; color: #1c2a36; }
+.chip.el-venom { background: #b0499b; }
+.chip.el-chime { background: #f0a9c8; color: #4a1f36; }
 .chip.el-plain { background: #cfc7b4; }
 .chip.el-none { background: var(--muted); }
 

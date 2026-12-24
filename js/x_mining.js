@@ -39,7 +39,7 @@
   // elements of unlocked planets -> ore item ids
   function unlockedOres() {
     const out = [];
-    (G.PLANET_ORDER || []).forEach((pid) => {
+    G.allPlanets().forEach((pid) => {
       const p = G.PLANETS[pid];
       if (p && G.planetUnlocked(p) && G.ITEMS['ore_' + p.el]) out.push({ el: p.el, item: 'ore_' + p.el, weight: 1 });
     });

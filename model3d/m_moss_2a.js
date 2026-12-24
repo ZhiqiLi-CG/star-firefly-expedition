@@ -27,11 +27,11 @@
       tail: sway(L[3], 'y', 0.16, 0), tail2: sway(L[2], 'y', 0.26, -0.4, 1, 'tail'), tail3: sway(L[1], 'y', 0.4, -0.8, 1, 'tail2'),
       jaw: { piv: [-34, 27.5, 0], ax: 'z', amp: 0, up: 'head' } },
     // atk: button-cap headbutt — neck rocks back, then slams the mushroom forward; the tail kicks up a little
-    atk: { neck: hit(L[7], 'z', 0.55), head: hit(L[9], 'z', 0.12, 'neck', 0.02), cap: hit([-31, 36, 0], 'z', 0.5, 'head', 0.03), jaw: hit([-34, 27.5, 0], 'z', 0, 'head'),
-      tail: hit(L[3], 'y', -0.3), tail2: hit(L[2], 'y', -0.4, 'tail', 0.03), tail3: hit(L[1], 'y', -0.4, 'tail2', 0.05) },
+    atk: { neck: hit(L[7], 'z', 0.55), head: hit(L[9], 'z', 0.12, 'neck', 0.05), cap: hit([-31, 36, 0], 'z', 0.55, 'head', 0.12), jaw: hit([-34, 27.5, 0], 'z', 0, 'head'),
+      tail: hit(L[3], 'y', -0.3, undefined, 0.06), tail2: hit(L[2], 'y', -0.4, 'tail', 0.12), tail3: hit(L[1], 'y', -0.4, 'tail2', 0.19) },
     // cast: looks up with an open mouth, cap tipped back, tail bud curled up over the back
-    cast: { neck: hit(L[7], 'z', -0.22), head: hit(L[9], 'z', -0.4, 'neck', 0.02), cap: hit([-31, 36, 0], 'z', -0.3, 'head', 0.03), jaw: hit([-34, 27.5, 0], 'z', 1.1, 'head'),
-      tail: hit(L[3], 'z', 0.6), tail2: hit(L[2], 'z', 0.65, 'tail', 0.02), tail3: hit(L[1], 'z', 0.65, 'tail2', 0.04) }, parts: [
+    cast: { neck: hit(L[7], 'z', -0.22), head: hit(L[9], 'z', -0.4, 'neck', 0.04), cap: hit([-31, 36, 0], 'z', -0.3, 'head', 0.11), jaw: hit([-34, 27.5, 0], 'z', 0.88, 'head', 0.06),
+      tail: hit(L[3], 'z', 0.6, undefined, 0.05), tail2: hit(L[2], 'z', 0.65, 'tail', 0.12), tail3: hit(L[1], 'z', 0.65, 'tail2', 0.17) }, parts: [
     ...body,
     // tail-tip spore bud
     { g: 'tail3', c: [44.6, 17.6, -7], r: [1.4, 2.2, 1.4], col: GLOW, k: 1 },

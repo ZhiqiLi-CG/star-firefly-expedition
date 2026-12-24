@@ -15,7 +15,7 @@
   const GROW = { nature: 1, ev: 1, evreset: 1 }; // 培养 items: bag group 'grow'
   const KIND_NAME = { heal: '回复道具', cure: '状态道具', revive: '唤醒道具', pp: '能量道具', grow: '培养', ball: '收容胶囊', ore: '矿物', other: '其他' };
   const USABLE = { heal: 1, cure: 1, revive: 1, pp: 1, nature: 1, ev: 1, evreset: 1 };
-  const DEFAULT_EL_ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star'];
+  const DEFAULT_EL_ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'frost', 'brawl', 'shade', 'gear', 'venom', 'chime'];
 
   // ---------- small DOM helpers ----------
   // wrapper over G.ui.el that drops empty attrs/children and flattens child arrays
@@ -152,6 +152,8 @@
       x.beginPath(); x.moveTo(16, 3); x.lineTo(13, 13); x.lineTo(10, 28); x.lineTo(7, 12); x.closePath();
       x.fillStyle = 'rgba(255,255,255,.35)'; x.fill();
       x.beginPath(); x.moveTo(16, 3); x.lineTo(19, 13); x.lineTo(13, 13); x.closePath(); x.fillStyle = 'rgba(255,255,255,.55)'; x.fill();
+    } else if (typeof it.icon === 'function') {
+      it.icon(x); // story items bring their own painter (32x32 grid)
     } else {
       x.beginPath(); x.arc(16, 16, 11, 0, 7); x.fillStyle = '#556'; x.fill();
       x.fillStyle = '#fff'; x.font = 'bold 14px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 16, 17);
@@ -512,6 +514,7 @@
           h('div', { class: 'muted sf-exptxt' }, atMax ? '已达到最高等级' : `经验 ${mon.exp - lo}/${hi - lo} · 还需 ${hi - mon.exp} 升级`),
         ]),
         h('div', { class: 'sf-rename' }, [inp, btn('保存', saveName, { primary: true })]),
+        G.lore ? G.lore.button({ mon }) : null,
       ]);
 
       // right column: stats, moves, description
@@ -535,6 +538,7 @@
         right.appendChild(h('div', { class: 'sf-sec' }, '特性'));
         right.appendChild(h('div', { class: 'sf-desc' }, [h('b', { style: { color: '#ffe36e', marginRight: '8px' } }, ab.name), ab.desc]));
       }
+      (G.monDetailExt || []).forEach((f) => { try { const n = f(mon, refreshAll); if (n) right.appendChild(n); } catch (e) { console.error(e); } });
       right.appendChild(h('div', { class: 'sf-sec' }, `技能 (${mon.moves.length}/4)`));
       mon.moves.forEach((mm) => {
         const mv = G.MOVES[mm.id];
@@ -637,7 +641,7 @@
   // ---------- codex ----------
   function elOrder() {
     const o = [];
-    (G.PLANET_ORDER || []).forEach((pid) => { const p = G.PLANETS[pid]; if (p && p.el && !o.includes(p.el)) o.push(p.el); });
+    (G.allPlanets ? G.allPlanets() : G.PLANET_ORDER || []).forEach((pid) => { const p = G.PLANETS[pid]; if (p && p.el && !o.includes(p.el)) o.push(p.el); });
     DEFAULT_EL_ORDER.forEach((e) => { if (!o.includes(e)) o.push(e); });
     return o;
   }
@@ -648,7 +652,7 @@
   }
   function habitats(spId) {
     const out = [];
-    (G.PLANET_ORDER || []).forEach((pid) => {
+    (G.allPlanets ? G.allPlanets() : G.PLANET_ORDER || []).forEach((pid) => {
       const p = G.PLANETS[pid];
       if (!p || !p.areas) return;
       p.areas.forEach((a) => {
@@ -685,9 +689,10 @@
         h('div', { class: 'sf-minfo' }, [
           h('div', { class: 'muted num' }, '#' + pad3(no || 0)),
           h('div', { class: 'sf-dname' }, sp.name),
-          h('div', { class: 'sf-chips' }, [sp.el.map((e) => G.ui.elChip(e)), h('span', { class: 'badge' }, rarity(sp)),
+          h('div', { class: 'sf-chips' }, [sp.el.map((e) => G.ui.elChip(e)), (G.codexExt || []).map((x) => btn(x.label, () => x.open(spId))), h('span', { class: 'badge' }, rarity(sp)),
             caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, '已收服') : h('span', { class: 'muted', style: { fontSize: '12px' } }, isSeen(spId) ? '仅遇见' : '预览 · 尚未遇见')]),
           h('div', { class: 'sf-desc' }, sp.desc || ''),
+          G.lore ? G.lore.button({ sp: spId }) : null,
           spAb ? h('div', { class: 'sf-desc', title: spAb.desc }, [h('span', { class: 'muted' }, '特性 '), h('b', { style: { color: '#ffe36e' } }, spAb.name)]) : null,
         ]),
       ]));
@@ -726,6 +731,7 @@
       const n = all.length || 1;
       w.appendChild(h('div', { class: 'sf-head' }, [
         h('span', { class: 'title' }, '图鉴'),
+        (G.codexExt || []).map((x) => btn(x.label, () => x.open())),
         h('span', null, ['已发现 ', h('b', { class: 'num' }, seenN), ` / ${all.length}`]),
         h('span', null, ['已收服 ', h('b', { class: 'num', style: { color: '#3fe0c5' } }, caughtN), ` / ${all.length}`]),
         h('div', { class: 'sf-prog', title: `收服进度 ${Math.round((caughtN / n) * 100)}%` }, [h('i', { style: { width: (caughtN / n) * 100 + '%' } })]),

@@ -1086,6 +1086,170 @@
     },
   });
 
+  // ---------------------------------------------------------------- 凛霜星 glacia · a cracked ice shell over dark water (outer ring)
+  const F_ICE = ramp([[0, '#3f86bc'], [0.3, '#7dbfe2'], [0.55, '#b4e0f2'], [0.8, '#e2f6fc'], [1, '#ffffff']]);
+  const C_DEEP = hex('#123a72'), C_GLINT = hex('#f4fdff');
+  def('glacia', {
+    tilt: 0.36, spin: 0.006, cloudSpin: 0.01, atmo: '#c4f0ff', atmoK: 0.5, back: '#7f8cff', backK: 0.7, amb: '#10203a', specK: 1, shadowK: 0.12,
+    halo: 0.6, fb: ['#ffffff', '#8fcbe8', '#16325e'],
+    gen(x, y, z, lat, lon, s, c) {
+      const wx = NB.fbm(x * 1.8 + 3, y * 1.8, z * 1.8, 3), wy = NB.fbm(x * 1.8, y * 1.8 + 5, z * 1.8, 3);
+      rampAt(F_ICE, 0.5 + NA.fbm(x * 1.7, y * 1.7, z * 1.7, 5) * 1.5 + Math.abs(y) * 0.28, s);
+      // two generations of fractures: broad dark leads and fine blue hairlines
+      const big = NA.ridge(x * 1.25 + wx * 1.1, y * 1.25 + wy * 1.1, z * 1.25, 3), fine = NC.ridge(x * 4.2 + wx, y * 4.2 + wy, z * 4.2, 3);
+      const lead = smooth(0.8, 0.9, big);
+      mixc(s, C_GLINT, smooth(0.7, 0.79, big) * (1 - lead) * 0.75); mixc(s, C_DEEP, lead * 0.92); mixc(s, C_DEEP, smooth(0.84, 0.94, fine) * 0.4 * (1 - lead));
+      s[3] = 90 + 150 * (1 - lead);
+      c[0] = 236; c[1] = 250; c[2] = 255; c[3] = smooth(0.16, 0.5, NC.fbm(x * 2.2, y * 5, z * 2.2 + 4, 4)) * 110;
+    },
+    pre(ctx, x, y, r, t) { iceShards(ctx, x, y, r, t, false); },
+    post(ctx, x, y, r, t) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (r > 14) { // a slow green-violet curtain over the pole
+        ctx.lineWidth = Math.max(1, r * 0.045);
+        for (let i = 0; i < 26; i++) {
+          const lon = (i / 26) * TAU, p = proj(this, 1.12 + 0.07 * Math.sin(lon * 2 + t * 0.7), lon, t, x, y, r); if (p.z < 0) continue;
+          const px = p.x, py = p.y, a = (0.2 + 0.16 * Math.sin(t * 1.3 + i * 0.9)) * Math.min(1, p.z * 3);
+          ctx.strokeStyle = rgba(i % 3 ? '#86ffd8' : '#b49cff', a); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - r * 0.13); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      iceShards(ctx, x, y, r, t, true);
+    },
+  });
+  // a sparse belt of ice splinters instead of a ring
+  function iceShards(ctx, x, y, r, t, front) {
+    const ct = Math.cos(-0.28), st = Math.sin(-0.28);
+    for (let i = 0; i < 26; i++) {
+      const a = h1(i + 300) * TAU + t * 0.09 * (0.8 + 0.4 * h1(i + 310)); if (Math.sin(a) > 0 !== front) continue;
+      const d = r * (1.24 + 0.3 * h1(i + 320)), ex = Math.cos(a) * d, ey = Math.sin(a) * d * 0.24, px = x + ex * ct - ey * st, py = y + ex * st + ey * ct;
+      const L = r * (0.03 + 0.075 * h1(i + 330)), q = h1(i + 340) * TAU + t * 0.3, cx = Math.cos(q) * L, cy = Math.sin(q) * L;
+      ctx.fillStyle = rgba(i % 3 ? '#e6faff' : '#8fcff2', front ? 0.95 : 0.55);
+      ctx.beginPath(); ctx.moveTo(px + cx, py + cy); ctx.lineTo(px - cy * 0.35, py + cx * 0.35); ctx.lineTo(px - cx, py - cy); ctx.lineTo(px + cy * 0.35, py - cx * 0.35); ctx.fill();
+      if (i % 6 === 0) sparkle(ctx, px, py, r * 0.09 * Math.max(0, Math.sin(t * 1.7 + i)), '#ffffff', 0.9);
+    }
+  }
+
+  // ---------------------------------------------------------------- 砺锋星 agon · red mesas carved with rings that can be seen from orbit (outer ring)
+  const A_GROUND = ramp([[0, '#3c1522'], [0.28, '#7a2a30'], [0.5, '#a8443a'], [0.72, '#cf7a52'], [1, '#f0c08a']]);
+  const C_CARVE = hex('#f7dcae'), C_PIT = hex('#2c0e1a');
+  def('agon', {
+    tilt: -0.3, spin: 0.012, cloudSpin: 0.02, atmo: '#ffb48a', atmoK: 0.34, back: '#8a6cff', backK: 0.6, amb: '#180c16', specK: 0, shadowK: 0.25,
+    hasE: true, emitK: 1.1, halo: 0.42, haloExt: 1.24, fb: ['#f4c490', '#a8443a', '#260c18'],
+    moons: [{ a: 1.55, b: 0.26, tilt: -0.34, sp: 0.24, ph: 0.8, r: 0.13, c: '#c4846a', d: '#3a1c22', hi: '#ffe0b8', irregular: true }],
+    init() { // the great rings: centre, angular radius
+      this.rings = [[0.4, 0.22, 0.44], [1.9, -0.3, 0.36], [3.1, 0.34, 0.5], [4.5, -0.1, 0.4], [5.5, 0.5, 0.3], [2.5, 0.85, 0.24], [5.1, -0.75, 0.32], [0.9, -0.7, 0.28]]
+        .map(([lon, lat, w]) => ({ x: Math.cos(lat) * Math.cos(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.sin(lon), w }));
+    },
+    gen(x, y, z, lat, lon, s, c, e) {
+      const wx = NB.fbm(x * 2, y * 2 + 2, z * 2, 3), h = NA.fbm(x * 1.7 + wx, y * 1.7, z * 1.7, 5);
+      rampAt(A_GROUND, 0.46 + h * 1.6, s); scl(s, 0.92 + 0.2 * smooth(0.3, 0.9, fract(h * 6)) + NC.fbm(x * 12, y * 12, z * 12, 2) * 0.12);
+      s[3] = 0;
+      for (const q of this.rings) {
+        const dd = x * q.x + y * q.y + z * q.z; if (dd < 0.8) continue;
+        const k = Math.acos(Math.min(1, dd)) / q.w; if (k > 1.12) continue;
+        // terraces stepping down to a pale floor, each lip lit
+        const st = fract(k * 4), inside = 1 - smooth(0.98, 1.12, k);
+        mixc(s, C_PIT, inside * (0.5 - 0.35 * smooth(0, 0.5, st))); mixc(s, C_CARVE, inside * smooth(0.8, 0.94, st) * 0.85); mixc(s, C_CARVE, (1 - smooth(0.16, 0.24, k)) * 0.7);
+        const g = Math.exp(-Math.pow((k - 0.98) * 16, 2)) * (0.5 + 0.5 * Math.sin(Math.atan2(y - q.y, x * q.z - z * q.x) * 14)); // torch line on the rim, seen on the night side
+        e[0] = Math.max(e[0], 255 * g); e[1] = Math.max(e[1], 150 * g); e[2] = Math.max(e[2], 60 * g);
+      }
+      c[0] = 255; c[1] = 214; c[2] = 170; c[3] = smooth(0.2, 0.5, NC.fbm(x * 2 + 7, y * 6, z * 2, 4)) * 90;
+    },
+  });
+
+  // ---------------------------------------------------------------- 腐沼星 mire · green water between plum-coloured fungus mats, spore haze (outer ring)
+  const M_MAT = ramp([[0, '#34203e'], [0.3, '#6d3468'], [0.52, '#a04a8c'], [0.75, '#c787a8'], [1, '#e8d8b4']]), M_WATER = ramp([[0, '#0e2c2c'], [0.5, '#2f6b3c'], [1, '#9cc23e']]);
+  const C_SHORE = hex('#d6e67a'), C_PORE = hex('#d8ff6a');
+  def('mire', {
+    tilt: 0.28, spin: 0.009, cloudSpin: 0.022, atmo: '#d2ec8a', atmoK: 0.46, back: '#c06cff', backK: 0.6, amb: '#140f1c', specK: 0.8, shadowK: 0.3,
+    hasE: true, emitK: 1, halo: 0.5, fb: ['#d8e07a', '#9a4a88', '#1c1024'],
+    gen(x, y, z, lat, lon, s, c, e) {
+      const wx = NB.fbm(x * 2 + 4, y * 2, z * 2, 3), h = NA.fbm(x * 1.9 + wx * 1.2, y * 1.9, z * 1.9 + wx, 5), wet = 1 - smooth(-0.02, 0.03, h);
+      rampAt(M_MAT, 0.35 + h * 2.4 + NC.fbm(x * 9, y * 9, z * 9, 2) * 0.35, s);
+      if (wet > 0) { rampAt(M_WATER, 0.62 + h * 2.2, SC); mixc(s, SC, wet); }
+      mixc(s, C_SHORE, Math.exp(-Math.pow((h - 0.005) * 60, 2)) * 0.7); s[3] = 30 + 190 * wet;
+      const w = worley(x * 5, y * 5, z * 5, 21), cap = (1 - smooth(0.16, 0.24, w[0])) * smooth(0.05, 0.1, h); // the caps of single giant mushrooms
+      mixc(s, C_PORE, cap * 0.55); e[0] = 170 * cap; e[1] = 230 * cap; e[2] = 60 * cap;
+      c[0] = 226; c[1] = 238; c[2] = 176; c[3] = smooth(0.1, 0.42, NC.fbm(x * 2 + 3, y * 4, z * 2, 4)) * 130;
+    },
+    post(ctx, x, y, r, t) { // spores leaving the air
+      if (r < 12) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 16; i++) { const q = fract(t * 0.05 + h1(i + 410)), a = h1(i + 420) * TAU + q * 0.8, d = r * (0.96 + q * 0.42); ctx.fillStyle = rgba(i % 3 ? '#d6f27a' : '#f0a0d8', 0.7 * Math.sin(q * Math.PI)); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * 0.022, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    },
+  });
+
+  // ---------------------------------------------------------------- 幽幕星 umbra · one half always at dusk: ink plains, chains of lamp light, a black pit under a pale ring (outer ring)
+  const U_GROUND = ramp([[0, '#0d0a1a'], [0.35, '#251f40'], [0.6, '#44396c'], [0.85, '#7a6ca4'], [1, '#c4b8dc']]), C_DUSK = hex('#f0a88c'), C_VOID = hex('#030208');
+  def('umbra', {
+    tilt: -0.16, spin: 0.005, cloudSpin: 0.009, atmo: '#b9a4f0', atmoK: 0.42, back: '#ffb890', backK: 0.75, amb: '#0c0a18', specK: 0.5, shadowK: 0.2,
+    hasE: true, emitK: 1.25, halo: 0.46, fb: ['#a090c8', '#3a3060', '#080612'],
+    gen(x, y, z, lat, lon, s, c, e) {
+      const wx = NB.fbm(x * 1.7, y * 1.7 + 6, z * 1.7, 3), h = NA.fbm(x * 1.6 + wx, y * 1.6, z * 1.6, 5);
+      rampAt(U_GROUND, 0.42 + h * 1.6, s); mixc(s, C_DUSK, Math.exp(-Math.pow((y - 0.55 + h * 0.4) * 5, 2)) * 0.35); s[3] = 40;
+      const px = Math.cos(0.7) * 0.98, pz = Math.sin(0.7) * 0.98, dd = x * px - y * 0.2 + z * pz, k = Math.acos(clamp(dd, -1, 1)) / 0.42; // the pit and its ring
+      if (k < 1.5) { mixc(s, C_VOID, 1 - smooth(0.86, 1, k)); const g = Math.exp(-Math.pow((k - 1.02) * 13, 2)); e[0] = 255 * g; e[1] = 236 * g; e[2] = 186 * g; }
+      const w = worley(x * 9, y * 9, z * 9, 33), road = 1 - smooth(0.03, 0.1, Math.abs(NC.ridge(x * 1.6, y * 1.6, z * 1.6, 2) - 0.8)), l = (1 - smooth(0.1, 0.2, w[0])) * road * (k > 1.2 ? 1 : 0); // lamps strung along the roads
+      e[0] = Math.max(e[0], 255 * l); e[1] = Math.max(e[1], 196 * l); e[2] = Math.max(e[2], 104 * l);
+      c[0] = 150; c[1] = 132; c[2] = 190; c[3] = smooth(0.18, 0.5, NC.fbm(x * 1.6, y * 6, z * 1.6 + 2, 4)) * 110;
+    },
+    pre(ctx, x, y, r) { // thin pale corona, as around an eclipse
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, r * 0.94, x, y, r * 1.42); g.addColorStop(0, rgba('#fff0c4', 0.75)); g.addColorStop(0.2, rgba('#e8c8ff', 0.26)); g.addColorStop(1, rgba('#a890ff', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.42, 0, TAU); ctx.fill(); ctx.restore();
+    },
+  });
+
+  // ---------------------------------------------------------------- 鸣砂星 sona · rose dunes combed into standing waves, rings of sound leaving it (outer ring)
+  const S_SAND = ramp([[0, '#8a4458'], [0.3, '#c87a78'], [0.55, '#e8ab90'], [0.8, '#fbd9b4'], [1, '#fff6e0']]), C_BRZ = hex('#9a5a34'), C_GLS = hex('#ffe9f4');
+  def('sona', {
+    tilt: 0.2, spin: 0.011, cloudSpin: 0.018, atmo: '#ffd0d4', atmoK: 0.5, back: '#a88cff', backK: 0.6, amb: '#1c1018', specK: 0.9, shadowK: 0.24,
+    halo: 0.5, fb: ['#fff0d8', '#e0a08c', '#3a1c2c'],
+    init() { this.src = [[0.5, 0.25], [2.4, -0.35], [4.2, 0.4], [5.6, -0.1]].map(([lon, lat]) => ({ x: Math.cos(lat) * Math.cos(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.sin(lon) })); },
+    gen(x, y, z, lat, lon, s, c) {
+      const h = NA.fbm(x * 1.5, y * 1.5 + 3, z * 1.5, 4); let wave = 0, bowl = 0; // ripples from four sources interfere: the pattern of a plate that is made to sing
+      for (const q of this.src) { const a = Math.acos(clamp(x * q.x + y * q.y + z * q.z, -1, 1)); wave += Math.sin(a * 30 + h * 6) * Math.exp(-a * 0.7); bowl = Math.max(bowl, 1 - smooth(0.1, 0.17, a)); }
+      rampAt(S_SAND, 0.52 + h * 0.9 + wave * 0.17, s); mixc(s, C_BRZ, smooth(0.8, 0.92, NC.ridge(x * 2.4, y * 2.4, z * 2.4, 3)) * 0.6); mixc(s, C_GLS, bowl * 0.85); s[3] = 14 + 230 * bowl;
+      c[0] = 255; c[1] = 226; c[2] = 206; c[3] = smooth(0.2, 0.5, NC.fbm(x * 2, y * 7, z * 2 + 1, 4)) * 100;
+    },
+    post(ctx, x, y, r, t) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-0.24); for (let i = 0; i < 3; i++) { const q = fract(t * 0.16 + i / 3), R = r * (1.08 + q * 0.42); ctx.strokeStyle = rgba(i % 2 ? '#ffd0d8' : '#fff0d0', 0.6 * (1 - q)); ctx.lineWidth = Math.max(0.7, r * 0.03 * (1 - q)); for (const a of [0, Math.PI]) { ctx.beginPath(); ctx.arc(0, 0, R, a - 0.62, a + 0.62); ctx.stroke(); } } ctx.restore();
+    },
+  });
+
+  // ---------------------------------------------------------------- 锈环站 ferra · not a globe: a derelict orbital shipyard, a broken docking ring turning around a core drum
+  function station(ctx, x, y, r, t) {
+    const RUST = '#d07a44', STEEL = '#b9cad8', DK = '#1c2430', LT = '#ffffff', OR = '#ff9a3c', TEAL = '#5ff0dc', k = Math.max(0.6, r * 0.03);
+    ctx.save(); ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+    let g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.6); g.addColorStop(0, rgba('#ffb060', 0.42)); g.addColorStop(0.5, rgba('#6aa0d8', 0.2)); g.addColorStop(1, rgba('#4a7aa8', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, TAU); ctx.fill();
+    ctx.translate(x, y); ctx.rotate(-0.3); const R = r * 1.08, flat = 0.36, rot = t * 0.12;
+    const at = (a, q) => [Math.cos(a) * R * (q || 1), Math.sin(a) * R * (q || 1) * flat];
+    const ring = (front) => { // 24 deck segments, three of them torn out
+      for (let i = 0; i < 24; i++) {
+        const a = rot + (i / 24) * TAU, m = Math.sin(a + 0.12); if (m > 0 !== front || i === 7 || i === 8 || i === 17) continue;
+        const p = at(a, 1.06), q = at(a + 0.235, 1.06), u = at(a + 0.235, 0.88), v = at(a, 0.88), h = r * 0.15; ctx.fillStyle = front ? (i % 5 === 2 ? RUST : STEEL) : '#7e90a2';
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(u[0], u[1]); ctx.lineTo(v[0], v[1]); ctx.closePath(); ctx.fill(); ctx.strokeStyle = DK; ctx.lineWidth = k * 0.5; ctx.stroke();
+        const A = front ? p : v, B = front ? q : u; ctx.fillStyle = front ? (i % 5 === 2 ? '#8e4a2a' : '#7488a0') : '#4c5a6a'; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(B[0], B[1] + h); ctx.lineTo(A[0], A[1] + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (r > 14 && i % 2) { ctx.fillStyle = i % 4 === 1 ? OR : TEAL; ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2 + i * 1.7); const w = r * 0.085; ctx.fillRect((A[0] + B[0]) / 2 - w / 2, (A[1] + B[1]) / 2 + h * 0.35, w, w * 0.7); ctx.globalAlpha = 1; }
+      }
+    };
+    const spoke = (i) => { const p = at(rot + 0.26 + (i / 4) * TAU, 0.92); ctx.strokeStyle = DK; ctx.lineWidth = k * 2.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(p[0], p[1]); ctx.stroke(); ctx.strokeStyle = '#a3b6c8'; ctx.lineWidth = k * 1.4; ctx.stroke(); };
+    ring(false); for (let i = 0; i < 4; i++) if (Math.sin(rot + 0.26 + (i / 4) * TAU) <= 0) spoke(i);
+    // core drum, gantry mast above, tug cradle below
+    ctx.strokeStyle = '#a3b6c8'; ctx.lineWidth = k * 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.09, -r * 0.4); ctx.lineTo(-r * 0.03, -r * 1.06); ctx.lineTo(r * 0.03, -r * 1.06); ctx.lineTo(r * 0.09, -r * 0.4); for (let i = 0; i < 4; i++) { ctx.moveTo(-r * 0.08 + i * r * 0.012, -r * (0.5 + i * 0.14)); ctx.lineTo(r * 0.07 - i * r * 0.012, -r * (0.6 + i * 0.14)); } ctx.moveTo(-r * 0.36, -r * 0.84); ctx.lineTo(r * 0.36, -r * 0.84); ctx.stroke();
+    ctx.fillStyle = RUST; ctx.fillRect(-r * 0.42, -r * 0.89, r * 0.13, r * 0.1); ctx.fillStyle = STEEL; ctx.fillRect(r * 0.28, -r * 0.89, r * 0.13, r * 0.1);
+    g = ctx.createLinearGradient(-r * 0.36, 0, r * 0.36, 0); g.addColorStop(0, LT); g.addColorStop(0.35, STEEL); g.addColorStop(1, DK); ctx.fillStyle = g; ctx.strokeStyle = DK; ctx.lineWidth = k * 0.7;
+    ctx.beginPath(); ctx.moveTo(-r * 0.36, -r * 0.34); ctx.lineTo(-r * 0.36, r * 0.36); ctx.quadraticCurveTo(0, r * 0.56, r * 0.36, r * 0.36); ctx.lineTo(r * 0.36, -r * 0.34); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c3d0da'; ctx.beginPath(); ctx.ellipse(0, -r * 0.34, r * 0.36, r * 0.13, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = RUST; ctx.beginPath(); ctx.moveTo(-r * 0.36, r * 0.12); ctx.quadraticCurveTo(0, r * 0.3, r * 0.36, r * 0.12); ctx.lineTo(r * 0.36, r * 0.22); ctx.quadraticCurveTo(0, r * 0.4, -r * 0.36, r * 0.22); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = rgba(i === 3 ? '#5a2a1c' : '#ffd08a', 0.65 + 0.35 * Math.sin(t * 1.3 + i * 2)); ctx.fillRect(-r * 0.26 + i * r * 0.115, -r * 0.1 + Math.sin((i + 0.6) * 0.6) * r * 0.06, r * 0.07, r * 0.1); }
+    ctx.fillStyle = '#66758a'; ctx.beginPath(); ctx.moveTo(-r * 0.14, r * 0.46); ctx.lineTo(-r * 0.07, r * 0.86); ctx.lineTo(r * 0.07, r * 0.86); ctx.lineTo(r * 0.14, r * 0.46); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 4; i++) if (Math.sin(rot + 0.26 + (i / 4) * TAU) > 0) spoke(i);
+    ring(true);
+    ctx.globalCompositeOperation = 'lighter'; const b = Math.pow(0.5 + 0.5 * Math.sin(t * 2.6), 4); sparkle(ctx, 0, -r * 1.08, r * (0.1 + 0.2 * b), OR, 0.5 + 0.5 * b); if (fract(t * 0.31) < 0.16) sparkle(ctx, at(rot + 2.05, 1)[0], at(rot + 2.05, 1)[1], r * 0.16 * Math.abs(Math.sin(t * 40)), '#bff4ff', 0.9); // a torn cable sparks
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 9; i++) { const a = h1(i + 510) * TAU + t * 0.07 * (0.7 + h1(i + 520)), d = R * (1.16 + 0.24 * h1(i + 530)), s = r * (0.018 + 0.03 * h1(i + 540)); ctx.fillStyle = i % 3 ? '#8b98a6' : RUST; ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d * 0.5); ctx.rotate(a * 3 + t * 0.4); ctx.fillRect(-s, -s * 0.5, s * 2, s); ctx.restore(); }
+    ctx.restore();
+  }
+
   // ---------------------------------------------------------------- unknown id: a quiet grey moonlet
   def('unknown', {
     tilt: 0.2, spin: 0.01, atmo: '#c8d0f0', atmoK: 0.3, halo: 0.3, hasC: false, fb: ['#d0d4e8', '#7a8098', '#1a1c2a'],
@@ -1099,6 +1263,7 @@
   G.drawPlanetIcon = function (ctx, planetId, x, y, r, t) {
     if (t == null) t = G.t || 0;
     r = Math.max(2, r || 30);
+    if (planetId === 'ferra') return station(ctx, x, y, r * 1.16, t);
     const P = PL[planetId] || PL.unknown;
     if (!P.ready) { if (ctx.canvas && ctx.canvas === G.canvas) request(P); else bakeAll(P); }
     ctx.save();
@@ -1113,7 +1278,11 @@
   };
 
   // bake in the background right away, in voyage order
-  setTimeout(() => { ['verda', 'marea', 'pyra', 'volta', 'terron', 'aeris', 'nebula'].forEach((id) => request(PL[id])); }, 30);
+  setTimeout(() => { ['verda', 'marea', 'pyra', 'volta', 'terron', 'aeris', 'nebula'].concat(G.OUTER_PLANETS || []).forEach((id) => { if (PL[id]) request(PL[id]); }); }, 30);
+
+  // the outer-ring ores are painted by js/draw_world.js; js/scene_art_props.js knows the seven main ones only
+  const oreArt = G.drawOre;
+  G.drawOre = (ctx, item, x, y, t) => (G.drawOreBase && /^ore_(frost|brawl|venom|gear|shade|chime)$/.test(item) ? G.drawOreBase : oreArt)(ctx, item, x, y, t);
 
   // =====================================================================================================
   // THE 萤火号 — firefly-inspired research vessel, facing right

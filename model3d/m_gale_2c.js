@@ -73,17 +73,17 @@
   anim.jaw = { piv: at([-31, 55, 0]), ax: 'z', amp: 0, up: 'head' }; // the lower beak only opens in the clips
   // stoop: the wings rise, then slam down like two sabres while the body rears and both talons shoot out forward
   const atk = { // root: a small turn about a far point = the whole bird shifts, which keeps the wings in the frame
-    root: { piv: [250, 42, 0], ax: 'z', amp: -0.03 }, body: { piv: at([4, 48, 0]), ax: 'z', amp: -0.4, up: 'root' }, leg: { piv: at([-4, 39, 5.5]), ax: 'z', amp: -0.6, d: 0.05, up: 'body' },
-    head: { piv: at([-19, 53, 0]), ax: 'z', amp: 0.45, d: 0.02, up: 'body' }, crest: { piv: at([-21, 63.5, 0]), ax: 'z', amp: 0.35, d: 0.05, up: 'head' }, jaw: { piv: at([-31, 55, 0]), ax: 'z', amp: 0.4, up: 'head' },
-    wing: { piv: at(SH), ax: 'x', amp: 0.84, up: 'body' }, hand: { piv: at(HAND), ax: 'x', amp: 0.3, d: 0.06, up: 'wing' },
-    tail: { piv: at([20, 47.5, 0]), ax: 'z', amp: 0.35, d: 0.02, up: 'body' }, str1: { piv: at([56, 44, 0]), ax: 'z', amp: 0.4, d: 0.05, up: 'tail' }, str2: { piv: at([66.5, 45.7, 0]), ax: 'z', amp: 0.5, d: 0.08, up: 'str1' },
+    root: { piv: [250, 42, 0], ax: 'z', amp: -0.03 }, body: { piv: at([4, 48, 0]), ax: 'z', amp: -0.4, up: 'root' }, leg: { piv: at([-4, 39, 5.5]), ax: 'z', amp: -0.68, d: 0.03, up: 'body' },
+    head: { piv: at([-19, 53, 0]), ax: 'z', amp: 0.45, d: 0.02, up: 'body' }, crest: { piv: at([-21, 63.5, 0]), ax: 'z', amp: 0.35, d: 0.12, up: 'head' }, jaw: { piv: at([-31, 55, 0]), ax: 'z', amp: 0.4, up: 'head' },
+    wing: { piv: at(SH), ax: 'x', amp: 0.82, up: 'body', d: 0.03 }, hand: { piv: at(HAND), ax: 'x', amp: 0.36, d: 0.11, up: 'wing' },
+    tail: { piv: at([20, 47.5, 0]), ax: 'z', amp: 0.35, d: 0.06, up: 'body' }, str1: { piv: at([56, 44, 0]), ax: 'z', amp: 0.4, d: 0.12, up: 'tail' }, str2: { piv: at([66.5, 45.7, 0]), ax: 'z', amp: 0.5, d: 0.19, up: 'str1' },
   };
   // blade gale: bows forward screaming, raised wings tipped back, legs trailing, both streamers whipping up high
   const cast = {
     root: { piv: [0, -200, 0], ax: 'z', amp: -0.035 }, body: { piv: at([4, 48, 0]), ax: 'z', amp: 0.34, up: 'root' }, leg: { piv: at([-4, 39, 5.5]), ax: 'z', amp: 0.6, d: 0.03, up: 'body' },
-    head: { piv: at([-19, 53, 0]), ax: 'z', amp: -0.48, d: 0.02, up: 'body' }, crest: { piv: at([-21, 63.5, 0]), ax: 'z', amp: 0.6, d: 0.04, up: 'head' }, jaw: { piv: at([-31, 55, 0]), ax: 'z', amp: 0.7, up: 'head' },
-    wing: { piv: at(SH), ax: 'z', amp: 0.1, up: 'body' }, hand: { piv: at(HAND), ax: 'z', amp: 0.1, d: 0.03, up: 'wing' },
-    tail: { piv: at([20, 47.5, 0]), ax: 'z', amp: 0.3, d: 0.02, up: 'body' }, str1: { piv: at([56, 44, 0]), ax: 'z', amp: 0.45, d: 0.04, up: 'tail' }, str2: { piv: at([66.5, 45.7, 0]), ax: 'z', amp: 0.5, d: 0.07, up: 'str1' },
+    head: { piv: at([-19, 53, 0]), ax: 'z', amp: -0.48, d: 0.02, up: 'body' }, crest: { piv: at([-21, 63.5, 0]), ax: 'z', amp: 0.6, d: 0.1, up: 'head' }, jaw: { piv: at([-31, 55, 0]), ax: 'z', amp: 0.7, up: 'head', d: 0.06 },
+    wing: { piv: at(SH), ax: 'z', amp: 0.13, up: 'body', d: 0.05 }, hand: { piv: at(HAND), ax: 'z', amp: 0.14, d: 0.12, up: 'wing' },
+    tail: { piv: at([20, 47.5, 0]), ax: 'z', amp: 0.3, d: 0.04, up: 'body' }, str1: { piv: at([56, 44, 0]), ax: 'z', amp: 0.45, d: 0.1, up: 'tail' }, str2: { piv: at([66.5, 45.7, 0]), ax: 'z', amp: 0.5, d: 0.17, up: 'str1' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 10, anim, atk, cast, parts: P };
 })();

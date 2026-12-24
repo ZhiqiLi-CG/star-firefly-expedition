@@ -89,13 +89,13 @@
   };
   // atk: stamps the lifted hoof and butts with the spark nubs
   const atk = {
-    neck: at(NECK, 'z', 0.46, 0), head: at(HEAD, 'z', 0.36, 0.01, 'neck'), jaw: at(JAW, 'z', 0, 0, 'head'), ear: at(EAR, 'x', 0.3, 0.03, 'head'), earF: at(EARF, 'x', -0.3, 0.03, 'head'),
-    mane: at(MANE, 'z', 0.2, 0.02, 'neck'), foreN: at(SH, 'z', 0.75, 0), hoofN: at(KN, 'z', -0.7, 0, 'foreN'), tail: at(TAIL, 'z', 0.5, 0.03),
+    torso: at(HIP, 'z', 0.065, 0), neck: at(NECK, 'z', 0.43, 0.02, 'torso'), head: at(HEAD, 'z', 0.36, 0.04, 'neck'), jaw: at(JAW, 'z', 0, 0, 'head'), ear: at(EAR, 'x', 0.3, 0.11, 'head'), earF: at(EARF, 'x', -0.3, 0.11, 'head'),
+    mane: at(MANE, 'z', 0.2, 0.14, 'neck'), foreN: at(SH, 'z', 0.7, 0.03, 'torso'), hoofN: at(KN, 'z', -0.7, 0.08, 'foreN'), tail: at(TAIL, 'z', 0.5, 0.14),
   };
   // cast: rears up on the hind legs like the adult, head thrown up, bleating, tail bolt raised
   const cast = {
-    torso: at(HIP, 'z', -0.42, 0), neck: at(NECK, 'z', -0.05, 0, 'torso'), head: at(HEAD, 'z', -0.12, 0.01, 'neck'), jaw: at(JAW, 'z', 0.5, 0, 'head'), ear: at(EAR, 'x', -0.35, 0.03, 'head'), earF: at(EARF, 'x', 0.3, 0.03, 'head'),
-    mane: at(MANE, 'z', 0.2, 0.02, 'neck'), foreN: at(SH, 'z', -0.5, 0, 'torso'), hoofN: at(KN, 'z', -0.5, 0.02, 'foreN'), foreF: at(SF, 'z', -0.4, 0.02, 'torso'), tail: at(TAIL, 'z', 0.4, 0.02),
+    torso: at(HIP, 'z', -0.42, 0), neck: at(NECK, 'z', -0.05, 0, 'torso'), head: at(HEAD, 'z', -0.12, 0.06, 'neck'), jaw: at(JAW, 'z', 0.5, 0, 'head'), ear: at(EAR, 'x', -0.35, 0.14, 'head'), earF: at(EARF, 'x', 0.3, 0.14, 'head'),
+    mane: at(MANE, 'z', 0.2, 0.11, 'neck'), foreN: at(SH, 'z', -0.5, 0, 'torso'), hoofN: at(KN, 'z', -0.5, 0.09, 'foreN'), foreF: at(SF, 'z', -0.4, 0.08, 'torso'), tail: at(TAIL, 'z', 0.4, 0.15),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 67, cx: 0, anim, atk, cast, parts: P };
 })();

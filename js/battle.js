@@ -158,7 +158,7 @@
       enter(x) {
         if (x.mem.done) return;
         x.mem.done = true;
-        x.shield(Math.max(1, Math.floor(x.maxHp() * x.def.frac)), '熔岩甲壳');
+        x.shield(Math.max(1, Math.floor(x.maxHp() * x.def.frac)), x.def.label || '熔岩甲壳');
       },
     },
     enrage: {
@@ -258,6 +258,7 @@
       if (ab && ABILITY_FX[ab.id]) list.push({ kind: 'ab', id: ab.id, def: ab, fx: ABILITY_FX[ab.id] });
       const r = ruleOf(side);
       if (r) list.push({ kind: 'rule', id: r.kind, def: r, fx: RULE_FX[r.kind] });
+      for (const f of G.battleExt || []) list.push(...(f(side, b) || []));
       return list;
     }
     function kit(side, s) {

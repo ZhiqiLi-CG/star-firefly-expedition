@@ -100,14 +100,15 @@
   // atk: a star-pad pounce — crouch back, then leap with both front paws slapping forward, hind legs and tail streaming behind
   const atk = {
     leap: shift(sc([0, 13, 0]), -17, 1), torso: st(sc([15, 12, 0]), 'z', -0.2, { up: 'leap' }),
-    armF: st(sc([-11, 17, 7]), 'z', -1.0, { up: 'torso' }), legH: st(sc([13, 12, 7]), 'z', 0.75, { up: 'torso' }),
-    head: st(sc([-19, 27, 0]), 'z', 0.16, { up: 'torso' }), crest: st(sc([-22, 36, 0]), 'z', -0.3, { up: 'head' }),
-    tail: st(sc([19, 12, 0]), 'z', 0.1, { up: 'torso' }), tail2: st(sc([32, 9, 0]), 'z', -0.2, { up: 'tail', d: 0.03 }), tail3: st(sc([42, 10, 0]), 'z', -0.6, { up: 'tail2', d: 0.05 }),
+    armF: st(sc([-11, 17, 7]), 'z', -1.08, { up: 'torso', d: 0.04 }), legH: st(sc([13, 12, 7]), 'z', 0.75, { up: 'torso', d: 0.02 }),
+    head: st(sc([-19, 27, 0]), 'z', 0.16, { up: 'torso', d: 0.05 }), crest: st(sc([-22, 36, 0]), 'z', -0.3, { up: 'head', d: 0.13 }),
+    tail: st(sc([19, 12, 0]), 'z', 0.1, { up: 'torso', d: 0.05 }), tail2: st(sc([32, 9, 0]), 'z', -0.2, { up: 'tail', d: 0.1 }), tail3: st(sc([42, 10, 0]), 'z', -0.6, { up: 'tail2', d: 0.18 }),
   };
   // cast: all four feet planted, head thrown up to the sky with the crest fanned, tail raised high and curled over the back
   const cast = {
-    head: st(sc([-18, 28, 0]), 'z', -0.5), crest: st(sc([-20, 36, 0]), 'z', 0.45, { up: 'head' }),
-    tail: st(sc([19, 12, 0]), 'z', 0.65), tail2: st(sc([32, 9, 0]), 'z', 0.65, { up: 'tail', d: 0.02 }), tail3: st(sc([42, 10, 0]), 'z', 0.5, { up: 'tail2', d: 0.04 }),
+    torso: st(sc([15, 12, 0]), 'z', -0.11), armF: st(sc([-11, 17, 7]), 'z', 0.14, { up: 'torso' }),
+    head: st(sc([-18, 28, 0]), 'z', -0.42, { d: 0.05, up: 'torso' }), crest: st(sc([-20, 36, 0]), 'z', 0.45, { up: 'head', d: 0.13 }),
+    tail: st(sc([19, 12, 0]), 'z', 0.65, { d: 0.04 }), tail2: st(sc([32, 9, 0]), 'z', 0.65, { up: 'tail', d: 0.11 }), tail3: st(sc([42, 10, 0]), 'z', 0.5, { up: 'tail2', d: 0.18 }),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 2, anim, atk, cast, parts: out };
 })();

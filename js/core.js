@@ -26,10 +26,16 @@
     flame: { name: '焰', color: '#f0703c' }, bolt: { name: '雷', color: '#f2c832' },
     rock: { name: '岩', color: '#b08a5a' }, gale: { name: '风', color: '#8fd6c8' },
     star: { name: '星', color: '#b48cf0' },
+    frost: { name: '霜', color: '#9fdcf5' }, brawl: { name: '斗', color: '#d9624c' }, shade: { name: '影', color: '#6a5d9a' },
+    gear: { name: '械', color: '#8fa3b5' }, venom: { name: '毒', color: '#b0499b' }, chime: { name: '鸣', color: '#f0a9c8' },
     plain: { name: '普', color: '#cfc7b4' },
   };
-  const STRONG = { moss: ['tide', 'rock'], tide: ['flame', 'rock'], flame: ['moss', 'gale'], bolt: ['tide', 'gale'], rock: ['flame', 'bolt'], gale: ['moss', 'star'], star: ['star'] };
-  const WEAK = { moss: ['flame', 'gale', 'moss'], tide: ['moss', 'bolt', 'tide'], flame: ['tide', 'rock', 'flame'], bolt: ['rock', 'moss', 'bolt'], rock: ['moss', 'tide'], gale: ['bolt', 'rock'], star: [] };
+  const STRONG = { moss: ['tide', 'rock', 'chime'], tide: ['flame', 'rock', 'gear'], flame: ['moss', 'gale', 'frost'], bolt: ['tide', 'gale', 'shade', 'gear'], rock: ['flame', 'bolt', 'frost'], gale: ['moss', 'star', 'brawl'], star: ['star', 'brawl', 'venom'],
+    frost: ['moss', 'gale', 'venom'], brawl: ['rock', 'frost', 'plain', 'shade'], shade: ['star', 'gale', 'chime'],
+    gear: ['frost', 'moss'], venom: ['moss', 'brawl'], chime: ['frost', 'gear'] };
+  const WEAK = { moss: ['flame', 'gale', 'moss'], tide: ['moss', 'bolt', 'tide'], flame: ['tide', 'rock', 'flame'], bolt: ['rock', 'moss', 'bolt'], rock: ['moss', 'tide'], gale: ['bolt', 'rock'], star: [],
+    frost: ['flame', 'tide', 'frost'], brawl: ['gale', 'star'], shade: ['brawl', 'bolt', 'shade'],
+    gear: ['tide', 'bolt', 'gear'], venom: ['rock', 'gear', 'venom'], chime: ['rock', 'moss', 'chime'] };
   // multiplier of an attack of element `atk` against a defender with elements `defEls` (array)
   G.typeMult = (atk, defEls) => {
     let m = 1;
@@ -62,6 +68,12 @@
     ore_rock: { name: '层岩核', kind: 'ore', sell: 100, desc: '嶙峋星的矿物，可出售。' },
     ore_gale: { name: '风蚀羽晶', kind: 'ore', sell: 120, desc: '穹风星的矿物，可出售。' },
     ore_star: { name: '星尘结晶', kind: 'ore', sell: 200, desc: '星渊的稀有矿物，可出售。' },
+    ore_frost: { name: '凝霜晶', kind: 'ore', sell: 110, desc: '凛霜星的矿物，握在手里也不会化，可出售。' },
+    ore_brawl: { name: '砺锋石', kind: 'ore', sell: 150, desc: '砺锋星的矿物，敲一下会嗡嗡作响，可出售。' },
+    ore_venom: { name: '沼瞳脂', kind: 'ore', sell: 65, desc: '腐沼星的矿物，软的，会慢慢把气泡转向有人的一边，可出售。' },
+    ore_gear: { name: '记忆合金锭', kind: 'ore', sell: 80, desc: '锈环站的旧料，捏扁了会自己弹回齿轮的样子，可出售。' },
+    ore_shade: { name: '蚀月石', kind: 'ore', sell: 130, desc: '幽幕星的矿物，中间缺着一口，缺口里比夜还黑，可出售。' },
+    ore_chime: { name: '回音砂晶', kind: 'ore', sell: 220, desc: '鸣砂星的矿物，贴在耳边能听见自己上一句话，可出售。' },
   };
 
   // ---------- state ----------

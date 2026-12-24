@@ -12,13 +12,13 @@
     fanLo: { piv: [17, 26, 0], ax: 'z', amp: -0.08, ph: -1.5708, up: 'tail' }, fanHi: { piv: [17, 26, 0], ax: 'z', amp: 0.08, ph: -1.5708, up: 'tail' },
     beak: { piv: [-20.5, 39, 0], ax: 'z', amp: 0, up: 'head' } };
   // atk: darting peck — bobs back, then tips the whole body over the planted legs and stabs the open beak forward, wings snapping up, tail high
-  const atk = { torso: { piv: [1, 16, 0], ax: 'z', amp: 0.5 }, head: { piv: [-9, 32, 0], ax: 'z', amp: -0.25, up: 'torso' }, crest: { piv: [-12, 47, 0], ax: 'z', amp: -0.35, d: 0.04, up: 'head' }, beak: { piv: [-20.5, 39, 0], ax: 'z', amp: 0.75, up: 'head' },
-    wing: { piv: [-5, 29, 8], ax: 'z', amp: 0.45, up: 'lift' }, lift: { piv: [-5, 29, 8], ax: 'x', amp: 0.5, up: 'torso' }, tail: { piv: [16, 25, 0], ax: 'z', amp: -0.25, d: 0.04, up: 'torso' },
-    fanLo: { piv: [17, 26, 0], ax: 'z', amp: -0.15, up: 'tail' }, fanHi: { piv: [17, 26, 0], ax: 'z', amp: 0.15, up: 'tail' } };
+  const atk = { torso: { piv: [1, 16, 0], ax: 'z', amp: 0.5 }, head: { piv: [-9, 32, 0], ax: 'z', amp: -0.25, up: 'torso', d: 0.04 }, crest: { piv: [-12, 47, 0], ax: 'z', amp: -0.35, d: 0.11, up: 'head' }, beak: { piv: [-20.5, 39, 0], ax: 'z', amp: 0.75, up: 'head', d: 0.05, wind: 0.0, rebound: 0.0 },
+    wing: { piv: [-5, 29, 8], ax: 'z', amp: 0.45, up: 'lift', d: 0.07 }, lift: { piv: [-5, 29, 8], ax: 'x', amp: 0.5, up: 'torso', d: 0.03 }, tail: { piv: [16, 25, 0], ax: 'z', amp: -0.25, d: 0.08, up: 'torso' },
+    fanLo: { piv: [17, 26, 0], ax: 'z', amp: -0.15, up: 'tail', d: 0.12 }, fanHi: { piv: [17, 26, 0], ax: 'z', amp: 0.15, up: 'tail', d: 0.17 } };
   // cast: chest out, both wings thrown up in a V, tail fan spread like a struck match, singing at the sky with the crest on end
-  const cast = { torso: { piv: [1, 16, 0], ax: 'z', amp: -0.25 }, head: { piv: [-9, 32, 0], ax: 'z', amp: -0.25, up: 'torso' }, crest: { piv: [-12, 47, 0], ax: 'z', amp: 0.3, up: 'head' }, beak: { piv: [-20.5, 39, 0], ax: 'z', amp: 0.75, up: 'head' },
-    wing: { piv: [-5, 29, 8], ax: 'z', amp: 1.8, up: 'lift' }, lift: { piv: [-5, 29, 8], ax: 'x', amp: 0.55, up: 'torso' }, tail: { piv: [16, 25, 0], ax: 'z', amp: 0.12, d: 0.02, up: 'torso' },
-    fanLo: { piv: [17, 26, 0], ax: 'z', amp: -0.45, up: 'tail' }, fanHi: { piv: [17, 26, 0], ax: 'z', amp: 0.45, up: 'tail' } };
+  const cast = { torso: { piv: [1, 16, 0], ax: 'z', amp: -0.25 }, head: { piv: [-9, 32, 0], ax: 'z', amp: -0.25, up: 'torso', d: 0.04 }, crest: { piv: [-12, 47, 0], ax: 'z', amp: 0.3, up: 'head', d: 0.1 }, beak: { piv: [-20.5, 39, 0], ax: 'z', amp: 0.75, up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 },
+    wing: { piv: [-5, 29, 8], ax: 'z', amp: 1.58, up: 'lift', d: 0.07, wind: 0.2 }, lift: { piv: [-5, 29, 8], ax: 'x', amp: 0.55, up: 'torso', d: 0.03 }, tail: { piv: [16, 25, 0], ax: 'z', amp: 0.12, d: 0.06, up: 'torso' },
+    fanLo: { piv: [17, 26, 0], ax: 'z', amp: -0.45, up: 'tail', d: 0.12 }, fanHi: { piv: [17, 26, 0], ax: 'z', amp: 0.45, up: 'tail', d: 0.16 } };
   // bias = -amp*sin(ph): phase lags without changing the still pose at phase 0
   for (const q of Object.values(anim)) { q.bias = -q.amp * Math.sin(q.ph || 0); }
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 66, cx: 12, cy: 62, anim, atk, cast, parts: [

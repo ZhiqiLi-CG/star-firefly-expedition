@@ -100,13 +100,13 @@
   const at = (piv, ax, amp, d, up) => ({ piv: piv.map((v) => v * K), ax, amp, d, up });
   // atk: drops its weight forward and drives the lowered antlers at the foe; cast: rears to full height, bellows, hooves flailing, mane and tail bristling
   const atk = {
-    torso: at([-3, 48, 0], 'z', 0.18, 0), neck: at([-10, 85, 0], 'z', 0.15, 0, 'torso'), head: at([-19, 97, 0], 'z', 0.66, 0.01, 'neck'), jaw: at([-27, 100, 0], 'z', 0, 0, 'head'), mane: at([-6, 90, 0], 'z', 0.35, 0.02, 'torso'),
-    foreN: at([-9, 74, 10], 'z', 0.25, 0, 'torso'), hoofN: at([-36, 71, 12], 'z', 0.5, 0.02, 'foreN'), foreF: at([-9, 71, -10], 'z', 0.2, 0.02, 'torso'), tail: at([26, 54, 0], 'z', 0.5, 0.02),
+    torso: at([-3, 48, 0], 'z', 0.18, 0), neck: at([-10, 85, 0], 'z', 0.15, 0.03, 'torso'), head: at([-19, 97, 0], 'z', 0.63, 0.05, 'neck'), jaw: at([-27, 100, 0], 'z', 0, 0, 'head'), mane: at([-6, 90, 0], 'z', 0.35, 0.13, 'torso'),
+    foreN: at([-9, 74, 10], 'z', 0.25, 0.03, 'torso'), hoofN: at([-36, 71, 12], 'z', 0.5, 0.07, 'foreN'), foreF: at([-9, 71, -10], 'z', 0.2, 0.1, 'torso'), tail: at([26, 54, 0], 'z', 0.5, 0.15),
   };
   const cast = {
-    torso: at([15, 48, 0], 'z', -0.12, 0), neck: at([-10, 85, 0], 'z', -0.12, 0, 'torso'), head: at([-19, 97, 0], 'z', -0.45, 0, 'neck'), jaw: at([-27, 100, 0], 'z', 0.45, 0, 'head'),
-    mane: at([-6, 90, 0], 'z', 0.35, 0.02, 'torso'), foreN: at([-9, 74, 10], 'z', -0.55, 0, 'torso'), hoofN: at([-36, 71, 12], 'z', -0.8, 0.02, 'foreN'),
-    foreF: at([-9, 71, -10], 'z', -0.3, 0.02, 'torso'), tail: at([26, 54, 0], 'z', 0.35, 0),
+    torso: at([15, 48, 0], 'z', -0.12, 0), neck: at([-10, 85, 0], 'z', -0.12, 0.04, 'torso'), head: at([-19, 97, 0], 'z', -0.45, 0.07, 'neck'), jaw: at([-27, 100, 0], 'z', 0.45, 0.08, 'head'),
+    mane: at([-6, 90, 0], 'z', 0.35, 0.14, 'torso'), foreN: at([-9, 74, 10], 'z', -0.55, 0.03, 'torso'), hoofN: at([-36, 71, 12], 'z', -0.8, 0.08, 'foreN'),
+    foreF: at([-9, 71, -10], 'z', -0.3, 0.1, 'torso'), tail: at([26, 54, 0], 'z', 0.35, 0.16),
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 67, cx: 0, anim, atk, cast, parts: P };
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 70, cy: 67, cx: 0, anim, atk, cast, parts: P };
 })();

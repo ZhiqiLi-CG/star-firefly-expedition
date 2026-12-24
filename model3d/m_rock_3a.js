@@ -50,19 +50,19 @@
   // attack: rocks back, then rolls forward and the curled tail snaps open over its head like a flail
   const atk = {
     lean: { piv: [2, -60, 0], ax: 'z', amp: 0.14 },
-    ball: { piv: C, ax: 'z', amp: 0.38, up: 'lean' }, claw: { piv: [2, -60, 0], ax: 'z', amp: 0.14 }, foot: { piv: [2, -60, 0], ax: 'z', amp: 0.08 },
-    head: { piv: [-13, 22, 7], ax: 'z', amp: -0.65, up: 'ball' }, ear: { piv: [-12, 23.5, 14], ax: 'z', amp: -0.5, d: 0.04, up: 'head' },
-    tail1: { piv: [14, 51, 3], ax: 'z', amp: -0.1, up: 'ball' },
-    tail2: { piv: [-5, 54, 6], ax: 'z', amp: -0.55, up: 'tail1' },
-    tail3: { piv: [-20, 46, 8], ax: 'z', amp: -0.4, d: 0.03, up: 'tail2' },
+    ball: { piv: C, ax: 'z', amp: 0.43, up: 'lean', d: 0.02 }, claw: { piv: [2, -60, 0], ax: 'z', amp: 0.14, d: 0.08 }, foot: { piv: [2, -60, 0], ax: 'z', amp: 0.08 },
+    head: { piv: [-13, 22, 7], ax: 'z', amp: -0.65, up: 'ball', d: 0.06 }, ear: { piv: [-12, 23.5, 14], ax: 'z', amp: -0.5, d: 0.13, up: 'head' },
+    tail1: { piv: [14, 51, 3], ax: 'z', amp: -0.1, up: 'ball', d: 0.04 },
+    tail2: { piv: [-5, 54, 6], ax: 'z', amp: -0.55, up: 'tail1', d: 0.1 },
+    tail3: { piv: [-20, 46, 8], ax: 'z', amp: -0.4, d: 0.17, up: 'tail2' },
   };
   // cast: sits back on its haunches, snout and claws up, the plated tail standing straight up like a banner
   const cast = {
-    ball: { piv: C, ax: 'z', amp: -0.45 }, claw: { piv: [-12, 9, 12], ax: 'z', amp: -0.5, up: 'ball' },
-    head: { piv: [-13, 22, 7], ax: 'z', amp: -0.2, d: 0.02, up: 'ball' }, ear: { piv: [-12, 23.5, 14], ax: 'z', amp: -0.5, d: 0.04, up: 'head' },
-    tail1: { piv: [14, 51, 3], ax: 'z', amp: -0.6, up: 'ball' },
-    tail2: { piv: [-5, 54, 6], ax: 'z', amp: -0.5, d: 0.02, up: 'tail1' },
-    tail3: { piv: [-20, 46, 8], ax: 'z', amp: -0.6, d: 0.04, up: 'tail2' },
+    ball: { piv: C, ax: 'z', amp: -0.45 }, claw: { piv: [-12, 9, 12], ax: 'z', amp: -0.5, up: 'ball', d: 0.09 },
+    head: { piv: [-13, 22, 7], ax: 'z', amp: -0.2, d: 0.06, up: 'ball' }, ear: { piv: [-12, 23.5, 14], ax: 'z', amp: -0.5, d: 0.13, up: 'head' },
+    tail1: { piv: [14, 51, 3], ax: 'z', amp: -0.6, up: 'ball', d: 0.03 },
+    tail2: { piv: [-5, 54, 6], ax: 'z', amp: -0.5, d: 0.1, up: 'tail1' },
+    tail3: { piv: [-20, 46, 8], ax: 'z', amp: -0.6, d: 0.18, up: 'tail2' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 56, cx: 2, anim, atk, cast, parts: [
     // curled body (crevices between plates show the darker sandstone)

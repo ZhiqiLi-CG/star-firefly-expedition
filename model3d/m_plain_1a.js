@@ -19,20 +19,21 @@
       hop2: { piv: [2, 25, 0], ax: 'z', amp: -1 },
       hop: { piv: [0, 0, 0], ax: 'z', amp: 1, up: 'hop2' },
       torso: { piv: [12, 10, 0], ax: 'z', amp: -0.7, up: 'hop' },
-      foot: { piv: [3, 17, 7], ax: 'z', amp: -0.5, up: 'torso' },
-      head: { piv: [-4, 32, 0], ax: 'z', amp: 0.4, up: 'torso' },
-      ear: { piv: [-4, 46, 5], ax: 'z', amp: -0.6, d: 0.04, up: 'head' },
-      paw: { piv: [-8, 26, 6], ax: 'z', amp: -0.7, up: 'torso' },
+      foot: { piv: [3, 17, 7], ax: 'z', amp: -0.63, up: 'torso', d: 0.04, wind: 0.2 },
+      head: { piv: [-4, 32, 0], ax: 'z', amp: 0.4, up: 'torso', d: 0.04 },
+      ear: { piv: [-4, 46, 5], ax: 'z', amp: -0.67, d: 0.14, up: 'head', rebound: 0.14 },
+      paw: { piv: [-8, 26, 6], ax: 'z', amp: -0.7, up: 'torso', d: 0.08 },
       tail: { piv: [12, 10, 0], ax: 'z', amp: -0.25, up: 'hop' },
-      tail2: { piv: [30, 4, 0], ax: 'z', amp: 0.5, d: 0.05, up: 'tail' },
+      tail2: { piv: [30, 4, 0], ax: 'z', amp: 0.5, d: 0.15, up: 'tail' },
     },
-    // Special: head up, ears spread wide, paws lifted, the cloud tuft flicked up behind. The tail rolls about x so it never dips.
+    // Special: head up, ears spread wide, paws lifted, the cloud tuft flicked up behind. The tail lifts from the root and the tuft curls last.
     cast: {
-      head: { piv: [-4, 32, 0], ax: 'z', amp: -0.35 },
-      ear: { piv: [-4, 46, 5], ax: 'x', amp: 0.55, up: 'head' },
-      paw: { piv: [-8, 26, 6], ax: 'z', amp: -1.1 },
-      tail: { piv: [12, 10, 0], ax: 'x', amp: 3 },
-      tail2: { piv: [30, 4, 0], ax: 'z', amp: -2.1, up: 'tail' },
+      torso: { piv: [5, 10, 0], ax: 'z', amp: -0.12 },
+      head: { piv: [-4, 32, 0], ax: 'z', amp: -0.29, d: 0.04, up: 'torso' },
+      ear: { piv: [-4, 46, 5], ax: 'x', amp: 0.63, up: 'head', d: 0.12, rebound: 0.14 },
+      paw: { piv: [-8, 26, 6], ax: 'z', amp: -1.07, d: 0.07, up: 'torso' },
+      tail: { piv: [12, 10, 0], ax: 'z', amp: 0.95, d: 0.04, wind: 0.03, rebound: 0.0 },
+      tail2: { piv: [30, 4, 0], ax: 'z', amp: 0.52, up: 'tail', d: 0.17, wind: 0.08, rebound: 0.0 },
     },
     parts: [
     // body sitting upright, leaning forward; haunches

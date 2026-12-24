@@ -5,7 +5,7 @@
   const CAPTAIN = '岑曜舰长';
   const STARTERS = ['moss_1a', 'tide_1a', 'flame_1a'];
   const PORDER = ['verda', 'marea', 'pyra', 'volta', 'terron', 'aeris', 'nebula'];
-  const PEL = { verda: 'moss', marea: 'tide', pyra: 'flame', volta: 'bolt', terron: 'rock', aeris: 'gale', nebula: 'star' };
+  const PEL = { verda: 'moss', marea: 'tide', pyra: 'flame', volta: 'bolt', terron: 'rock', aeris: 'gale', nebula: 'star', glacia: 'frost', agon: 'brawl', mire: 'venom', ferra: 'gear', umbra: 'shade', sona: 'chime' };
   const ELEM_NOTE = {
     moss: '苔属性的星灵性情温和，耐力出众，擅长慢慢磨赢对手。',
     tide: '潮属性的星灵灵活机敏，攻守平衡，适应各种局面。',
@@ -620,6 +620,22 @@
     nebula: { title: '点亮星渊', desc: '抵达星渊，与最后的守护星灵对决，让星光重新流向七颗星球。', reward: { coins: 6000, items: { capsule3: 10, potion3: 5 } } },
   };
 
+  // optional outer-ring planets (js/planets.js, G.OUTER_PLANETS): side entries, opened by a main guardian
+  const OUTER_INFO = {
+    mire: { after: 'marea', visit: ['绿水上的灯', '澜海星的潮水退去后，外环亮起一条湿漉漉的航线。去星图上选择腐沼星，走遍它的三个区域。', { coins: 700, items: { cure: 2, potion2: 1 } }],
+      boss: ['三张嘴的主人', '腐沼星的沉园陨池里，万涎沼母把整池的毒含在口中。它一半是草木，焰系、风系的伙伴最能应付；苔系千万别站到它面前，再多带几瓶净化剂。', { coins: 1500, items: { capsule2: 4, revive: 1 } }] },
+    ferra: { after: 'pyra', visit: ['没人关的灯', '炽岩星背面的轨道上，有一座废弃六十年的船坞还亮着灯。去星图上选择锈环站，走遍它的三个区域。', { coins: 1000, items: { battery: 1, potion2: 2 } }],
+      boss: ['替它按下下班铃', '锈环站的千钥深库前，千钥守库者还在等一张通行证。它的电路怕砂石，岩系的伙伴打得最疼；它的电专找潮系和风系，齿轮专碾苔系，这几位请留在后排。', { coins: 2200, items: { capsule2: 6, battery: 2 } }] },
+    umbra: { after: 'terron', visit: ['总是傍晚的镇子', '嶙峋星的影子尽头，露出一颗停在黄昏里的星球。去星图上选择幽幕星，走遍它的三个区域。', { coins: 1500, items: { potion3: 1, cure: 2 } }],
+      boss: ['与影子说话', '幽幕星的恒蚀天坑下，垂幕蝠王倒挂在不会移动的黑日里。雷系的伙伴照得见它；风系也能吹散它披着的星光，只是自己同样挨不住它的影子。', { coins: 3400, items: { capsule3: 4, revive: 2 } }] },
+    sona: { after: 'nebula', visit: ['会学话的沙漠', '星渊亮起之后，外环最远处传来一段没唱完的曲子。去星图上选择鸣砂星，走遍它的三个区域。', { coins: 3000, items: { potion3: 3 } }],
+      boss: ['把最后一个音唱完', '鸣砂星的鸣镜天坑底，鸣砂蠕龙在等一段它没听过的旋律。苔系能把它的声音吞掉，影系能让它听不见回声。', { coins: 7000, items: { capsule3: 8, potion3: 4 } }] },
+    glacia: { after: 'volta', visit: ['冰封的航线', '霆云星之外亮起了一条新航线。去星图上选择凛霜星，走遍它的三个区域。', { coins: 1200, items: { potion2: 3 } }],
+      boss: ['叫醒长眠的人', '凛霜星的沉眠冰堂里，长眠霜主背着整片冰林站着睡。冰川是冻住的海，它身上有潮系的底子：雷系、苔系的伙伴格外管用。', { coins: 2800, items: { capsule3: 3, revive: 2 } }] },
+    agon: { after: 'aeris', visit: ['听见鼓声的地方', '穹风星的风里传来鼓声，来自外环的砺锋星。去星图上选择它，走遍它的三个区域。', { coins: 1800, items: { battery: 2 } }],
+      boss: ['鼓响之后', '砺锋星的镇鼓大擂上，擂鼓之王在等一个站得住的人。它的身子一半是山石：星系、潮系、苔系的伙伴最能应付。', { coins: 4000, items: { capsule3: 5, potion3: 3 } }] },
+  };
+
   const QUESTS = [
     // ----- main chain -----
     { id: 'm_launch', main: true, title: '初次着陆', desc: '在舰桥的星图控制台选择翠原星，降落到星球表面。', goal: 1,
@@ -680,6 +696,12 @@
     { id: 's_tower20', req: ['s_tower10'], title: '试炼·第二十层', desc: '在试炼之塔中登上第 20 层，向塔顶进发！', goal: 20,
       value: towerV, reward: { coins: 4000, items: { capsule3: 5 } } },
   ];
+  for (const pid of G.OUTER_PLANETS || []) {
+    const o = OUTER_INFO[pid]; if (!o) continue;
+    QUESTS.push({ id: 'o_visit_' + pid, tag: '外环', req: ['m_boss_' + o.after], title: o.visit[0], desc: o.visit[1], goal: 3,
+      value: () => Object.keys(meta().areas).filter((k) => k.indexOf(pid + '/') === 0).length, reward: o.visit[2] },
+    { id: 'o_boss_' + pid, tag: '外环', req: ['m_boss_' + o.after], title: o.boss[0], desc: o.boss[1], goal: 1, value: flagV('boss_' + pid), reward: o.boss[2] });
+  }
   // main quests form a chain: each requires the previous one
   (function chainMains() {
     let prev = null;
@@ -799,6 +821,7 @@
       if (done.some((q) => q.main)) {
         const cur = currentQuest();
         if (cur) pushToast(`新的主线任务：「${cur.title}」`, null);
+        for (const pid of G.OUTER_PLANETS || []) if (done.some((q) => q.id === 'm_' + G.PLANETS[pid].unlock)) pushToast(`外环航线出现了：「${G.PLANETS[pid].name}」，在星图上可以找到它`, null);
         if (done.some((q) => q.id === 'm_boss_nebula')) ending();
       }
     }
@@ -867,9 +890,9 @@
     evaluate();
     sfx('open');
     const Q = store();
-    const cur = currentQuest();
-    const active = QUESTS.filter((q) => !isDone(q.id) && unlocked(q))
-      .sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0));
+    const cur = currentQuest() || G.quests.current();
+    const w = (q) => (cur && q.id === cur.id ? 3 : q.main ? 2 : q.tag === '第二章' ? 1 : 0);
+    const active = QUESTS.filter((q) => !isDone(q.id) && unlocked(q)).sort((a, b) => w(b) - w(a));
     const done = QUESTS.filter((q) => isDone(q.id)).sort((a, b) => ((Q[b.id] && Q[b.id].at) || 0) - ((Q[a.id] && Q[a.id].at) || 0));
     const locked = QUESTS.length - active.length - done.length;
 

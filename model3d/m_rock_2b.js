@@ -60,17 +60,17 @@
   // up and open, the tail drawn up straight behind with its crystals fanned
   const atk = {
     push: { piv: [0, -500, 0], ax: 'z', amp: 0.016 }, body: { piv: [8, 14, 0], ax: 'z', amp: 0.08, up: 'push' },
-    t1: { piv: pv(T[0]), ax: 'z', amp: 1, up: 'body' }, t2: { piv: pv(T[2]), ax: 'z', amp: 0.3, up: 't1' }, t3: { piv: pv(T[4]), ax: 'z', amp: -1.2, up: 't2' },
-    arms: { piv: pv([-17, 20, 10]), ax: 'z', amp: -0.08, up: 'body' }, claw: { piv: pv([-17, 20, 10]), ax: 'y', amp: 0.03, up: 'arms' },
+    t1: { piv: pv(T[0]), ax: 'z', amp: 0.93, up: 'body', d: 0.01 }, t2: { piv: pv(T[2]), ax: 'z', amp: 0.3, up: 't1', d: 0.05 }, t3: { piv: pv(T[4]), ax: 'z', amp: -1.2, up: 't2', d: 0.09 },
+    arms: { piv: pv([-17, 20, 10]), ax: 'z', amp: -0.18, up: 'body', d: 0.05 }, claw: { piv: pv([-17, 20, 10]), ax: 'y', amp: 0.03, up: 'arms', d: 0.09 },
     fingU: { piv: pv([-51, 33.5, 14]), ax: 'z', amp: -0.2, up: 'claw' }, fingL: { piv: pv([-50, 26.5, 14]), ax: 'z', amp: 0.2, up: 'claw' },
-    bell1: { piv: pv([6, 30, 0]), ax: 'z', amp: -0.25, up: 'body' }, bell2: { piv: pv([16, 31, 0]), ax: 'z', amp: -0.25, up: 'body' },
+    bell1: { piv: pv([6, 30, 0]), ax: 'z', amp: -0.25, up: 'body', d: 0.1 }, bell2: { piv: pv([16, 31, 0]), ax: 'z', amp: -0.25, up: 'body', d: 0.16 },
   };
   const cast = {
     body: { piv: [20, 14, 0], ax: 'z', amp: -0.2 },
-    t1: { piv: pv(T[0]), ax: 'z', amp: 0.1, up: 'body' }, t2: { piv: pv(T[2]), ax: 'z', amp: -0.2, up: 't1' }, t3: { piv: pv(T[4]), ax: 'z', amp: -0.7, d: 0.03, up: 't2' },
-    arms: { piv: pv([-17, 20, 10]), ax: 'z', amp: -0.7, up: 'body' }, claw: { piv: pv([-17, 20, 10]), ax: 'y', amp: 0.35, up: 'arms' },
-    fingU: { piv: pv([-51, 33.5, 14]), ax: 'z', amp: -0.4, up: 'claw' }, fingL: { piv: pv([-50, 26.5, 14]), ax: 'z', amp: 0.35, up: 'claw' },
-    bell1: { piv: pv([6, 30, 0]), ax: 'z', amp: 0.45, up: 'body' }, bell2: { piv: pv([16, 31, 0]), ax: 'z', amp: 0.45, d: 0.03, up: 'body' },
+    t1: { piv: pv(T[0]), ax: 'z', amp: 0.1, up: 'body' }, t2: { piv: pv(T[2]), ax: 'z', amp: -0.2, up: 't1', d: 0.05 }, t3: { piv: pv(T[4]), ax: 'z', amp: -0.7, d: 0.12, up: 't2' },
+    arms: { piv: pv([-17, 20, 10]), ax: 'z', amp: -0.7, up: 'body', d: 0.03 }, claw: { piv: pv([-17, 20, 10]), ax: 'y', amp: 0.35, up: 'arms', d: 0.08 },
+    fingU: { piv: pv([-51, 33.5, 14]), ax: 'z', amp: -0.4, up: 'claw', d: 0.12 }, fingL: { piv: pv([-50, 26.5, 14]), ax: 'z', amp: 0.35, up: 'claw', d: 0.12 },
+    bell1: { piv: pv([6, 30, 0]), ax: 'z', amp: 0.45, up: 'body', d: 0.09 }, bell2: { piv: pv([16, 31, 0]), ax: 'z', amp: 0.45, d: 0.16, up: 'body' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 72, cy: 62, cx: 6, parts };
 })();

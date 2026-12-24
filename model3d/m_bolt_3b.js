@@ -85,14 +85,16 @@
     },
     // strike: the whole front drops and the giant magnet crest tips over the head like a battering fork, wrecking-ball tail heaved up behind
     atk: {
-      torso: Z([27, 34, 0], 0.07), head: Z([-52, 47, 0], 0.1, 'torso'), jaw: Z(HJ, 0.3, 'head'), maw: Z(HJ, 0.15, 'head'),
-      crest: Z([-38, 62, 0], 0.65, 'torso'), shard1: Z([-38, 62, 0], 0.65, 'torso', 0.02), shard2: Z([-38, 62, 0], 0.65, 'torso', 0.02), shard3: Z([-38, 62, 0], 0.65, 'torso', 0.02),
-      tail: Z([39, 45, 0], 0.45, 'torso'), tail2: Z([56, 41, 0], 0.55, 'tail', 0.05),
+      leg1: Z([-38, 6, 23], 0.11), leg2: Z([0, 5, 24.5], 0.07, undefined, 0.04),
+      torso: Z([27, 34, 0], 0.07), head: Z([-52, 47, 0], 0.14, 'torso', 0.04), jaw: Z(HJ, 0.3, 'head'), maw: Z(HJ, 0.15, 'head'),
+      crest: Z([-38, 62, 0], 0.69, 'torso', 0.03), shard1: Z([-38, 62, 0], 0.65, 'torso', 0.06), shard2: Z([-38, 62, 0], 0.65, 'torso', 0.11), shard3: Z([-38, 62, 0], 0.65, 'torso', 0.16),
+      tail: Z([39, 45, 0], 0.45, 'torso', 0.07), tail2: Z([56, 41, 0], 0.55, 'tail', 0.16),
     },
     // cast: head thrown up roaring, the three iron shards fired forward in a spread, points first
     cast: {
-      torso: Z([27, 34, 0], -0.06), head: Z([-52, 47, 0], -0.35, 'torso'), jaw: Z(HJ, 0.5, 'head'), maw: Z(HJ, 0.25, 'head'), crest: Z([-38, 62, 0], -0.15, 'torso'),
-      shard1: fly([-34.5, 114], [-62, 125], 1.1), shard2: fly([-36, 96], [-92, 110], 1.25, 0.02), shard3: fly([-36, 99], [-68, 88], 1.4, 0.02),
-      tail: Z([39, 45, 0], 0.2, 'torso'), tail2: Z([56, 41, 0], 0.35, 'tail', 0.05),
+      leg1: Z([-38, 6, 23], -0.07), leg3: Z([29, 5, 22], 0.09),
+      torso: Z([27, 34, 0], -0.06), head: Z([-52, 47, 0], -0.39, 'torso', 0.05), jaw: Z(HJ, 0.5, 'head'), maw: Z(HJ, 0.25, 'head'), crest: Z([-38, 62, 0], -0.15, 'torso', 0.08),
+      shard1: fly([-34.5, 114], [-62, 125], 1.1, 0.03), shard2: fly([-36, 96], [-92, 110], 1.25, 0.11), shard3: fly([-36, 99], [-68, 88], 1.4, 0.17),
+      tail: Z([39, 45, 0], 0.2, 'torso', 0.06), tail2: Z([56, 41, 0], 0.35, 'tail', 0.14),
     }, parts };
 })();

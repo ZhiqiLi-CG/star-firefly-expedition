@@ -17,7 +17,7 @@
 
   // ---------- derived numbers ----------
   const allMons = () => (G.S.team || []).concat(G.S.box || []);
-  const bossCount = () => Object.keys(G.S.flags || {}).filter((f) => f.indexOf('boss_') === 0).length;
+  const bossCount = () => Object.keys(G.S.flags || {}).filter((f) => G.PLANET_ORDER.includes(f.slice(5)) && f.indexOf('boss_') === 0).length;
   const finalOwned = () => Object.keys(G.S.caught || {}).filter((id) => {
     const s = G.SPECIES[id];
     return s && !s.evo && /[cb]$/.test(id);

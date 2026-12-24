@@ -96,29 +96,29 @@
   // one-shot clips in the local frame, same turn-back / move / turn-out chain as the idle; '2' groups add a second axis
   const clip = (f) => {
     const o = {};
-    const one = (name, piv, ax, amp, d, up) => { const q = T(piv); o[name] = { piv: q, ax: 'y', amp: 0, bias: -TH, up: name + '_m' }; o[name + '_m'] = { piv: q, ax, amp, d, up: name + '_o' }; o[name + '_o'] = { piv: q, ax: 'y', amp: 0, bias: TH, up }; };
+    const one = (name, piv, ax, amp, d, up) => { const q = T(piv); o[name] = { piv: q, ax: 'y', amp: 0, basis: -TH, up: name + '_m' }; o[name + '_m'] = { piv: q, ax, amp, d, up: name + '_o' }; o[name + '_o'] = { piv: q, ax: 'y', amp: 0, basis: TH, up }; };
     f(one, (name, piv, ax, amp, d, up) => { one(name, piv, ax, amp, d, up); one(name + 'F', [piv[0], piv[1], -piv[2]], ax, ax === 'z' ? amp : -amp, d, up === 'bd' ? up : up + 'F'); }); return o;
   };
   const SU = [6, 84, 10], SL = [8, 62, 10], HIP = [6, 48, 7], TB = [12, 43, 0], BP = [4, 66, 0];
   // storm dive: pitches forward onto the hooked beak and thrown-out talons while all four wings slam down
   const atk = clip((one, two) => {
     one('root', [250, 380, 0], 'z', -0.055, 0); one('bd', BP, 'z', 0.27, 0, 'root'); // root: far pivot = the whole bird shifts, which keeps the wings in the frame
-    one('head', [-3, 94, 0], 'z', -0.1, 0.02, 'bd'); one('jaw', [-13, 99, 0], 'z', 0.4, 0, 'head'); one('crest', CB, 'z', 0.4, 0.05, 'head');
+    one('head', [-3, 94, 0], 'z', -0.1, 0.04, 'bd'); one('jaw', [-13, 99, 0], 'z', 0.4, 0, 'head'); one('crest', CB, 'z', 0.4, 0.13, 'head');
     one('lg', HIP, 'z', -1.2, 0.02, 'bd');
-    two('uw', SU, 'x', 0.32, 0, 'us'); two('us', SU, 'y', 0.18, 0, 'bd'); two('uh', UW.H, 'x', 0.5, 0.02, 'uv'); two('uv', UW.H, 'y', 0.5, 0, 'uw');
-    two('lw', SL, 'x', 0.4, 0.03, 'ls'); two('ls', SL, 'y', -0.3, 0.03, 'bd'); two('lh', LW.H, 'x', 0.25, 0.05, 'lw');
-    one('t0', TB, 'z', 0.1, 0.04, 'bd'); two('t1', TB, 'x', 0.15, 0.05, 'bd'); two('t2', TB, 'x', 0.3, 0.06, 'bd');
+    two('uw', SU, 'x', 0.32, 0, 'us'); two('us', SU, 'y', 0.18, 0, 'bd'); two('uh', UW.H, 'x', 0.5, 0.09, 'uv'); two('uv', UW.H, 'y', 0.5, 0.09, 'uw');
+    two('lw', SL, 'x', 0.4, 0.07, 'ls'); two('ls', SL, 'y', -0.3, 0.07, 'bd'); two('lh', LW.H, 'x', 0.25, 0.15, 'lw');
+    one('t0', TB, 'z', 0.1, 0.07, 'bd'); two('t1', TB, 'x', 0.15, 0.13, 'bd'); two('t2', TB, 'x', 0.3, 0.19, 'bd');
   });
   // sky decree: rears back with the beak wide open, upper wings arch over into a canopy with their hands bent to the front,
   // lower wings lift level and the whole streamer fan is thrown forward under the body
   const cast = clip((one, two) => {
-    one('root', [4, 266, 0], 'z', -0.05, 0); one('bd', BP, 'z', -0.3, 0, 'root'); one('head', [-3, 94, 0], 'z', 0.12, 0.02, 'bd'); one('jaw', [-13, 99, 0], 'z', 0.65, 0, 'head'); one('crest', CB, 'z', 0.4, 0.04, 'head');
+    one('root', [4, 266, 0], 'z', -0.05, 0); one('bd', BP, 'z', -0.3, 0, 'root'); one('head', [-3, 94, 0], 'z', 0.12, 0.04, 'bd'); one('jaw', [-13, 99, 0], 'z', 0.65, 0, 'head'); one('crest', CB, 'z', 0.4, 0.13, 'head');
     one('lg', HIP, 'z', 0.25, 0.02, 'bd');
-    two('uw', SU, 'x', -0.35, 0, 'bd'); two('uh', UW.H, 'x', 0.9, 0.02, 'uw');
-    two('lw', SL, 'x', -0.5, 0.02, 'bd'); two('lh', LW.H, 'x', -0.2, 0.04, 'lw');
-    one('t0', TB, 'z', -0.8, 0.03, 'bd'); two('t1', TB, 'z', -0.8, 0.04, 'bd'); two('t2', TB, 'z', -0.8, 0.05, 'bd');
+    two('uw', SU, 'x', -0.49, 0, 'bd'); two('uh', UW.H, 'x', 0.58, 0.09, 'uw');
+    two('lw', SL, 'x', -0.5, 0.07, 'bd'); two('lh', LW.H, 'x', -0.2, 0.15, 'lw');
+    one('t0', TB, 'z', -0.8, 0.07, 'bd'); two('t1', TB, 'z', -0.8, 0.13, 'bd'); two('t2', TB, 'z', -0.8, 0.19, 'bd');
   });
   const P = [];
   for (const q of L) { P.push(turn(q)); if (q.m) { const r = Object.assign({}, q); if (FAR.test(q.g)) r.g += 'F'; if (r.c) r.c = [r.c[0], r.c[1], -r.c[2]]; if (r.a) { r.a = [r.a[0], r.a[1], -r.a[2]]; r.b = [r.b[0], r.b[1], -r.b[2]]; } if (r.rot) r.rot = [-r.rot[0], -r.rot[1], r.rot[2]]; P.push(turn(r)); } }
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 80, cy: 63, cx: 10, anim, atk, cast, parts: P };
+  globalThis.MODEL = { pad: 5, yaw: 0.62, pitch: 0.14, span: 80, cy: 63, cx: 10, anim, atk, cast, parts: P };
 })();

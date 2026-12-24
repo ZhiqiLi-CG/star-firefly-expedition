@@ -17,7 +17,7 @@
   const PAL = {
     moss: ['#62cf6e', '#22683a', '#dcffa8'], tide: ['#43aef2', '#1b5fae', '#d6f6ff'], flame: ['#ff7a35', '#b32a14', '#ffe08a'],
     bolt: ['#ffd633', '#c07a08', '#fffbd0'], rock: ['#c0935c', '#6b4a2c', '#f3dcb0'], gale: ['#7fe3cf', '#23747f', '#f0fffb'],
-    star: ['#b98cff', '#5a37b8', '#f6e6ff'], plain: ['#efe2c0', '#927f5c', '#fffdf2'],
+    star: ['#b98cff', '#5a37b8', '#f6e6ff'], plain: ['#ffdc82', '#664168', '#fff9dc'],
   };
 
   // ---------------- drawing primitives ----------------
@@ -71,7 +71,7 @@
       case 'gem': poly(c, [[0, -r * 1.3], [r * 0.7, -r * 0.3], [r * 0.45, r], [-r * 0.45, r], [-r * 0.7, -r * 0.3]], m, dk, 1.6); poly(c, [[0, -r * 1.2], [-r * 0.6, -r * 0.3], [-r * 0.1, r * 0.8]], lt); break;
       case 'drop': c.fillStyle = m; c.strokeStyle = dk; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-r * 1.7, 0); c.quadraticCurveTo(-r * 0.2, -r * 0.9, r * 0.5, -r * 0.62); c.arc(r * 0.35, 0, r * 0.65, -1.4, 1.4); c.quadraticCurveTo(-r * 0.2, r * 0.9, -r * 1.7, 0); c.fill(); c.stroke(); c.fillStyle = '#ffffff'; ell(c, r * 0.45, -r * 0.22, r * 0.2, r * 0.14); c.fill(); break;
       case 'pearl': c.fillStyle = m; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.fillStyle = lt; c.beginPath(); c.arc(-r * 0.15, -r * 0.15, r * 0.72, 0, TAU); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, TAU); c.fill(); break;
-      case 'bubble': c.fillStyle = rgba(m, 0.5); c.strokeStyle = dk; c.lineWidth = max(2.5, r * 0.22); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = lt; c.lineWidth *= 0.5; c.stroke(); c.strokeStyle = '#ffffff'; c.lineWidth = max(1.5, r * 0.16); c.beginPath(); c.arc(0, 0, r * 0.68, PI * 1.05, PI * 1.45); c.stroke(); break;
+      case 'bubble': c.fillStyle = rgba(m, 0.64); c.strokeStyle = dk; c.lineWidth = max(3.8, r * 0.31); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = lt; c.lineWidth *= 0.5; c.stroke(); c.strokeStyle = '#ffffff'; c.lineWidth = max(1.5, r * 0.16); c.beginPath(); c.arc(0, 0, r * 0.68, PI * 1.05, PI * 1.45); c.stroke(); break;
       case 'star': glow(c, 0, 0, r * 2.4, m, 0.6); spiky(c, 0, 0, 4, r * 0.34, r * 1.35, 0, lt, m, 1.4); break;
       case 'star5': spiky(c, 0, 0, 5, r * 0.5, r * 1.15, -PI / 2, m, dk, 1.6); spiky(c, 0, 0, 5, r * 0.28, r * 0.68, -PI / 2, lt); break;
       case 'ember': glow(c, 0, 0, r * 2.6, m, 0.75); c.fillStyle = m; c.beginPath(); c.moveTo(-r * 1.9, 0); c.quadraticCurveTo(0, -r, r * 0.8, 0); c.quadraticCurveTo(0, r, -r * 1.9, 0); c.fill(); c.fillStyle = lt; c.beginPath(); c.arc(r * 0.1, 0, r * 0.42, 0, TAU); c.fill(); break;
@@ -80,7 +80,7 @@
       case 'plus': c.fillStyle = lt; c.strokeStyle = m; c.lineWidth = 1.5; c.beginPath(); c.rect(-r * 0.3, -r, r * 0.6, r * 2); c.rect(-r, -r * 0.3, r * 2, r * 0.6); c.stroke(); c.fill(); break;
       case 'note': c.fillStyle = c.strokeStyle = m; c.lineWidth = max(2, r * 0.2); ell(c, -r * 0.4, r * 0.7, r * 0.5, r * 0.36, -0.4); c.fill(); c.beginPath(); c.moveTo(r * 0.02, r * 0.6); c.lineTo(r * 0.02, -r); c.quadraticCurveTo(r * 0.9, -r * 0.7, r * 0.6, 0); c.stroke(); break;
       case 'note2': c.fillStyle = c.strokeStyle = m; c.lineWidth = max(2, r * 0.2); ell(c, -r * 0.8, r * 0.7, r * 0.42, r * 0.3, -0.4); c.fill(); ell(c, r * 0.55, r * 0.5, r * 0.42, r * 0.3, -0.4); c.fill(); c.beginPath(); c.moveTo(-r * 0.45, r * 0.6); c.lineTo(-r * 0.45, -r * 0.8); c.lineTo(r * 0.9, -r); c.lineTo(r * 0.9, r * 0.4); c.stroke(); break;
-      case 'moon': c.fillStyle = lt; c.beginPath(); c.arc(0, 0, r, 0.7, TAU - 0.7); c.quadraticCurveTo(-r * 0.35, 0, r * cos(0.7), r * sin(0.7)); c.fill(); break;
+      case 'moon': c.fillStyle = m; c.lineWidth = max(2, r * 0.12); c.strokeStyle = dk; c.beginPath(); c.arc(0, 0, r, 0.7, TAU - 0.7); c.quadraticCurveTo(-r * 0.35, 0, r * cos(0.7), r * sin(0.7)); c.fill(); c.stroke(); break;
       default: glow(c, 0, 0, r * 2, m, 0.7); c.fillStyle = lt; c.beginPath(); c.arc(0, 0, r * 0.6, 0, TAU); c.fill();
     }
     c.restore();
@@ -110,6 +110,24 @@
   // e: A/B centres of user/target, gA/gB ground y, sA/sB sizes, M muzzle point, dir ±1, S strength scale
   const at = (e, p) => (p.on === 'A' ? { x: e.A.x, y: e.A.y, g: e.gA, s: e.sA } : { x: e.B.x, y: e.B.y, g: e.gB, s: e.sB });
   const ARCH = {
+    // Tapered air trails end just behind the attacking silhouette. Shorter
+    // paired strokes let the claw pass read separately from a shoulder charge.
+    wake(c, t, d, e, p) {
+      const f = bell(t / d, 0.18, 0.5);
+      const x = e.A.x + e.offset.dx, y = e.A.y + e.offset.dy;
+      const length = min(abs(x - e.A.x), p.len || 156);
+      if (length < 12) return;
+      c.save(); c.translate(x, y); c.scale(e.dir, 1);
+      c.rotate(Math.atan2(e.B.y - e.A.y, abs(e.B.x - e.A.x)));
+      c.globalAlpha = f;
+      for (let i = 0; i < p.n; i++) {
+        const h = (i - (p.n - 1) / 2) * 19;
+        const l = length * (0.66 + H(i, 9) * 0.45);
+        const pts = [[-l - 28, h * 1.4], [-l * 0.52 - 28, h], [-26, h * 0.86]];
+        ribbon(c, pts, 7, p.c2); ribbon(c, pts, 4.5, i % 2 ? p.c : p.c3);
+      }
+      c.restore();
+    },
     // crescent cuts across the target
     slash(c, t, d, e, p) {
       const n = p.n || 1, gap = p.gap || 0.08, o = at(e, p), L = (p.len || 92) * e.S, w = (p.w || 13) * e.S, bow = p.bow == null ? 0.42 : p.bow;
@@ -153,7 +171,7 @@
         const tt = t - i * 0.17; if (tt <= 0) continue;
         const ext = eo(seg(tt, 0, 0.17)) * (1 - ei(seg(tt, 0.3, 0.52))); if (ext <= 0.02) continue;
         const sg = i % 2 ? -1 : 1, x1 = e.B.x + 18 * e.dir, y1 = e.B.y + sg * 14, P = [], N = 36;
-        for (let j = 0; j <= N; j++) { const s = j / N * ext, o = sin(s * PI * 2.2 - tt * 9 * sg) * 46 * (1 - ext * 0.55) * s + sg * -70 * sin(PI * s) * (1.2 - ext * 0.6); P.push([mix(e.A.x + 20 * e.dir, x1, s), mix(e.A.y, y1, s) + o]); }
+        for (let j = 0; j <= N; j++) { const s = j / N * ext, o = sin(s * PI * 2.2 - tt * 9 * sg) * 46 * (1 - ext * 0.55) * s + sg * -70 * sin(PI * s) * (1.2 - ext * 0.6); P.push([mix(e.M.x, x1, s), mix(e.M.y, y1, s) + o]); }
         const w = (p.w || 9) * e.S, pr = (s) => min(1, 0.1 + s * 16) * (1 - s * 0.72);
         ribbon(c, P, w + 3, p.c2, pr); ribbon(c, P, w, p.c, pr); ribbon(c, P.map((q) => [q[0], q[1] - w * 0.3]), w * 0.3, p.c3, pr);
         for (let j = 5; j < N; j += 5) { const a = P[j], b = P[j + 1], r = Math.atan2(b[1] - a[1], b[0] - a[0]); prop(c, p.leaf || 'leaf', a[0], a[1], 10 * e.S, r + (j % 2 ? 1 : -1), p); }
@@ -327,6 +345,16 @@
       if (st === 'chain') for (let b = 0; b < 3; b++) { const q = eo(seg(t, b * 0.06, 0.24 + b * 0.06)), y = o.y + (b - 1) * 34, r = W * (1.9 - 0.85 * q); for (let i = 0; i < 15; i++) { const a = PI * i / 14, x = o.x + cos(a) * r, yy = y + sin(a) * r * 0.3; c.save(); c.translate(x, yy); c.rotate(i % 2 ? 0 : 0.6); c.globalAlpha = f; for (const [w, cc] of [[7, p.c2], [3.4, p.c]]) { c.strokeStyle = cc; c.lineWidth = w; ell(c, 0, 0, 9, i % 2 ? 6 : 3); c.stroke(); } c.restore(); } }
       if (st === 'crack') {
         const q = eo(seg(t, 0, 0.18)), br = seg(t, 0.3, d), r = W * mix(1.7, 0.85, q); c.globalAlpha = 1 - br; c.lineWidth = 4;
+        // Two halves share a jagged seam, then peel apart along it.
+        for (const side of [-1, 1]) {
+          c.save(); c.translate(o.x + side * br * 90, o.y + br * br * 58);
+          c.rotate(side * br * 0.75); c.scale(side * r, r);
+          const edge = side === 1 ? 1 : -1;
+          const half = [[0, -0.95], [0.73, -0.65], [0.68, 0.35], [0, 1],
+            [-0.13 * edge, 0.3], [0.12 * edge, -0.08], [-0.09 * edge, -0.31]];
+          poly(c, half, rgba(p.c, 0.26), p.c2, 0.105);
+          poly(c, half, null, p.c3, 0.045); c.restore();
+        }
         for (let i = 0; i < 4; i++) { c.strokeStyle = p.c2; c.lineWidth = 9; ell(c, o.x, o.y, r, r, 0, i * PI / 2 + 0.25 + t * 2, i * PI / 2 + 1.3 + t * 2); c.stroke(); c.strokeStyle = p.c3; c.lineWidth = 4.5; c.stroke(); }
         c.globalAlpha = 1; if (t > 0.24) for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + 0.2, v = 14 + br * 100; prop(c, 'shard', o.x + cos(a) * v, o.y + sin(a) * v + br * br * 40, 15, a + br * 3, p, 1 - br); }
         if (t > 0.18 && t < 0.5) for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.4, P = zigzag(o.x, o.y, o.x + cos(a) * W, o.y + sin(a) * W, 10, i, 5); c.lineWidth = 6; c.strokeStyle = rgba(p.c2, 1 - seg(t, 0.35, 0.5)); c.beginPath(); P.forEach((z, j) => (j ? c.lineTo(z[0], z[1]) : c.moveTo(z[0], z[1]))); c.stroke(); c.lineWidth = 2.6; c.strokeStyle = rgba('#ffffff', 1 - seg(t, 0.35, 0.5)); c.stroke(); }
@@ -338,7 +366,9 @@
     dome(c, t, d, e, p) {
       const o = { x: e.A.x, g: e.gA, s: e.sA }, k = t / d, f = bell(k, 0.1, 0.25), R = o.s * 0.72, st = p.style || 'hex', u = eo(seg(t, 0, 0.26)), gy = o.g + 8, HH = R * 1.62;
       c.save(); c.beginPath(); c.ellipse(o.x, gy, R, HH * u + 1, 0, PI, TAU); c.ellipse(o.x, gy, R, R * 0.24, 0, 0, PI); c.closePath();
-      const g = c.createRadialGradient(o.x, gy - HH * 0.5, R * 0.3, o.x, gy - HH * 0.5, HH * 0.75); g.addColorStop(0, rgba(p.c, 0.1 * f)); g.addColorStop(1, rgba(p.c, 0.6 * f)); c.fillStyle = g; c.fill(); c.strokeStyle = rgba(p.c3, f); c.lineWidth = 4; c.stroke(); c.clip();
+      const g = c.createRadialGradient(o.x, gy - HH * 0.5, R * 0.3, o.x, gy - HH * 0.5, HH * 0.75); g.addColorStop(0, rgba(p.c, 0.1 * f)); g.addColorStop(1, rgba(p.c, 0.6 * f)); c.fillStyle = g; c.fill();
+      c.strokeStyle = rgba(p.c2, f); c.lineWidth = 9; c.stroke();
+      c.strokeStyle = rgba(p.c3, f); c.lineWidth = 4; c.stroke(); c.clip();
       if (st === 'hex') { const r = 21; for (let q = -5; q <= 5; q++) for (let v = 0; v < 9; v++) { const x = o.x + q * r * 1.55, y = gy - v * r * 1.8 - (q & 1 ? r * 0.9 : 0), P = []; for (let j = 0; j < 6; j++) P.push([x + cos(j * PI / 3) * r * 0.92, y + sin(j * PI / 3) * r * 0.92]); const b = max(0, 1 - abs(seg(t, 0.15, 0.55) * 1.4 - (q + 5 + v) / 14) * 5); poly(c, P, rgba(p.c3, 0.6 * b * f), rgba(p.c3, 0.55 * f), 2); } }
       if (st === 'veil') for (let i = 0; i < 8; i++) { const x = o.x + (i / 7 - 0.5) * 2 * R, w = 13; c.fillStyle = rgba(i % 2 ? p.c3 : p.c, 0.32 * f); c.beginPath(); c.moveTo(x - w, gy - HH); for (let j = 0; j <= 10; j++) c.lineTo(x - w + sin(j * 0.8 + t * 6 + i) * 8, gy - HH + j / 10 * HH * 1.2); for (let j = 10; j >= 0; j--) c.lineTo(x + w + sin(j * 0.8 + t * 6 + i) * 8, gy - HH + j / 10 * HH * 1.2); c.fill(); }
       if (st === 'water') for (let i = 0; i < 6; i++) { c.strokeStyle = rgba(i % 2 ? p.c3 : '#ffffff', 0.7 * f); c.lineWidth = 3.5; c.beginPath(); for (let x = -R; x <= R; x += 8) { const y = gy - (i + 0.5) / 6 * HH * u + sin(x * 0.07 + t * 9 + i) * 7; x === -R ? c.moveTo(o.x + x, y) : c.lineTo(o.x + x, y); } c.stroke(); }
@@ -477,28 +507,28 @@
   // times are seconds after the wind-up; a layer is [archetype, params], params.at delays it, params.d shortens it.
   // Contact moves reach the target about 0.12 s in, when the creature's lunge is at its peak.
   const A = (id) => (t) => [id, t || {}];
-  const { slash, bite, whip, beam, volley, fall, pillar, bolt, tornado, cloud, ring, meteor, bubbles, breath, heal, aura, hex, dome, wave, impact, dash, drain, song, burst, swirl, smash, glare, warp, spikes, orbit } = Object.fromEntries(Object.keys(ARCH).map((k) => [k, A(k)]));
+  const { wake, slash, bite, whip, beam, volley, fall, pillar, bolt, tornado, cloud, ring, meteor, bubbles, breath, heal, aura, hex, dome, wave, impact, dash, drain, song, burst, swirl, smash, glare, warp, spikes, orbit } = Object.fromEntries(Object.keys(ARCH).map((k) => [k, A(k)]));
   const ICE = { c: '#9fe4ff', c2: '#3a86c8', c3: '#f2fdff' }, TOX = { c: '#b46be0', c2: '#5d2a86', c3: '#e9b8ff' }, DREAM = { c: '#b7a8ff', c2: '#5a51a8', c3: '#f1ecff' };
   const GEM = { c: '#7fe3e0', c2: '#2c8796', c3: '#f0ffff' }, SAND = { c: '#dcb878', c2: '#9c7440', c3: '#f7e6bd' }, PINK = { c: '#ff8fc6', c2: '#b34a86', c3: '#ffe3f2' }, ASH = { c: '#ff9a5a', c2: '#7a4a48', c3: '#ffd9a8' };
   const TABLE = {
     // 普 — plain, warm white: body blows and voices
-    c_tackle: [0.5, 0.13, 0.25, 0, impact({ at: 0.1, r: 56 })],
-    c_scratch: [0.55, 0.14, 0.15, 0, slash({ at: 0.06, n: 3, gap: 0.03, off: 30, len: 66, w: 8, bow: 0.2, ang: -0.95 })],
-    c_quick: [0.5, 0.12, 0.15, 0, dash({ n: 9, h: 34, w: 5, fly: 0.1 }), slash({ at: 0.1, len: 84, w: 7, bow: 0.05, ang: -0.35 })],
+    c_tackle: [0.5, 0.13, 0.25, 0, wake({ d: 0.22, n: 5 }), impact({ at: 0.11, r: 63, n: 8 }), ring({ at: 0.13, mode: 'flat', n: 1, r: 95, life: 0.25 })],
+    c_scratch: [0.55, 0.14, 0.15, 0, wake({ d: 0.17, n: 2, len: 92 }), slash({ at: 0.065, n: 3, gap: 0.026, off: 27, len: 72, w: 10, bow: 0.34, ang: -1.05, turn: 0.07, c: '#ffad68', c2: '#74324f' })],
+    c_quick: [0.5, 0.12, 0.15, 0, dash({ n: 7, h: 31, w: 6, fly: 0.11, c: '#92eaff', c2: '#345383' }), slash({ at: 0.1, len: 84, w: 7, bow: 0.05, ang: -0.35 })],
     c_growl: [0.7, 0.42, 0.12, 0, ring({ mode: 'travel', n: 5, gap: 0.08, r: 120, w: 9, life: 0.38, c: '#e8a56a', c2: '#8a4a28' }), hex({ at: 0.34, d: 0.36, c: '#e8a56a', c2: '#8a4a28' })],
-    c_harden: [0.7, 0.45, 0, 0, dome({ style: 'hex', c: '#cfd6e2', c2: '#7c879c', c3: '#ffffff' })],
+    c_harden: [0.7, 0.45, 0, 0, dome({ style: 'hex', c: '#85b2da', c2: '#354678', c3: '#ffffff' })],
     c_focus: [0.75, 0.48, 0, 0.15, ring({ on: 'A', n: 3, r: 90, w: 4, c: '#8fc8ff', c2: '#3a6ab0' }), aura({ style: 'chevron', shape: 'star', c: '#8fc8ff', c2: '#3a6ab0', c3: '#f2f9ff', nc: 11 })],
     c_slam: [0.65, 0.14, 0.55, 0, dash({ n: 5, h: 58, w: 12, fly: 0.12 }), impact({ at: 0.11, r: 84, n: 12, life: 0.42 }), ring({ at: 0.13, mode: 'flat', n: 2, r: 125 })],
     c_rest: [0.8, 0.5, 0, 0.15, cloud({ mode: 'self', n: 10, a: 0.35, speck: 'moon', ns: 6, sr: 13, ...DREAM }), heal({ c: '#a9c8ff', c2: '#5a78b8', c3: '#fdfbe0', shape: 'plus' })],
     c_glare: [0.75, 0.45, 0, 0.3, glare({ c: '#ffcf70', c2: '#5e2a20', c3: '#fff6d8' })],
-    c_guardbreak: [0.7, 0.36, 0.2, 0, hex({ style: 'crack', c: '#ff7a4a', c2: '#6e1f1a', c3: '#ffe2b0' })],
-    plain_headbutt: [0.55, 0.14, 0.4, 0, impact({ at: 0.1, r: 66, n: 7, dy: 12 }), ring({ at: 0.12, n: 2, gap: 0.07, r: 95, w: 6, life: 0.3 })],
+    c_guardbreak: [0.7, 0.36, 0.2, 0.12, hex({ style: 'crack', c: '#ff8649', c2: '#4c2450', c3: '#ffe799' })],
+    plain_headbutt: [0.55, 0.14, 0.4, 0, wake({ d: 0.2, n: 3, len: 132 }), impact({ at: 0.1, r: 66, n: 7, dy: 12 }), ring({ at: 0.12, n: 2, gap: 0.07, r: 95, w: 6, life: 0.3 })],
     plain_swift: [0.75, 0.32, 0.15, 0, volley({ shape: 'star5', n: 8, gap: 0.035, fly: 0.27, r: 14, spin: 10, arc: 62, spread: 34, c: '#ffd86a', c2: '#c08a28' })],
     plain_rally: [0.75, 0.46, 0, 0, aura({ style: 'chevron', c: '#ff9a3c', c2: '#8a2a14', c3: '#ffe9a0', big: 1.6 }), ring({ on: 'A', mode: 'flat', n: 3, r: 105, c: '#ffb45e' })],
     plain_tumble: [0.68, 0.16, 0.5, 0, dash({ curl: 1, n: 6, h: 50, w: 10, fly: 0.14 }), impact({ at: 0.13, r: 74 }), cloud({ at: 0.14, d: 0.5, n: 9, r: 30, ns: 0, ...SAND, mode: 'to' })],
     plain_echo: [0.8, 0.4, 0.25, 0, ring({ mode: 'travel', n: 7, gap: 0.06, r: 150, w: 8, life: 0.42, c2: '#8fa4c4' }), ring({ at: 0.42, n: 2, r: 90, w: 5, life: 0.32 })],
     plain_lullaby: [0.85, 0.55, 0, 0.2, song({ n: 6, staves: 2, amp: 34, ...PINK, cols: ['#ff9fd0', '#ffe9a8', '#c9b4ff'] }), cloud({ at: 0.35, d: 0.5, n: 7, a: 0.3, ns: 5, speck: 'moon', sr: 12, ...DREAM })],
-    plain_flurry: [0.65, 0.13, 0.3, 0, impact({ at: 0.08, r: 42, dx: -34, dy: -20, life: 0.24 }), impact({ at: 0.2, r: 42, dx: 30, dy: 8, rot: 1, life: 0.24 }), impact({ at: 0.32, r: 50, dx: -4, dy: 28, rot: 2, life: 0.26 })],
+    plain_flurry: [0.65, 0.13, 0.3, 0, wake({ d: 0.18, n: 4, len: 85 }), impact({ at: 0.08, r: 42, dx: -34, dy: -20, life: 0.24 }), impact({ at: 0.2, r: 42, dx: 30, dy: 8, rot: 1, life: 0.24 }), impact({ at: 0.32, r: 50, dx: -4, dy: 28, rot: 2, life: 0.26 })],
     plain_burst: [0.85, 0.24, 0.85, 0.3, aura({ d: 0.3, style: 'chevron', nc: 7, c: '#ffd98a', c3: '#ffffff' }), smash({ at: 0.06, shape: 'fist', r: 74, c: '#ffd98a', c2: '#a86a2c' }), impact({ at: 0.22, r: 92, n: 14, life: 0.5, c: '#ffd98a', c2: '#d9803a' })],
     plain_chorus: [1.0, 0.5, 0.6, 0.25, ring({ mode: 'travel', n: 6, gap: 0.08, r: 190, w: 10, life: 0.45 }), song({ n: 14, staves: 4, amp: 40, r: 19, c2: '#6a4a7a', cols: ['#ffd86a', '#ff9fb8', '#9fe0ff', '#c8f59a'] }), ring({ at: 0.5, n: 3, r: 120, gap: 0.09, c: '#ffd86a' })],
 
@@ -520,7 +550,7 @@
 
     // 潮 — blues: droplets, bubbles, surf
     tide_splash: [0.7, 0.24, 0.15, 0, volley({ shape: 'drop', n: 5, gap: 0.02, fly: 0.22, r: 16, arc: 50, spread: 26 }), pillar({ at: 0.2, d: 0.45, h: 70, w: 24 })],
-    tide_bubble: [0.8, 0.42, 0.05, 0, bubbles({ n: 16, gap: 0.02, r: 20, fly: 0.42 })],
+    tide_bubble: [0.8, 0.42, 0.05, 0.08, bubbles({ n: 12, gap: 0.027, r: 23, fly: 0.42, c: '#28c7f8', c2: '#163e89' }), ring({ at: 0.41, mode: 'flat', n: 2, r: 92, life: 0.27 })],
     tide_dash: [0.6, 0.13, 0.2, 0, wave({ d: 0.36, h: 62, w: 62 }), impact({ at: 0.13, r: 48 })],
     tide_ram: [0.72, 0.15, 0.4, 0, dash({ curl: 1, n: 7, h: 52, w: 12, shape: 'drop' }), impact({ at: 0.13, r: 60 }), pillar({ at: 0.14, d: 0.5, n: 2, gap: 0.03, h: 95, w: 18, off: 84 })],
     tide_fin: [0.65, 0.15, 0.3, 0, slash({ at: 0.05, n: 2, gap: 0.09, turn: 1.5, len: 100, w: 15, ang: -0.8, bow: 0.55 }), volley({ at: 0.1, d: 0.4, shape: 'drop', n: 4, gap: 0.02, r: 8, fly: 0.16 })],
@@ -551,7 +581,7 @@
     flame_stoke: [0.78, 0.46, 0, 0.15, aura({ style: 'flame', shape: 'ember', nc: 8 })],
 
     // 雷 — yellow: zigzags, sparks, storm
-    bolt_spark: [0.6, 0.12, 0.12, 0, bolt({ from: 'user', w: 3.4, n: 2, gap: 0.12, amp: 18, forks: 2, spread: 24 })],
+    bolt_spark: [0.6, 0.12, 0.12, 0, bolt({ from: 'user', w: 4.6, n: 2, gap: 0.12, amp: 18, forks: 2, spread: 24, c2: '#773788' }), ring({ at: 0.1, n: 1, r: 62, mode: 'zig', life: 0.23 })],
     bolt_static: [0.8, 0.46, 0, 0, ring({ mode: 'zig', n: 4, gap: 0.13, r: 88, w: 7, life: 0.42 }), cloud({ ns: 14, n: 0, speck: 'zap', sr: 9 })],
     bolt_dash: [0.6, 0.12, 0.25, 0, dash({ zig: 1, n: 5, h: 38, w: 9, fly: 0.1, shape: 'zap' }), impact({ at: 0.1, r: 48, n: 6 })],
     bolt_charge: [0.78, 0.46, 0, 0.2, aura({ style: 'volt', nc: 0 })],
@@ -567,7 +597,7 @@
     bolt_quake: [0.78, 0.18, 0.7, 0, ring({ at: 0.1, mode: 'zig', n: 4, gap: 0.08, r: 125, w: 9, sq: 0.45, life: 0.4 }), impact({ at: 0.1, r: 56, n: 7 })],
 
     // 岩 — tans: stones, sand, crystal
-    rock_pebble: [0.6, 0.26, 0.2, 0, volley({ at: 0.06, shape: 'rock', n: 1, r: 19, fly: 0.19, arc: 26, spin: 16, spread: 0 }), impact({ at: 0.25, r: 40 })],
+    rock_pebble: [0.6, 0.26, 0.2, 0, volley({ at: 0.06, shape: 'rock', n: 1, r: 24, fly: 0.19, arc: 48, spin: 16, spread: 0, c2: '#45293e' }), impact({ at: 0.25, r: 40 })],
     rock_sandblast: [0.82, 0.48, 0, 0, breath({ n: 40, cone: 0.32, ...SAND }), cloud({ at: 0.2, d: 0.6, n: 10, a: 0.45, ns: 14, sr: 4, ...SAND })],
     rock_shard: [0.7, 0.26, 0.3, 0, volley({ at: 0.05, shape: 'shard', n: 4, gap: 0.04, r: 18, fly: 0.17, arc: 8, spread: 40 }), slash({ at: 0.24, len: 84, w: 11, ang: 0.5, bow: 0.12 })],
     rock_glint: [0.72, 0.28, 0.15, 0, beam({ w: 9, ...GEM, spark: 'star' })],
@@ -583,7 +613,7 @@
     rock_boulder: [1.1, 0.27, 1, 0.15, smash({ shape: 'boulder', r: 92, fly: 0.24, debris: 'rock' }), ring({ at: 0.25, mode: 'flat', n: 3, r: 190, w: 10 })],
 
     // 风 — pale teal: gusts, plumes, sky
-    gale_breeze: [0.62, 0.22, 0.1, 0, volley({ d: 0.3, shape: 'moon', n: 1, r: 22, fly: 0.2, arc: 10, spread: 0 }), slash({ at: 0.18, len: 88, w: 13, bow: 0.6, ang: 0.3 })],
+    gale_breeze: [0.62, 0.22, 0.1, 0, volley({ d: 0.3, shape: 'moon', n: 1, r: 31, fly: 0.2, arc: 19, spread: 0, c: '#46dbc5', c2: '#134771', tc: '#246992' }), slash({ at: 0.18, len: 88, w: 14, bow: 0.6, ang: 0.3, c2: '#134771' })],
     gale_gust: [0.8, 0.36, 0.2, 0, tornado({ h: 125, w: 50, debris: 'leaf', nd: 5 })],
     gale_feather: [0.68, 0.26, 0.2, 0, volley({ at: 0.05, shape: 'feather', n: 5, gap: 0.04, r: 19, fly: 0.18, arc: 14, spread: 48 })],
     gale_swift: [0.55, 0.12, 0.15, 0, dash({ n: 5, h: 26, w: 7, fly: 0.09, shape: 'feather' }), slash({ at: 0.08, len: 96, w: 7, bow: 0.15, ang: 0.35 })],
@@ -599,7 +629,7 @@
     gale_lull: [0.85, 0.55, 0, 0.18, cloud({ n: 12, r: 36, a: 0.4, c: '#c4f0ea', c2: '#8fb8d8', ns: 7, speck: 'moon', sr: 14 }), song({ n: 1, staves: 2, amp: 40, r: 1, c: '#8be6d3' })],
 
     // 星 — violets: light, dust, orbits, collapse
-    star_glimmer: [0.68, 0.28, 0.1, 0, beam({ w: 6, style: 'pulse', spark: 'star' })],
+    star_glimmer: [0.68, 0.28, 0.1, 0, beam({ w: 8, style: 'pulse', spark: 'star', c2: '#462582' })],
     star_dust: [0.82, 0.38, 0.12, 0, swirl({ shape: 'star', n: 28, r: 8, v: 6 }), cloud({ n: 9, a: 0.35, ns: 0, c: '#8f7af0' })],
     star_shower: [0.75, 0.2, 0.2, 0, fall({ shape: 'star', n: 9, gap: 0.05, fly: 0.16, r: 13, spread: 62, slant: 1.3 })],
     star_comet: [0.78, 0.18, 0.45, 0.12, slash({ at: 0.05, len: 135, w: 26, bow: 0.5, ang: -0.15 }), swirl({ at: 0.1, d: 0.6, shape: 'star', n: 14, r: 8 }), impact({ at: 0.15, r: 50 })],
@@ -616,6 +646,19 @@
     star_warp: [0.78, 0.46, 0, 0.3, warp({})],
   };
 
+  // Optional story packs register their moves independently of the base roster.
+  const story = {
+    mantis_twinarc: [0.75, 0.15, 0.34, 0.16, slash({ at: 0.08, n: 2, gap: 0.16, ang: -0.8, turn: 1.6, bow: 0.58, len: 103, w: 16, c2: '#341e4c' })],
+    mantis_eclipse: [1.12, 0.51, 0.86, 0.55, burst({ style: 'implode', r: 105, shape: 'ember' }), ring({ at: 0.49, r: 174, w: 15, n: 2, c: '#ff803c', c2: '#8f273a' })],
+    tort_tread: [0.98, 0.23, 0.94, 0.12, smash({ shape: 'foot', r: 94, fly: 0.21, debris: 'rock' }), ring({ at: 0.22, mode: 'flat', n: 3, r: 184 })],
+    tort_garden: [0.84, 0.29, 0.12, 0.17, fall({ shape: 'leaf', n: 11, gap: 0.03, fly: 0.24, r: 22, slant: 0 }), drain({ at: 0.23, n: 14, shape: 'petal', r: 10 })],
+    lbell_toll: [1.06, 0.43, 0.7, 0.18, ring({ mode: 'travel', n: 4, r: 155, gap: 0.11 }), wave({ at: 0.12, d: 0.64, h: 98 })],
+    lbell_current: [0.84, 0.31, 0.32, 0.13, ring({ mode: 'flat', n: 3, r: 112, c: '#68bdff' }), bolt({ at: 0.24, n: 2, w: 5 }), drain({ at: 0.32, shape: 'drop', n: 12, r: 9 })],
+    ray_curtain: [1.04, 0.48, 0.55, 0.24, pillar({ n: 6, gap: 0.055, h: 265, w: 26, off: 225, c2: '#5266c2' }), swirl({ at: 0.3, shape: 'feather', n: 11, r: 13 })],
+    ray_seven: [0.84, 0.22, 0.22, 0.18, fall({ n: 7, shape: 'star', gap: 0.074, fly: 0.21, r: 19, spread: 87, slant: -0.25 })],
+  };
+  for (const id in story) if (G.MOVES?.[id]) TABLE[id] = story[id];
+
   // fallback for moves added later
   function fallback(el, cat, pow) {
     const big = pow >= 90, r = 50 + pow * 0.3;
@@ -628,13 +671,19 @@
     const mv = (G.MOVES && G.MOVES[id]) || { pow: cat === 'stat' ? 0 : 60 }, pow = mv.pow || 0, own = Object.prototype.hasOwnProperty.call(TABLE, id), row = own ? TABLE[id] : fallback(el, cat, pow);
     const [dur, hit, shake, dim] = row, pal = PAL[el] || PAL.plain, base = { c: pal[0], c2: pal[1], c3: pal[2] };
     const layers = row.slice(4).map(([k, p]) => ({ k, f: ARCH[k], at: p.at || 0, d: p.d || dur - (p.at || 0), p: Object.assign({}, base, p) }));
-    const dir = to.x > from.x ? 1 : -1, lead = cat === 'phys' ? 0.13 : 0.25;
-    const e = { A: { x: from.x, y: from.y - from.size * 0.44 }, B: { x: to.x, y: to.y - to.size * 0.42 }, gA: from.y, gB: to.y, sA: from.size, sB: to.size, dir, S: pow ? 0.86 + min(pow, 130) / 330 : 1 };
-    e.M = { x: e.A.x + from.size * 0.38 * dir, y: e.A.y - from.size * 0.1 };
+    const dir = to.x > from.x ? 1 : -1;
+    const ranged = ['gale_feather', 'moss_vine', 'moss_thorn', 'rock_pebble', 'rock_shard', 'rock_gravel', 'rock_boulder', 'rock_quake', 'star_shower', 'star_meteor'].includes(id);
+    const lead = cat !== 'phys' ? 0.25 : min(ranged ? 0.23 : 0.18, (pow >= 90 ? 1.5 : 1.1) - dur);
+    const e = { A: { x: from.x, y: from.y - (from.height ?? from.size * 0.44) }, B: { x: to.x, y: to.y - (to.height ?? to.size * 0.42) }, gA: from.y, gB: to.y, sA: from.size, sB: to.size, dir, S: pow ? 0.86 + min(pow, 130) / 330 : 1 };
+    const muzzle = { x: e.A.x + (from.reach ?? from.size * 0.38) * 0.86 * dir, y: e.A.y - from.size * 0.06 };
     return {
-      id, own, lead, hit: lead + hit, end: lead + dur,
+      id, own, ranged, lead, hit: lead + hit, end: lead + dur,
       back(c, t) { if (!dim) return; const a = dim * min(cl(t / 0.18), cl((lead + dur - t) / 0.25)); if (a > 0.01) { c.fillStyle = `rgba(6,8,26,${a.toFixed(3)})`; c.fillRect(-30, -30, G.W + 60, G.H + 60); } },
-      draw(c, t) {
+      draw(c, t, pose) {
+        e.offset = pose || { dx: 0, dy: 0 };
+        const follow = pose && (cat !== 'phys' || ranged);
+        const height = from.height ?? from.size * 0.44;
+        e.M = follow ? { x: muzzle.x + pose.dx + dir * pose.lean * height, y: muzzle.y + pose.dy + pose.squash * height } : muzzle;
         if (cat !== 'phys' && t < lead + 0.08) { // energy gathers while the creature winds up
           const k = cl(t / lead), f = 1 - seg(t, lead, lead + 0.08), x = cat === 'stat' ? e.A.x : e.M.x, y = cat === 'stat' ? e.A.y : e.M.y;
           c.save(); glow(c, x, y, 16 + 40 * k, base.c, 0.75 * f * k); for (let i = 0; i < 9; i++) { const q = 1 - cl(k * 1.35 - H(i, 1) * 0.35), a = i * 0.7 + k * 2.4; c.globalAlpha = f * k * 0.95; c.fillStyle = i % 2 ? base.c : base.c3; c.beginPath(); c.arc(x + cos(a) * q * 74, y + sin(a) * q * 60, 3.4, 0, TAU); c.fill(); } c.restore();

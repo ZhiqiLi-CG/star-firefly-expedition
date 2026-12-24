@@ -83,12 +83,12 @@
     },
     // strike: the wave snaps straight and the elver darts forward like a thrown spear, biting
     atk: {
-      dart: Z([10, -150, 0], 0.12), b2: Z(S[10], -0.45, 'dart'), b1: Z(S[6], 0.9, 'b2'), head: Z(S[2], -0.4, 'b1', 0.02), jaw: Z([-23, 41.5, 0], 0.8, 'head'), maw: Z([-23, 41.5, 0], 0.4, 'head'), fin: Z([-11, 42, 7], -0.5, 'b1'),
-      tail: Z(S[10], -0.55, 'dart'), tail2: Z(S[14], 0.7, 'tail', 0.03), tail3: Z(S[17], 0.3, 'tail2', 0.06),
+      dart: Z([10, -150, 0], 0.12), b2: Z(S[10], -0.45, 'dart'), b1: Z(S[6], 0.9, 'b2', 0.04), head: Z(S[2], -0.4, 'b1', 0.07), jaw: Z([-23, 41.5, 0], 0.8, 'head', 0.05), maw: Z([-23, 41.5, 0], 0.4, 'head', 0.05), fin: Z([-11, 42, 7], -0.5, 'b1', 0.1),
+      tail: Z(S[10], -0.55, 'dart', 0.04), tail2: Z(S[14], 0.7, 'tail', 0.11), tail3: Z(S[17], 0.3, 'tail2', 0.19),
     },
     // cast: curls up into a C, head thrown up squeaking, the yellow tail spark raised overhead and aimed forward
     cast: {
-      b2: Z(S[10], -0.1), b1: Z(S[6], -0.3, 'b2'), head: Z(S[2], -0.3, 'b1'), jaw: Z([-23, 41.5, 0], 0.65, 'head'), maw: Z([-23, 41.5, 0], 0.32, 'head'), fin: Z([-11, 42, 7], 0.8, 'b1'),
-      tail: Z(S[10], 0.8), tail2: Z(S[14], 1.0, 'tail', 0.03), tail3: Z(S[17], 0.8, 'tail2', 0.06),
+      b2: Z(S[10], -0.1), b1: Z(S[6], -0.3, 'b2', 0.04), head: Z(S[2], -0.3, 'b1', 0.07), jaw: Z([-23, 41.5, 0], 0.65, 'head'), maw: Z([-23, 41.5, 0], 0.32, 'head'), fin: Z([-11, 42, 7], 0.8, 'b1', 0.09),
+      tail: Z(S[10], 0.8, undefined, 0.03), tail2: Z(S[14], 1.0, 'tail', 0.09), tail3: Z(S[17], 0.73, 'tail2', 0.16),
     }, parts: P };
 })();

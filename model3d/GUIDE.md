@@ -151,13 +151,18 @@ Besides `anim` (idle loop) a model declares two one-shot clips with the same gro
   pounce, stinger jab, body slam.
 - `cast: {...}` — the pose for ranged / special moves: head thrown up with open jaws, wings spread, crest or horns
   tipped forward, tail raised, tentacles flared, floating pieces flung forward.
-Each entry is `{ piv, ax, amp, d, up }`. All groups follow the same strike curve over the clip: wind back to
--0.4·amp, snap to +1·amp at 45 % of the clip, ease back to rest. So the SIGN of `amp` decides the direction of the
+Each entry is `{ piv, ax, amp, d, up }`. Attack groups wind back by 0.38·amp, strike at 44.5%, then rebound slightly. Cast groups
+open sooner and hold from 46% to 58%. Optional `wind` and `rebound` override those fractions of amplitude (use zero
+for a jaw that only opens). `basis` is a fixed rotation for a paired change of axes, as on gale_4x. So the SIGN of `amp` decides the direction of the
 strike (positive = the direction the snap goes; the wind-up goes the other way). `d` (0..0.3) delays a group, e.g. a
 tail tip after its base, or the head after the body. Clips reuse the `g` tags of the idle animation; add tags for parts
 that only move in a clip (a jaw, a whole upper body via a 'torso' group with head/arms chained to it by `up`).
 Amplitudes are larger than idle (0.3–0.9) — the strike must read at 100 px — but joints must not tear.
 The enemy stands to the creature's front (-x). The game adds a forward lunge of the whole sprite for `atk`.
+
+Delays compress each local timeline so every joint settles at phase 1. The build uses eight idle frames and ten
+nonuniform samples per action. Keep CLIP_PHASES in client.js and the lookup in js/art_sprites.js together. Optional
+`pad` adds camera margin in model units to every frame of a rebuilt strip. The manifest includes this in span.
 
 Preview the wind-up and the strike (one at a time):
 `CLIP=atk PHASE=0.25 BG=1 node model3d/render.mjs <id> model3d/out/atk_<id>_a.png`, the same with `PHASE=0.48` → `_b.png`;

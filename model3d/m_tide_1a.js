@@ -4,18 +4,19 @@
 // Units: forward is -x, y up (feet at 0), z towards the viewer. m:1 = mirrored in z. Same span as tide_1b / tide_1c.
 (function () {
   const MAIN = '#2f7fd6', BELLY = '#e4f6ff', FIN = '#55e6f5', GOLD = '#ffd04a', INK = '#10183a';
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 80, cy: 76, cx: 8,
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 80, cy: 76, cx: 8,
     anim: { head: { piv: [-15, 33, 0], ax: 'z', amp: 0.07 }, ear: { piv: [-15, 46, 0], ax: 'z', amp: 0.16, f: 2, ph: 1, up: 'head' },
       tail: { piv: [18, 23, 0], ax: 'y', amp: 0.32, ph: 0.6 }, tail2: { piv: [28, 26, 0], ax: 'y', amp: 0.4, ph: -0.2, up: 'tail' } },
     // atk: pounce — crouch, then spring up on the hind legs with both front paws thrown at the enemy, head butting down
     atk: { torso: { piv: [14, 18, 0], ax: 'z', amp: -0.34 }, head: { piv: [-15, 33, 0], ax: 'z', amp: 0.42, d: 0.02, up: 'torso' },
-      ear: { piv: [-15, 46, 0], ax: 'z', amp: -0.35, d: 0.04, up: 'head' },
-      fore: { piv: [-10, 20, 6], ax: 'z', amp: -0.85, up: 'torso' }, fore2: { piv: [-8, 10, 6.4], ax: 'z', amp: -0.7, d: 0.02, up: 'fore' },
-      paw: { piv: [-11, 3, 6.4], ax: 'z', amp: 1.3, d: 0.02, up: 'fore2' },
-      tail: { piv: [18, 23, 0], ax: 'z', amp: 0.1, up: 'torso' }, tail2: { piv: [28, 26, 0], ax: 'z', amp: -0.5, d: 0.04, up: 'tail' } },
+      ear: { piv: [-15, 46, 0], ax: 'z', amp: -0.35, d: 0.11, up: 'head' },
+      fore: { piv: [-10, 20, 6], ax: 'z', amp: -0.91, up: 'torso', d: 0.02 }, fore2: { piv: [-8, 10, 6.4], ax: 'z', amp: -0.7, d: 0.06, up: 'fore' },
+      paw: { piv: [-11, 3, 6.4], ax: 'z', amp: 1.3, d: 0.06, up: 'fore2' },
+      tail: { piv: [18, 23, 0], ax: 'z', amp: 0.1, up: 'torso', d: 0.05 }, tail2: { piv: [28, 26, 0], ax: 'z', amp: -0.62, d: 0.15, up: 'tail' } },
     // cast: water fling — all four paws planted, head thrown up, the tail whips over the back and flicks its fluke forward
-    cast: { head: { piv: [-15, 33, 0], ax: 'z', amp: -0.42 }, ear: { piv: [-15, 46, 0], ax: 'z', amp: 0.45, d: 0.03, up: 'head' },
-      tail: { piv: [18, 23, 0], ax: 'z', amp: 0.5 }, tail2: { piv: [28, 26, 0], ax: 'z', amp: 0.6, d: 0.03, up: 'tail' } },
+    cast: { torso: { piv: [14, 18, 0], ax: 'z', amp: -0.09 }, fore: { piv: [-10, 20, 6], ax: 'z', amp: 0.16, up: 'torso' },
+      head: { piv: [-15, 33, 0], ax: 'z', amp: -0.37, d: 0.04, up: 'torso' }, ear: { piv: [-15, 46, 0], ax: 'z', amp: 0.45, d: 0.12, up: 'head' },
+      tail: { piv: [18, 23, 0], ax: 'z', amp: 0.55, d: 0.06 }, tail2: { piv: [28, 26, 0], ax: 'z', amp: 0.64, d: 0.16, up: 'tail' } },
     parts: [
     // body, neck, big head
     { g: 'torso', c: [4, 21, 0], r: [16, 8.6, 8.2], rot: [0, 0, -0.08], col: MAIN, k: 3 },

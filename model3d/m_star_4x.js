@@ -108,13 +108,13 @@
   const g1 = (n, ax, amp, d, up) => ({ piv: J[n], ax, amp, d: d || 0, up: up || 'torso' });
   // atk: the body swings up and the heavy abdomen curls under it, stabbing its gold tip at the enemy; the wings beat forward
   const atk = {
-    torso: { piv: TP, ax: 'z', amp: -0.35 }, head: g1('head', 'z', 0.3), abd: g1('abd', 'z', -0.8, 0.01), abd2: g1('abd2', 'z', -0.5, 0.02, 'abd'), leg: g1('leg', 'z', -0.5),
-    sweep: g1('sweep', 'y', -0.25), fore: g1('fore', 'x', 0.12, 0, 'sweep'), hind: g1('hind', 'x', 0.05, 0, 'sweep'), tail: g1('tail', 'x', -0.35, 0.03, 'hind'),
+    torso: { piv: TP, ax: 'z', amp: -0.35 }, head: g1('head', 'z', 0.3, 0.05), abd: g1('abd', 'z', -0.8, 0.03), abd2: g1('abd2', 'z', -0.5, 0.07, 'abd'), leg: g1('leg', 'z', -0.5, 0.05),
+    sweep: g1('sweep', 'y', -0.25, 0.02), fore: g1('fore', 'x', 0.19, 0.05, 'sweep'), hind: g1('hind', 'x', 0.13, 0.11, 'sweep'), tail: g1('tail', 'x', -0.35, 0.19, 'hind'),
   };
   // cast: the crown is levelled at the enemy, all four wings are flung wide and the long tails fan out
   const cast = {
-    torso: { piv: TP, ax: 'z', amp: 0.2 }, head: g1('head', 'z', 0.4), abd: g1('abd', 'z', 0.25, 0.01), abd2: g1('abd2', 'z', 0.4, 0.02, 'abd'), leg: g1('leg', 'z', -0.6),
-    sweep: g1('sweep', 'y', 0.2), fore: g1('fore', 'x', 0.04, 0, 'sweep'), hind: g1('hind', 'x', -0.1, 0, 'sweep'), tail: g1('tail', 'x', -0.4, 0.02, 'hind'),
+    torso: { piv: TP, ax: 'z', amp: 0.2 }, head: g1('head', 'z', 0.4, 0.06), abd: g1('abd', 'z', 0.25, 0.04), abd2: g1('abd2', 'z', 0.4, 0.1, 'abd'), leg: g1('leg', 'z', -0.6, 0.08),
+    sweep: g1('sweep', 'y', 0.2, 0.03), fore: g1('fore', 'x', 0.11, 0.06, 'sweep'), hind: g1('hind', 'x', -0.17, 0.12, 'sweep'), tail: g1('tail', 'x', -0.4, 0.2, 'hind'),
   };
   const onTorso = (list) => list.map((p) => (p.g ? p : Object.assign({}, p, { g: 'torso' })));
   globalThis.MODEL = { anim, atk, cast, yaw: 0.8, pitch: 0.14, span: 80, cy: 66, cx: 2, parts: onTorso([...geo, eye, brow, ...paints]) };

@@ -93,12 +93,12 @@
   // everything not in a finer group rides on the bell
   const tagBell = (list) => list.map((p) => (p.g ? p : Object.assign({}, p, { g: 'bell' })));
   // attack clips: bend a tentacle at its three joints, the tip later than the root
-  const bend = (clip, name, ax, amps, d) => joints[name].forEach((piv, i) => { clip[name + (i + 1)] = { piv, ax, amp: amps[i], d: d + i * 0.02, up: i ? name + i : 'bell' }; });
+  const bend = (clip, name, ax, amps, d) => joints[name].forEach((piv, i) => { clip[name + (i + 1)] = { piv, ax, amp: amps[i], d: d + i * 0.055, up: i ? name + i : 'bell' }; });
   // atk: the bell rocks back and all five tentacles crack forward under it like whips
-  const atk = { bell: { piv: BC, ax: 'z', amp: -0.32 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.3, d: 0.03, up: 'bell' } };
-  bend(atk, 'tb', 'z', [-1.15, -0.5, -0.3], 0); bend(atk, 'ta', 'z', [-1.2, -0.6, -0.4], 0.01); bend(atk, 'tc', 'z', [-0.9, -0.6, -0.4], 0.02);
+  const atk = { bell: { piv: BC, ax: 'z', amp: -0.32 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.3, d: 0.12, up: 'bell', rebound: 0.14 } };
+  bend(atk, 'tb', 'z', [-1.15, -0.5, -0.3], 0); bend(atk, 'ta', 'z', [-1.2, -0.6, -0.4], 0.055); bend(atk, 'tc', 'z', [-0.9, -0.6, -0.4], 0.105);
   // cast: the bell bows so the crown star points at the enemy, the tentacles are thrown up and out behind it like a fan of rays
-  const cast = { bell: { piv: BC, ax: 'z', amp: 0.42 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.4, d: 0.02, up: 'bell' } };
-  bend(cast, 'ta', 'z', [0.75, 0.4, 0.35], 0); bend(cast, 'tb', 'x', [-0.6, -0.4, -0.3], 0); bend(cast, 'tc', 'z', [0.85, 0.45, 0.35], 0);
-  globalThis.MODEL = { anim, atk, cast, yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: tagBell([...geo, ...paints]) };
+  const cast = { bell: { piv: BC, ax: 'z', amp: 0.42 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.4, d: 0.08, up: 'bell' } };
+  bend(cast, 'ta', 'z', [0.75, 0.4, 0.35], 0); bend(cast, 'tb', 'x', [-0.6, -0.4, -0.3], 0.05); bend(cast, 'tc', 'z', [0.85, 0.45, 0.35], 0.1);
+  globalThis.MODEL = { pad: 4, anim, atk, cast, yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: tagBell([...geo, ...paints]) };
 })();

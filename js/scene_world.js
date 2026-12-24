@@ -277,6 +277,7 @@
         const next = G.PLANET_ORDER.map((id) => G.PLANETS[id]).find((p) => p && p.unlock === b.flag);
         const lines = [`${b.name}认可了你们的实力！获得 ${coins} 星币。`];
         if (next) lines.push(`通往「${next.name}」的航线已经解锁！回到萤火号，在舰桥的星图上出发吧。`);
+        else if ((G.OUTER_PLANETS || []).includes(b.flag.slice(5))) lines.push('外环上又多了一盏为你亮着的灯。回萤火号看看，它似乎有什么想托付给你。');
         else lines.push('所有星球的守护首领都认可了你！去萤火号机库挑战试炼之塔，看看你们能爬多高吧。');
         say(lines, '萤火号通讯');
       },
@@ -344,7 +345,7 @@
     if (r < 0.36 && findCreature(e, a.find)) return;
     if (r < 0.5 || (always && r < 0.8)) { G.addItem(ore, 1); G.emit('ore', { item: ore }); G.fx.text(x, y, '+1 ' + itemName(ore), '#ffe27a'); G.audio.sfx('ore'); }
     else if (r < 0.56) { const id = G.pick(['potion', 'capsule']); G.addItem(id, 1); G.fx.text(x, y, '+1 ' + itemName(id), '#9ff4c8'); G.audio.sfx('coin'); }
-    else if (r < 0.82 || always) { const n = G.randInt(8, 18) + 4 * G.PLANET_ORDER.indexOf(st.planet.id); G.S.coins += n; G.fx.text(x, y, `+${n} 星币`, '#ffd23f'); G.audio.sfx('coin'); }
+    else if (r < 0.82 || always) { const n = G.randInt(8, 18) + 4 * G.planetRank(st.planet.id); G.S.coins += n; G.fx.text(x, y, `+${n} 星币`, '#ffd23f'); G.audio.sfx('coin'); }
     G.hud.refresh();
   }
 
@@ -352,21 +353,33 @@
   function strike(e) {
     if (!st.T.gateShut()) return;
     if (e.note === st.seq) st.seq++; else st.seq = e.note === 0 ? 1 : 0;
-    G.fx.text(e.x, e.y - 70 * e.s, '♪'.repeat(e.note + 1), st.seq ? '#ffe27a' : '#9fb4d8');
+    const sec = st.T.L.secret || {};
+    G.fx.text(e.x, e.y - 70 * e.s, (sec.mark || '♪').repeat(e.note + 1), st.seq ? '#ffe27a' : '#9fb4d8');
     if (st.seq < 3) return;
     G.setFlag('nook_' + st.area.id);
     st.T.rebuild();
-    const g = st.T.L.ledge.find((l) => l.gate);
-    TR.burst(st.parts, 'spark', g.ramp, g.y, st.T.P, 3); TR.snd('sparkle'); G.audio.sfx('levelup');
-    toast('三个音连成了旋律，高台的晶门打开了！');
+    const g = st.T.gate;
+    TR.burst(st.parts, 'spark', g.x, g.y + 14, st.T.P, 3); TR.snd('sparkle'); G.audio.sfx('levelup');
+    toast(sec.open || '三个音连成了旋律，高台的晶门打开了！');
     G.save();
+  }
+
+  // street lamps stay lit (or out) until the next launch; a whole street lit at once pays the pilot back
+  function lightLamp(e, s) {
+    s.lit = !s.lit;
+    const all = st.T.ents.filter((q) => q.k === 'lamp'), n = all.filter((q) => propState(q.key).lit).length;
+    if (!s.lit) return;
+    if (n < all.length) { G.fx.text(e.x, e.y - 104, `${n} / ${all.length}`, '#ffe9a8'); return; }
+    if (G.t < (st.c.lampAt || 0)) return;
+    st.c.lampAt = G.t + 240; TR.snd('sparkle');
+    toast('这里的灯全亮了，暗处有什么轻轻放下了一份谢礼。'); payoff({ key: 'lamps', act: 'lamp', x: e.x, y: e.y - 40 }, true);
   }
 
   function openChest() {
     const f = 'nook_chest_' + st.area.id, e = st.T.chest;
     if (G.S.flags[f]) { G.fx.text(e.x, e.y - 40, '已经空了', '#cfe8ff'); return; }
     G.setFlag(f);
-    const n = 120 + 60 * G.PLANET_ORDER.indexOf(st.planet.id);
+    const n = 120 + 60 * G.planetRank(st.planet.id);
     G.S.coins += n; G.addItem('capsule2', 2); G.addItem('potion2', 1);
     react('chest', 'chest', e.x, e.y - 20, 2); TR.snd('sparkle'); G.audio.sfx('coin');
     toast(`宝箱里有 ${n} 星币、${itemName('capsule2')} ×2、${itemName('potion2')} ×1！`);
@@ -377,8 +390,8 @@
     const a = TR.ACT[e.act], T = st.T, h = TR.HGT[e.k], s = propState(e.key);
     if (!G.S.flags.hint_props) { G.setFlag('hint_props'); toast('这里的东西点一点会有反应，偶尔还有惊喜！'); }
     if (e.k === 'chest') {
-      if (T.nav.same(st.player, { x: T.L.ledge[0].ramp, y: T.L.ledge[0].y - 14 })) return; // opened on arrival
-      toast('晶门挡住了高台。附近有三件会发声的东西，从最低的音敲到最高的音试试？'); return;
+      if (T.nav.same(st.player, T.L.pads ? { x: e.x, y: e.y + 16 } : T.gate)) return; // opened on arrival
+      toast((T.L.secret && T.L.secret.hint) || '晶门挡住了高台。附近有三件会发声的东西，从最低的音敲到最高的音试试？'); return;
     }
     if (e.act === 'rare') { // the tell itself: the creature shows when the player gets there
       react(e.l ? 'l' + e.l.id : e.key, e.l ? 'water' : 'rare', e.x, e.y - 14, 0.6); TR.snd(e.l ? 'plop' : 'leaf');
@@ -386,8 +399,9 @@
       return;
     }
     if (s.broken > G.t) return;
-    react(e.key, e.act, e.x, h ? e.y - h[1] * e.s * 0.55 : e.y);
-    TR.snd(a.s, e.note == null ? (e.seed || 0) % 5 : e.note);
+    react(e.key, e.act, e.x, h ? e.y - h[1] * e.s * 0.55 : e.y, a.k);
+    TR.snd(a.s, e.note == null ? (e.tone == null ? (e.seed || 0) % 5 : e.tone) : e.note);
+    if (e.k === 'lamp') { lightLamp(e, s); return; }
     if (e.k === 'burrow') { const q = st.shy[e.key]; if (q) { q.still = 0; q.hide = 1.6; } G.fx.text(e.x, e.y - 44, '嘘……离近点，站着别动', '#cfe8ff'); return; }
     if (e.note != null) strike(e);
     if (a.hits) { // cracks after a few knocks
@@ -540,7 +554,8 @@
       if (!blk && !st.leaving) {
         if (st.intent && st.intent.kind === 'wild' && !c.wild.includes(st.intent.ref)) { st.intent = null; stop(); }
         if (st.path.length) {
-          let s = SPEED * dt;
+          const v = st.T.flow(p.x, p.y), q0 = st.path[0], d0 = Math.hypot(q0.x - p.x, q0.y - p.y) || 1;
+          let s = Math.max(60, SPEED + (v ? (v[0] * (q0.x - p.x) + v[1] * (q0.y - p.y)) / d0 : 0)) * dt; // moving ground helps or hinders
           while (s > 0 && st.path.length) {
             const q = st.path[0], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
             if (Math.abs(dx) > 2) p.dir = dx > 0 ? 1 : -1;
@@ -552,6 +567,10 @@
             st.walked -= STEP_PX; G.S.stats.steps++;
             if (++st.stepN % 3 === 0) G.audio.sfx('step');
           }
+        }
+        if (!st.path.length && !st.intent) { // standing on a belt or a sand slide: carried along to its end
+          const v = st.T.flow(p.x, p.y), nx = v && p.x + v[0] * dt, ny = v && p.y + v[1] * dt;
+          if (v && st.T.nav.free(nx, ny)) { p.x = nx; p.y = ny; }
         }
         st.params.x = p.x; st.params.y = p.y;
 

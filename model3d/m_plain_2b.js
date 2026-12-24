@@ -104,13 +104,13 @@
   };
   const JP = add(HW, mv(H, [-5, -1.5, 0])), CP = add(HW, mv(H, [-1, 7, 0])), FP = bp([14, -0.5, 0]);
   const wings = (ax, near, far, hn, hf) => ({
-    wing: { piv: bp(SH), ax, amp: near, up: 'body' }, hand: { piv: bp(HAND), ax, amp: hn, d: 0.04, up: 'wing' },
-    wingF: { piv: bp(SH, 1), ax, amp: far, up: 'body' }, handF: { piv: bp(HAND, 1), ax, amp: hf, d: 0.04, up: 'wingF' },
+    wing: { piv: bp(SH), ax, amp: near, up: 'body' }, hand: { piv: bp(HAND), ax, amp: hn, d: 0.09, up: 'wing' },
+    wingF: { piv: bp(SH, 1), ax, amp: far, up: 'body' }, handF: { piv: bp(HAND, 1), ax, amp: hf, d: 0.12, up: 'wingF' },
   });
   const wires = (n, f) => Object.assign({}, ...[['', n], ['F', f]].map(([F, a]) => ({
-    ['wire' + F]: { piv: bp(lyre[0], F), ax: 'z', amp: a[0], up: 'body' },
-    ['wire2' + F]: { piv: bp(lyre[3], F), ax: 'z', amp: a[1], d: 0.04, up: 'wire' + F },
-    ['vane' + F]: { piv: bp(lyre[6], F), ax: 'z', amp: a[2], d: 0.08, up: 'wire2' + F },
+    ['wire' + F]: { piv: bp(lyre[0], F), ax: 'z', amp: a[0], d: 0.05, up: 'body' },
+    ['wire2' + F]: { piv: bp(lyre[3], F), ax: 'z', amp: a[1], d: 0.11, up: 'wire' + F },
+    ['vane' + F]: { piv: bp(lyre[6], F), ax: 'z', amp: a[2], d: 0.19, up: 'wire2' + F },
   })));
   // Attack: a wing scythe — the bird darts beak first and the near wing, drawn back in the wind-up, slashes
   // forward under the head; the far wing is thrown up and the streamers trail straight behind.
@@ -118,21 +118,21 @@
     dart2: { piv: [0, 52, 0], ax: 'z', amp: -0.7 },
     dart: { piv: [0, 40, 0], ax: 'z', amp: 0.7, up: 'dart2' },
     body: { piv: BW, ax: 'z', amp: 0.25, up: 'dart' },
-    head: { piv: NECK, ax: 'z', amp: -0.15, up: 'body' },
+    head: { piv: NECK, ax: 'z', amp: -0.15, up: 'body', d: 0.04 },
     jaw: { piv: JP, ax: 'z', amp: 0.2, up: 'head' }, puff: { piv: NECK, ax: 'z', amp: 0, up: 'head' },
-    crest: { piv: CP, ax: 'z', amp: -0.2, d: 0.05, up: 'head' },
+    crest: { piv: CP, ax: 'z', amp: -0.2, d: 0.13, up: 'head' },
     ...wings('y', -1.2, -0.6, -0.3, -0.2), ...wires([-0.35, 0.25, -0.3], [-0.2, -0.25, -0.3]),
-    fan: { piv: FP, ax: 'z', amp: 0.2, up: 'body' },
+    fan: { piv: FP, ax: 'z', amp: 0.2, up: 'body', d: 0.09 },
   };
   // Special: the great whistle — head thrown up, beak wide open, sac blown up, crest raised, wings opened out,
   // and the two racket streamers curl up over the back.
   const cast = {
     body: { piv: BW, ax: 'z', amp: -0.22 },
-    head: { piv: NECK, ax: 'z', amp: -0.25, up: 'body' },
-    jaw: { piv: add(HW, mv(H, [0, -14, 0])), ax: 'z', amp: 0.2, up: 'head' }, puff: { piv: add(HW, mv(H, [15, -15, 0])), ax: 'z', amp: 0.42, up: 'head' },
-    crest: { piv: CP, ax: 'z', amp: 0.55, up: 'head' },
+    head: { piv: NECK, ax: 'z', amp: -0.25, up: 'body', d: 0.05 },
+    jaw: { piv: add(HW, mv(H, [0, -14, 0])), ax: 'z', amp: 0.32, up: 'head', d: 0.06 }, puff: { piv: add(HW, mv(H, [15, -15, 0])), ax: 'z', amp: 0.42, up: 'head', d: 0.09 },
+    crest: { piv: CP, ax: 'z', amp: 0.55, up: 'head', d: 0.14 },
     ...wings('z', 0.35, -0.35, 0.15, -0.15), ...wires([0.7, 0.8, 0.5], [0.5, 0.8, 0.5]),
-    fan: { piv: FP, ax: 'z', amp: -0.2, up: 'body' },
+    fan: { piv: FP, ax: 'z', amp: -0.2, up: 'body', d: 0.11 },
   };
   globalThis.MODEL = { yaw: YAW, pitch: PIT, span: 64, cx: CX, cy: CY, anim, atk, cast, parts };  // same span/cy as plain_2a
 })();

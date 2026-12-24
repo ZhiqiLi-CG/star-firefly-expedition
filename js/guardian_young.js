@@ -26,7 +26,7 @@
   });
   G.addSpecies(list);
   G.YOUNG_OF = {}; // planet id → young species id
-  (G.PLANET_ORDER || []).forEach((pid) => { const p = G.PLANETS[pid]; if (p && G.SPECIES[p.el + '_4a']) G.YOUNG_OF[pid] = p.el + '_4a'; });
+  (G.allPlanets ? G.allPlanets() : G.PLANET_ORDER || []).forEach((pid) => { const p = G.PLANETS[pid]; if (p && G.SPECIES[p.el + '_4a']) G.YOUNG_OF[pid] = p.el + '_4a'; });
 
   // Hand over every young that is owed (guardian beaten, young not given yet). Runs when the player is back on the
   // ship with no dialogue open, so it never interrupts the victory scene and also reaches older saves.

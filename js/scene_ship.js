@@ -180,13 +180,15 @@
     ctx.restore();
   }
 
+  const allIds = () => (G.allPlanets ? G.allPlanets() : G.PLANET_ORDER);
+
   function callModule(obj, fn, label) {
     if (obj && typeof obj[fn] === 'function') obj[fn]();
     else G.ui.toast(`${label}正在维护中，请稍后再来。`);
   }
 
-  function nextPlanet() {
-    for (const id of G.PLANET_ORDER) {
+  function nextPlanet() { // the story route first; the optional outer-ring planets only once it is finished
+    for (const id of allIds()) {
       const p = G.PLANETS[id];
       if (p && G.planetUnlocked(p) && !G.S.flags['boss_' + id]) return p;
     }
@@ -322,7 +324,20 @@
     return { left: i > 0 ? ROOM_ORDER[i - 1] : null, right: i >= 0 && i < ROOM_ORDER.length - 1 ? ROOM_ORDER[i + 1] : null };
   }
 
+  // Content modules put their own things in a room, same entries as G.worldExt in scene_world.js:
+  //   G.shipExt.push((room) => [{ id, x, y, hw, h, label, mark, markColor, draw(ctx, t, hover), onClick() }])
+  G.shipExt = G.shipExt || [];
+  function shipEnts() {
+    const out = [];
+    for (const f of G.shipExt) { try { for (const e of f(sh.room) || []) if (e) out.push(e); } catch (err) { console.error(err); } }
+    return out;
+  }
+
   function shipHit(x, y) {
+    for (const e of shipEnts().sort((a, b) => b.y - a.y)) {
+      const hw = e.hw || 26;
+      if (Math.abs(x - e.x) <= hw && y >= e.y - (e.h || 72) && y <= e.y + 12) return { kind: 'ext', ref: e, tx: e.x + (sh.p.x < e.x ? -1 : 1) * (hw + 20), ty: e.y + 4 };
+    }
     for (const h of HOTSPOTS[sh.room]) {
       if (Math.abs(x - h.x) < 50 && y > h.y - 132 && y < h.y + 30) return { kind: 'hot', ref: h, tx: h.x, ty: h.y + 16 };
     }
@@ -357,6 +372,9 @@
       const lines = n.lines();
       G.emit('talk', { npc: { id: n.id, name: n.name, kind: n.kind, x: n.x, y: n.y, dialog: lines } });
       if (G.ui.dialog) G.ui.dialog(lines, { speaker: n.name });
+    } else if (a.kind === 'ext') {
+      sh.p.dir = a.ref.x >= sh.p.x ? 1 : -1;
+      if (a.ref.onClick) a.ref.onClick();
     } else if (a.kind === 'door') {
       sfx('open');
       // walking out through the left door puts you at the right edge of the next room, and vice versa
@@ -579,8 +597,15 @@
       const n = NPCS[sh.room];
       const sprites = [{ y: p.y, draw: () => G.drawPlayer(ctx, p.x, p.y, { dir: p.dir, moving: p.moving, t }) }];
       if (n) sprites.push({ y: n.y, draw: () => G.drawNPC(ctx, n.kind, n.x, n.y, t) });
+      const ext = shipEnts(), extHot = (e) => !!(hv && hv.kind === 'ext' && hv.ref.id === e.id);
+      for (const e of ext) if (e.draw) sprites.push({ y: e.y, draw: () => e.draw(ctx, t, extHot(e)) });
       sprites.sort((a, b) => a.y - b.y);
       for (const s of sprites) guarded(ctx, s.draw);
+      for (const e of ext) {
+        const top = e.y - (e.h || 72) - 10;
+        if (e.label) pill(ctx, e.label, e.x, top, { size: 12, color: extHot(e) ? GOLD : '#fff', border: extHot(e) ? GOLD : undefined });
+        if (e.mark) pill(ctx, e.mark, e.x, top - 24 + Math.sin(t * 4) * 3, { size: 13, padX: 7, padY: 3, bg: e.markColor || '#ffd23f', color: '#1a1030', border: 'rgba(10,18,44,0.85)' });
+      }
       // overlays: holograms, NPC name tag + speech mark
       for (const h of spots) drawHologram(ctx, h, t, hv && hv.ref === h);
       if (n) {
@@ -621,6 +646,9 @@
   // ================================================================ STAR MAP
   const SHIP_PARK = { x: 96, y: 520 };
   const ROUTE7 = [[210, 455], [322, 368], [452, 428], [566, 330], [690, 398], [792, 292], [872, 180]];
+  // optional places, laid out around the story route; bend = how far the side route bows sideways
+  const ROUTE_OUTER = { glacia: [462, 216], agon: [676, 170], mire: [250, 224], ferra: [558, 498], umbra: [742, 500], sona: [890, 400] };
+  const BEND = { mire: -20, ferra: -14, umbra: 16, sona: 34 };
   const WARP_FLY = 1.0, WARP_DUR = 1.2;
   const sm = { ids: [], pos: {}, scale: {}, hover: null, warp: null, time: 0, layer: null };
 
@@ -636,8 +664,12 @@
         y = 455 - u * 275 + (i % 2 ? -45 : 20); // zig-zag around a rising diagonal
       }
       sm.pos[id] = { x, y, r: i === n - 1 && n >= 5 ? 36 : 30 };
-      if (sm.scale[id] == null) sm.scale[id] = 1;
     });
+    allIds().filter((id) => G.PLANETS[id] && !sm.pos[id]).forEach((id, i) => {
+      const q = ROUTE_OUTER[id] || [420 + i * 130, 190];
+      sm.ids.push(id); sm.pos[id] = { x: q[0], y: q[1], r: 27, outer: true };
+    });
+    sm.ids.forEach((id) => { if (sm.scale[id] == null) sm.scale[id] = 1; });
   }
 
   function planetAt(x, y) {
@@ -689,12 +721,12 @@
       el('div', { class: 'shp-card-top' }, [
         planetCanvas(id, !unlocked),
         el('div', { class: 'col' }, [
-          el('div', { class: 'shp-meta' }, [elChip(p.el), el('span', { class: 'num', text: `推荐等级 ${lvText(p)}` })]),
+          el('div', { class: 'shp-meta' }, [elChip(p.el), p.outer ? el('span', { class: 'chip', text: '外环 · 自由挑战' }) : null, el('span', { class: 'num', text: `推荐等级 ${lvText(p)}` })]),
           el('p', { class: 'shp-desc', text: p.desc || '' }),
         ]),
       ]),
       el('div', { class: 'shp-line' }, [
-        el('span', { class: 'muted', text: '星球首领' }),
+        el('span', { class: 'muted', text: id === 'ferra' ? '船坞首领' : '星球首领' }),
         el('b', { text: unlocked ? bossOf(p) : '？？？' }),
         el('span', { class: 'chip shp-boss' + (beaten ? ' done' : ''), text: beaten ? '★ 已击败' : '未击败' }),
       ]),
@@ -738,7 +770,7 @@
 
   function drawRoute(ctx, t) {
     const pts = [{ x: SHIP_PARK.x + 30, y: SHIP_PARK.y - 14, lit: true }].concat(
-      sm.ids.map((id) => ({ x: sm.pos[id].x, y: sm.pos[id].y, lit: G.planetUnlocked(G.PLANETS[id]) }))
+      sm.ids.filter((id) => !sm.pos[id].outer).map((id) => ({ x: sm.pos[id].x, y: sm.pos[id].y, lit: G.planetUnlocked(G.PLANETS[id]) }))
     );
     ctx.save();
     ctx.lineCap = 'round';
@@ -754,6 +786,16 @@
       ctx.moveTo(a.x, a.y);
       ctx.quadraticCurveTo(mx - (dy / L) * bulge, my + (dx / L) * bulge, b.x, b.y);
       ctx.stroke();
+    }
+    // side branches to the outer ring, each from the planet whose guardian opens it
+    for (const id of sm.ids) {
+      const b = sm.pos[id], p = G.PLANETS[id], a = b.outer && p.unlock && sm.pos[p.unlock.slice(5)];
+      if (!a) continue;
+      const lit = G.planetUnlocked(p);
+      ctx.setLineDash([7, 9]); ctx.lineDashOffset = lit ? -t * 14 : 0; ctx.lineWidth = 2;
+      ctx.globalAlpha = lit ? 0.8 : 0.3; ctx.strokeStyle = lit ? planetColor(p) : '#96a0c8';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + b.x) / 2 + (BEND[id] || 26), (a.y + b.y) / 2 - 6, b.x, b.y); ctx.stroke();
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }
@@ -825,7 +867,7 @@
     ctx.fillText(p.name, q.x, ly);
     ctx.font = `12px ${FONT_B}`;
     ctx.fillStyle = unlocked ? TEAL : '#6c7390';
-    const sub = unlocked ? lvText(p) : '未开放';
+    const sub = (q.outer ? '外环 · ' : '') + (unlocked ? lvText(p) : q.outer ? `先过${prevPlanetName(p)}` : '未开放');
     ctx.strokeText(sub, q.x, ly + 20);
     ctx.fillText(sub, q.x, ly + 20);
     ctx.restore();
@@ -947,8 +989,9 @@
         ctx.fillText('星图导航', 26, 86);
         ctx.font = `13px ${FONT_B}`;
         ctx.fillStyle = TEAL;
-        const beaten = sm.ids.filter((id) => G.S.flags['boss_' + id]).length;
-        ctx.fillText(`点击星球查看情报 · 已击败首领 ${beaten}/${sm.ids.length}`, 28, 110);
+        const main = sm.ids.filter((id) => !sm.pos[id].outer), outer = sm.ids.filter((id) => sm.pos[id].outer);
+        const beaten = (l) => l.filter((id) => G.S.flags['boss_' + id]).length + '/' + l.length;
+        ctx.fillText(`点击星球查看情报 · 已击败首领 ${beaten(main)}` + (outer.length ? ` · 外环 ${beaten(outer)}` : ''), 28, 110);
         ctx.restore();
       }
 

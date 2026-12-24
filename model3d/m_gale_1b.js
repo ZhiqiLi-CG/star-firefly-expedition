@@ -68,11 +68,11 @@
     anim: { wing: wave([-2, 50, 7], 'x', 0.36, -0.9), hind: wave([6, 44, 6], 'z', 0.11, -0.4), stream: wave([7, 44, 6], 'z', 0.12, -1, { up: 'hind' }),
       head: wave([-15, 47, 0], 'z', 0.07, 0), ant: wave([-21, 55, 2.6], 'z', 0.13, -0.6, { up: 'head' }), ant2: wave(add(A1, [-1.2, -0.8, 0]), 'z', 0.2, -1.1, { up: 'ant' }) },
     // strike: wing buffet - the glider tips into a dive and both forewings scythe forward over the head, antennae pressed back, streamers kicked up
-    atk: { body: { piv: [0, 44, 0], ax: 'z', amp: 0.3 }, wingF: { piv: [-2, 50, 7], ax: 'z', amp: 1.15, up: 'body' }, wing: { piv: [-2, 50, 7], ax: 'x', amp: 0.35, up: 'wingF' }, hind: { piv: [6, 44, 6], ax: 'z', amp: 0.35, d: 0.03, up: 'body' },
-      stream: { piv: [7, 44, 6], ax: 'z', amp: 0.4, d: 0.05, up: 'hind' }, head: { piv: [-15, 47, 0], ax: 'z', amp: 0.15, up: 'body' },
-      ant: { piv: [-21, 55, 2.6], ax: 'z', amp: -0.4, d: 0.02, up: 'head' }, ant2: { piv: add(A1, [-1.2, -0.8, 0]), ax: 'z', amp: -0.2, d: 0.04, up: 'ant' } },
+    atk: { body: { piv: [0, 44, 0], ax: 'z', amp: 0.3 }, wingF: { piv: [-2, 50, 7], ax: 'z', amp: 1.15, up: 'body' }, wing: { piv: [-2, 50, 7], ax: 'x', amp: 0.35, up: 'wingF', d: 0.03 }, hind: { piv: [6, 44, 6], ax: 'z', amp: 0.35, d: 0.09, up: 'body' },
+      stream: { piv: [7, 44, 6], ax: 'z', amp: 0.4, d: 0.16, up: 'hind' }, head: { piv: [-15, 47, 0], ax: 'z', amp: 0.15, up: 'body', d: 0.05 },
+      ant: { piv: [-21, 55, 2.6], ax: 'z', amp: -0.4, d: 0.1, up: 'head' }, ant2: { piv: add(A1, [-1.2, -0.8, 0]), ax: 'z', amp: -0.2, d: 0.17, up: 'ant' } },
     // cast: rears up with the wings flung wide to both sides, streamers spread, brow spot raised
-    cast: { body: { piv: [0, 44, 0], ax: 'z', amp: -0.42 }, wingX: { piv: [-2, 50, 7], ax: 'x', amp: 0.4, up: 'body' }, wing: { piv: [-2, 50, 7], ax: 'y', amp: -0.95, up: 'wingX' }, hindZ: { piv: [6, 44, 6], ax: 'z', amp: 0.6, up: 'body' }, hind: { piv: [6, 44, 6], ax: 'y', amp: -0.5, up: 'hindZ' },
-      stream: { piv: [7, 44, 6], ax: 'y', amp: -0.3, d: 0.03, up: 'hind' }, head: { piv: [-15, 47, 0], ax: 'z', amp: -0.15, up: 'body' },
-      antF: { piv: [-21, 55, 2.6], ax: 'z', amp: 0.6, up: 'head' }, ant: { piv: [-21, 55, 2.6], ax: 'x', amp: 0.4, up: 'antF' }, ant2: { piv: add(A1, [-1.2, -0.8, 0]), ax: 'z', amp: 0.5, d: 0.03, up: 'ant' } } };
+    cast: { body: { piv: [0, 44, 0], ax: 'z', amp: -0.42 }, wingX: { piv: [-2, 50, 7], ax: 'x', amp: 0.4, up: 'body' }, wing: { piv: [-2, 50, 7], ax: 'y', amp: -0.95, up: 'wingX', d: 0.04 }, hindZ: { piv: [6, 44, 6], ax: 'z', amp: 0.6, up: 'body' }, hind: { piv: [6, 44, 6], ax: 'y', amp: -0.5, up: 'hindZ', d: 0.1 },
+      stream: { piv: [7, 44, 6], ax: 'y', amp: -0.3, d: 0.18, up: 'hind' }, head: { piv: [-15, 47, 0], ax: 'z', amp: -0.15, up: 'body', d: 0.05 },
+      antF: { piv: [-21, 55, 2.6], ax: 'z', amp: 0.6, up: 'head', d: 0.04 }, ant: { piv: [-21, 55, 2.6], ax: 'x', amp: 0.4, up: 'antF', d: 0.09 }, ant2: { piv: add(A1, [-1.2, -0.8, 0]), ax: 'z', amp: 0.5, d: 0.16, up: 'ant' } } };
 })();

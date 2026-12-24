@@ -300,7 +300,18 @@
 
   // ---------- toasts ----------
   let toastBox = null;
-  ui.toast = (text, ms) => {
+  // notices raised during a battle wait until it is over, so they never cover the fight; { now: true } shows at once
+  const held = [];
+  let heldHook = false;
+  ui.toast = (text, ms, opts) => {
+    if (G.sceneName === 'battle' && !(opts && opts.now)) {
+      held.push([text, ms]);
+      if (!heldHook && G.on) {
+        heldHook = true;
+        G.on('scene', (e) => { if (e.name !== 'battle') held.splice(0).slice(-4).forEach(([t, m], i) => setTimeout(() => ui.toast(t, m), 500 + i * 350)); });
+      }
+      return null;
+    }
     const dur = ms == null ? 2200 : ms;
     if (!toastBox || !toastBox.isConnected) {
       toastBox = el('div', { class: 'ui-toasts', role: 'status', 'aria-live': 'polite' });

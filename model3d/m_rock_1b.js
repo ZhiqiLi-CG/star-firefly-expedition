@@ -76,26 +76,26 @@
     tail: { piv: pv(30, 55, 0), ax: 'z', amp: 0.4 },
   };
   // attack: a full charge — body driven forward over the planted hooves, scimitar horns swung down to the front, raised foreleg kicking out
-  const spines = (amp, up) => Object.fromEntries([[-18, 70], [-6, 66], [7, 64], [19, 61]].map(([x, y], i) => ['s' + (i + 1), { piv: pv(x, y, 0), ax: 'z', amp, d: 0.02 * i, up }]));
+  const spines = (amp, up) => Object.fromEntries([[-18, 70], [-6, 66], [7, 64], [19, 61]].map(([x, y], i) => ['s' + (i + 1), { piv: pv(x, y, 0), ax: 'z', amp, d: 0.02 + 0.04 * i, up }]));
   const atk = {
     hl: { piv: pv(30, 6, 0), ax: 'z', amp: 0.36 }, fl: { piv: pv(-18, 6, 0), ax: 'z', amp: 0.32 },
     body: { piv: pv(24, 41, 0), ax: 'z', amp: -0.3, up: 'hl' }, ...spines(-0.15, 'body'),
     near: { piv: pv(-18, 47, 9), ax: 'z', amp: -0.2, up: 'body' }, shin: { piv: pv(-33, 38, 10.5), ax: 'z', amp: -0.8, up: 'near' },
     neck: { piv: pv(-20, 64, 0), ax: 'z', amp: 0.65, up: 'body' },
-    head: { piv: pv(-31, 87, 0), ax: 'z', amp: 0.8, d: 0.02, up: 'neck' },
-    ear: { piv: pv(-29, 92.3, 5), ax: 'z', amp: -0.4, d: 0.05, up: 'head' },
-    beard: { piv: pv(-45, 82, 0), ax: 'z', amp: -0.7, d: 0.04, up: 'head' },
-    tail: { piv: pv(30, 55, 0), ax: 'z', amp: 0.6, d: 0.05, up: 'body' },
+    head: { piv: pv(-31, 87, 0), ax: 'z', amp: 0.8, d: 0.05, up: 'neck' },
+    ear: { piv: pv(-29, 92.3, 5), ax: 'z', amp: -0.4, d: 0.13, up: 'head' },
+    beard: { piv: pv(-45, 82, 0), ax: 'z', amp: -0.7, d: 0.16, up: 'head' },
+    tail: { piv: pv(30, 55, 0), ax: 'z', amp: 0.6, d: 0.14, up: 'body' },
   };
   // cast: rears high on the hind legs, both forelegs pawing, muzzle to the sky, slate spines bristling
   const cast = {
     body: { piv: pv(23, 40, 0), ax: 'z', amp: -0.6 }, ...spines(0.4, 'body'),
-    fl: { piv: pv(-17, 46, -8.5), ax: 'z', amp: -0.5, d: 0.03, up: 'body' }, fhoof: { piv: pv(-17, 46, -8.5), ax: 'z', amp: -0.5, d: 0.03, up: 'body' },
+    fl: { piv: pv(-17, 46, -8.5), ax: 'z', amp: -0.5, d: 0.03, up: 'body' }, fhoof: { piv: pv(-17, 46, -8.5), ax: 'z', amp: -0.5, d: 0.08, up: 'body' },
     near: { piv: pv(-18, 47, 9), ax: 'z', amp: -0.1, up: 'body' }, shin: { piv: pv(-33, 38, 10.5), ax: 'z', amp: -0.5, up: 'near' },
-    neck: { piv: pv(-20, 64, 0), ax: 'z', amp: 0.15, up: 'body' },
-    head: { piv: pv(-31, 87, 0), ax: 'z', amp: -0.3, d: 0.03, up: 'neck' },
+    neck: { piv: pv(-20, 64, 0), ax: 'z', amp: 0.15, up: 'body', d: 0.04 },
+    head: { piv: pv(-31, 87, 0), ax: 'z', amp: -0.3, d: 0.08, up: 'neck' },
     ear: { piv: pv(-29, 92.3, 5), ax: 'z', amp: -0.5, d: 0.05, up: 'head' },
-    beard: { piv: pv(-45, 82, 0), ax: 'z', amp: 0.7, d: 0.04, up: 'head' },
+    beard: { piv: pv(-45, 82, 0), ax: 'z', amp: 0.7, d: 0.16, up: 'head' },
     tail: { piv: pv(30, 55, 0), ax: 'z', amp: 0.4, up: 'body' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 66, cx: 0, anim, atk, cast, parts };

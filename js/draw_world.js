@@ -1944,6 +1944,12 @@
     ore_rock: { col: '#c8955a', dark: '#6a4a30', light: '#ffd890', glow: '#ffc070' },
     ore_gale: { col: '#7fe0cf', dark: '#2f9a8f', light: '#e8fffa', glow: '#b0fff0' },
     ore_star: { col: '#b48cf0', dark: '#5a3aa8', light: '#f4e8ff', glow: '#d8b8ff' },
+    ore_frost: { col: '#7fcdf2', dark: '#2f6fb0', light: '#f2fcff', glow: '#bfefff' },
+    ore_brawl: { col: '#d9624c', dark: '#5c2228', light: '#ffd9a0', glow: '#ff9a6a' },
+    ore_venom: { col: '#a8d83a', dark: '#5a2a5c', light: '#f2ffc0', glow: '#c8f05a' },
+    ore_gear: { col: '#d8a050', dark: '#4a525e', light: '#fff0c8', glow: '#6fe8d8' },
+    ore_shade: { col: '#5a4c88', dark: '#120e20', light: '#f6ecc4', glow: '#cbbcf0' },
+    ore_chime: { col: '#f0a0b0', dark: '#a85a5c', light: '#fff4dc', glow: '#ffc8c0' },
   };
   function gem(ctx, x, y, h, w, ang, d) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
@@ -2023,6 +2029,60 @@
         for (let i = 0; i < 3; i++) { const a = t * 1.8 + (i * TAU) / 3; ctx.fillStyle = rgba(d.light, 0.9); circle(ctx, Math.cos(a) * 15, fy + Math.sin(a) * 5, 1.4); ctx.fill(); }
         break;
       }
+      case 'ore_frost': { // a six-armed frost crystal standing on a rime crust, cold mist creeping off it
+        ell(ctx, 0, -1, 14, 4.5); inked(ctx, lin(ctx, 0, -6, 0, 4, [[0, '#ffffff'], [1, '#9fcfe6']]), 1.2);
+        const cy = -15;
+        ctx.save(); ctx.translate(0, cy); ctx.rotate(Math.sin(t * 0.8 + ph) * 0.08);
+        for (let i = 0; i < 6; i++) {
+          ctx.save(); ctx.rotate((i * TAU) / 6);
+          poly(ctx, [[-2.1, 0], [-2.6, -8], [0, -13.5], [2.6, -8], [2.1, 0]]); inked(ctx, i % 2 ? d.col : d.light, 1.1);
+          ctx.strokeStyle = d.dark; ctx.lineWidth = 1.2; line(ctx, 0, -6, -4, -9.5); line(ctx, 0, -6, 4, -9.5);
+          ctx.restore();
+        }
+        poly(ctx, [[-4, -2.3], [0, -4.6], [4, -2.3], [4, 2.3], [0, 4.6], [-4, 2.3]]); inked(ctx, '#ffffff', 1.1);
+        ctx.restore();
+        for (let i = 0; i < 3; i++) { const k = (t * 0.25 + i / 3 + ph) % 1; ctx.fillStyle = rgba('#e8faff', 0.35 * Math.sin(k * Math.PI)); ell(ctx, (i - 1) * 9 + k * 6, -1 - k * 3, 7 + k * 5, 2.4); ctx.fill(); }
+        break;
+      }
+      case 'ore_brawl': { // a whetstone slab split by one glowing edge; the edge throws sparks
+        ctx.save(); ctx.rotate(-0.1);
+        poly(ctx, [[-13, 0], [-15, -9], [-7, -16], [-1, -14], [-3, 0]]); inked(ctx, lin(ctx, -14, -16, 0, 0, [[0, '#a8646a'], [1, d.dark]]), 1.4);
+        poly(ctx, [[1, 0], [3, -17], [9, -24], [14, -11], [12, 0]]); inked(ctx, lin(ctx, 2, -24, 13, 0, [[0, '#c9807a'], [1, '#6e2a30']]), 1.4);
+        ctx.strokeStyle = 'rgba(40,12,20,0.55)'; ctx.lineWidth = 1; for (let i = 0; i < 3; i++) { line(ctx, -12 + i * 1.5, -5 - i * 3, -4, -4 - i * 3); line(ctx, 4 + i, -5 - i * 5, 12 - i * 0.6, -4 - i * 5); }
+        ctx.restore();
+        glow(ctx, 0, -9, 9 + pulse * 3, d.glow, 0.7);
+        poly(ctx, [[-2.4, 1], [-0.8, -14], [2.6, -19], [1.4, -6], [2, 1]]); inked(ctx, lin(ctx, 0, -19, 0, 1, [[0, '#fffbe0'], [1, '#ff8a3c']]), 1);
+        for (let i = 0; i < 4; i++) { const k = (t * 1.1 + i / 4 + ph) % 1; ctx.fillStyle = rgba('#ffe08a', 1 - k); circle(ctx, 1 + Math.sin(i * 2.4 + ph * 5) * 15 * k, -16 - k * 14 + k * k * 12, 1.5 * (1 - k) + 0.4); ctx.fill(); }
+        break;
+      }
+      case 'ore_venom': { // a bead of swamp resin on a dark husk; the bubble inside drifts about like a pupil
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(-12, -9, -5, -7); ctx.quadraticCurveTo(4, -11, 13, -3); ctx.lineTo(12, 1); ctx.quadraticCurveTo(0, 5, -14, 0); ctx.closePath(); inked(ctx, d.dark, 1.3);
+        const w = 1 + Math.sin(t * 2 + ph) * 0.04; ctx.beginPath(); ctx.moveTo(-10, -5); ctx.bezierCurveTo(-13, -18 * w, -3, -20 * w, 1, -25 * w); ctx.bezierCurveTo(4, -19 * w, 13, -16 * w, 10, -5); ctx.quadraticCurveTo(0, 0, -10, -5); ctx.closePath();
+        inked(ctx, lin(ctx, -8, -24, 8, 0, [[0, d.light], [0.5, d.col], [1, '#5f8a24']]), 1.3);
+        const bx = Math.sin(t * 0.9 + ph) * 3.5; circle(ctx, bx, -11, 4.2); ctx.fillStyle = 'rgba(70,24,70,0.7)'; ctx.fill(); circle(ctx, bx + 1.2, -12.4, 1.4); ctx.fillStyle = '#ffffff'; ctx.fill();
+        break;
+      }
+      case 'ore_gear': { // a bent toothed ingot that keeps springing back into shape
+        const q = Math.max(0, Math.sin(t * 1.4 + ph)), k = 1 - 0.22 * q * q;
+        poly(ctx, [[-14, 1], [-10, -5], [10, -5], [14, 1]]); inked(ctx, d.dark, 1.3);
+        ctx.save(); ctx.translate(0, -5 - 9 * k); ctx.scale(1 / Math.sqrt(k), k); ctx.rotate(t * 0.25);
+        ctx.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 4 < 2 ? 11.5 : 8.5, a = (i / 16) * TAU; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); inked(ctx, lin(ctx, -9, -9, 9, 9, [[0, d.light], [0.45, d.col], [1, '#7a4a24']]), 1.4);
+        circle(ctx, 0, 0, 4); inked(ctx, '#2a3038', 1.1); circle(ctx, 0, 0, 2.2); ctx.fillStyle = rgba('#6fe8d8', 0.6 + 0.4 * pulse); ctx.fill(); ctx.restore();
+        break;
+      }
+      case 'ore_shade': { // a dark disc with a bite out of it, a hairline of pale light around the wound
+        ell(ctx, 0, -1, 12, 3.6); inked(ctx, d.dark, 1.2); const cy = -14 + Math.sin(t * 1.5 + ph) * 1.6;
+        ctx.save(); ctx.translate(0, cy); ctx.rotate(-0.3); ctx.beginPath(); ctx.arc(0, 0, 11.5, 0.62, TAU - 0.62); ctx.arc(10.5, 0, 6.8, -1.9, 1.9, true); ctx.closePath(); inked(ctx, lin(ctx, -10, -10, 8, 10, [[0, '#8f80c0'], [0.5, d.col], [1, d.dark]]), 1.4);
+        ctx.strokeStyle = rgba(d.light, 0.65 + 0.35 * pulse); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(10.5, 0, 6.8, -1.9, 1.9, true); ctx.stroke(); ctx.restore();
+        for (let i = 0; i < 4; i++) { const q = (t * 0.5 + i / 4) % 1; ctx.fillStyle = rgba('#1a142c', 0.7 * (1 - q)); circle(ctx, 9 + q * 7, cy - 4 + i * 2.4 - q * 6, 1.8 * (1 - q) + 0.4); ctx.fill(); }
+        break;
+      }
+      case 'ore_chime': { // a rose of fused sand, petals humming, a ring of sound around it now and then
+        ell(ctx, 0, -1, 14, 4); inked(ctx, '#e8b890', 1.2); const sh = Math.sin(t * 26 + ph) * 0.5 * pulse;
+        [[-8, -6, 7, -0.7], [8, -6, 7, 0.7], [-4, -11, 8, -0.28], [5, -11, 8, 0.32], [0, -13, 9, 0]].forEach(([x, y, w, a], i) => { ctx.save(); ctx.translate(x + sh, y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticCurveTo(-w, 0, 0, -11); ctx.quadraticCurveTo(w, 0, 0, 8); ctx.closePath(); inked(ctx, lin(ctx, -5, -8, 5, 8, [[0, d.light], [0.5, i % 2 ? '#f4c090' : d.col], [1, d.dark]]), 1.2); ctx.restore(); });
+        const q = (t * 0.45 + ph) % 1; ctx.strokeStyle = rgba('#fff0d8', 0.8 * (1 - q)); ctx.lineWidth = 1.5; ell(ctx, 0, -12, 9 + q * 13, 5 + q * 8); ctx.stroke();
+        break;
+      }
       default:
         gem(ctx, -4, 0, 16, 8, -0.3, d); gem(ctx, 4, 0, 20, 9, 0.25, d);
     }
@@ -2033,6 +2093,8 @@
     }
     ctx.restore();
   };
+
+  G.drawOreBase = G.drawOre; // js/scene_art_space.js routes the outer-ring ores here (js/scene_art_props.js repaints the other seven)
 
   // =====================================================================
   // portal

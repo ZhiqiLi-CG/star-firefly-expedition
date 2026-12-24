@@ -1,7 +1,7 @@
 // Optional features (G.extras): one "更多玩法" button on the ship opens a grid of them.
 (function () {
   const G = window.G;
-  const HINT = { mining: '钻探小行星，推理矿脉位置', daily: '签到奖励与每日委托', achieve: '勋章墙与成就奖励', train: '强化潜能、重配技能', arena: '挑战 21 位巡航员', match: '星灵翻牌记忆游戏', guide: '克制表与巡航员手册', cabin: '和队伍里的星灵互动', expedition: '派仓库星灵外出探索', settings: '声音、存档导入导出' };
+  const HINT = { mining: '钻探小行星，推理矿脉位置', daily: '签到奖励与每日委托', achieve: '勋章墙与成就奖励', train: '强化潜能、重配技能', arena: '挑战 21 位巡航员', match: '星灵翻牌记忆游戏', guide: '克制表与巡航员手册', cabin: '和队伍里的星灵互动', expedition: '派仓库星灵外出探索', notes: '每种星灵的观测目标与奖励', scores: '收集技谱，传授与回想招式', settings: '声音、存档导入导出' };
   const openMenu = () => {
     let m;
     const cards = G.extras.map((x) => G.ui.el('button', {

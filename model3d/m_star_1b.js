@@ -105,17 +105,17 @@
   const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
   // atk: a striding lunge bite — the upper body drives forward and down over the planted legs, jaws wide, hands clawing, frill folded back, tail up as counterweight
   const atk = {
-    torso: st([10, 46, 0], 'z', 0.42), head: st([-19, 68, 0], 'z', -0.2, { up: 'torso', d: 0.02 }), jaw: st([-29, 73, 0], 'z', 0.48, { up: 'head' }),
-    hand: st([-14, 57, 7], 'z', -0.8, { up: 'torso' }),
-    fanN: st(FC, 'x', -0.22, { up: 'head' }), fanN2: st(FC, 'x', -0.25, { up: 'fanN' }), fanF: st(FC, 'x', 0.22, { up: 'head' }), fanF2: st(FC, 'x', 0.25, { up: 'fanF' }),
-    tail: st([20, 46, 0], 'z', 0.25), tail2: st([38, 48, 0], 'z', 0.15, { up: 'tail', d: 0.03 }), tail3: st([56, 48, 0], 'z', 0.2, { up: 'tail2', d: 0.05 }),
+    torso: st([10, 46, 0], 'z', 0.42), head: st([-19, 68, 0], 'z', -0.2, { up: 'torso', d: 0.05 }), jaw: st([-29, 73, 0], 'z', 0.48, { up: 'head', d: 0.05, wind: 0.0, rebound: 0.0 }),
+    hand: st([-14, 57, 7], 'z', -0.8, { up: 'torso', d: 0.04 }),
+    fanN: st(FC, 'x', -0.22, { up: 'head', d: 0.08 }), fanN2: st(FC, 'x', -0.25, { up: 'fanN', d: 0.15 }), fanF: st(FC, 'x', 0.22, { up: 'head', d: 0.08 }), fanF2: st(FC, 'x', 0.25, { up: 'fanF', d: 0.15 }),
+    tail: st([20, 46, 0], 'z', 0.25, { d: 0.05 }), tail2: st([38, 48, 0], 'z', 0.15, { up: 'tail', d: 0.11 }), tail3: st([56, 48, 0], 'z', 0.2, { up: 'tail2', d: 0.18 }),
   };
   // cast: stands tall and screeches upward, the fan-frill thrown open into a full crystal disc, arms flung out, tail curled up
   const cast = {
-    torso: st([10, 46, 0], 'z', -0.25), head: st([-21, 71, 0], 'z', -0.25, { up: 'torso' }), jaw: st([-29, 73, 0], 'z', 0.55, { up: 'head' }),
-    hand: st([-14, 57, 7], 'y', 0.6, { up: 'torso' }),
-    fanN: st(FC, 'x', 0.32, { up: 'head' }), fanN2: st(FC, 'x', 0.28, { up: 'fanN' }), fanF: st(FC, 'x', -0.32, { up: 'head' }), fanF2: st(FC, 'x', -0.28, { up: 'fanF' }),
-    tail: st([20, 46, 0], 'z', 0.2), tail2: st([38, 48, 0], 'z', 0.5, { up: 'tail', d: 0.03 }), tail3: st([56, 48, 0], 'z', 0.6, { up: 'tail2', d: 0.05 }),
+    torso: st([10, 46, 0], 'z', -0.25), head: st([-21, 71, 0], 'z', -0.25, { up: 'torso', d: 0.05 }), jaw: st([-29, 73, 0], 'z', 0.55, { up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 }),
+    hand: st([-14, 57, 7], 'y', 0.6, { up: 'torso', d: 0.06 }),
+    fanN: st(FC, 'x', 0.32, { up: 'head', d: 0.07 }), fanN2: st(FC, 'x', 0.28, { up: 'fanN', d: 0.14 }), fanF: st(FC, 'x', -0.32, { up: 'head', d: 0.07 }), fanF2: st(FC, 'x', -0.28, { up: 'fanF', d: 0.14 }),
+    tail: st([20, 46, 0], 'z', 0.2, { d: 0.05 }), tail2: st([38, 48, 0], 'z', 0.5, { up: 'tail', d: 0.1 }), tail3: st([56, 48, 0], 'z', 0.6, { up: 'tail2', d: 0.17 }),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 58, cx: 2, anim, atk, cast, parts: [...all, eye, ...paints] };
 })();

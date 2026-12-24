@@ -77,18 +77,18 @@
     if (p.ra != null) { p.ra *= S; p.rb *= S; }
     if (p.k != null) p.k *= S;
   });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: 6, parts: P,
+  globalThis.MODEL = { pad: 3, yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: 6, parts: P,
     anim: { wing: wave(sc([2, 72, 8]), 'x', 0.32, -1.2), hind: wave(sc([7, 62, 7]), 'x', 0.22, -1.6),
       abdomen: wave(sc([4, 57, 0]), 'z', 0.1, 0.4), leg: wave(sc([-7, 62, 6]), 'z', 0.12, 0),
       head: wave(sc([-6, 78, 0]), 'z', 0.06, 0), ant: wave(sc([-10, 89, 2.6]), 'z', 0.1, -0.6, { up: 'head' }), ant2: wave(sc(add(A1, [-1.5, -1, 0])), 'z', 0.18, -1.1, { up: 'ant' }) },
     // strike: the whole moth pitches forward, all four wings beat down and forward (wingF / hindF add the forward sweep)
     // while the abdomen lashes through underneath and the antennae whip over the head
-    atk: { body: { piv: sc([-18, 66, 0]), ax: 'z', amp: 0.3 }, wingF: { piv: sc([2, 72, 8]), ax: 'z', amp: 0.25, up: 'body' }, wing: { piv: sc([2, 72, 8]), ax: 'x', amp: 0.66, up: 'wingF' },
-      hindF: { piv: sc([7, 62, 7]), ax: 'z', amp: 0.2, d: 0.03, up: 'body' }, hind: { piv: sc([7, 62, 7]), ax: 'x', amp: 0.35, d: 0.03, up: 'hindF' },
-      abdomen: { piv: sc([4, 57, 0]), ax: 'z', amp: -1.35, d: 0.02, up: 'body' }, leg: { piv: sc([-7, 62, 6]), ax: 'z', amp: -0.6, up: 'body' },
-      head: { piv: sc([-6, 78, 0]), ax: 'z', amp: 0.12, up: 'body' }, ant: { piv: sc([-10, 89, 2.6]), ax: 'z', amp: 0.95, d: 0.02, up: 'head' }, ant2: { piv: sc(add(A1, [-1.5, -1, 0])), ax: 'z', amp: 0.6, d: 0.04, up: 'ant' } },
+    atk: { body: { piv: sc([-18, 66, 0]), ax: 'z', amp: 0.3 }, wingF: { piv: sc([2, 72, 8]), ax: 'z', amp: 0.25, up: 'body' }, wing: { piv: sc([2, 72, 8]), ax: 'x', amp: 0.66, up: 'wingF', d: 0.03 },
+      hindF: { piv: sc([7, 62, 7]), ax: 'z', amp: 0.2, d: 0.1, up: 'body' }, hind: { piv: sc([7, 62, 7]), ax: 'x', amp: 0.35, d: 0.1, up: 'hindF' },
+      abdomen: { piv: sc([4, 57, 0]), ax: 'z', amp: -1.22, d: 0.05, up: 'body' }, leg: { piv: sc([-7, 62, 6]), ax: 'z', amp: -0.6, up: 'body', d: 0.07 },
+      head: { piv: sc([-6, 78, 0]), ax: 'z', amp: 0.12, up: 'body', d: 0.04 }, ant: { piv: sc([-10, 89, 2.6]), ax: 'z', amp: 0.95, d: 0.1, up: 'head' }, ant2: { piv: sc(add(A1, [-1.5, -1, 0])), ax: 'z', amp: 0.6, d: 0.17, up: 'ant' } },
     // cast: leans back, brow to the sky, wings and hindwings opened into one wide disc, forelegs and antennae spread
-    cast: { body: { piv: sc([45, 66, 0]), ax: 'z', amp: -0.2 }, wing: { piv: sc([2, 72, 8]), ax: 'x', amp: 0.24, up: 'body' }, hind: { piv: sc([7, 62, 7]), ax: 'x', amp: 0.3, up: 'body' },
-      abdomen: { piv: sc([4, 57, 0]), ax: 'z', amp: 0.35, up: 'body' }, leg: { piv: sc([-7, 62, 6]), ax: 'x', amp: -0.9, up: 'body' },
-      head: { piv: sc([-6, 78, 0]), ax: 'z', amp: -0.25, up: 'body' }, antF: { piv: sc([-10, 89, 2.6]), ax: 'z', amp: 0.3, up: 'head' }, ant: { piv: sc([-10, 89, 2.6]), ax: 'x', amp: 0.45, up: 'antF' }, ant2: { piv: sc(add(A1, [-1.5, -1, 0])), ax: 'z', amp: 0.2, d: 0.03, up: 'ant' } } };
+    cast: { body: { piv: sc([45, 66, 0]), ax: 'z', amp: -0.2 }, wing: { piv: sc([2, 72, 8]), ax: 'x', amp: 0.24, up: 'body', d: 0.03 }, hind: { piv: sc([7, 62, 7]), ax: 'x', amp: 0.3, up: 'body', d: 0.1 },
+      abdomen: { piv: sc([4, 57, 0]), ax: 'z', amp: 0.35, up: 'body', d: 0.09 }, leg: { piv: sc([-7, 62, 6]), ax: 'x', amp: -0.9, up: 'body', d: 0.06 },
+      head: { piv: sc([-6, 78, 0]), ax: 'z', amp: -0.25, up: 'body', d: 0.04 }, antF: { piv: sc([-10, 89, 2.6]), ax: 'z', amp: 0.3, up: 'head', d: 0.05 }, ant: { piv: sc([-10, 89, 2.6]), ax: 'x', amp: 0.45, up: 'antF', d: 0.1 }, ant2: { piv: sc(add(A1, [-1.5, -1, 0])), ax: 'z', amp: 0.2, d: 0.17, up: 'ant' } } };
 })();

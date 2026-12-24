@@ -76,18 +76,18 @@
   const body = (amp) => ({ piv: T([0, 0, 0]), ax: 'z', amp });
   // atk: the tail barb snaps over the back while all five tentacles sweep round under the belly to the front, wings beating down
   const atk = {
-    body: body(0.22), wing: st('wing', 0.24, 'body'), wing2: st('wing2', 0.08, 'wing', 0.03), wingR: st('wingR', -0.24, 'body'), wing2R: st('wing2R', -0.08, 'wingR', 0.03),
-    tail: st('tail', 1.3, 'body'), tail2: st('tail2', 1.2, 'tail', 0.03), lure: st('lure', -1.35, 'body'), lamp: st('lamp', -0.5, 'lure', 0.03),
+    body: body(0.22), wing: st('wing', 0.24, 'body', 0.03), wing2: st('wing2', 0.08, 'wing', 0.12), wingR: st('wingR', -0.24, 'body', 0.03), wing2R: st('wing2R', -0.08, 'wingR', 0.12),
+    tail: st('tail', 1.17, 'body', 0.03), tail2: st('tail2', 1.07, 'tail', 0.1), lure: st('lure', -1.35, 'body', 0.04), lamp: st('lamp', -0.5, 'lure', 0.14),
   };
   // cast: nose up, wings flung high, tentacles flared with upturned tips, the big lamp swung out in front
   const cast = {
-    body: body(-0.3), wing: st('wing', -0.3, 'body'), wing2: st('wing2', -0.4, 'wing', 0.03), wingR: st('wingR', 0.3, 'body'), wing2R: st('wing2R', 0.4, 'wingR', 0.03),
-    tail: st('tail', 0.4, 'body'), tail2: st('tail2', 0.4, 'tail', 0.03), lure: st('lure', -1.05, 'body'), lamp: st('lamp', -0.5, 'lure', 0.03),
+    body: body(-0.3), wing: st('wing', -0.3, 'body', 0.04), wing2: st('wing2', -0.4, 'wing', 0.13), wingR: st('wingR', 0.3, 'body', 0.04), wing2R: st('wing2R', 0.4, 'wingR', 0.13),
+    tail: st('tail', 0.4, 'body', 0.08), tail2: st('tail2', 0.4, 'tail', 0.16), lure: st('lure', -1.05, 'body', 0.03), lamp: st('lamp', -0.5, 'lure', 0.12),
   };
   [-7, -3.5, 0, 3.5, 7].forEach((z, i) => {
     const n = 'tent' + z, e = i - 2;
-    atk[n] = st(n, 2.15 - e * 0.13, 'body', 0.008 * i, 'y'); atk[n + 't'] = st(n + 't', 0.25 + e * 0.38, n, 0.008 * i + 0.02);
-    cast[n] = st(n, 0.2 - e * 0.28, 'body', 0.01 * i); cast[n + 't'] = st(n + 't', 0.9 - e * 0.1, n, 0.01 * i + 0.02);
+    atk[n] = st(n, 2.15 - e * 0.13, 'body', 0.024 * i + 0.03, 'y'); atk[n + 't'] = st(n + 't', 0.25 + e * 0.38, n, 0.024 * i + 0.095);
+    cast[n] = st(n, 0.2 - e * 0.28, 'body', 0.023 * i + 0.025); cast[n + 't'] = st(n + 't', 0.9 - e * 0.1, n, 0.023 * i + 0.09);
   });
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cx: 2, cy: 56, anim, atk, cast, parts };
 })();

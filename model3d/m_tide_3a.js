@@ -61,15 +61,15 @@
   const J = { body: at([0, 0, 0]), wing: at([1, 0, 7]), wing2: at([4, 0.4, 16.5]), wingR: at([1, 0, -7]), wing2R: at([4, 0.4, -16.5]), tail: at([12, 0, 0]), tail2: at([26, 3, -3]), tail3: at([37, 9, -8]), lure: chin, lamp: [chin[0] - 3, chin[1] - 9, chin[2] + 1] };
   // atk: nose dips and the whip tail snaps over the back, barb first
   const atk = {
-    body: st(J.body, 'z', 0.4), wing: st(J.wing, 'x', 0.1, 'body'), wing2: st(J.wing2, 'x', 0.1, 'wing', 0.03), wingR: st(J.wingR, 'x', -0.1, 'body'), wing2R: st(J.wing2R, 'x', -0.1, 'wingR', 0.03),
-    tail: st(J.tail, 'z', 0.75, 'body'), tail2: st(J.tail2, 'z', 0.75, 'tail', 0.02), tail3: st(J.tail3, 'z', 0.7, 'tail2', 0.04),
-    lure: st(J.lure, 'z', -0.3, 'body'), lamp: st(J.lamp, 'z', -0.3, 'lure', 0.03),
+    body: st(J.body, 'z', 0.4), wing: st(J.wing, 'x', 0.22, 'body', 0.03), wing2: st(J.wing2, 'x', 0.1, 'wing', 0.11), wingR: st(J.wingR, 'x', -0.22, 'body', 0.03), wing2R: st(J.wing2R, 'x', -0.1, 'wingR', 0.11),
+    tail: st(J.tail, 'z', 0.75, 'body', 0.04), tail2: st(J.tail2, 'z', 0.75, 'tail', 0.09), tail3: st(J.tail3, 'z', 0.7, 'tail2', 0.16),
+    lure: st(J.lure, 'z', -0.3, 'body'), lamp: st(J.lamp, 'z', -0.3, 'lure', 0.14),
   };
   // cast: nose lifts, wings cup upward, the tail rises and the lamp is swung out in front of the face
   const cast = {
-    body: st(J.body, 'z', -0.35), wing: st(J.wing, 'x', -0.05, 'body'), wing2: st(J.wing2, 'x', -0.35, 'wing', 0.03), wingR: st(J.wingR, 'x', 0.05, 'body'), wing2R: st(J.wing2R, 'x', 0.35, 'wingR', 0.03),
-    tail: st(J.tail, 'z', 0.4, 'body'), tail2: st(J.tail2, 'z', 0.35, 'tail', 0.02), tail3: st(J.tail3, 'z', -0.6, 'tail2', 0.04),
-    lure: st(J.lure, 'z', -1.25, 'body'), lamp: st(J.lamp, 'z', -0.5, 'lure', 0.03),
+    body: st(J.body, 'z', -0.35), wing: st(J.wing, 'x', -0.14, 'body', 0.03), wing2: st(J.wing2, 'x', -0.35, 'wing', 0.12), wingR: st(J.wingR, 'x', 0.14, 'body', 0.03), wing2R: st(J.wing2R, 'x', 0.35, 'wingR', 0.12),
+    tail: st(J.tail, 'z', 0.4, 'body'), tail2: st(J.tail2, 'z', 0.35, 'tail', 0.1), tail3: st(J.tail3, 'z', -0.6, 'tail2', 0.17),
+    lure: st(J.lure, 'z', -1.25, 'body', 0.04), lamp: st(J.lamp, 'z', -0.5, 'lure', 0.14),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cx: 2, cy: 56, anim, atk, cast, parts };
 })();

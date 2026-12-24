@@ -90,7 +90,7 @@
   let b = null, opts = {}, layer = null, dom = null, disp = null;
   let alive = false, busy = true, ended = false, menuMode = 'none';
   let timers = [], tweens = [], moveFx = [], capsule = null, evo = null, msg = null, flash = 0;
-  let stars = null;
+  let stars = null, hitStop = 0, poseTime = 0;
 
   // ---------------- small helpers ----------------
   const sfx = (n) => { try { G.audio.sfx(n); } catch (e) { /* ignore */ } };
@@ -142,7 +142,7 @@
     uid: 0, sp: null, lum: 0, name: '', lv: 1, hp: 0, max: 1, status: null, els: [], frac: 0,
     ab: null, rule: null, ruleState: null, shield: 0,
     hpShown: 0, expShown: 0, visible: false, alpha: 1, scale: 1, dx: 0, dy: 0, hurt: 0, flash: 0, shake: 0, evoHide: false,
-    clip: '', clipP: 0, clipN: 0, // one-shot attack / cast clip of the sprite and its progress 0..1
+    action: null, reaction: null, idleStart: null,
     _hp: -1, _exp: -1,
   });
 
@@ -204,7 +204,7 @@
     e.addEventListener('pointerdown', (ev) => ev.stopPropagation());
     e.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      if (e.dataset.tip) G.ui.toast(e.dataset.tip, 4200);
+      if (e.dataset.tip) G.ui.toast(e.dataset.tip, 4200, { now: true });
     });
     return e;
   }
@@ -567,6 +567,7 @@
     const side = e.side, d = disp[side], pos = POS[side];
     if (side === 'f') capsule = null;
     Object.assign(d, e.snap);
+    d.action = d.reaction = d.idleStart = null;
     d.hpShown = d.hp;
     d.expShown = e.snap.frac || 0;
     d.visible = true; d.alpha = 0; d.scale = 0.15; d.dx = 0; d.dy = 0; d.hurt = 1; d.flash = 0; d.shake = 0;
@@ -587,30 +588,79 @@
     showPlate(e.side, false);
   }
 
-  // The clip's strike frame (45 % of CLIP_DUR = 0.25 s) falls on the lunge peak / the launch of the effect. The
-  // effect's look comes from js/move_fx.js; playback goes on at its impact while the tail of the effect fades out.
-  const CLIP_DUR = 0.55;
-  function playClip(d, clip) {
-    const n = ++d.clipN;
-    d.clip = clip; d.clipP = 0;
-    tween(d, 'clipP', 1, CLIP_DUR, linear).then(() => { if (d.clipN === n) { d.clip = ''; d.clipP = 0; } });
+  // Use the sprite's opaque extent. A young creature occupies only a fraction
+  // of its evolution line's square, so a fixed muzzle would float above it.
+  function spot(side) {
+    const pos = POS[side], sp = disp[side].sp, m = G.SPRITE_META?.[sp];
+    if (!m?.bb) return { ...pos, reach: pos.size * 0.38, height: pos.size * 0.55 };
+    const scale = pos.size * (G.SPECIES[sp]?.look?.scale || 1) / 100;
+    const top = m.cy * Math.cos(m.pitch) + m.span;
+    const high = (top - 2 * m.span * m.bb[1]) * scale, low = (top - 2 * m.span * m.bb[3]) * scale;
+    return { ...pos, reach: (0.5 - m.bb[0]) * 2 * m.span * scale, height: lerp(low, high, 0.52), fly: low > scale * 8 };
   }
 
+  const smooth = (v) => { const k = G.clamp(v, 0, 1); return k * k * (3 - 2 * k); };
+  const motionPulse = (t, a, peak, b) => t < peak ? smooth((t - a) / (peak - a)) : 1 - smooth((t - peak) / (b - peak));
+
   async function animUse(e) {
-    const side = e.side, d = disp[side], foeSide = side === 'p' ? 'f' : 'p', dir = side === 'p' ? 1 : -1;
-    const fx = G.MoveFx.make(e.move, e.el, e.cat, POS[side], POS[foeSide]);
-    moveFx.push({ fx, t: 0 });
-    playClip(d, e.cat === 'phys' ? 'atk' : 'cast');
-    const impact = wait(fx.hit);
-    if (e.cat === 'phys') { // crouch back, lunge, return
-      await Promise.all([tween(d, 'dx', -12 * dir, 0.11), tween(d, 'dy', 4 * dir, 0.11)]);
-      await Promise.all([tween(d, 'dx', 52 * dir, 0.14, easeIn), tween(d, 'dy', -16 * dir, 0.14, easeIn)]);
-      tween(d, 'dx', 0, 0.24); tween(d, 'dy', 0, 0.24);
-    } else {
-      await tween(d, 'dy', e.cat === 'spec' ? -8 : -14, 0.25);
-      tween(d, 'dy', 0, 0.18, easeIn);
+    const side = e.side, from = spot(side), to = spot(side === 'p' ? 'f' : 'p');
+    const fx = G.MoveFx.make(e.move, e.el, e.cat, from, to);
+    const melee = e.cat === 'phys' && !fx.ranged;
+    const gap = Math.abs(to.x - from.x);
+    const reach = G.clamp(gap - from.reach - to.reach + 14, gap * 0.52, gap * 0.83);
+    // Contact attacks meet their mark at impact. Throws and spells peak at launch.
+    const peak = melee ? fx.hit : fx.lead, recovery = melee ? 0.38 : 0.45;
+    disp[side].action = {
+      t: 0, peak, recovery, melee, from, to, reach,
+      clip: e.cat === 'phys' ? 'atk' : 'cast', support: e.cat === 'stat',
+    };
+    moveFx.push({ fx, side, t: 0 });
+    await wait(fx.hit);
+  }
+
+  function motion(side) {
+    const d = disp[side], dir = side === 'p' ? 1 : -1;
+    let dx = d.dx, dy = d.dy, lift = 0, squash = 0, lean = 0, dust = 0, clip = '', clipP = 0;
+    if (d.action) {
+      const { t, peak, recovery, melee, support, from, to, reach } = d.action;
+      const u = t / peak, v = (t - peak) / recovery;
+      clip = d.action.clip;
+      clipP = u < 1 ? 0.46 * u : 0.46 + 0.54 * v;
+      const load = motionPulse(u, 0, 0.46, 0.81);
+      const drive = smooth((u - 0.42) / 0.58) * (1 - smooth((v - 0.1) / 0.67));
+      const land = motionPulse(v, 0.57, 0.78, 1);
+      const distance = melee ? reach : support ? 0 : clip === 'atk' ? 35 : 15;
+      dx += dir * (distance * drive - (melee ? 19 : 9) * load - 8 * land);
+      if (melee) {
+        // Finish on the target's plane. A small attacker springs higher to hit a tall foe.
+        dy += (to.y - from.y) * drive;
+        lift += Math.max(0, to.height - from.height) * drive;
+      }
+      lift += melee ? 33 * motionPulse(u, 0.43, 0.77, 1.05) + 24 * motionPulse(v, 0.03, 0.39, 0.76)
+        : (support ? 16 : 9) * drive;
+      squash = 0.105 * load - 0.06 * motionPulse(u, 0.55, 0.83, 1.05) + 0.075 * land;
+      lean = (melee ? 0.115 : 0.065) * drive - 0.075 * load - 0.035 * land;
+      if (!from.fly && melee) dust = G.clamp((v - 0.7) / 0.3, 0, 1);
     }
-    await impact;
+    if (d.reaction) {
+      const { t, force } = d.reaction;
+      const kick = motionPulse(t, 0, 0.095, 0.32), plant = motionPulse(t, 0.19, 0.29, 0.4);
+      dx -= dir * force * (31 * kick - 4 * plant);
+      lift += force * 13 * motionPulse(t, 0.02, 0.13, 0.28);
+      lean -= force * 0.14 * kick;
+      squash += force * (0.115 * motionPulse(t, -0.04, 0.02, 0.1) - 0.045 * kick + 0.07 * plant);
+    }
+    return { dx, dy: dy - lift, lift, squash, lean, dust, clip, clipP };
+  }
+
+  function landing(ctx, x, y, k) {
+    ctx.save(); ctx.globalAlpha *= 0.65 * (1 - k);
+    for (const dir of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const r = (12 - i * 2) * Math.sin(Math.PI * k);
+      ctx.fillStyle = i % 2 ? '#d4b995' : '#ffe7bf';
+      ctx.beginPath(); ctx.ellipse(x + dir * (26 + (34 + i * 14) * k), y - 3 - i * 6 * k, r * 1.7, r * 0.62, -dir * 0.25, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   async function animMiss(e) {
@@ -623,9 +673,12 @@
   }
 
   async function animHit(e) {
-    const d = disp[e.side], c = center(e.side);
+    const d = disp[e.side], target = spot(e.side);
+    const c = { x: target.x, y: target.y - target.height };
     d.hp = e.hp; d.max = e.max;
-    d.shake = 1; d.flash = 0.5;
+    const force = e.crit ? 1.45 : e.mult > 1 ? 1.2 : e.mult < 1 ? 0.72 : 1;
+    hitStop = 0.046 * force;
+    d.reaction = { t: 0, force };
     sfx(e.crit ? 'crit' : e.mult > 1 ? 'weak' : 'hit');
     const col = elColor(e.el);
     G.fx.burst(c.x, c.y, col, e.crit ? 24 : 14);
@@ -902,12 +955,19 @@
     if (!d.visible || !d.sp || d.alpha <= 0.01) return;
     if (side === 'p' && d.evoHide) return;
     const sx = Math.sin(G.t * 80) * 7 * d.shake;
-    const x = pos.x + d.dx + sx, y = pos.y + d.dy;
+    const pose = motion(side);
+    const x = pos.x + pose.dx + sx, y = pos.y + pose.dy;
     const blink = d.flash > 0 && Math.sin(d.flash * 50) > -0.2 ? 1 : 0;
-    const hurt = G.clamp(Math.max(d.hurt, blink), 0, 1);
+    const flashHit = d.reaction ? 0.82 * (1 - smooth(d.reaction.t / 0.115)) : 0;
+    const hurt = G.clamp(Math.max(d.hurt, blink, flashHit), 0, 1);
     ctx.save();
     if (d.dy > 0) { ctx.beginPath(); ctx.rect(0, 0, G.W, pos.y + 6); ctx.clip(); }
-    drawCreatureSafe(ctx, d.sp, x, y, pos.size * d.scale, { flip: pos.flip, t: G.t, alpha: d.alpha, hurt, lum: !!d.lum, clip: d.clip, clipP: d.clipP });
+    drawCreatureSafe(ctx, d.sp, x, y, pos.size * d.scale, {
+      flip: pos.flip, t: poseTime, alpha: d.alpha, hurt, lum: !!d.lum, groundY: y + pose.lift,
+      idleT: d.idleStart == null ? null : poseTime - d.idleStart,
+      clip: pose.clip, clipP: pose.clipP, squash: pose.squash, lean: pose.lean,
+    });
+    if (pose.dust) landing(ctx, x, y, pose.dust);
     if (d.lum && d.visible && d.alpha > 0.6 && Math.random() < 0.12) G.fx.burst(x + (Math.random() - 0.5) * pos.size * 0.8, y - Math.random() * pos.size * 0.9, '#fff3b0', 1);
     ctx.restore();
     if (d.status === 'sleep' && d.alpha > 0.5) {
@@ -988,6 +1048,7 @@
   G.scenes.battle = {
     enter(o) {
       opts = o || {};
+      hitStop = 0; poseTime = G.t;
       alive = true; ended = false; busy = true; menuMode = 'none';
       timers = []; tweens = []; moveFx = []; capsule = null; evo = null; msg = null; flash = 0;
       try { G.hud.hide(); } catch (e) { /* ignore */ }
@@ -1010,6 +1071,10 @@
 
     update(dt) {
       if (!alive) return;
+      const stopped = Math.min(dt, hitStop);
+      hitStop -= stopped; dt -= stopped;
+      if (dt <= 0) return;
+      poseTime += dt;
       for (let i = timers.length - 1; i >= 0; i--) {
         timers[i].t -= dt;
         if (timers[i].t <= 0) { const r = timers[i].res; timers.splice(i, 1); r(); }
@@ -1036,6 +1101,8 @@
       if (flash > 0) flash = Math.max(0, flash - dt * 1.8);
       for (const s of ['p', 'f']) {
         const d = disp[s];
+        if (d.action && (d.action.t += dt) >= d.action.peak + d.action.recovery) { d.action = null; d.idleStart = poseTime; }
+        if (d.reaction && (d.reaction.t += dt) >= 0.4) d.reaction = null;
         d.flash = Math.max(0, d.flash - dt);
         d.shake = Math.max(0, d.shake - dt * 2.6);
         if (d.hpShown !== d.hp) {
@@ -1068,7 +1135,7 @@
       if (capsule) drawCapsule(ctx);
       drawMon(ctx, 'p');
       if (evo) drawEvolution(ctx);
-      for (const m of moveFx) m.fx.draw(ctx, m.t);
+      for (const m of moveFx) m.fx.draw(ctx, m.t, motion(m.side));
       ctx.restore();
       if (flash > 0) {
         ctx.save(); ctx.globalAlpha = flash * 0.8; ctx.fillStyle = '#fffbe6';

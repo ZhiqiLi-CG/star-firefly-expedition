@@ -73,12 +73,12 @@
     // strike: head-butt - braces its six feet, shoves the body forward and slams the horseshoe horns down in front, bell tail bouncing up
     atk: {
       torso: Z([4, -150, 0], 0.035), leg1: Z([-17, 3, 0], 0.3), leg2: Z([0, 3, 0], 0.3), leg3: Z([16, 3, 0], 0.3),
-      head: Z([-13, 24, 0], 0.35, 'torso'), horns: Z([-20.5, 33, 0], 0.6, 'head'), shard: Z([-20.5, 33, 0], 0.6, 'head', 0.03), jaw: Z(HJ, 0, 'head'), maw: Z(HJ, 0, 'head'),
-      tail: Z([21, 20.5, 0], 0.4, 'torso'), tail2: Z([30, 22, 0], 0.5, 'tail', 0.05),
+      head: Z([-13, 24, 0], 0.35, 'torso', 0.04), horns: Z([-20.5, 33, 0], 0.66, 'head', 0.03), shard: Z([-20.5, 33, 0], 0.6, 'head', 0.11), jaw: Z(HJ, 0, 'head'), maw: Z(HJ, 0, 'head'),
+      tail: Z([21, 20.5, 0], 0.4, 'torso', 0.06), tail2: Z([30, 22, 0], 0.5, 'tail', 0.14),
     },
     // cast: head up and mouth open, the iron shard shot off the poles and pointing at the enemy, bell tail raised high
     cast: {
-      torso: Z([16, 14, 0], -0.1), head: Z([-13, 24, 0], -0.32, 'torso'), horns: Z([-20.5, 33, 0], 0.3, 'head'), jaw: Z(HJ, 0.65, 'head'), maw: Z(HJ, 0.35, 'head'),
-      shard: fly([-18.5, 57.5], [-58, 56], 1.5), tail: Z([21, 20.5, 0], 0.7, 'torso'), tail2: Z([30, 22, 0], 0.7, 'tail', 0.05),
+      torso: Z([16, 14, 0], -0.1), head: Z([-13, 24, 0], -0.32, 'torso', 0.04), horns: Z([-20.5, 33, 0], 0.3, 'head', 0.07), jaw: Z(HJ, 0.65, 'head', 0.06), maw: Z(HJ, 0.35, 'head', 0.06),
+      shard: fly([-18.5, 57.5], [-58, 56], 1.5, 0.12), tail: Z([21, 20.5, 0], 0.7, 'torso', 0.05), tail2: Z([30, 22, 0], 0.7, 'tail', 0.14),
     }, parts };
 })();

@@ -46,17 +46,19 @@
     tuft: { piv: [86, 3.6, 0], ax: 'z', amp: 0.15, f: 2, ph: 0.8, up: 'train3' }, side: { piv: [24, 50, 3], ax: 'y', amp: 0.07, alt: 1 }, side2: { piv: [51, 11, 10.5], ax: 'y', amp: 0.1, alt: 1, up: 'side' },
     beak: { piv: [-26, 101.5, 0], ax: 'z', amp: 0, up: 'head' } };
   // atk: talon kick — leans back on the far leg and drives the near leg's claws out at chest height, cloak thrown open, beak screaming
-  const atk = { torso: { piv: [9, 50, 0], ax: 'z', amp: -0.12 }, head: { ...anim.head, amp: 0.2, up: 'torso' }, crest: { ...anim.crest, amp: -0.25, d: 0.04 }, beak: { ...anim.beak, amp: 0.5 },
-    legU: { piv: [2, 49, 6.5], ax: 'z', amp: -1.35 }, legL: { piv: [5, 25, 7], ax: 'z', amp: 0.75, up: 'legU' }, talon: { piv: [-11, 2.8, 6.5], ax: 'z', amp: 0.05, up: 'legL' },
-    wing: { ...anim.wing, ax: 'z', amp: 0.3, up: 'shld' }, prim: { ...anim.prim, ax: 'z', amp: 0.2, d: 0.03 }, shld: { piv: S, ax: 'x', amp: -0.55, up: 'torso' } };
+  const atk = { train: { ...anim.train, ax: 'z', amp: 0.055, d: 0.05, wind: 0 }, train2: { ...anim.train2, ax: 'z', amp: 0.09, d: 0.11, wind: 0 },
+    train3: { ...anim.train3, ax: 'z', amp: 0.18, d: 0.17, wind: 0 }, tuft: { ...anim.tuft, amp: 0.33, d: 0.21 },
+    torso: { piv: [9, 50, 0], ax: 'z', amp: -0.12 }, head: { ...anim.head, amp: 0.2, up: 'torso', d: 0.05 }, crest: { ...anim.crest, amp: -0.25, d: 0.14 }, beak: { ...anim.beak, amp: 0.5, d: 0.06 },
+    legU: { piv: [2, 49, 6.5], ax: 'z', amp: -1.35, d: 0.02 }, legL: { piv: [5, 25, 7], ax: 'z', amp: 0.75, up: 'legU', d: 0.06 }, talon: { piv: [-11, 2.8, 6.5], ax: 'z', amp: 0.05, up: 'legL', d: 0.06 },
+    wing: { ...anim.wing, ax: 'z', amp: 0.3, up: 'shld', d: 0.04 }, prim: { ...anim.prim, ax: 'z', amp: 0.2, d: 0.12 }, shld: { piv: S, ax: 'x', amp: -0.55, up: 'torso' } };
   // cast: phoenix display — wings flung up and wide, head high and crying, the flame train lifted off the ground and fanned out behind
-  const cast = { torso: { piv: [9, 50, 0], ax: 'z', amp: -0.08 }, head: { ...anim.head, amp: -0.25, up: 'torso' }, crest: { ...anim.crest, amp: -0.2 }, beak: { ...anim.beak, amp: 0.6 },
-    wing: { ...anim.wing, ax: 'z', amp: 2.1, up: 'shld' }, prim: { ...anim.prim, ax: 'z', amp: 0.1, d: 0.02 }, shld: { piv: S, ax: 'x', amp: 0.42, up: 'torso' },
-    train: { ...anim.train, ax: 'z', amp: 0.1 }, train2: { ...anim.train2, ax: 'z', amp: 0.12 }, train3: { ...anim.train3, ax: 'z', amp: 0.35 }, tuft: { ...anim.tuft, amp: 0.4 },
-    side: { piv: [24, 50, 3], ax: 'y', amp: -0.12 }, side2: { ...anim.side2, ax: 'z', amp: 0.2, up: 'side' } };
+  const cast = { torso: { piv: [9, 50, 0], ax: 'z', amp: -0.08 }, head: { ...anim.head, amp: -0.25, up: 'torso', d: 0.05 }, crest: { ...anim.crest, amp: -0.2, d: 0.14 }, beak: { ...anim.beak, amp: 0.6, d: 0.08 },
+    wing: { ...anim.wing, ax: 'z', amp: 1.88, up: 'shld', d: 0.04, wind: 0.19 }, prim: { ...anim.prim, ax: 'z', amp: 0.1, d: 0.12 }, shld: { piv: S, ax: 'x', amp: 0.42, up: 'torso' },
+    train: { ...anim.train, ax: 'z', amp: 0.1, d: 0.06 }, train2: { ...anim.train2, ax: 'z', amp: 0.12, d: 0.1 }, train3: { ...anim.train3, ax: 'z', amp: 0.35, d: 0.15 }, tuft: { ...anim.tuft, amp: 0.4, d: 0.2 },
+    side: { piv: [24, 50, 3], ax: 'y', amp: -0.12, d: 0.08 }, side2: { ...anim.side2, ax: 'z', amp: 0.2, up: 'side', d: 0.16 } };
   // bias = -amp*sin(ph): phase lags without changing the still pose at phase 0
   for (const q of Object.values(anim)) { q.bias = -q.amp * Math.sin(q.ph || 0); }
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 66, cx: 24, cy: 62, anim, atk, cast, parts: [  // same span and ground line as flame_3a
+  globalThis.MODEL = { pad: 4, yaw: 0.62, pitch: 0.14, span: 66, cx: 24, cy: 62, anim, atk, cast, parts: [  // same span and ground line as flame_3a
     // upright torso, chest thrown out, long neck, head held high
     { g: 'torso', c: [8, 60, 0], r: [19, 12, 11.5], rot: [0, 0, -0.5], col: MAIN, k: 4 },
     { g: 'torso', c: [-6, 72, 0], r: [13.5, 15, 12.5], col: MAIN, k: 7 },

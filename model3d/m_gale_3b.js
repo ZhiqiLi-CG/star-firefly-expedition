@@ -62,15 +62,15 @@
       fin: wave([-16, 66, 6], 'z', 0.2, 0), fin2: wave([-16, 62, 6], 'z', 0.24, -0.5),
       tail1: wave(pts[28], 'z', 0.1, 0), tail2: wave(pts[32], 'z', 0.18, -0.6, { up: 'tail1' }), tail3: wave(pts[36], 'z', 0.32, -1.2, { up: 'tail2' }) },
     // strike: the whole loop rolls forward behind an antler thrust with open jaws, fin-wings chop down, the tail whips up over the back
-    atk: { body: { piv: [14, 62, 0], ax: 'z', amp: 0.3 }, neck: { piv: [-18, 64, 6], ax: 'z', amp: 0.1, up: 'body' }, head: { piv: [-26, 88, 0], ax: 'z', amp: 0.08, up: 'neck' },
-      jaw: { piv: [-34, 88.5, 0], ax: 'z', amp: 0.5, up: 'head' }, ear: { piv: [-27, 95, 4], ax: 'z', amp: 0.25, d: 0.03, up: 'head' },
-      band0: { piv: [-22, 100, 0], ax: 'z', amp: -0.2, d: 0.02, up: 'head' }, band1: { piv: [-6, 106, 0], ax: 'z', amp: -0.2, d: 0.04, up: 'band0' }, band2: { piv: [10, 103, 0], ax: 'z', amp: 0.3, d: 0.06, up: 'band1' }, band3: { piv: [25, 107, 0], ax: 'z', amp: 0.4, d: 0.08, up: 'band2' },
-      fin: { piv: [-16, 66, 6], ax: 'z', amp: 0.7, up: 'body' }, fin2: { piv: [-16, 62, 6], ax: 'z', amp: 0.8, d: 0.02, up: 'body' },
-      tail1: { piv: pts[28], ax: 'z', amp: 0.15, up: 'body' }, tail2: { piv: pts[32], ax: 'z', amp: 0.5, d: 0.03, up: 'tail1' }, tail3: { piv: pts[36], ax: 'z', amp: 0.7, d: 0.05, up: 'tail2' } },
+    atk: { body: { piv: [14, 62, 0], ax: 'z', amp: 0.3 }, neck: { piv: [-18, 64, 6], ax: 'z', amp: 0.1, up: 'body', d: 0.03 }, head: { piv: [-26, 88, 0], ax: 'z', amp: 0.08, up: 'neck', d: 0.06 },
+      jaw: { piv: [-34, 88.5, 0], ax: 'z', amp: 0.5, up: 'head', d: 0.05 }, ear: { piv: [-27, 95, 4], ax: 'z', amp: 0.25, d: 0.13, up: 'head' },
+      band0: { piv: [-22, 100, 0], ax: 'z', amp: -0.2, d: 0.06, up: 'head' }, band1: { piv: [-6, 106, 0], ax: 'z', amp: -0.2, d: 0.1, up: 'band0' }, band2: { piv: [10, 103, 0], ax: 'z', amp: 0.3, d: 0.14, up: 'band1' }, band3: { piv: [25, 107, 0], ax: 'z', amp: 0.4, d: 0.19, up: 'band2' },
+      fin: { piv: [-16, 66, 6], ax: 'z', amp: 0.7, up: 'body', d: 0.05 }, fin2: { piv: [-16, 62, 6], ax: 'z', amp: 0.8, d: 0.13, up: 'body' },
+      tail1: { piv: pts[28], ax: 'z', amp: 0.15, up: 'body', d: 0.05 }, tail2: { piv: pts[32], ax: 'z', amp: 0.5, d: 0.11, up: 'tail1' }, tail3: { piv: pts[36], ax: 'z', amp: 0.7, d: 0.18, up: 'tail2' } },
     // cast: head thrown up in a roar with jaws wide, fin-wings spread, cloud-bands streaming high, tail swept low
-    cast: { body: { piv: [14, 62, 0], ax: 'z', amp: -0.12 }, neck: { piv: [-18, 64, 6], ax: 'z', amp: -0.1, up: 'body' }, head: { piv: [-26, 88, 0], ax: 'z', amp: -0.3, up: 'neck' },
-      jaw: { piv: [-34, 88.5, 0], ax: 'z', amp: 0.6, up: 'head' }, ear: { piv: [-27, 95, 4], ax: 'y', amp: -0.6, up: 'head' },
-      band0: { piv: [-22, 100, 0], ax: 'z', amp: 0.5, d: 0.02, up: 'head' }, band1: { piv: [-6, 106, 0], ax: 'z', amp: 0.2, d: 0.03, up: 'band0' }, band2: { piv: [10, 103, 0], ax: 'z', amp: -0.3, d: 0.04, up: 'band1' }, band3: { piv: [25, 107, 0], ax: 'z', amp: 0.4, d: 0.05, up: 'band2' },
-      fin: { piv: [-16, 66, 6], ax: 'z', amp: 0.15, up: 'body' }, fin2: { piv: [-16, 62, 6], ax: 'z', amp: -0.4, up: 'body' },
-      tail1: { piv: pts[28], ax: 'z', amp: -0.15, up: 'body' }, tail2: { piv: pts[32], ax: 'z', amp: -0.3, d: 0.03, up: 'tail1' }, tail3: { piv: pts[36], ax: 'z', amp: -0.5, d: 0.05, up: 'tail2' } } };
+    cast: { body: { piv: [14, 62, 0], ax: 'z', amp: -0.12 }, neck: { piv: [-18, 64, 6], ax: 'z', amp: -0.1, up: 'body', d: 0.04 }, head: { piv: [-26, 88, 0], ax: 'z', amp: -0.3, up: 'neck', d: 0.07 },
+      jaw: { piv: [-34, 88.5, 0], ax: 'z', amp: 0.6, up: 'head', d: 0.06 }, ear: { piv: [-27, 95, 4], ax: 'y', amp: -0.6, up: 'head', d: 0.15 },
+      band0: { piv: [-22, 100, 0], ax: 'z', amp: 0.5, d: 0.07, up: 'head' }, band1: { piv: [-6, 106, 0], ax: 'z', amp: 0.2, d: 0.11, up: 'band0' }, band2: { piv: [10, 103, 0], ax: 'z', amp: -0.3, d: 0.15, up: 'band1' }, band3: { piv: [25, 107, 0], ax: 'z', amp: 0.4, d: 0.2, up: 'band2' },
+      fin: { piv: [-16, 66, 6], ax: 'z', amp: 0.15, up: 'body', d: 0.06 }, fin2: { piv: [-16, 62, 6], ax: 'z', amp: -0.4, up: 'body', d: 0.14 },
+      tail1: { piv: pts[28], ax: 'z', amp: -0.15, up: 'body', d: 0.05 }, tail2: { piv: pts[32], ax: 'z', amp: -0.3, d: 0.11, up: 'tail1' }, tail3: { piv: pts[36], ax: 'z', amp: -0.5, d: 0.18, up: 'tail2' } } };
 })();

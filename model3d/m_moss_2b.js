@@ -35,13 +35,13 @@
       tail: sway(L[2], 'y', 0.2, 0), tail2: sway(L[1], 'y', 0.45, -0.6, 1, 'tail'),
       jaw: { piv: JAW, ax: 'z', amp: 0, up: 'head' } },
     // atk: coil-and-lunge bite — the S-neck draws back, then shoots out low with the jaws open
-    atk: { neck: hit(L[NECK0], 'z', 0.68), neck2: hit([-3, 42, 0], 'z', 0.3, 'neck', 0.01), head: hit([-18, 54, 0], 'z', -0.7, 'neck2', 0.02), jaw: hit(JAW, 'z', 0.5, 'head'),
-      cap: hit([-22, 62, 0], 'z', -0.25, 'head', 0.02), tongue: hit([-45, 51.6, 0], 'z', -0.2, 'jaw'),
-      tail: hit(L[2], 'y', -0.3), tail2: hit(L[1], 'y', -0.5, 'tail', 0.04) },
+    atk: { neck: hit(L[NECK0], 'z', 0.68), neck2: hit([-3, 42, 0], 'z', 0.3, 'neck', 0.04), head: hit([-18, 54, 0], 'z', -0.65, 'neck2', 0.07), jaw: hit(JAW, 'z', 0.5, 'head', 0.03),
+      cap: hit([-22, 62, 0], 'z', -0.25, 'head', 0.14), tongue: hit([-45, 51.6, 0], 'z', -0.2, 'jaw', 0.11),
+      tail: hit(L[2], 'y', -0.3, undefined, 0.07), tail2: hit(L[1], 'y', -0.5, 'tail', 0.17) },
     // cast: rears up tall and hisses, parasol tipped back so the gills face the enemy, rattling tail raised
-    cast: { neck: hit(L[NECK0], 'z', -0.2), neck2: hit([-3, 42, 0], 'z', -0.3, 'neck', 0.01), head: hit([-18, 54, 0], 'z', 0.15, 'neck2', 0.02), jaw: hit(JAW, 'z', 0.65, 'head'),
-      cap: hit([-22, 62, 0], 'z', -0.5, 'head', 0.03), tongue: hit([-45, 51.6, 0], 'z', -0.3, 'jaw'),
-      tail: hit(L[2], 'z', 0.5), tail2: hit(L[1], 'z', 0.6, 'tail', 0.04) }, parts: [
+    cast: { neck: hit(L[NECK0], 'z', -0.2), neck2: hit([-3, 42, 0], 'z', -0.3, 'neck', 0.05), head: hit([-18, 54, 0], 'z', 0.15, 'neck2', 0.08), jaw: hit(JAW, 'z', 0.65, 'head'),
+      cap: hit([-22, 62, 0], 'z', -0.55, 'head', 0.14), tongue: hit([-45, 51.6, 0], 'z', -0.3, 'jaw', 0.12),
+      tail: hit(L[2], 'z', 0.5, undefined, 0.06), tail2: hit(L[1], 'z', 0.6, 'tail', 0.15) }, parts: [
     ...body,
     // tail-tip spore mushrooms
     { g: 'tail2', c: [48.4, 18, 2], r: [1.8, 3, 1.8], col: GLOW, k: 1 },

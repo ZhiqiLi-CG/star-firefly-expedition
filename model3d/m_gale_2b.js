@@ -84,17 +84,17 @@
   anim.jaw = { piv: at([-26, 65, 0]), ax: 'z', amp: 0, up: 'head' }; // the lower beak only opens in the clips
   // talon rake: the body rears back in the air and both legs kick out forward, wings thrown up behind
   const atk = {
-    body: { piv: at([4, 45, 0]), ax: 'z', amp: -0.5 }, leg: { piv: at([1, 38, 5.5]), ax: 'z', amp: -0.8, d: 0.02, up: 'body' },
-    head: { piv: at([-15, 60, 0]), ax: 'z', amp: 0.5, d: 0.02, up: 'body' }, crest: { piv: at([-16, 74, 0]), ax: 'z', amp: 0.35, d: 0.05, up: 'head' }, jaw: { piv: at([-26, 65, 0]), ax: 'z', amp: 0.4, up: 'head' },
-    wing: { piv: at(SH), ax: 'z', amp: 0.75, up: 'wingX' }, wingX: { piv: at(SH), ax: 'x', amp: -0.7, up: 'body' }, hand: { piv: at(WR), ax: 'z', amp: 0.3, d: 0.04, up: 'wing' },
-    tail: { piv: at([17, 40, 0]), ax: 'z', amp: 0.35, d: 0.03, up: 'body' }, fork: { piv: at([18, 40, 1.6]), ax: 'y', amp: -0.25, d: 0.05, up: 'tail' },
+    body: { piv: at([4, 45, 0]), ax: 'z', amp: -0.5 }, leg: { piv: at([1, 38, 5.5]), ax: 'z', amp: -0.88, d: 0.03, up: 'body' },
+    head: { piv: at([-15, 60, 0]), ax: 'z', amp: 0.5, d: 0.05, up: 'body' }, crest: { piv: at([-16, 74, 0]), ax: 'z', amp: 0.35, d: 0.13, up: 'head' }, jaw: { piv: at([-26, 65, 0]), ax: 'z', amp: 0.4, up: 'head', d: 0.06 },
+    wing: { piv: at(SH), ax: 'z', amp: 0.75, up: 'wingX', d: 0.03 }, wingX: { piv: at(SH), ax: 'x', amp: -0.7, up: 'body' }, hand: { piv: at(WR), ax: 'z', amp: 0.3, d: 0.1, up: 'wing' },
+    tail: { piv: at([17, 40, 0]), ax: 'z', amp: 0.35, d: 0.08, up: 'body' }, fork: { piv: at([18, 40, 1.6]), ax: 'y', amp: -0.25, d: 0.16, up: 'tail' },
   };
   // gale cry: bows forward with neck stretched and beak open, wings flung wide, legs trailing, tail fork spread
   const cast = {
-    body: { piv: at([4, 45, 0]), ax: 'z', amp: 0.32 }, leg: { piv: at([1, 38, 5.5]), ax: 'z', amp: 0.35, d: 0.03, up: 'body' },
-    head: { piv: at([-15, 60, 0]), ax: 'z', amp: -0.4, d: 0.02, up: 'body' }, crest: { piv: at([-16, 74, 0]), ax: 'z', amp: 0.6, d: 0.04, up: 'head' }, jaw: { piv: at([-26, 65, 0]), ax: 'z', amp: 0.6, up: 'head' },
-    wing: { piv: at(SH), ax: 'y', amp: -0.45, up: 'wingX' }, wingX: { piv: at(SH), ax: 'x', amp: -0.75, up: 'body' }, hand: { piv: at(WR), ax: 'y', amp: -0.2, d: 0.03, up: 'wing' },
-    tail: { piv: at([17, 40, 0]), ax: 'z', amp: 0.25, d: 0.03, up: 'body' }, fork: { piv: at([18, 40, 1.6]), ax: 'y', amp: -0.4, d: 0.04, up: 'tail' },
+    body: { piv: at([4, 45, 0]), ax: 'z', amp: 0.32 }, leg: { piv: at([1, 38, 5.5]), ax: 'z', amp: 0.35, d: 0.07, up: 'body' },
+    head: { piv: at([-15, 60, 0]), ax: 'z', amp: -0.4, d: 0.04, up: 'body' }, crest: { piv: at([-16, 74, 0]), ax: 'z', amp: 0.6, d: 0.14, up: 'head' }, jaw: { piv: at([-26, 65, 0]), ax: 'z', amp: 0.6, up: 'head', d: 0.07 },
+    wing: { piv: at(SH), ax: 'y', amp: -0.45, up: 'wingX', d: 0.04 }, wingX: { piv: at(SH), ax: 'x', amp: -0.75, up: 'body' }, hand: { piv: at(WR), ax: 'y', amp: -0.2, d: 0.12, up: 'wing' },
+    tail: { piv: at([17, 40, 0]), ax: 'z', amp: 0.25, d: 0.08, up: 'body' }, fork: { piv: at([18, 40, 1.6]), ax: 'y', amp: -0.4, d: 0.16, up: 'tail' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 10, anim, atk, cast, parts: P };
 })();

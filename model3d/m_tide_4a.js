@@ -68,13 +68,13 @@
   const st = (g, amp, up, d) => ({ piv: anim[g].piv, ax: 'z', amp, up, d }), neck = (amp) => ({ piv: top, ax: 'z', amp });
   // atk: rears back, then snaps forward over the pearl with open jaws
   const atk = {
-    neck: neck(0.42), head: st('head', -0.62, 'neck', 0.02), jaw: st('jaw', 0.55, 'head'), mane1: st('mane1', 0.5, 'head', 0.04), mane2: st('mane2', 0.4, 'head', 0.04),
-    ear: st('ear', 0.4, 'head', 0.03), tail: { ...st('tail', 0.3), ax: 'z' }, fluke: st('fluke', 0.5, 'tail', 0.04),
+    neck: neck(0.42), head: st('head', -0.62, 'neck', 0.05), jaw: st('jaw', 0.55, 'head', 0.06), mane1: st('mane1', 0.5, 'head', 0.09), mane2: st('mane2', 0.4, 'head', 0.14),
+    ear: st('ear', 0.4, 'head', 0.11), tail: { ...st('tail', 0.3), ax: 'z', d: 0.06 }, fluke: st('fluke', 0.5, 'tail', 0.16),
   };
   // cast: head thrown up, frills flared, the pearl rolling in the coil
   const cast = {
-    neck: neck(-0.1), head: st('head', -0.42, 'neck', 0.02), jaw: st('jaw', 0.6, 'head'), mane1: st('mane1', 0.6, 'head', 0.03), mane2: st('mane2', 0.3, 'head', 0.03),
-    ear: st('ear', 0.5, 'head', 0.03), tail: st('tail', 0.35), fluke: st('fluke', 0.5, 'tail', 0.03), fin: st('fin', -0.5), pearl: { piv: C, ax: 'z', amp: 0.8 },
+    neck: neck(-0.1), head: st('head', -0.42, 'neck', 0.06), jaw: st('jaw', 0.6, 'head', 0.08), mane1: st('mane1', 0.6, 'head', 0.1), mane2: st('mane2', 0.3, 'head', 0.16),
+    ear: st('ear', 0.5, 'head', 0.12), tail: st('tail', 0.35), fluke: st('fluke', 0.5, 'tail', 0.16), fin: st('fin', -0.5, undefined, 0.08), pearl: { piv: C, ax: 'z', amp: 0.8, d: 0.14 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 78, cx: 6, cy: 74, anim, atk, cast, parts };
 })();

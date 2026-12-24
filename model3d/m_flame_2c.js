@@ -94,19 +94,19 @@
   // cast: tips the volcano at the enemy, the plume streaming forward out of the crater, both pincers flung up wide open
   const atk = {
     push: { piv: [0, -500, 0], ax: 'z', amp: 0.02 }, body: { piv: [0, 16, 0], ax: 'z', amp: 0.14, up: 'push' },
-    ham: { piv: [-20, 26, 22], ax: 'z', amp: 0.3, up: 'body' }, claw: { piv: [-20, 26, 22], ax: 'y', amp: -0.3, up: 'ham' },
-    fingU: { piv: [-61, 49, 24], ax: 'z', amp: 0.25, d: 0.02, up: 'claw' }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: -0.2, d: 0.02, up: 'claw' },
-    plume: { piv: [10.5, 70, 0], ax: 'z', amp: -0.35, up: 'body' }, tip: { piv: [8, 88, 0], ax: 'z', amp: -0.5, d: 0.04, up: 'plume' },
-    tongue: { piv: [12.5, 76, 5], ax: 'z', amp: -0.2, up: 'plume' },
-    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: 0.2, up: 'body' }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: 0.2, up: 'body' },
+    ham: { piv: [-20, 26, 22], ax: 'z', amp: 0.33, up: 'body', d: 0.02 }, claw: { piv: [-20, 26, 22], ax: 'y', amp: -0.3, up: 'ham', d: 0.05 },
+    fingU: { piv: [-61, 49, 24], ax: 'z', amp: 0.25, d: 0.07, up: 'claw' }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: -0.2, d: 0.07, up: 'claw' },
+    plume: { piv: [10.5, 70, 0], ax: 'z', amp: -0.35, up: 'body', d: 0.08 }, tip: { piv: [8, 88, 0], ax: 'z', amp: -0.5, d: 0.17, up: 'plume' },
+    tongue: { piv: [12.5, 76, 5], ax: 'z', amp: -0.2, up: 'plume', d: 0.14 },
+    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: 0.2, up: 'body', d: 0.1 }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: 0.2, up: 'body', d: 0.1 },
   };
   const cast = {
     push: { piv: [0, -500, 0], ax: 'z', amp: -0.024 }, body: { piv: [2, 20, 0], ax: 'z', amp: 0.36, up: 'push' },
-    lift: { piv: [-20, 26, 22], ax: 'z', amp: -0.64, up: 'body' }, claw: { piv: [-20, 26, 22], ax: 'y', amp: 0.62, up: 'lift' },
-    fingU: { piv: [-61, 49, 24], ax: 'z', amp: -0.35, up: 'claw' }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: 0.2, up: 'claw' },
-    plume: { piv: [10.5, 70, 0], ax: 'z', amp: 0.5, d: 0.02, up: 'body' }, tip: { piv: [8, 88, 0], ax: 'z', amp: 0.4, d: 0.04, up: 'plume' },
-    tongue: { piv: [12.5, 76, 5], ax: 'z', amp: 0.25, d: 0.02, up: 'plume' },
-    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: -0.2, up: 'body' }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: -0.2, up: 'body' },
+    lift: { piv: [-20, 26, 22], ax: 'z', amp: -0.64, up: 'body', d: 0.04 }, claw: { piv: [-20, 26, 22], ax: 'y', amp: 0.62, up: 'lift', d: 0.08 },
+    fingU: { piv: [-61, 49, 24], ax: 'z', amp: -0.35, up: 'claw', d: 0.12 }, fingL: { piv: [-63, 35, 24], ax: 'z', amp: 0.2, up: 'claw', d: 0.12 },
+    plume: { piv: [10.5, 70, 0], ax: 'z', amp: 0.5, d: 0.06, up: 'body' }, tip: { piv: [8, 88, 0], ax: 'z', amp: 0.4, d: 0.16, up: 'plume' },
+    tongue: { piv: [12.5, 76, 5], ax: 'z', amp: 0.25, d: 0.11, up: 'plume' },
+    eye: { piv: [-22, 32, 6.5], ax: 'z', amp: -0.2, up: 'body', d: 0.09 }, eyeM: { piv: [-22, 32, -6.5], ax: 'z', amp: -0.2, up: 'body', d: 0.09 },
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 68, cx: -13, cy: 46, parts: P };
+  globalThis.MODEL = { pad: 5, yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 68, cx: -13, cy: 46, parts: P };
 })();

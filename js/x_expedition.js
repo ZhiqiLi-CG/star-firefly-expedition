@@ -14,7 +14,7 @@
     while (s.x_expedition.slots.length < 3) s.x_expedition.slots.push(null);
     return s.x_expedition;
   }
-  const pIndex = (pid) => Math.max(0, G.PLANET_ORDER.indexOf(pid));
+  const pIndex = (pid) => Math.max(0, G.planetRank(pid));
   const match = (mon, planet) => !!(mon && G.SPECIES[mon.sp] && G.SPECIES[mon.sp].el.includes(planet.el));
   const isDone = (sl) => Date.now() - sl.start >= DURS[sl.dur].ms;
 
@@ -188,8 +188,8 @@
     function boardNode() {
       const freeSlot = S.slots.some((s) => !s);
       const list = E('div', { class: 'scroll' });
-      G.PLANET_ORDER.forEach((pid, pi) => {
-        const pl = G.PLANETS[pid];
+      G.allPlanets().forEach((pid) => {
+        const pl = G.PLANETS[pid], pi = pIndex(pid);
         const unlocked = G.planetUnlocked(pl);
         const card = E('div', { class: 'card expedition-planet' + (unlocked ? '' : ' dim') }, [
           E('div', {}, [E('b', { text: pl.name + ' ' }), G.ui.elChip(pl.el), unlocked ? '' : E('span', { class: 'muted', text: '  未解锁（击败上一颗星球的首领）' })]),

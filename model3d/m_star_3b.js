@@ -109,15 +109,15 @@
   // everything not in a finer group rides on the bell
   const tagBell = (list) => list.map((p) => (p.g ? p : Object.assign({}, p, { g: 'bell' })));
   // attack clips: bend a tentacle at its three joints, the tip later than the root; swing a mantle panel out along its radius
-  const bend = (clip, name, ax, amps, d) => joints[name].forEach((piv, i) => { clip[name + (i + 1)] = { piv, ax, amp: amps[i], d: d + i * 0.02, up: i ? name + i : 'bell' }; });
+  const bend = (clip, name, ax, amps, d) => joints[name].forEach((piv, i) => { clip[name + (i + 1)] = { piv, ax, amp: amps[i], d: d + i * 0.055, up: i ? name + i : 'bell' }; });
   const flare = (clip, th, amp, d) => { const t = (th * Math.PI) / 180, n = 'mantle' + th, piv = anim[n + 'z'].piv; clip[n + 'x'] = { piv, ax: 'x', amp: -amp * Math.sin(t), d, up: n + 'z' }; clip[n + 'z'] = { piv, ax: 'z', amp: amp * Math.cos(t), d, up: 'bell' }; };
   // atk: the hood rears back, the mantle parts in front and six long tentacles lash forward one pair after the other
-  const atk = { bell: { piv: BC, ax: 'z', amp: -0.26 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.25, d: 0.03, up: 'bell' } };
-  bend(atk, 'ta', 'z', [-0.85, -0.5, -0.4], 0); bend(atk, 'tb', 'z', [-1.05, -0.45, -0.35], 0.01); bend(atk, 'tc', 'z', [-0.8, -0.55, -0.4], 0.02);
-  flare(atk, 124, 0.55, 0); flare(atk, 84, 0.4, 0.01); flare(atk, 42, 0.15, 0.02); flare(atk, 0, 0.1, 0.02);
+  const atk = { bell: { piv: BC, ax: 'z', amp: -0.26 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.25, d: 0.12, up: 'bell', rebound: 0.14 } };
+  bend(atk, 'ta', 'z', [-0.85, -0.5, -0.4], 0); bend(atk, 'tb', 'z', [-1.05, -0.45, -0.35], 0.055); bend(atk, 'tc', 'z', [-0.8, -0.55, -0.4], 0.105);
+  flare(atk, 124, 0.55, 0); flare(atk, 84, 0.4, 0.04); flare(atk, 42, 0.15, 0.08); flare(atk, 0, 0.1, 0.12);
   // cast: the star crest is levelled at the enemy while the whole mantle is flung open like a cape, two tentacles reach forward and the others trail behind
-  const cast = { bell: { piv: BC, ax: 'z', amp: 0.34 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.6, d: 0.02, up: 'bell' } };
-  bend(cast, 'ta', 'z', [-0.8, -0.7, -0.6], 0.01); bend(cast, 'tb', 'z', [-0.3, -0.1, 0.2], 0); bend(cast, 'tc', 'z', [-0.35, 0.1, 0.3], 0.02);
-  for (const [th, amp] of [[0, 0.75], [42, 0.75], [84, 0.7], [124, 0.45]]) flare(cast, th, amp, 0);
-  globalThis.MODEL = { anim, atk, cast, yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: tagBell([...geo, ...paints]) };
+  const cast = { bell: { piv: BC, ax: 'z', amp: 0.34 }, star: { piv: anim.star.piv, ax: 'z', amp: 0.6, d: 0.08, up: 'bell' } };
+  bend(cast, 'ta', 'z', [-0.8, -0.7, -0.6], 0.01); bend(cast, 'tb', 'z', [-0.3, -0.1, 0.2], 0); bend(cast, 'tc', 'z', [-0.35, 0.1, 0.3], 0.105);
+  for (const [th, amp] of [[0, 0.75], [42, 0.75], [84, 0.7], [124, 0.45]]) flare(cast, th, amp, 0.035 + th / 1050);
+  globalThis.MODEL = { pad: 3, anim, atk, cast, yaw: 0.85, pitch: 0.14, span: 64, cy: 60, cx: 2, parts: tagBell([...geo, ...paints]) };
 })();

@@ -8,7 +8,7 @@
   const chain = (g, pts, r0, r1, col) => pts.slice(0, -1).map((p, i) => ({ g, a: p, b: pts[i + 1], ra: r0 + (r1 - r0) * i / (pts.length - 1), rb: r0 + (r1 - r0) * (i + 1) / (pts.length - 1), col, k: 1.2 }));
   // idle motion: turn about piv; bias cancels the phase lag so that PHASE=0 is exactly the still pose
   const sway = (piv, ax, amp, ph = 0, f = 1, up) => ({ piv, ax, amp, ph, f, up, bias: -amp * Math.sin(ph) });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 68, cy: 60, cx: -4,
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 68, cy: 60, cx: -4,
     anim: {
       head: sway([-30, 49, 0], 'z', 0.08),
       horn: sway([-22, 64, 0], 'z', 0.06, -0.3),
@@ -21,11 +21,11 @@
     atk: {
       body: { piv: [14, -50, 0], ax: 'z', amp: 0.1 },
       head: { piv: [-30, 49, 0], ax: 'z', amp: 0.38, d: 0.02, up: 'body' },
-      horn: { piv: [-22, 64, 0], ax: 'z', amp: 0.42, d: 0.02, up: 'body' },
-      tree: { piv: [10, 70, 0], ax: 'z', amp: 0.28, d: 0.07, up: 'body' },
-      sapA: { piv: [-12, 70, 8], ax: 'z', amp: 0.4, d: 0.05, up: 'body' },
-      sapB: { piv: [34, 66, -8], ax: 'z', amp: 0.4, d: 0.09, up: 'body' },
-      bird: { piv: [-3, 96.5, 12], ax: 'z', amp: -0.4, d: 0.1, up: 'tree' },
+      horn: { piv: [-22, 64, 0], ax: 'z', amp: 0.42, d: 0.05, up: 'body' },
+      tree: { piv: [10, 70, 0], ax: 'z', amp: 0.24, d: 0.12, up: 'body' },
+      sapA: { piv: [-12, 70, 8], ax: 'z', amp: 0.4, d: 0.16, up: 'body' },
+      sapB: { piv: [34, 66, -8], ax: 'z', amp: 0.4, d: 0.22, up: 'body' },
+      bird: { piv: [-3, 96.5, 12], ax: 'z', amp: -0.4, d: 0.24, up: 'tree' },
       legF: { piv: [-28, 40, 14], ax: 'z', amp: -0.492, up: 'body' },
       shinF: { piv: [-40, 34, 24], ax: 'z', amp: 0.719, up: 'legF' },
       footF: { piv: [-46, 3, 27], ax: 'z', amp: -0.327, up: 'shinF' },
@@ -38,12 +38,12 @@
     },
     cast: {
       body: { piv: [8, 26, 0], ax: 'z', amp: -0.2 },
-      head: { piv: [-30, 49, 0], ax: 'z', amp: -0.25, d: 0.02, up: 'body' },
-      horn: { piv: [-22, 64, 0], ax: 'z', amp: -0.08, d: 0.03, up: 'body' },
-      tree: { piv: [10, 70, 0], ax: 'z', amp: 0.28, d: 0.05, up: 'body' },
-      sapA: { piv: [-12, 70, 8], ax: 'z', amp: 0.42, d: 0.04, up: 'body' },
-      sapB: { piv: [34, 66, -8], ax: 'z', amp: 0.45, d: 0.06, up: 'body' },
-      bird: { piv: [-3, 96.5, 12], ax: 'z', amp: -0.3, d: 0.07, up: 'tree' },
+      head: { piv: [-30, 49, 0], ax: 'z', amp: -0.25, d: 0.04, up: 'body' },
+      horn: { piv: [-22, 64, 0], ax: 'z', amp: -0.15, d: 0.06, up: 'body' },
+      tree: { piv: [10, 70, 0], ax: 'z', amp: 0.28, d: 0.09, up: 'body' },
+      sapA: { piv: [-12, 70, 8], ax: 'z', amp: 0.42, d: 0.14, up: 'body' },
+      sapB: { piv: [34, 66, -8], ax: 'z', amp: 0.45, d: 0.18, up: 'body' },
+      bird: { piv: [-3, 96.5, 12], ax: 'z', amp: -0.3, d: 0.22, up: 'tree' },
       legF: { piv: [-28, 40, 14], ax: 'z', amp: 0.7, up: 'body' },
       shinF: { piv: [-40, 34, 24], ax: 'z', amp: -0.98, up: 'legF' },
       footF: { piv: [-46, 3, 27], ax: 'z', amp: 0.288, up: 'shinF' },

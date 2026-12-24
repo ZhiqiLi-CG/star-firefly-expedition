@@ -55,24 +55,24 @@
   // attack: one-two rake — leans in off the hips and rips both digging claws up and out to the front, near arm first
   const atk = {
     torso: { piv: [8, 36, 0], ax: 'z', amp: 0.42 },
-    head: { piv: [-9, 77, 0], ax: 'z', amp: -0.42, d: 0.02, up: 'torso' },
-    arm: { piv: [-3, 66, 10.5], ax: 'z', amp: -0.9, alt: 1, up: 'torso' },
-    fore: { piv: [-10, 52, 14], ax: 'z', amp: 0.12, alt: 1, up: 'arm' },
-    claw: { piv: [-23.5, 48.5, 15], ax: 'z', amp: -0.65, alt: 1, up: 'fore' },
-    tail1: { piv: [38, 18, 2], ax: 'y', amp: -0.35 },
-    tail2: { piv: [50, 10, 6], ax: 'y', amp: -0.35, d: 0.04, up: 'tail1' },
-    tail3: { piv: [60, 6.5, 11], ax: 'y', amp: -0.4, d: 0.08, up: 'tail2' },
+    head: { piv: [-9, 77, 0], ax: 'z', amp: -0.42, d: 0.05, up: 'torso' },
+    arm: { piv: [-3, 66, 10.5], ax: 'z', amp: -0.9, alt: 1, up: 'torso', d: 0.02 },
+    fore: { piv: [-10, 52, 14], ax: 'z', amp: 0.12, alt: 1, up: 'arm', d: 0.05 },
+    claw: { piv: [-23.5, 48.5, 15], ax: 'z', amp: -0.72, alt: 1, up: 'fore', d: 0.08 },
+    tail1: { piv: [38, 18, 2], ax: 'y', amp: -0.35, d: 0.05 },
+    tail2: { piv: [50, 10, 6], ax: 'y', amp: -0.35, d: 0.12, up: 'tail1' },
+    tail3: { piv: [60, 6.5, 11], ax: 'y', amp: -0.4, d: 0.19, up: 'tail2' },
   };
   // cast: draws itself up, snout to the sky, arms flung wide, the plated tail arched up behind
   const cast = {
     torso: { piv: [8, 36, 0], ax: 'z', amp: -0.2 },
-    head: { piv: [-9, 77, 0], ax: 'z', amp: -0.5, d: 0.02, up: 'torso' },
-    arm: { piv: [-3, 66, 10.5], ax: 'x', amp: -1, up: 'torso' },
-    fore: { piv: [-10, 52, 14], ax: 'z', amp: -0.7, d: 0.02, up: 'arm' },
-    claw: { piv: [-23.5, 48.5, 15], ax: 'z', amp: -0.5, d: 0.04, up: 'fore' },
-    tail1: { piv: [38, 18, 2], ax: 'z', amp: 0.4 },
-    tail2: { piv: [50, 10, 6], ax: 'z', amp: 0.5, d: 0.03, up: 'tail1' },
-    tail3: { piv: [60, 6.5, 11], ax: 'z', amp: 0.6, d: 0.06, up: 'tail2' },
+    head: { piv: [-9, 77, 0], ax: 'z', amp: -0.5, d: 0.06, up: 'torso' },
+    arm: { piv: [-3, 66, 10.5], ax: 'x', amp: -1, up: 'torso', d: 0.03 },
+    fore: { piv: [-10, 52, 14], ax: 'z', amp: -0.7, d: 0.08, up: 'arm' },
+    claw: { piv: [-23.5, 48.5, 15], ax: 'z', amp: -0.5, d: 0.13, up: 'fore' },
+    tail1: { piv: [38, 18, 2], ax: 'z', amp: 0.4, d: 0.04 },
+    tail2: { piv: [50, 10, 6], ax: 'z', amp: 0.5, d: 0.1, up: 'tail1' },
+    tail3: { piv: [60, 6.5, 11], ax: 'z', amp: 0.6, d: 0.17, up: 'tail2' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 56, cx: 2, anim, atk, cast, parts: [
     // hips, torso (upright, leaning forward), chest, head, long snout

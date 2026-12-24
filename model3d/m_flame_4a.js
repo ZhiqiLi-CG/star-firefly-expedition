@@ -26,15 +26,16 @@
   const HIP = [34, 20, 0], SHO = [11, 22, 8];
   // atk: springs up on its hind legs and rakes with both front paws, jaws snapping
   const atk = {
-    torso: { piv: HIP, ax: 'z', amp: -0.36 }, head: st('head', 0.16, 'torso', 0.02), jaw: st('jaw', 0.5, 'head'), frill: st('frill', -0.12, 'head'), frillS: st('frillS', -0.2, 'head'),
-    paw: { piv: SHO, ax: 'z', amp: -0.7, up: 'torso' }, fore: { piv: [12, 11, 8.5], ax: 'z', amp: -0.55, up: 'paw' },
-    foot: { piv: [9.5, 4.2, 8.5], ax: 'z', amp: 1.55, up: 'fore' }, // foot keeps the soles level
-    tail: st('tail', -0.4, undefined, 0, 'z'), flame: st('flame', -0.4, 'tail', 0.04),
+    torso: { piv: HIP, ax: 'z', amp: -0.36 }, head: st('head', 0.16, 'torso', 0.04), jaw: st('jaw', 0.5, 'head', 0.05), frill: st('frill', -0.12, 'head', 0.09), frillS: st('frillS', -0.2, 'head', 0.13),
+    paw: { piv: SHO, ax: 'z', amp: -0.7, up: 'torso' }, fore: { piv: [12, 11, 8.5], ax: 'z', amp: -0.55, up: 'paw', d: 0.05 },
+    foot: { piv: [9.5, 4.2, 8.5], ax: 'z', amp: 1.55, up: 'fore', d: 0.05 }, // foot keeps the soles level
+    tail: st('tail', -0.4, undefined, 0.05, 'z'), flame: st('flame', -0.4, 'tail', 0.14),
   };
   // cast: plants its feet, throws the head up and roars, frill flared, tail flame high
   const cast = {
-    head: st('head', -0.26), jaw: st('jaw', 0.6, 'head', 0.02), frill: st('frill', -0.1, 'head', 0.03), frillS: st('frillS', 0.14, 'head', 0.03),
-    tail: st('tail', 0.38, undefined, 0, 'z'), flame: st('flame', -0.25, 'tail', 0.04),
+    torso: { piv: HIP, ax: 'z', amp: -0.085 }, paw: { piv: SHO, ax: 'z', amp: 0.12, up: 'torso' },
+    head: st('head', -0.23, 'torso', 0.04), jaw: st('jaw', 0.6, 'head', 0.07), frill: st('frill', -0.21, 'head', 0.09), frillS: st('frillS', 0.28, 'head', 0.14),
+    tail: st('tail', 0.38, undefined, 0.06, 'z'), flame: st('flame', -0.25, 'tail', 0.15),
   };
   // the head and all it carries is modelled at size 1 and enlarged about the neck (a whelp's head is big)
   const S = 1.13, HEAD = { head: 1, jaw: 1, frill: 1, frillS: 1 }, grow = (v) => v && v.map((x, i) => NECK[i] + (x - NECK[i]) * S - (i === 1 ? 1 : 0));

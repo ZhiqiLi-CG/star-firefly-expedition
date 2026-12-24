@@ -47,16 +47,16 @@
   // atk: darts forward with a one-two pinch, near pincer first, far one right behind; cast: rears up with both pincers
   // thrown high and open, the crystals on its back tipped at the enemy
   const atk = {
-    push: { piv: [0, -500, 0], ax: 'z', amp: 0.018 }, body: { piv: pv(0, 12, 0), ax: 'z', amp: -0.1, up: 'push' },
-    arms: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.22, alt: 1, up: 'body' }, claw: { piv: pv(-12, 14, 10), ax: 'y', amp: -0.22, alt: 1, up: 'arms' },
-    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: 0.4, alt: 1, up: 'claw' }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: -0.3, alt: 1, up: 'claw' },
-    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.2, up: 'body' }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: -0.25, up: 'body' },
+    push: { piv: [0, -500, 0], ax: 'z', amp: 0.018 }, body: { piv: pv(0, 12, 0), ax: 'z', amp: -0.14, up: 'push', d: 0.01 },
+    arms: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.36, alt: 1, up: 'body', d: 0.02, wind: 0.5 }, claw: { piv: pv(-12, 14, 10), ax: 'y', amp: -0.19, alt: 1, up: 'arms', d: 0.05 },
+    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: 0.4, alt: 1, up: 'claw', d: 0.08 }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: -0.3, alt: 1, up: 'claw', d: 0.08 },
+    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.2, up: 'body', d: 0.1 }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: -0.37, up: 'body', d: 0.15, rebound: 0.18 },
   };
   const cast = {
     body: { piv: pv(8, 11, 0), ax: 'z', amp: -0.28 },
-    arms: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.65, up: 'body' }, claw: { piv: pv(-12, 14, 10), ax: 'y', amp: 0.8, up: 'arms' },
-    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: -0.4, up: 'claw' }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: 0.35, up: 'claw' },
-    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.35, up: 'body' }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: 0.65, d: 0.03, up: 'body' },
+    arms: { piv: pv(-12, 14, 10), ax: 'z', amp: -0.72, up: 'body', d: 0.04 }, claw: { piv: pv(-12, 14, 10), ax: 'y', amp: 0.8, up: 'arms', d: 0.09 },
+    fingU: { piv: pv(-33.5, 26, 10), ax: 'z', amp: -0.4, up: 'claw', d: 0.13 }, fingL: { piv: pv(-34.5, 21, 10), ax: 'z', amp: 0.35, up: 'claw', d: 0.13 },
+    eye: { piv: pv(-11, 23, 4.5), ax: 'z', amp: 0.35, up: 'body', d: 0.07 }, bell: { piv: pv(0, 24, 0), ax: 'z', amp: 0.72, d: 0.16, up: 'body', rebound: 0.16 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 72, cy: 62, cx: 6, parts };
 })();

@@ -17,25 +17,25 @@
     // Attack: a kangaroo snap kick — it stands on the far leg, leans back and drives the near foot forward.
     atk: {
       torso: { piv: [12, 42, 0], ax: 'z', amp: -0.72 },
-      thigh: { piv: [14, 44, 7.5], ax: 'z', amp: -0.9 },
-      shin: { piv: [5, 28, 8], ax: 'z', amp: -1.35, d: 0.02, up: 'thigh' },
-      foot: { piv: [20, 8.5, 8.5], ax: 'z', amp: 0.7, d: 0.02, up: 'shin' },
+      thigh: { piv: [14, 44, 7.5], ax: 'z', amp: -0.9, d: 0.02 },
+      shin: { piv: [5, 28, 8], ax: 'z', amp: -1.35, d: 0.06, up: 'thigh' },
+      foot: { piv: [20, 8.5, 8.5], ax: 'z', amp: 0.7, d: 0.06, up: 'shin' },
       head: { piv: [-30, 60, 0], ax: 'z', amp: 0.5, up: 'torso' },
-      ear: { piv: [-36, 71, 2], ax: 'z', amp: -0.25, d: 0.05, up: 'head' },
-      ruff: { piv: [-17, 57, 0], ax: 'z', amp: 0.1, d: 0.05, up: 'torso' },
-      paw: { piv: [-22, 42, 7], ax: 'z', amp: -0.7, up: 'torso' },
+      ear: { piv: [-36, 71, 2], ax: 'z', amp: -0.35, d: 0.12, up: 'head' },
+      ruff: { piv: [-17, 57, 0], ax: 'z', amp: 0.1, d: 0.1, up: 'torso' },
+      paw: { piv: [-22, 42, 7], ax: 'z', amp: -0.7, up: 'torso', d: 0.04 },
       tail: { piv: [16, 50, 0], ax: 'z', amp: -0.45 },
-      tail2: { piv: [40, 50, 0], ax: 'z', amp: 0.6, d: 0.05, up: 'tail' },
+      tail2: { piv: [40, 50, 0], ax: 'z', amp: 0.6, d: 0.16, up: 'tail' },
     },
     // Special: body dips and the head thrusts forward, ears spread, while the tail arcs over the back and flings its cloud tuft.
     cast: {
       torso: { piv: [12, 42, 0], ax: 'z', amp: 0.22 },
-      head: { piv: [-30, 60, 0], ax: 'z', amp: -0.3, up: 'torso' },
-      ear: { piv: [-36, 71, 2], ax: 'x', amp: 0.5, up: 'head' },
-      ruff: { piv: [-17, 57, 0], ax: 'z', amp: 0.12, up: 'torso' },
-      paw: { piv: [-22, 42, 7], ax: 'z', amp: 0.9, up: 'torso' },
-      tail: { piv: [16, 50, 0], ax: 'z', amp: 1.2 },
-      tail2: { piv: [40, 50, 0], ax: 'z', amp: 1.1, d: 0.03, up: 'tail' },
+      head: { piv: [-30, 60, 0], ax: 'z', amp: -0.3, up: 'torso', d: 0.05 },
+      ear: { piv: [-36, 71, 2], ax: 'x', amp: 0.5, up: 'head', d: 0.12 },
+      ruff: { piv: [-17, 57, 0], ax: 'z', amp: 0.12, up: 'torso', d: 0.15 },
+      paw: { piv: [-22, 42, 7], ax: 'z', amp: 0.9, up: 'torso', d: 0.06 },
+      tail: { piv: [16, 50, 0], ax: 'z', amp: 1.09, d: 0.04, wind: 0.12 },
+      tail2: { piv: [40, 50, 0], ax: 'z', amp: 0.89, d: 0.14, up: 'tail', wind: 0.1 },
     },
     parts: [
     // long kangaroo legs: thigh, shin back to the hock, long cloud-white foot

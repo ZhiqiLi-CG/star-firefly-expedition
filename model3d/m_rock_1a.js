@@ -54,19 +54,19 @@
   const atk = {
     hl: { piv: pv(24, 5, 0), ax: 'z', amp: 0.34 }, fl: { piv: pv(-14, 5, 0), ax: 'z', amp: 0.34 },
     body: { piv: pv(20, 30, 0), ax: 'z', amp: -0.28, up: 'hl' },
-    neck: { piv: pv(-15, 45, 0), ax: 'z', amp: 0.55, up: 'body' },
-    head: { piv: pv(-23, 59, 0), ax: 'z', amp: 0.7, d: 0.02, up: 'neck' },
-    ear: { piv: pv(-21.5, 68.5, 6), ax: 'z', amp: -0.5, d: 0.05, up: 'head' },
-    tail: { piv: pv(25, 41, 0), ax: 'z', amp: 0.6, d: 0.05, up: 'body' },
+    neck: { piv: pv(-15, 45, 0), ax: 'z', amp: 0.55, up: 'body', d: 0.02 },
+    head: { piv: pv(-23, 59, 0), ax: 'z', amp: 0.73, d: 0.05, up: 'neck' },
+    ear: { piv: pv(-21.5, 68.5, 6), ax: 'z', amp: -0.5, d: 0.12, up: 'head' },
+    tail: { piv: pv(25, 41, 0), ax: 'z', amp: 0.6, d: 0.15, up: 'body' },
   };
   // cast: hops up on the hind legs with tucked forelegs and bleats at the sky
   const cast = {
     body: { piv: pv(20, 28, 0), ax: 'z', amp: -0.4 },
-    fl: { piv: pv(-13, 31, 0), ax: 'z', amp: -0.35, d: 0.03, up: 'body' }, fhoof: { piv: pv(-13, 31, 0), ax: 'z', amp: -0.35, d: 0.03, up: 'body' },
+    fl: { piv: pv(-13, 31, 0), ax: 'z', amp: -0.35, d: 0.03, up: 'body' }, fhoof: { piv: pv(-13, 31, 0), ax: 'z', amp: -0.35, d: 0.09, up: 'body' },
     neck: { piv: pv(-15, 45, 0), ax: 'z', amp: -0.1, up: 'body' },
-    head: { piv: pv(-23, 59, 0), ax: 'z', amp: -0.4, d: 0.03, up: 'neck' },
-    ear: { piv: pv(-21.5, 68.5, 6), ax: 'z', amp: -0.6, d: 0.05, up: 'head' },
-    tail: { piv: pv(25, 41, 0), ax: 'z', amp: 0.5, up: 'body' },
+    head: { piv: pv(-23, 59, 0), ax: 'z', amp: -0.4, d: 0.06, up: 'neck' },
+    ear: { piv: pv(-21.5, 68.5, 6), ax: 'z', amp: -0.6, d: 0.12, up: 'head' },
+    tail: { piv: pv(25, 41, 0), ax: 'z', amp: 0.5, up: 'body', d: 0.13 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 66, cx: 0, anim, atk, cast, parts };
 })();

@@ -118,15 +118,15 @@
   };
   // strike: the whole towering neck crashes down and forward from the coil, jaws gaping, mane and ribbons swept back, spear tail flicked
   const atk = {
-    b2: Z(S[6], 0.13), b1: Z(S[3], 0.8, 'b2', 0.02), head: Z(S[1], -0.5, 'b1', 0.03), jaw: Z(HJ, 0.4, 'head'), maw: Z(HJ, 0.2, 'head'),
-    mane: Z([H0[0], H0[1] + 4, 0], -0.5, 'head'), ribbon: Z([H0[0] + 1, H0[1] + 2, 10.5], -0.05, 'head'), ribbon2: Z([H0[0] + 32, H0[1] + 7, 15], 0.3, 'ribbon', 0.05),
-    tail: Z(S[14], -0.1), tail2: Z(S[15], 0.3, 'tail', 0.05),
+    b2: Z(S[6], 0.13), b1: Z(S[3], 0.8, 'b2', 0.04), head: Z(S[1], -0.5, 'b1', 0.06), jaw: Z(HJ, 0.4, 'head', 0.04), maw: Z(HJ, 0.2, 'head', 0.04),
+    mane: Z([H0[0], H0[1] + 4, 0], -0.5, 'head', 0.11), ribbon: Z([H0[0] + 1, H0[1] + 2, 10.5], -0.21, 'head', 0.09), ribbon2: Z([H0[0] + 32, H0[1] + 7, 15], 0.3, 'ribbon', 0.17),
+    tail: Z(S[14], -0.1, undefined, 0.06), tail2: Z(S[15], 0.3, 'tail', 0.16),
   };
   // cast: rears back over the coil and roars upward, lightning mane thrown forward, side ribbons raised like wings, tail spear shaken out behind
   const cast = {
-    b2: Z(S[6], -0.14), b1: Z(S[3], -0.12, 'b2'), head: Z(S[1], -0.35, 'b1'), jaw: Z(HJ, 0.5, 'head'), maw: Z(HJ, 0.25, 'head'),
-    mane: Z([H0[0], H0[1] + 4, 0], 0.8, 'head'), ribbon: Z([H0[0] + 1, H0[1] + 2, 10.5], 0.35, 'head'), ribbon2: Z([H0[0] + 32, H0[1] + 7, 15], 0.5, 'ribbon', 0.05),
-    tail: Z(S[14], -0.25), tail2: Z(S[15], -0.5, 'tail', 0.05),
+    b2: Z(S[6], -0.14), b1: Z(S[3], -0.12, 'b2', 0.04), head: Z(S[1], -0.35, 'b1', 0.07), jaw: Z(HJ, 0.5, 'head', 0.06), maw: Z(HJ, 0.25, 'head', 0.06),
+    mane: Z([H0[0], H0[1] + 4, 0], 0.8, 'head', 0.12), ribbon: Z([H0[0] + 1, H0[1] + 2, 10.5], 0.35, 'head', 0.07), ribbon2: Z([H0[0] + 32, H0[1] + 7, 15], 0.5, 'ribbon', 0.15),
+    tail: Z(S[14], -0.25, undefined, 0.06), tail2: Z(S[15], -0.5, 'tail', 0.16),
   };
   for (const a of [anim, atk, cast].flatMap((q) => Object.values(q))) a.piv = [a.piv[0] * K, (a.piv[1] - lo) * K, a.piv[2] * K]; // same lift and scale as the parts
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 67, cx: 4, anim, atk, cast, parts: P };

@@ -66,13 +66,13 @@
   };
   // peck: the whole ball of down tips onto its planted feet and drives the beak down, wings thrown back
   const atk = {
-    bd: { piv: HIP, ax: 'z', amp: 0.32, d: 0 }, head: { piv: NECK, ax: 'z', amp: 0.3, d: 0.02, up: 'bd' }, jaw: { piv: JW, ax: 'z', amp: 0.35, d: 0, up: 'head' }, crest: { piv: CB, ax: 'z', amp: -0.4, d: 0.05, up: 'head' },
-    uw: { piv: SU, ax: 'x', amp: -0.6, d: 0.02, up: 'bd' }, lw: { piv: SL, ax: 'x', amp: -0.5, d: 0.04, up: 'bd' }, tail: { piv: TB, ax: 'z', amp: 0.3, d: 0.04, up: 'bd' },
+    bd: { piv: HIP, ax: 'z', amp: 0.32, d: 0 }, head: { piv: NECK, ax: 'z', amp: 0.3, d: 0.04, up: 'bd' }, jaw: { piv: JW, ax: 'z', amp: 0.35, d: 0.06, up: 'head' }, crest: { piv: CB, ax: 'z', amp: -0.4, d: 0.14, up: 'head' },
+    uw: { piv: SU, ax: 'x', amp: -0.69, d: 0.03, up: 'bd' }, lw: { piv: SL, ax: 'x', amp: -0.5, d: 0.1, up: 'bd' }, tail: { piv: TB, ax: 'z', amp: 0.3, d: 0.16, up: 'bd' },
   };
   // first gust: chest out, beak wide open, all four stubs spread as far as they go, crest tipped forward
   const cast = {
-    bd: { piv: HIP, ax: 'z', amp: -0.16, d: 0 }, head: { piv: NECK, ax: 'z', amp: -0.12, d: 0.02, up: 'bd' }, jaw: { piv: JW, ax: 'z', amp: 0.75, d: 0, up: 'head' }, crest: { piv: CB, ax: 'z', amp: 0.5, d: 0.04, up: 'head' },
-    uw: { piv: SU, ax: 'x', amp: -0.3, d: 0, up: 'bd' }, lw: { piv: SL, ax: 'x', amp: -0.7, d: 0.03, up: 'bd' }, tail: { piv: TB, ax: 'z', amp: 0.3, d: 0.03, up: 'bd' },
+    bd: { piv: HIP, ax: 'z', amp: -0.16, d: 0 }, head: { piv: NECK, ax: 'z', amp: -0.12, d: 0.05, up: 'bd' }, jaw: { piv: JW, ax: 'z', amp: 0.75, d: 0.07, up: 'head' }, crest: { piv: CB, ax: 'z', amp: 0.5, d: 0.14, up: 'head' },
+    uw: { piv: SU, ax: 'x', amp: -0.3, d: 0.04, up: 'bd' }, lw: { piv: SL, ax: 'x', amp: -0.7, d: 0.11, up: 'bd' }, tail: { piv: TB, ax: 'z', amp: 0.3, d: 0.16, up: 'bd' },
   };
   globalThis.MODEL = { yaw: 1.12, pitch: 0.14, span: 80, cy: 63, cx: 10, anim, atk, cast, parts: L };
 })();

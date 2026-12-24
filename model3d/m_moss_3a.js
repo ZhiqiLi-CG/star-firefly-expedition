@@ -36,18 +36,18 @@
   const sway = (piv, ax, amp, ph, f, up) => ({ piv, ax, amp, ph, f, up, bias: -amp * Math.sin(ph) });
   // one-shot clips: every group follows the strike curve (wind back -0.4, snap to +1, ease back); d = delay
   const hit = (piv, ax, amp, up, d) => ({ piv, ax, amp, d: d || 0, up });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cy: 56, cx: 12,
+  globalThis.MODEL = { pad: 4, yaw: 0.62, pitch: 0.14, span: 64, cy: 56, cx: 12,
     // pivots are given in the unscaled units of the parts below and grow with them (see the end of the file)
     anim: { head: sway([-18, 25, 0], 'z', 0.1, 0), crest: sway([-23, 34, 0], 'z', 0.18, 0.7, 1, 'head'),
       tail: sway(T1[0], 'y', 0.15, -0.3), tail2: sway(T2[0], 'y', 0.18, -0.7, 1, 'tail'), tail3: sway(T3[0], 'y', 0.28, -1.1, 1, 'tail2'),
       jaw: { piv: [-26, 25, 0], ax: 'z', amp: 0, up: 'head' } },
     // atk: pounce — rears up on the hind legs and rakes forward with both front paws, jaws open
-    atk: { torso: hit([15, 16, 0], 'z', -0.3), leg: hit([-14, 18, 6], 'z', -1.25, 'torso'), shin: hit([-14, 12, 13], 'z', 0.2, 'leg'), paw: hit([-17, 3, 13.5], 'z', 1.35, 'shin'),
-      head: hit([-18, 25, 0], 'z', 0.35, 'torso', 0.02), crest: hit([-23, 34, 0], 'z', -0.3, 'head', 0.04), jaw: hit([-26, 25, 0], 'z', 0.5, 'head'),
-      tail: hit(T1[0], 'y', 0.12), tail2: hit(T2[0], 'y', 0.12, 'tail', 0.03), tail3: hit(T3[0], 'y', 0.3, 'tail2', 0.05) },
+    atk: { torso: hit([15, 16, 0], 'z', -0.3), leg: hit([-14, 18, 6], 'z', -1.25, 'torso', 0.02), shin: hit([-14, 12, 13], 'z', 0.2, 'leg', 0.06), paw: hit([-17, 3, 13.5], 'z', 1.35, 'shin', 0.06),
+      head: hit([-18, 25, 0], 'z', 0.35, 'torso', 0.02), crest: hit([-23, 34, 0], 'z', -0.3, 'head', 0.12), jaw: hit([-26, 25, 0], 'z', 0.5, 'head'),
+      tail: hit(T1[0], 'y', 0.12, undefined, 0.05), tail2: hit(T2[0], 'y', 0.12, 'tail', 0.11), tail3: hit(T3[0], 'y', 0.42, 'tail2', 0.17) },
     // cast: plants its feet, hurls the leaf-blade tail up over its thorny back and hisses with the crest tipped forward
-    cast: { head: hit([-18, 25, 0], 'z', -0.25), crest: hit([-23, 34, 0], 'z', 0.55, 'head', 0.02), jaw: hit([-26, 25, 0], 'z', 0.6, 'head'),
-      tailSide: hit(T1[0], 'y', -0.5), tail: hit(T1[0], 'z', 0.85, 'tailSide'), tail2: hit(T2[0], 'z', 0.4, 'tail', 0.02), tail3: hit(T3[0], 'z', 0.75, 'tail2', 0.04) }, parts: [
+    cast: { torso: hit([15, 16, 0], 'z', -0.08), head: hit([-18, 25, 0], 'z', -0.2, 'torso', 0.04), crest: hit([-23, 34, 0], 'z', 0.55, 'head', 0.1), jaw: hit([-26, 25, 0], 'z', 0.6, 'head', 0.06),
+      tailSide: hit(T1[0], 'y', -0.5), tail: hit(T1[0], 'z', 0.85, 'tailSide', 0.03), tail2: hit(T2[0], 'z', 0.4, 'tail', 0.1), tail3: hit(T3[0], 'z', 0.75, 'tail2', 0.17) }, parts: [
     // body, chest, raised head with a blunt snout
     { g: 'torso', c: BC, r: BR, rot: [0, 0, BQ], col: SKIN, k: 4 },
     { g: 'torso', c: [-16, 22, 0], r: [9, 9, 8], col: SKIN, k: 5 },

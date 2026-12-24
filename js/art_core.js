@@ -7,10 +7,10 @@
   G.ART = {};
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
   // K: drawing kit handed to art functions
-  const makeKit = (ctx, spId, t, mode) => {
+  const makeKit = (ctx, spId, t, mode, idleT) => {
     const c = mode === 'sil' ? () => '#141a33' : mode === 'white' ? () => '#ffffff' : (col) => col;
     const K = {
-      t, hash: hash(spId), face: mode !== 'sil', mode, c,
+      t, idleT, hash: hash(spId), face: mode !== 'sil', mode, c,
       line: c('#2a2440'),
       // linear / radial gradients with mapped colours: stops = [[offset, colour], ...]
       lin(x0, y0, x1, y1, stops) { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, c(col))); return g; },
@@ -44,12 +44,14 @@
     ctx.save();
     try {
       ctx.globalAlpha *= o.alpha == null ? 1 : o.alpha;
-      if (!o.noShadow) { ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 34 * s, 7 * s, 0, 0, 7); ctx.fillStyle = 'rgba(8,10,30,0.28)'; ctx.fill(); }
+      if (!o.noShadow) { ctx.beginPath(); ctx.ellipse(x, (o.groundY ?? y) + 2 * s, 34 * s, 7 * s, 0, 0, 7); ctx.fillStyle = 'rgba(8,10,30,0.28)'; ctx.fill(); }
       ctx.translate(x, y); ctx.scale((o.flip ? -1 : 1) * s * (1 + sq * 0.35), s * (1 - sq));
+      // The feet are the origin. In model space the nose points left.
+      if (o.lean) ctx.transform(1, 0, o.lean, 1, 0, 0);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       G.artClip = o.clip || ''; G.artClipP = o.clipP || 0; // one-shot clip ('atk' | 'cast') and its progress 0..1
       G.artLum = !!o.lum; // read by sprite art: draw the luminous variant's colours
-      const pass = (mode, a) => { ctx.save(); ctx.globalAlpha *= a; try { art(ctx, makeKit(ctx, spId, o.t || 0, mode)); } finally { ctx.restore(); } };
+      const pass = (mode, a) => { ctx.save(); ctx.globalAlpha *= a; try { art(ctx, makeKit(ctx, spId, o.t || 0, mode, o.idleT)); } finally { ctx.restore(); } };
       pass(o.silhouette ? 'sil' : 'normal', 1);
       if (o.hurt > 0 && !o.silhouette) pass('white', Math.min(1, o.hurt));
     } catch (e) { console.error('art', spId, e); } finally { ctx.restore(); }

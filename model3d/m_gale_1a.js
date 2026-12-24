@@ -62,11 +62,11 @@
       ant: wave([-18, 47.5, 3.2], 'z', 0.15, -0.9, { up: 'head' }), ant2: wave(add(A1, [-1, -0.6, 0]), 'z', 0.24, -1.3, { up: 'ant' }),
       tail: wave([19, 7.6, 0], 'z', 0.16, 0.6) },
     // strike: rears back, then slams the raised front down and cracks both antennae forward like whips
-    atk: { front: { piv: [-7, 15, 0], ax: 'z', amp: 0.42 }, head: { piv: [-15.5, 34, 0], ax: 'z', amp: 0.3, up: 'front' },
-      ant: { piv: [-18, 47.5, 3.2], ax: 'z', amp: 0.75, d: 0.02, up: 'head' }, ant2: { piv: add(A1, [-1, -0.6, 0]), ax: 'z', amp: 0.7, d: 0.04, up: 'ant' },
-      tail: { piv: [19, 7.6, 0], ax: 'z', amp: 0.35 } },
+    atk: { front: { piv: [-7, 15, 0], ax: 'z', amp: 0.42 }, head: { piv: [-15.5, 34, 0], ax: 'z', amp: 0.3, up: 'front', d: 0.05 },
+      ant: { piv: [-18, 47.5, 3.2], ax: 'z', amp: 0.75, d: 0.1, up: 'head' }, ant2: { piv: add(A1, [-1, -0.6, 0]), ax: 'z', amp: 0.7, d: 0.18, up: 'ant' },
+      tail: { piv: [19, 7.6, 0], ax: 'z', amp: 0.48, d: 0.12 } },
     // cast: sits up tall with the brow spot to the sky, antennae flared out to both sides, tail puff lifted
-    cast: { front: { piv: [-7, 15, 0], ax: 'z', amp: -0.3 }, head: { piv: [-15.5, 34, 0], ax: 'z', amp: -0.35, up: 'front' },
-      antF: { piv: [-18, 47.5, 3.2], ax: 'z', amp: 0.75, up: 'head' }, ant: { piv: [-18, 47.5, 3.2], ax: 'x', amp: 0.45, up: 'antF' }, ant2: { piv: add(A1, [-1, -0.6, 0]), ax: 'z', amp: 0.6, d: 0.04, up: 'ant' },
-      tail: { piv: [19, 7.6, 0], ax: 'z', amp: 0.7 } } };
+    cast: { front: { piv: [-7, 15, 0], ax: 'z', amp: -0.3 }, head: { piv: [-15.5, 34, 0], ax: 'z', amp: -0.35, up: 'front', d: 0.05 },
+      antF: { piv: [-18, 47.5, 3.2], ax: 'z', amp: 0.75, up: 'head', d: 0.04 }, ant: { piv: [-18, 47.5, 3.2], ax: 'x', amp: 0.45, up: 'antF', d: 0.1 }, ant2: { piv: add(A1, [-1, -0.6, 0]), ax: 'z', amp: 0.6, d: 0.17, up: 'ant' },
+      tail: { piv: [19, 7.6, 0], ax: 'z', amp: 0.7, d: 0.11 } } };
 })();

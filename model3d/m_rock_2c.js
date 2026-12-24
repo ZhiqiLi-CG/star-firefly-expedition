@@ -24,19 +24,19 @@
   // cast: rears higher, pincers flung wide, tail drawn back, the ridge crystals tipped at the enemy
   const atk = {
     push: { piv: [0, -500, 0], ax: 'z', amp: 0.01 }, body: { piv: [6, 20, 0], ax: 'z', amp: 0.06, up: 'push' },
-    t1: { piv: T[0], ax: 'z', amp: 0.6, up: 'body' }, t2: { piv: T[2], ax: 'z', amp: 0.4, up: 't1' }, t3: { piv: T[4], ax: 'z', amp: -0.4, up: 't2' },
-    arms: { piv: [-32, 33, 9], ax: 'z', amp: 0.12, up: 'body' }, claw: { piv: [-32, 33, 9], ax: 'y', amp: -0.42, up: 'arms' },
-    fingU: { piv: [-61, 72, 20], ax: 'z', amp: 0.35, up: 'claw' }, fingL: { piv: [-65, 62, 20], ax: 'z', amp: -0.45, up: 'claw' },
-    bell1: { piv: [-6, 36, 0], ax: 'z', amp: -0.3, up: 'body' }, bell2: { piv: [7, 34.5, 0], ax: 'z', amp: -0.3, up: 'body' }, bell3: { piv: [20, 32.5, 0], ax: 'z', amp: -0.3, up: 'body' },
+    t1: { piv: T[0], ax: 'z', amp: 0.6, up: 'body' }, t2: { piv: T[2], ax: 'z', amp: 0.4, up: 't1', d: 0.04 }, t3: { piv: T[4], ax: 'z', amp: -0.4, up: 't2', d: 0.08 },
+    arms: { piv: [-32, 33, 9], ax: 'z', amp: 0.06, up: 'body', d: 0.04 }, claw: { piv: [-32, 33, 9], ax: 'y', amp: -0.31, up: 'arms', d: 0.05 },
+    fingU: { piv: [-61, 72, 20], ax: 'z', amp: 0.35, up: 'claw', d: 0.1 }, fingL: { piv: [-65, 62, 20], ax: 'z', amp: -0.45, up: 'claw', d: 0.1 },
+    bell1: { piv: [-6, 36, 0], ax: 'z', amp: -0.3, up: 'body', d: 0.09 }, bell2: { piv: [7, 34.5, 0], ax: 'z', amp: -0.3, up: 'body', d: 0.14 }, bell3: { piv: [20, 32.5, 0], ax: 'z', amp: -0.3, up: 'body', d: 0.19 },
   };
   const cast = {
     body: { piv: [18, 22, 0], ax: 'z', amp: -0.2 },
-    t1: { piv: T[0], ax: 'z', amp: -0.1, up: 'body' }, t2: { piv: T[2], ax: 'z', amp: -0.1, up: 't1' }, t3: { piv: T[4], ax: 'z', amp: 0.4, d: 0.03, up: 't2' },
-    arms: { piv: [-32, 33, 9], ax: 'z', amp: -0.2, up: 'body' }, claw: { piv: [-32, 33, 9], ax: 'y', amp: 0.6, up: 'arms' },
-    fingU: { piv: [-61, 72, 20], ax: 'z', amp: -0.35, up: 'claw' }, fingL: { piv: [-65, 62, 20], ax: 'z', amp: 0.35, up: 'claw' },
-    bell1: { piv: [-6, 36, 0], ax: 'z', amp: 0.55, up: 'body' }, bell2: { piv: [7, 34.5, 0], ax: 'z', amp: 0.55, d: 0.02, up: 'body' }, bell3: { piv: [20, 32.5, 0], ax: 'z', amp: 0.55, d: 0.04, up: 'body' },
+    t1: { piv: T[0], ax: 'z', amp: -0.1, up: 'body' }, t2: { piv: T[2], ax: 'z', amp: -0.1, up: 't1', d: 0.05 }, t3: { piv: T[4], ax: 'z', amp: 0.4, d: 0.12, up: 't2' },
+    arms: { piv: [-32, 33, 9], ax: 'z', amp: -0.2, up: 'body', d: 0.03 }, claw: { piv: [-32, 33, 9], ax: 'y', amp: 0.6, up: 'arms', d: 0.08 },
+    fingU: { piv: [-61, 72, 20], ax: 'z', amp: -0.35, up: 'claw', d: 0.14 }, fingL: { piv: [-65, 62, 20], ax: 'z', amp: 0.35, up: 'claw', d: 0.14 },
+    bell1: { piv: [-6, 36, 0], ax: 'z', amp: 0.55, up: 'body', d: 0.07 }, bell2: { piv: [7, 34.5, 0], ax: 'z', amp: 0.55, d: 0.12, up: 'body' }, bell3: { piv: [20, 32.5, 0], ax: 'z', amp: 0.55, d: 0.17, up: 'body' },
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 72, cy: 62, cx: -8, parts: [
+  globalThis.MODEL = { pad: 8, yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 72, cy: 62, cx: -8, parts: [
     // dark underbody, raised head carapace, segmented back plates sloping down to the tail
     { c: [6, 23, 0], r: [28, 7.5, 12], rot: [0, 0, -0.12], col: DARK, k: 2 },
     { c: [-22, 34, 0], r: [17.5, 9.5, 15], rot: [0, 0, -0.35], col: MAIN, k: 2 },

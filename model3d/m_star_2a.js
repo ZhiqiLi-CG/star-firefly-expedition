@@ -86,15 +86,15 @@
   const shift = (c, dx, dy, o) => { const l = Math.hypot(dx, dy), R = 600; return Object.assign({ piv: [c[0] - (dy / l) * R, c[1] + (dx / l) * R, 0], ax: 'z', amp: l / R }, o); };
   // atk: a tumbling headbutt — rocks back, then dives forward brow-bud first, tail flicking up behind ('body' = every otherwise untagged part)
   const atk = {
-    dash: shift([-10, 50, 0], -14, -3), body: st([-14, 50, 0], 'z', 0.7, { up: 'dash' }), bud: st([-26, 62, 0], 'z', 0.25, { up: 'body' }),
-    tail0: st(TP[0], 'z', -0.05, { up: 'body', d: 0.02 }), tail: st(TP[1], 'z', -0.15, { up: 'tail0', d: 0.04 }), tail2: st(TP[2], 'z', 0.1, { up: 'tail', d: 0.05 }), tail3: st(TP[3], 'z', 0.15, { up: 'tail2', d: 0.06 }),
-    fin: st(FR, 'z', 0.5, { up: 'body' }),
+    dash: shift([-10, 50, 0], -14, -3), body: st([-14, 50, 0], 'z', 0.7, { up: 'dash' }), bud: st([-26, 62, 0], 'z', 0.25, { up: 'body', d: 0.1 }),
+    tail0: st(TP[0], 'z', -0.05, { up: 'body', d: 0.04 }), tail: st(TP[1], 'z', -0.15, { up: 'tail0', d: 0.08 }), tail2: st(TP[2], 'z', 0.1, { up: 'tail', d: 0.13 }), tail3: st(TP[3], 'z', 0.15, { up: 'tail2', d: 0.19 }),
+    fin: st(FR, 'z', 0.62, { up: 'body', d: 0.04 }),
   };
   // cast: tips back with the face to the sky, little fins flung forward, the tail fin raised behind like a glowing sail
   const cast = {
-    body: st([-14, 50, 0], 'z', -0.52), bud: st([-26, 62, 0], 'z', 0.45, { up: 'body' }),
-    tail0: st(TP[0], 'z', 0.65, { up: 'body', d: 0.01 }), tail: st(TP[1], 'z', 0.5, { up: 'tail0', d: 0.03 }), tail2: st(TP[2], 'z', 0.08, { up: 'tail', d: 0.04 }), tail3: st(TP[3], 'z', 0.1, { up: 'tail2', d: 0.05 }),
-    fin: st(FR, 'z', -0.8, { up: 'body' }),
+    body: st([-14, 50, 0], 'z', -0.52), bud: st([-26, 62, 0], 'z', 0.45, { up: 'body', d: 0.11 }),
+    tail0: st(TP[0], 'z', 0.65, { up: 'body', d: 0.03 }), tail: st(TP[1], 'z', 0.5, { up: 'tail0', d: 0.08 }), tail2: st(TP[2], 'z', 0.08, { up: 'tail', d: 0.13 }), tail3: st(TP[3], 'z', 0.1, { up: 'tail2', d: 0.18 }),
+    fin: st(FR, 'z', -0.8, { up: 'body', d: 0.05 }),
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 88, cy: 52, cx: 10, anim, atk, cast, parts: [...body, ...tip, bud, eye, ...paints].map((p) => (p.g ? p : Object.assign({}, p, { g: 'body' }))) };
 })();

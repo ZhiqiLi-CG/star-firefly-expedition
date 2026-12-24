@@ -65,16 +65,16 @@
   anim.jaw = anim.beak = { piv: [-13, 42, 0], ax: 'z', amp: 0, up: 'head' }; // the beak only opens in the clips
   // peck: rocks back on its feet, then the whole upper body whips forward and down onto the beak, folded wings kicking up behind
   const atk = {
-    body: { piv: [1, 11, 0], ax: 'z', amp: 0.62 }, head: { piv: [-5, 36, 0], ax: 'z', amp: -0.3, d: 0.02, up: 'body' }, crest: { piv: [-4, 50, 0], ax: 'z', amp: 0.45, d: 0.05, up: 'head' },
-    beak: { piv: [-13, 43, 0], ax: 'z', amp: -0.12, up: 'head' }, jaw: { piv: [-13, 42, 0], ax: 'z', amp: 0.3, up: 'head' },
-    wing: { piv: [-2, 32, 8], ax: 'z', amp: 0.6, d: 0.02, up: 'wingY' }, wingY: { piv: [-2, 32, 8], ax: 'y', amp: -0.55, d: 0.02, up: 'body' },
-    tail: { piv: [9, 15, 0], ax: 'z', amp: -0.1, d: 0.04, up: 'body' },
+    body: { piv: [1, 11, 0], ax: 'z', amp: 0.62 }, head: { piv: [-5, 36, 0], ax: 'z', amp: -0.3, d: 0.04, up: 'body' }, crest: { piv: [-4, 50, 0], ax: 'z', amp: 0.45, d: 0.12, up: 'head' },
+    beak: { piv: [-13, 43, 0], ax: 'z', amp: -0.12, up: 'head', d: 0.05 }, jaw: { piv: [-13, 42, 0], ax: 'z', amp: 0.3, up: 'head', d: 0.05 },
+    wing: { piv: [-2, 32, 8], ax: 'z', amp: 0.6, d: 0.06, up: 'wingY' }, wingY: { piv: [-2, 32, 8], ax: 'y', amp: -0.55, d: 0.06, up: 'body' },
+    tail: { piv: [9, 15, 0], ax: 'z', amp: -0.21, d: 0.14, up: 'body' },
   };
   // cry: head thrown up with the beak wide open, both little wings flung up and out, crest on end
   const cast = {
-    body: { piv: [1, 11, 0], ax: 'z', amp: -0.16 }, head: { piv: [-5, 36, 0], ax: 'z', amp: -0.36, d: 0.02, up: 'body' }, crest: { piv: [-4, 50, 0], ax: 'z', amp: 0.75, d: 0.04, up: 'head' },
-    jaw: { piv: [-13, 42, 0], ax: 'z', amp: 0.4, up: 'jawS' }, jawS: { piv: [-15, 60, 0], ax: 'z', amp: -0.06, up: 'head' }, beak: { piv: [-13, 43, 0], ax: 'z', amp: -0.38, up: 'head' },
-    wing: { piv: [-2, 32, 8], ax: 'z', amp: 1.55, up: 'wingY' }, wingY: { piv: [-2, 32, 8], ax: 'y', amp: -0.6, up: 'body' }, tail: { piv: [9, 15, 0], ax: 'z', amp: 0.35, d: 0.03, up: 'body' },
+    body: { piv: [1, 11, 0], ax: 'z', amp: -0.16 }, head: { piv: [-5, 36, 0], ax: 'z', amp: -0.36, d: 0.04, up: 'body' }, crest: { piv: [-4, 50, 0], ax: 'z', amp: 0.75, d: 0.12, up: 'head' },
+    jaw: { piv: [-13, 42, 0], ax: 'z', amp: 0.4, up: 'jawS', d: 0.07 }, jawS: { piv: [-15, 60, 0], ax: 'z', amp: -0.06, up: 'head' }, beak: { piv: [-13, 43, 0], ax: 'z', amp: -0.38, up: 'head' },
+    wing: { piv: [-2, 32, 8], ax: 'z', amp: 1.45, up: 'wingY', d: 0.06 }, wingY: { piv: [-2, 32, 8], ax: 'y', amp: -0.6, up: 'body', d: 0.04 }, tail: { piv: [9, 15, 0], ax: 'z', amp: 0.35, d: 0.14, up: 'body' },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 10, anim, atk, cast, parts: P };
 })();

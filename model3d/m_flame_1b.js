@@ -45,20 +45,20 @@
     fore: { piv: [-19, 37, 7], ax: 'z', amp: 0.08 }, hind: { piv: [21, 41, 6.8], ax: 'z', amp: -0.07 },
     jaw: { piv: [-42, 53, 0], ax: 'z', amp: 0, up: 'head' }, maw: { piv: [-42, 53, 0], ax: 'z', amp: 0, up: 'head' } };
   // atk: flying bite — gathers its legs, then leaps off the ground at full stretch, jaws wide, tails streaming together behind
-  const atk = { body: { piv: [60, 150, 0], ax: 'z', amp: -0.09 }, head: { piv: [-31, 51, 0], ax: 'z', amp: -0.1, up: 'body' }, ear: { piv: [-34, 61, 5], ax: 'z', amp: -0.3, up: 'head' },
-    jaw: { piv: [-42, 53, 0], ax: 'z', amp: 0.62, up: 'head' }, maw: { piv: [-42, 53, 0], ax: 'z', amp: 0.42, up: 'head' },
-    fore: { piv: [-19, 37, 7], ax: 'z', amp: -0.6, up: 'body' }, foreF: { piv: [-15, 37, -7], ax: 'z', amp: -0.95, up: 'body' }, hind: { piv: [21, 41, 6.8], ax: 'z', amp: 0.35, up: 'body' }, hindF: { piv: [20, 41, -6.8], ax: 'z', amp: 0.8, up: 'body' } };
+  const atk = { body: { piv: [60, 150, 0], ax: 'z', amp: -0.09 }, head: { piv: [-31, 51, 0], ax: 'z', amp: -0.1, up: 'body', d: 0.04 }, ear: { piv: [-34, 61, 5], ax: 'z', amp: -0.3, up: 'head', d: 0.12 },
+    jaw: { piv: [-42, 53, 0], ax: 'z', amp: 0.62, up: 'head', d: 0.06, wind: 0.0, rebound: 0.0 }, maw: { piv: [-42, 53, 0], ax: 'z', amp: 0.42, up: 'head', d: 0.06, wind: 0.0, rebound: 0.0 },
+    fore: { piv: [-19, 37, 7], ax: 'z', amp: -0.6, up: 'body', d: 0.03 }, foreF: { piv: [-15, 37, -7], ax: 'z', amp: -0.95, up: 'body', d: 0.07 }, hind: { piv: [21, 41, 6.8], ax: 'z', amp: 0.35, up: 'body', d: 0.02 }, hindF: { piv: [20, 41, -6.8], ax: 'z', amp: 0.8, up: 'body', d: 0.06 } };
   // cast: braced low, all three comet tails whip over the back and aim forward, chin raised and mouth open
-  const cast = { head: { piv: [-31, 51, 0], ax: 'z', amp: -0.2 }, ear: { piv: [-34, 61, 5], ax: 'z', amp: -0.25, up: 'head' },
-    jaw: { piv: [-42, 53, 0], ax: 'z', amp: 0.6, up: 'head' }, maw: { piv: [-42, 53, 0], ax: 'z', amp: 0.4, up: 'head' }, fore: { piv: [-19, 37, 7], ax: 'z', amp: 0.2 } };
+  const cast = { head: { piv: [-31, 51, 0], ax: 'z', amp: -0.28, d: 0.05 }, ear: { piv: [-34, 61, 5], ax: 'z', amp: -0.25, up: 'head', d: 0.13 },
+    jaw: { piv: [-42, 53, 0], ax: 'z', amp: 0.6, up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 }, maw: { piv: [-42, 53, 0], ax: 'z', amp: 0.4, up: 'head', d: 0.07, wind: 0.0, rebound: 0.0 }, fore: { piv: [-19, 37, 7], ax: 'z', amp: 0.2, d: 0.09 } };
   // three tails streaming back, each burning into a long comet trail
   let ti = 0;
   for (const [a, z, by] of [[0.95, -5, 47], [0.42, 0, 44.5], [-0.02, 5, 42]]) {
     const b = [29, by, z * 0.5], ux = Math.cos(a), uy = Math.sin(a), m = [b[0] + ux * 13, b[1] + uy * 13, z], t = [m[0] + ux * 9, m[1] + uy * 9, z];
     const g = 'tail' + ti, gf = 'fire' + ti, lag = -0.5 * ti++;
     anim[g] = { piv: b, ax: 'z', amp: 0.13, ph: lag }; anim[gf] = { piv: t, ax: 'z', amp: 0.24, ph: lag - 0.7, up: g };
-    const j = ti - 1; atk[g] = { piv: b, ax: 'z', amp: [-0.5, -0.15, 0.12][j], d: 0.02, up: 'body' }; atk[gf] = { piv: t, ax: 'z', amp: [-0.2, -0.05, 0.2][j], d: 0.05, up: g };
-    cast[g] = { piv: b, ax: 'z', amp: [1.3, 1.45, 1.6][j], d: 0.02 * j }; cast[gf] = { piv: t, ax: 'z', amp: 0.6, d: 0.02 + 0.02 * j, up: g };
+    const j = ti - 1; atk[g] = { piv: b, ax: 'z', amp: [-0.5, -0.15, 0.12][j], d: 0.04 + 0.04 * j, up: 'body' }; atk[gf] = { piv: t, ax: 'z', amp: [-0.2, -0.05, 0.2][j], d: 0.11 + 0.04 * j, up: g };
+    cast[g] = { piv: b, ax: 'z', amp: [1.3, 1.45, 1.6][j], d: 0.03 + 0.045 * j, wind: 0.16 }; cast[gf] = { piv: t, ax: 'z', amp: 0.6, d: 0.11 + 0.045 * j, up: g };
     P.push({ g, a: b, b: m, ra: 3.2, rb: 5, col: MAIN, k: 1.6 }, { g, a: m, b: t, ra: 5, rb: 4.2, col: MAIN, k: 1.2 }, { g, c: t, r: [4.2, 4.2, 4.2], col: BELLY, k: 1.4 });
     const a2 = a - 0.3, f1 = [t[0] + ux * 15, t[1] + uy * 15, z], f2 = [f1[0] + Math.cos(a2) * 17, f1[1] + Math.sin(a2) * 17, z];
     P.push({ g: gf, a: t, b: f1, ra: 4.8, rb: 3, col: FL, k: 1.1 }, { g: gf, a: f1, b: f2, ra: 3, rb: 0.3, col: FL, k: 0.7 });

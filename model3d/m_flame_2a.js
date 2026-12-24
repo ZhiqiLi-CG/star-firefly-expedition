@@ -60,15 +60,15 @@
   // atk: shoves forward with a double uppercut of both pincers, snapping shut; cast: bows so the fire seed in its dome glares at the enemy, pincers spread
   const atk = {
     push: { piv: [0, -500, 0], ax: 'z', amp: 0.02 }, body: { piv: [0, 9, 0], ax: 'z', amp: 0.06, up: 'push' },
-    arms: { piv: [-11, 12, 14], ax: 'z', amp: -0.75, up: 'body' }, claw: { piv: [-11, 12, 14], ax: 'y', amp: -0.1, up: 'arms' },
-    fingU: { piv: [-32, 15.5, 19], ax: 'z', amp: 0.22, up: 'claw' }, fingL: { piv: [-32, 9.5, 19], ax: 'z', amp: -0.2, up: 'claw' },
-    eye: { piv: [-11, 32, 5.5], ax: 'z', amp: -0.35, up: 'body' }, eyeM: { piv: [-11, 32, -5.5], ax: 'z', amp: -0.35, up: 'body' },
+    arms: { piv: [-11, 12, 14], ax: 'z', amp: -0.83, up: 'body', d: 0.03 }, claw: { piv: [-11, 12, 14], ax: 'y', amp: -0.1, up: 'arms', d: 0.05 },
+    fingU: { piv: [-32, 15.5, 19], ax: 'z', amp: 0.22, up: 'claw', d: 0.08 }, fingL: { piv: [-32, 9.5, 19], ax: 'z', amp: -0.2, up: 'claw', d: 0.08 },
+    eye: { piv: [-11, 32, 5.5], ax: 'z', amp: -0.35, up: 'body', d: 0.14 }, eyeM: { piv: [-11, 32, -5.5], ax: 'z', amp: -0.35, up: 'body', d: 0.14 },
   };
   const cast = {
     body: { piv: [2, 13, 0], ax: 'z', amp: 0.45 },
-    arms: { piv: [-11, 12, 14], ax: 'z', amp: -0.65, up: 'body' }, claw: { piv: [-11, 12, 14], ax: 'y', amp: 0.7, up: 'arms' },
-    fingU: { piv: [-32, 15.5, 19], ax: 'z', amp: -0.5, d: 0.04, up: 'claw' }, fingL: { piv: [-32, 9.5, 19], ax: 'z', amp: 0.45, d: 0.04, up: 'claw' },
-    eye: { piv: [-11, 32, 5.5], ax: 'z', amp: -0.25, up: 'body' }, eyeM: { piv: [-11, 32, -5.5], ax: 'z', amp: -0.25, up: 'body' },
+    arms: { piv: [-11, 12, 14], ax: 'z', amp: -0.65, up: 'body', d: 0.03 }, claw: { piv: [-11, 12, 14], ax: 'y', amp: 0.7, up: 'arms', d: 0.08 },
+    fingU: { piv: [-32, 15.5, 19], ax: 'z', amp: -0.5, d: 0.14, up: 'claw' }, fingL: { piv: [-32, 9.5, 19], ax: 'z', amp: 0.45, d: 0.14, up: 'claw' },
+    eye: { piv: [-11, 32, 5.5], ax: 'z', amp: -0.25, up: 'body', d: 0.1 }, eyeM: { piv: [-11, 32, -5.5], ax: 'z', amp: -0.25, up: 'body', d: 0.1 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, anim, atk, cast, span: 68, cx: -7, cy: 46, parts: P };  // same span/cy as flame_2b and flame_2c
 })();

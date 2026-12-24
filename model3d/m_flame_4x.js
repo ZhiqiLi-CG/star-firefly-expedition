@@ -31,17 +31,17 @@
   const HIP = [10, 60, 0], SHO = [-12, 78, 11];
   // atk: rears back, then drops its crowned head and rakes both gold claws out in front, one after the other, the tail whipping round behind
   const atk = {
-    torso: { piv: HIP, ax: 'z', amp: 0.12 }, head: st('head', 0.32, 'torso'), jaw: st('jaw', 0.55, 'head'), frill: st('frill', -0.15, 'head'), frillS: st('frillS', -0.45, 'head'),
-    upper: { piv: SHO, ax: 'z', amp: -1.0, up: 'torso', alt: 1 }, arm: { ...st('arm', 1.25, 'upper', 0.02), alt: 1 },
-    tail: st('tail', 0.25), tail2: st('tail2', 0.25, 'tail', 0.03), flame: st('flame', -0.5, 'tail2', 0.04),
+    torso: { piv: HIP, ax: 'z', amp: 0.12 }, head: st('head', 0.32, 'torso', 0.04), jaw: st('jaw', 0.55, 'head', 0.06), frill: st('frill', -0.15, 'head', 0.1), frillS: st('frillS', -0.45, 'head', 0.14),
+    upper: { piv: SHO, ax: 'z', amp: -1.0, up: 'torso', alt: 1, d: 0.02 }, arm: { ...st('arm', 1.25, 'upper', 0.02), alt: 1, d: 0.07 },
+    tail: st('tail', 0.25, undefined, 0.05), tail2: st('tail2', 0.25, 'tail', 0.12), flame: st('flame', -0.5, 'tail2', 0.19),
   };
   // cast: leans back and roars upward with jaws wide, frill flared, arms flung open, burning tail raised
   const cast = {
-    torso: { piv: HIP, ax: 'z', amp: -0.2 }, head: st('head', -0.22, 'torso', 0.02), jaw: st('jaw', 0.6, 'head', 0.02), frill: st('frill', 0.12, 'head', 0.03), frillS: st('frillS', 0.35, 'head', 0.03),
-    upper: { piv: SHO, ax: 'x', amp: -1.0, up: 'torso' }, arm: st('arm', -0.6, 'upper', 0.02),
-    tail: st('tail', 0.4, undefined, 0, 'z'), tail2: st('tail2', 0.5, 'tail', 0.02, 'z'), flame: st('flame', 0.3, 'tail2', 0.04),
+    torso: { piv: HIP, ax: 'z', amp: -0.2 }, head: st('head', -0.22, 'torso', 0.05), jaw: st('jaw', 0.6, 'head', 0.07), frill: st('frill', 0.12, 'head', 0.08), frillS: st('frillS', 0.35, 'head', 0.13),
+    upper: { piv: SHO, ax: 'x', amp: -1.0, up: 'torso', d: 0.03 }, arm: st('arm', -0.6, 'upper', 0.08),
+    tail: st('tail', 0.4, undefined, 0.05, 'z'), tail2: st('tail2', 0.5, 'tail', 0.11, 'z'), flame: st('flame', 0.3, 'tail2', 0.17),
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 74, cx: 24, cy: 66, anim, atk, cast, parts: [
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 74, cx: 24, cy: 66, anim, atk, cast, parts: [
     // hips, torso rising forward, chest, neck, head (skull, long snout, jaw)
     { c: [16, 56, 0], r: [16, 15, 14], col: MAIN, k: 5 },
     { g: 'torso', c: [0, 68, 0], r: [24, 15.5, 14.5], rot: [0, 0, -0.6], col: MAIN, k: 6 },

@@ -88,14 +88,14 @@
   // atk: lunges from the hips with open jaws, claws slash one after the other, the great tail blade comes down over its back;
   // cast: rears back roaring with both arms thrown high, mane bristling, tail snapped into a giant lightning bolt
   const atk = {
-    torso: at([-4, 42, 0], 'z', 0.52, 0), head: at([-10, 97, 0], 'z', -0.4, 0, 'torso'), jaw: at([-16, 98.5, 0], 'z', 0.4, 0, 'head'), mane: at([-5, 96, 0], 'z', 0.3, 0.02, 'torso'), bib: at([-11, 87, 8], 'z', -0.3, 0, 'torso'),
-    shoulder: Object.assign(at([-5, 76, 10.5], 'z', -0.65, 0, 'torso'), { alt: 1 }), arm: at([-12, 62, 12], 'z', 0.2, 0, 'shoulder'),
-    tail: at([15, 38, 0], 'z', -0.25, 0), tail2: at([43, 50, 0], 'z', 0.78, 0.01, 'tail'), tail3: at([51, 76, 0], 'z', 0.5, 0.01, 'tail2'),
+    torso: at([-4, 42, 0], 'z', 0.52, 0), head: at([-10, 97, 0], 'z', -0.4, 0.04, 'torso'), jaw: at([-16, 98.5, 0], 'z', 0.4, 0.05, 'head'), mane: at([-5, 96, 0], 'z', 0.3, 0.1, 'torso'), bib: at([-11, 87, 8], 'z', -0.3, 0.13, 'torso'),
+    shoulder: Object.assign(at([-5, 76, 10.5], 'z', -0.65, 0, 'torso'), { alt: 1 }), arm: at([-12, 62, 12], 'z', 0.2, 0.06, 'shoulder'),
+    tail: at([15, 38, 0], 'z', -0.25, 0.03), tail2: at([43, 50, 0], 'z', 0.78, 0.08, 'tail'), tail3: at([51, 76, 0], 'z', 0.5, 0.14, 'tail2'),
   };
   const cast = {
-    torso: at([9, 42, 0], 'z', -0.14, 0), head: at([-10, 97, 0], 'z', -0.4, 0, 'torso'), jaw: at([-16, 98.5, 0], 'z', 0.55, 0, 'head'), mane: at([-5, 96, 0], 'z', 0.35, 0.02, 'torso'), bib: at([-11, 87, 8], 'z', -0.8, 0, 'torso'),
-    shoulder: at([-5, 76, 10.5], 'z', -0.85, 0, 'torso'), arm: at([-12, 62, 12], 'z', 0.3, 0, 'shoulder'),
-    tail: at([15, 38, 0], 'z', -0.12, 0), tail2: at([43, 50, 0], 'z', 0.75, 0.01, 'tail'), tail3: at([51, 76, 0], 'z', -0.95, 0.02, 'tail2'),
+    torso: at([9, 42, 0], 'z', -0.14, 0), head: at([-10, 97, 0], 'z', -0.4, 0.05, 'torso'), jaw: at([-16, 98.5, 0], 'z', 0.55, 0.07, 'head'), mane: at([-5, 96, 0], 'z', 0.35, 0.12, 'torso'), bib: at([-11, 87, 8], 'z', -0.8, 0.15, 'torso'),
+    shoulder: at([-5, 76, 10.5], 'z', -0.85, 0, 'torso'), arm: at([-12, 62, 12], 'z', 0.3, 0.09, 'shoulder'),
+    tail: at([15, 38, 0], 'z', -0.12, 0.04), tail2: at([43, 50, 0], 'z', 0.75, 0.1, 'tail'), tail3: at([51, 76, 0], 'z', -0.95, 0.17, 'tail2'),
   };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 8, anim, atk, cast, parts: P };
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 70, cy: 64, cx: 8, anim, atk, cast, parts: P };
 })();

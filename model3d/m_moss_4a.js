@@ -24,23 +24,24 @@
     // atk: head-butt with the tusk nubs, front feet pushing off
     atk: {
       body: { piv: [20, 4, 0], ax: 'z', amp: 0.08 },
-      head: { piv: NECK, ax: 'z', amp: 0.42, d: 0.02, up: 'body' },
-      ear: { piv: EAR, ax: 'y', amp: 0.4, d: 0.05, up: 'head' },
-      trunk: { piv: TRUNK, ax: 'z', amp: -0.6, d: 0.03, up: 'head' },
-      trunk2: { piv: TR2, ax: 'z', amp: -0.5, d: 0.05, up: 'trunk' },
-      tree: { piv: STEM, ax: 'z', amp: 0.4, d: 0.07, up: 'body' },
-      tail: { piv: TAIL, ax: 'z', amp: 0.6, d: 0.05, up: 'body' },
+      legF: { piv: [-2, 18, 8], ax: 'z', amp: -0.22, d: 0.05 },
+      head: { piv: NECK, ax: 'z', amp: 0.46, d: 0.04, up: 'body' },
+      ear: { piv: EAR, ax: 'y', amp: 0.4, d: 0.11, up: 'head' },
+      trunk: { piv: TRUNK, ax: 'z', amp: -0.72, d: 0.07, up: 'head' },
+      trunk2: { piv: TR2, ax: 'z', amp: -0.54, d: 0.15, up: 'trunk' },
+      tree: { piv: STEM, ax: 'z', amp: 0.4, d: 0.19, up: 'body', rebound: 0.16 },
+      tail: { piv: TAIL, ax: 'z', amp: 0.6, d: 0.14, up: 'body' },
     },
     // cast: rears a little, trunk trumpeting forward and up, sapling thrown back
     cast: {
       body: { piv: [20, 4, 0], ax: 'z', amp: -0.2 },
-      legF: { piv: [-2, 18, 8], ax: 'z', amp: -0.35, d: 0.02, up: 'body' },
+      legF: { piv: [-2, 18, 8], ax: 'z', amp: -0.42, d: 0.04, up: 'body' },
       head: { piv: NECK, ax: 'z', amp: -0.16, d: 0.02, up: 'body' },
-      ear: { piv: EAR, ax: 'y', amp: 0.5, d: 0.05, up: 'head' },
-      trunk: { piv: TRUNK, ax: 'z', amp: -0.95, d: 0.03, up: 'head' },
-      trunk2: { piv: TR2, ax: 'z', amp: 0.5, d: 0.05, up: 'trunk' },
-      tree: { piv: STEM, ax: 'z', amp: -0.3, d: 0.06, up: 'body' },
-      tail: { piv: TAIL, ax: 'z', amp: 0.6, d: 0.05, up: 'body' },
+      ear: { piv: EAR, ax: 'y', amp: 0.5, d: 0.08, up: 'head' },
+      trunk: { piv: TRUNK, ax: 'z', amp: -0.98, d: 0.06, up: 'head' },
+      trunk2: { piv: TR2, ax: 'z', amp: 0.5, d: 0.15, up: 'trunk' },
+      tree: { piv: STEM, ax: 'z', amp: -0.3, d: 0.17, up: 'body' },
+      tail: { piv: TAIL, ax: 'z', amp: 0.6, d: 0.12, up: 'body' },
     },
     parts: [
     // barrel body

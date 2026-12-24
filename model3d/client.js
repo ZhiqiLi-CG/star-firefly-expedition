@@ -1,22 +1,39 @@
-// runs in the page: MODEL → PNG data URL
-window.renderModel = function (M, bg) {
-  const N = 96, cv = document.getElementById('gl'), W = cv.width, gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true });
-  if (!gl) { console.error('no webgl2'); return null; }
+// Keep these sample times in step with the nearest-pose lookup in js/art_sprites.js.
+window.CLIP_PHASES = [0.1, 0.23, 0.30, 0.36, 0.41, 0.46, 0.53, 0.61, 0.72, 0.84];
+
+// Local time always reaches rest, even for a late tail tip or the far claw.
+// A cast opens slowly and holds. A strike unloads early, then rebounds.
+function clipTurn(a, phase, cast, mir) {
+  const delay = (a.d || 0) + (mir && a.alt ? 0.12 : 0);
+  const t = (phase - delay) / (1 - delay);
+  if (t <= 0 || t >= 1) return 0;
+  const ease = (u) => u * u * (3 - 2 * u);
+  const wind = a.wind ?? (cast ? 0.30 : 0.38);
+  const load = cast ? 0.19 : 0.235, release = cast ? 0.46 : 0.445;
+  const hold = cast ? 0.58 : 0.49, settle = cast ? 0.87 : 0.815;
+  const rebound = a.rebound ?? (cast ? 0.035 : 0.075);
+  let value;
+  if (t < load) value = -wind * ease(t / load);
+  else if (t < release) value = -wind + (1 + wind) * ease((t - load) / (release - load));
+  else if (t < hold) value = 1;
+  else if (t < settle) value = 1 - (1 + rebound) * ease((t - hold) / (settle - hold));
+  else value = -rebound * (1 - ease((t - settle) / (1 - settle)));
+  return (a.amp || 0) * value;
+}
+
+function poseParts(M, clip, phase) {
   // expand parts (mirror in z), build uniforms
   const parts = [];
   // Animation: a part tagged g:'name' turns about anim[name].piv around axis ax ('x'|'y'|'z') by amp*sin(2*pi*(f*phase)+ph).
   // Mirrored copies mirror the pivot and negate x/y turns (so wings flap together); alt:1 puts the copy half a cycle later.
-  // window.CLIP === 'atk' (physical strike) or 'cast' (ranged / special move) plays the one-shot clip M.atk / M.cast instead: every group follows the strike curve
-  // (wind back to -0.4, snap to +1 at 45% of the clip, ease back to rest), optionally delayed by d (0..0.3).
-  const phase = window.PHASE || 0, ATK = window.CLIP === 'atk' || window.CLIP === 'cast', AN = (ATK ? M[window.CLIP] : M.anim) || {};
-  const strike = (p) => p <= 0 ? 0 : p < 0.28 ? -0.4 * Math.sin(Math.PI * p / 0.28 * 0.5) : p < 0.45 ? -0.4 + 1.4 * (0.5 - 0.5 * Math.cos(Math.PI * (p - 0.28) / 0.17)) : p < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * (p - 0.45) / 0.55) : 0;
+  const ATK = clip === 'atk' || clip === 'cast', AN = (ATK ? M[clip] : M.anim) || {};
   const rotM = (ax, t) => { const c = Math.cos(t), s = Math.sin(t); return ax === 'x' ? [[1, 0, 0], [0, c, -s], [0, s, c]] : ax === 'y' ? [[c, 0, s], [0, 1, 0], [-s, 0, c]] : [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
   const mv = (A, v) => A.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
   const pose = (q, mir) => {
     let g = q.g; const seen = {};
     while (g && AN[g] && !seen[g]) {
       seen[g] = 1; const a = AN[g], piv = [a.piv[0], a.piv[1], mir ? -a.piv[2] : a.piv[2]];
-      let t = ATK ? (a.amp || 0) * strike(phase - (a.d || 0) - (mir && a.alt ? 0.12 : 0)) : (a.amp || 0) * Math.sin(6.2831853 * ((a.f || 1) * phase + (mir && a.alt ? 0.5 : 0)) + (a.ph || 0)) + (a.bias || 0);
+      let t = ATK ? (a.basis || 0) + clipTurn(a, phase, clip === 'cast', mir) : (a.amp || 0) * Math.sin(6.2831853 * ((a.f || 1) * phase + (mir && a.alt ? 0.5 : 0)) + (a.ph || 0)) + (a.bias || 0);
       if (mir && a.ax !== 'z') t = -t;
       const A = rotM(a.ax || 'z', t), mvp = (v) => { const w = mv(A, [v[0] - piv[0], v[1] - piv[1], v[2] - piv[2]]); return [w[0] + piv[0], w[1] + piv[1], w[2] + piv[2]]; };
       if (q.c) q.c = mvp(q.c); if (q.a) { q.a = mvp(q.a); q.b = mvp(q.b); }
@@ -26,6 +43,14 @@ window.renderModel = function (M, bg) {
     return q;
   };
   for (const p of M.parts) { parts.push(pose(JSON.parse(JSON.stringify(p)), false)); if (p.m) { const q = JSON.parse(JSON.stringify(p)); if (q.c) q.c[2] = -q.c[2]; if (q.a) { q.a[2] = -q.a[2]; q.b[2] = -q.b[2]; } if (q.rot) { q.rot = [-q.rot[0], -q.rot[1], q.rot[2]]; } parts.push(pose(q, true)); } }
+  return parts;
+}
+
+// runs in the page: MODEL → PNG data URL
+window.renderModel = function (M, bg) {
+  const N = 96, cv = document.getElementById('gl'), W = cv.width, gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true });
+  if (!gl) { console.error('no webgl2'); return null; }
+  const parts = poseParts(M, window.CLIP, window.PHASE || 0);
   if (parts.length > N) console.error('too many parts', parts.length);
   const P = [0, 1, 2, 3, 4].map(() => new Float32Array(N * 4));
   const hex = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
@@ -81,7 +106,7 @@ void main(){
   P.forEach((arr, i) => gl.uniform4fv(gl.getUniformLocation(pr, 'P' + i), arr));
   gl.uniform1i(gl.getUniformLocation(pr, 'n'), Math.min(parts.length, N));
   gl.uniform3f(gl.getUniformLocation(pr, 'cam'), M.yaw == null ? 0.5 : M.yaw, M.pitch == null ? 0.12 : M.pitch, 0);
-  gl.uniform2f(gl.getUniformLocation(pr, 'ctr'), M.cx || 0, M.cy == null ? 50 : M.cy); gl.uniform1f(gl.getUniformLocation(pr, 'span'), M.span || 75);
+  gl.uniform2f(gl.getUniformLocation(pr, 'ctr'), M.cx || 0, M.cy == null ? 50 : M.cy); gl.uniform1f(gl.getUniformLocation(pr, 'span'), (M.span || 75) + (M.pad || 0));
   gl.uniform3fv(gl.getUniformLocation(pr, 'inkC'), hex(M.line || '#141c3c'));
   const S2 = Math.round(W * (window.SS || 1)); gl.viewport(0, 0, S2, S2); gl.clearColor(0, 0, 0, 0);
   const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);

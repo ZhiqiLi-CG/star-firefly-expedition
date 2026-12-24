@@ -23,20 +23,22 @@
   // attack: star ram — the hugged stone is pulled in, then shoved out at arm's length with the whole little body behind it
   const atk = {
     torso: { piv: [3, 15, 0], ax: 'z', amp: 0.42 },
-    head: { piv: [0, 34, 0], ax: 'z', amp: -0.24, d: 0.02, up: 'torso' },
-    ear: { piv: [0, 55, 12], ax: 'x', amp: 0.4, up: 'head' },
-    arm: { piv: SH, ax: 'z', amp: -1.45, up: 'torso' }, fore: { piv: EL, ax: 'z', amp: 0.95, up: 'arm' },
-    farm: { piv: FS, ax: 'z', amp: -0.45, up: 'torso' },
-    star: { piv: S, ax: 'z', amp: 0.3, d: 0.03, up: 'fore' },
+    head: { piv: [0, 34, 0], ax: 'z', amp: -0.24, d: 0.05, up: 'torso' },
+    ear: { piv: [0, 55, 12], ax: 'x', amp: 0.4, up: 'head', d: 0.12 },
+    reach: { piv: SH, ax: 'y', amp: -0.64, d: 0.04, up: 'torso', wind: 0.13 },
+    arm: { piv: SH, ax: 'z', amp: -1.63, up: 'reach', d: 0.02 }, fore: { piv: EL, ax: 'z', amp: 0.95, up: 'arm', d: 0.06 },
+    farm: { piv: FS, ax: 'z', amp: -0.45, up: 'torso', d: 0.09 },
+    wrist: { piv: S, ax: 'y', amp: 0.64, d: 0.04, up: 'fore', wind: 0.13 },
+    star: { piv: S, ax: 'z', amp: 0.3, d: 0.08, up: 'wrist' },
   };
   // cast: the adult's pose in miniature — the near paw hoists the star stone up beside the head, the far fist swings out
   const cast = {
     torso: { piv: [3, 15, 0], ax: 'z', amp: -0.14 },
-    head: { piv: [0, 34, 0], ax: 'z', amp: -0.14, d: 0.02, up: 'torso' },
-    ear: { piv: [0, 55, 12], ax: 'x', amp: 0.4, up: 'head' },
-    arm: { piv: SH, ax: 'x', amp: -1.3, up: 'torso' }, fore: { piv: EL, ax: 'y', amp: 1.5, up: 'arm' },
-    level: { piv: Q, ax: 'y', amp: -1.5, up: 'fore' }, star: { piv: Q, ax: 'x', amp: 1.3, up: 'level' }, // keeps the star upright, facing us
-    farm: { piv: FS, ax: 'y', amp: -0.5, up: 'torso' },
+    head: { piv: [0, 34, 0], ax: 'z', amp: -0.14, d: 0.06, up: 'torso' },
+    ear: { piv: [0, 55, 12], ax: 'x', amp: 0.4, up: 'head', d: 0.14 },
+    arm: { piv: SH, ax: 'x', amp: -1.3, up: 'torso', d: 0.03 }, fore: { piv: EL, ax: 'y', amp: 1.5, up: 'arm', d: 0.08 },
+    level: { piv: Q, ax: 'y', amp: -1.5, up: 'fore', d: 0.08 }, star: { piv: Q, ax: 'x', amp: 1.3, up: 'level', d: 0.12 }, // keeps the star upright, facing us
+    farm: { piv: FS, ax: 'y', amp: -0.5, up: 'torso', d: 0.09 },
   };
   globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 74, cy: 62, cx: 11, anim, atk, cast, parts: [
     // stubby planted legs, big dark feet
