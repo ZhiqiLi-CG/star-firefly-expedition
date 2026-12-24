@@ -16,9 +16,16 @@
 #ui {
   color-scheme: dark;
   /* derived from the tokens above, not new colours */
-  --muted: color-mix(in srgb, var(--ink) 62%, var(--panel));
-  --raise: color-mix(in srgb, var(--panel) 85%, var(--teal));
+  --muted: color-mix(in srgb, var(--ink) 70%, var(--panel));
+  --raise: color-mix(in srgb, var(--panel) 88%, #74c2ff);            /* card surface: a step lighter than the panel, bluer than the teal controls */
+  --row: color-mix(in srgb, #74c2ff 8%, transparent);                /* list row on a panel */
+  --row-hi: color-mix(in srgb, #74c2ff 14%, transparent);
+  --well: color-mix(in srgb, var(--space) 72%, var(--panel));        /* sunken surface: tab trays, inputs, bar tracks */
   --line: color-mix(in srgb, var(--teal) 38%, transparent);
+  --hair: color-mix(in srgb, #9cc4ff 16%, transparent);              /* quiet edge of cards and rows */
+  --edge: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); /* light catching the top edge */
+  /* scales: space 4 8 12 16 24 / radius 9 12 18 / type 12 13 15 17 20 24 */
+  --r-s: 9px; --r-m: 12px; --r-l: 18px;
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
@@ -28,7 +35,7 @@
   user-select: none;
 }
 #ui *, #ui *::before, #ui *::after { box-sizing: border-box; }
-#ui * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--teal) 45%, transparent) transparent; }
+#ui * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--teal) 55%, var(--panel)) transparent; }
 #ui h1, #ui h2, #ui h3, #ui h4 {
   margin: 0 0 8px;
   font-family: var(--font-display);
@@ -36,14 +43,16 @@
   line-height: 1.25;
   color: var(--firefly);
 }
+#ui h4 { font: 700 15px/1.4 var(--font-body); }
 #ui p { margin: 0 0 8px; }
 #ui button { font-family: inherit; }
 #ui input:not([type=checkbox]):not([type=radio]):not([type=range]), #ui textarea, #ui select {
   font: 16px/1.4 var(--font-body);
   color: var(--ink);
-  background: var(--space);
-  border: 2px solid var(--line);
-  border-radius: 10px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
   padding: 8px 12px;
   outline: none;
   user-select: text;
@@ -51,7 +60,7 @@
 }
 #ui input:focus, #ui textarea:focus, #ui select:focus {
   border-color: var(--teal);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 25%, transparent);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 0 0 3px color-mix(in srgb, var(--teal) 20%, transparent);
 }
 #ui input::placeholder, #ui textarea::placeholder { color: var(--muted); }
 #ui canvas.mon-icon { display: block; flex: none; }
@@ -64,13 +73,25 @@
 .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@property --fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .scroll {
   overflow-y: auto;
   overflow-x: hidden;
   max-height: 380px;
-  padding-right: 4px;
-  overscroll-behavior: contain;
+  /* 3px of room so selection rings and hover lifts are not cut by the scroll box */
+  padding: 3px 8px 3px 3px;
+  margin: -3px 0 -3px -3px;
+  /* no overscroll containment here: at its end the wheel must go on scrolling the panel body around it */
 }
+/* fade the lower edge while more content is below; without scroll timelines the list simply ends */
+@supports (animation-timeline: scroll(self)) {
+  .scroll {
+    mask-image: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+    animation: ui-more linear both;
+    animation-timeline: scroll(self);
+  }
+}
+@keyframes ui-more { 0%, 88% { --fade: 26px; } 100% { --fade: 0px; } }
 
 /* ---------- text ---------- */
 .muted { color: var(--muted); }
@@ -80,9 +101,12 @@
   line-height: 1.25;
   letter-spacing: 0.5px;
   color: var(--firefly);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--firefly) 35%, transparent);
   overflow-wrap: anywhere;
 }
+/* a heading inside a panel sits under the panel's own title, so it speaks quieter */
+.ui-modal-body .title { font: 700 17px/1.35 var(--font-body); letter-spacing: 0; color: var(--ink); }
+.ui-modal-body .card .title { font: 400 20px/1.25 var(--font-display); color: var(--firefly); }
+.ui-modal-body .title.big { font-size: 22px; }
 .big { font-size: 24px; line-height: 1.3; }
 .num { font-variant-numeric: tabular-nums; font-weight: 700; }
 .badge {
@@ -90,8 +114,8 @@
   padding: 1px 8px;
   border-radius: 999px;
   font: 700 12px/1.5 var(--font-body);
-  color: var(--space);
-  background: var(--firefly);
+  color: #2a1e00;
+  background: linear-gradient(180deg, #ffe48f, var(--firefly));
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -100,41 +124,49 @@
 .panel {
   position: relative;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   color: var(--ink);
   background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--teal) 10%, transparent), transparent 60%),
-    linear-gradient(180deg, color-mix(in srgb, var(--panel) 90%, var(--teal)), var(--panel));
-  border: 2px solid var(--line);
+    radial-gradient(70% 46% at 0% 0%, color-mix(in srgb, var(--teal) 15%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, color-mix(in srgb, #7a6cff 12%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 95%, var(--teal)), color-mix(in srgb, var(--panel) 82%, var(--space)));
+  border: 1px solid color-mix(in srgb, var(--teal) 42%, var(--panel));
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--space) 55%, transparent),
-    0 16px 40px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+    0 0 0 4px color-mix(in srgb, var(--space) 50%, transparent),
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 16%, transparent);
 }
 .card {
   position: relative;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: 14px;
+  padding: 11px 13px;
+  border-radius: var(--r-m);
   color: var(--ink);
-  background: var(--raise);
-  border: 2px solid color-mix(in srgb, var(--teal) 16%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--raise) 94%, var(--ink)), var(--raise));
+  border: 1px solid var(--hair);
+  box-shadow: var(--edge), 0 2px 6px rgba(0, 0, 0, 0.22);
   overflow-wrap: anywhere;
-  transition: border-color 0.12s, box-shadow 0.12s, transform 0.12s, opacity 0.12s;
+  transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s, opacity 0.14s, background-color 0.14s;
 }
 .card:hover { border-color: color-mix(in srgb, var(--teal) 50%, transparent); }
 .card.sel {
   border-color: var(--firefly);
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--firefly) 28%, transparent),
-    0 0 18px color-mix(in srgb, var(--firefly) 32%, transparent);
+    0 0 0 1px var(--firefly),
+    0 0 16px color-mix(in srgb, var(--firefly) 22%, transparent);
 }
-.card.dim { opacity: 0.45; filter: grayscale(0.7); }
+.card.dim { opacity: 0.58; filter: grayscale(0.6); }
+button.card { font: inherit; }
+button.card:hover { transform: translateY(-2px); box-shadow: var(--edge), 0 8px 18px rgba(0, 0, 0, 0.35); }
+button.card:active { transform: translateY(1px); box-shadow: var(--edge); }
 .card:focus-visible, .tab:focus-visible { outline: 3px solid var(--firefly); outline-offset: 2px; }
 
-/* ---------- buttons ---------- */
+/* ---------- buttons ----------
+   plain = quiet teal-navy, .primary = firefly gold (the one thing to do next),
+   .danger = coral outline; solid coral only in a panel's footer, where it is the question being asked */
 .btn {
+  --ledge: color-mix(in srgb, var(--space) 80%, var(--teal));
+  --glow: var(--teal);
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -142,13 +174,13 @@
   gap: 6px;
   min-height: 40px;
   padding: 8px 18px;
-  border-radius: 14px;
-  border: 2px solid color-mix(in srgb, var(--teal) 55%, var(--panel));
+  border-radius: var(--r-m);
+  border: 1px solid color-mix(in srgb, var(--teal) 48%, var(--panel));
   background: linear-gradient(180deg,
-    color-mix(in srgb, var(--panel) 66%, var(--teal)) 0%,
-    color-mix(in srgb, var(--panel) 86%, var(--teal)) 100%);
+    color-mix(in srgb, var(--panel) 74%, var(--teal)) 0%,
+    color-mix(in srgb, var(--panel) 88%, var(--teal)) 100%);
   color: var(--ink);
-  font: 17px/1.2 var(--font-display);
+  font: 500 16px/1.2 var(--font-body);
   letter-spacing: 0.5px;
   text-align: center;
   text-decoration: none;
@@ -156,93 +188,101 @@
   overflow-wrap: anywhere;
   cursor: pointer;
   user-select: none;
-  box-shadow:
-    0 4px 0 color-mix(in srgb, var(--space) 75%, var(--teal)),
-    0 6px 14px rgba(0, 0, 0, 0.35);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 20%, transparent), 0 3px 0 var(--ledge), 0 6px 12px rgba(0, 0, 0, 0.28);
+  transition: transform 0.09s ease, box-shadow 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
 }
 .btn:hover {
   filter: brightness(1.12);
   transform: translateY(-1px);
-  box-shadow:
-    0 5px 0 color-mix(in srgb, var(--space) 75%, var(--teal)),
-    0 0 18px color-mix(in srgb, var(--teal) 35%, transparent);
+  border-color: color-mix(in srgb, var(--glow) 80%, var(--panel));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 26%, transparent), 0 4px 0 var(--ledge), 0 0 16px color-mix(in srgb, var(--glow) 30%, transparent);
 }
 .btn:active {
-  transform: translateY(3px);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--space) 75%, var(--teal)),
-    0 2px 6px rgba(0, 0, 0, 0.35);
+  filter: brightness(0.96);
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), 0 1px 0 var(--ledge);
 }
-.btn:focus-visible { outline: 3px solid var(--firefly); outline-offset: 3px; }
+.btn:focus-visible { outline: 2px solid var(--firefly); outline-offset: 3px; }
 .btn.primary {
-  color: var(--space);
-  border-color: color-mix(in srgb, var(--firefly) 70%, var(--space));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--firefly) 62%, #ffffff) 0%, var(--firefly) 100%);
-  box-shadow:
-    0 4px 0 color-mix(in srgb, var(--firefly) 45%, var(--space)),
-    0 0 16px color-mix(in srgb, var(--firefly) 30%, transparent);
+  --ledge: #a37a1c;
+  --glow: var(--firefly);
+  font-weight: 700;
+  color: #2a1e00;
+  border-color: #ffe9ab;
+  background: linear-gradient(180deg, #ffe895 0%, var(--firefly) 55%, #f7c038 100%);
 }
-.btn.primary:not([disabled]):not(.disabled):hover {
-  box-shadow:
-    0 5px 0 color-mix(in srgb, var(--firefly) 45%, var(--space)),
-    0 0 24px color-mix(in srgb, var(--firefly) 50%, transparent);
-}
+.btn.primary .muted { color: #6b5310; }
 .btn.primary:focus-visible { outline-color: var(--teal); }
 .btn.danger {
-  color: var(--space);
-  border-color: color-mix(in srgb, var(--coral) 70%, var(--space));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--coral) 65%, #ffffff) 0%, var(--coral) 100%);
-  box-shadow:
-    0 4px 0 color-mix(in srgb, var(--coral) 45%, var(--space)),
-    0 6px 14px rgba(0, 0, 0, 0.35);
+  --ledge: color-mix(in srgb, var(--coral) 24%, var(--space));
+  --glow: var(--coral);
+  color: #ffc4bd;
+  border-color: color-mix(in srgb, var(--coral) 62%, var(--panel));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 72%, var(--coral)), color-mix(in srgb, var(--panel) 84%, var(--coral)));
+}
+.ui-modal-foot .btn.danger {
+  --ledge: #9c352b;
+  font-weight: 700;
+  color: #35070a;
+  border-color: #ffc0b8;
+  background: linear-gradient(180deg, #ff9d92 0%, var(--coral) 70%);
 }
 .btn.small {
   min-height: 30px;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   font-size: 14px;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--space) 75%, var(--teal));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 2px 0 var(--ledge);
 }
-.btn.small:not([disabled]):not(.disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--space) 75%, var(--teal)); }
-.btn[disabled], .btn:disabled, .btn.disabled {
+.btn.small:hover { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 24%, transparent), 0 3px 0 var(--ledge), 0 0 12px color-mix(in srgb, var(--glow) 28%, transparent); }
+.btn.small:active { transform: translateY(1px); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25), 0 1px 0 var(--ledge); }
+/* .btn repeated in the selector so no variant above can win over the disabled look */
+.btn.btn[disabled], .btn.btn.disabled {
   cursor: not-allowed;
-  color: color-mix(in srgb, var(--ink) 42%, var(--panel));
-  border-color: color-mix(in srgb, var(--ink) 16%, var(--panel));
-  background: color-mix(in srgb, var(--panel) 88%, var(--ink));
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 48%, var(--panel));
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
   box-shadow: none;
   filter: none;
   transform: none;
 }
+.btn.btn[disabled] .muted { color: inherit; }
 
 /* ---------- tabs ---------- */
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
-  margin-bottom: 10px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--space) 70%, var(--panel));
-  border: 2px solid color-mix(in srgb, var(--teal) 14%, transparent);
+  margin-bottom: 12px;
+  border-radius: var(--r-m);
+  background: var(--well);
+  border: 1px solid var(--hair);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .tab {
   appearance: none;
   border: 0;
   padding: 6px 14px;
-  border-radius: 10px;
-  font: 16px/1.25 var(--font-display);
+  border-radius: var(--r-s);
+  font: 500 15px/1.35 var(--font-body);
   color: var(--muted);
   background: transparent;
   cursor: pointer;
-  transition: background-color 0.12s, color 0.12s;
+  transition: background-color 0.14s, color 0.14s, box-shadow 0.14s;
 }
-.tab:hover { color: var(--ink); background: color-mix(in srgb, var(--teal) 12%, transparent); }
+.tab:hover { color: var(--ink); background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.tab:active { background: color-mix(in srgb, var(--teal) 22%, transparent); }
 .tab.on {
-  color: var(--space);
-  background: var(--teal);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--teal) 40%, transparent);
+  color: #04211f;
+  font-weight: 700;
+  background: linear-gradient(180deg, #7ff3e4, var(--teal));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px color-mix(in srgb, var(--teal) 28%, transparent);
 }
+/* many tabs (the element filter): tighter, so they stay on one line */
+.tabs:has(> .tab:nth-child(12)) { gap: 1px; }
+.tabs:has(> .tab:nth-child(12)) > .tab { padding: 6px 9px; }
 
 /* ---------- element chips (colours match G.ELS) ---------- */
 .chip {
@@ -253,28 +293,30 @@
   height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  font: 13px/1 var(--font-display);
+  font: 700 12px/1 var(--font-body);
   color: var(--space);
-  background: var(--muted);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  background-color: var(--muted);
+  /* a small lamp: lit from above, thin bright rim */
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.4);
   white-space: nowrap;
   vertical-align: middle;
 }
-.chip.el-moss { background: #5fbf6b; }
-.chip.el-tide { background: #4aa8e8; }
-.chip.el-flame { background: #f0703c; }
-.chip.el-bolt { background: #f2c832; }
-.chip.el-rock { background: #b08a5a; }
-.chip.el-gale { background: #8fd6c8; }
-.chip.el-star { background: #b48cf0; }
-.chip.el-frost { background: #9fdcf5; color: #123a52; }
-.chip.el-brawl { background: #d9624c; }
-.chip.el-shade { background: #6a5d9a; }
-.chip.el-gear { background: #8fa3b5; color: #1c2a36; }
-.chip.el-venom { background: #b0499b; }
-.chip.el-chime { background: #f0a9c8; color: #4a1f36; }
-.chip.el-plain { background: #cfc7b4; }
-.chip.el-none { background: var(--muted); }
+.chip.el-moss { background-color: #5fbf6b; }
+.chip.el-tide { background-color: #4aa8e8; }
+.chip.el-flame { background-color: #f0703c; }
+.chip.el-bolt { background-color: #f2c832; }
+.chip.el-rock { background-color: #b08a5a; }
+.chip.el-gale { background-color: #8fd6c8; }
+.chip.el-star { background-color: #b48cf0; }
+.chip.el-frost { background-color: #9fdcf5; color: #123a52; }
+.chip.el-brawl { background-color: #d9624c; }
+.chip.el-shade { background-color: #6a5d9a; color: #f3eeff; }
+.chip.el-gear { background-color: #8fa3b5; color: #1c2a36; }
+.chip.el-venom { background-color: #b0499b; color: #fff0fb; }
+.chip.el-chime { background-color: #f0a9c8; color: #4a1f36; }
+.chip.el-plain { background-color: #cfc7b4; }
+.chip.el-none { background-color: var(--muted); }
 
 /* ---------- bars ---------- */
 .bar {
@@ -283,15 +325,23 @@
   min-width: 40px;
   border-radius: 999px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--space) 82%, var(--ink));
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  background: color-mix(in srgb, var(--space) 88%, var(--ink));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--hair);
+}
+/* gloss over the whole bar, so fills coloured from JS get it too */
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.16));
+  pointer-events: none;
 }
 .bar > .fill {
   height: 100%;
   width: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 65%, var(--panel)), var(--teal));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--teal) 50%, transparent);
   transition: width 0.45s ease, background-color 0.2s;
 }
 .bar.mid > .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--firefly) 65%, var(--panel)), var(--firefly)); }
@@ -299,7 +349,6 @@
 .bar.exp { height: 6px; }
 .bar.exp > .fill {
   background: linear-gradient(90deg, #4aa8e8, color-mix(in srgb, #4aa8e8 55%, var(--ink)));
-  box-shadow: 0 0 6px color-mix(in srgb, #4aa8e8 50%, transparent);
 }
 
 /* ---------- scene layers ---------- */
@@ -338,8 +387,8 @@
   position: absolute;
   left: 28px;
   right: 28px;
-  top: -2px;
-  height: 3px;
+  top: -1px;
+  height: 2px;
   border-radius: 3px;
   background: linear-gradient(90deg, transparent, var(--teal), var(--firefly), var(--teal), transparent);
   pointer-events: none;
@@ -349,7 +398,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 16px 16px 10px 22px;
+  padding: 14px 16px 10px 22px;
 }
 #ui .ui-modal-title {
   flex: 1;
@@ -378,22 +427,22 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   background: var(--raise);
   color: var(--ink);
-  font: 16px/1 var(--font-body);
+  font: 15px/1 var(--font-body);
   cursor: pointer;
-  transition: background-color 0.12s, color 0.12s, transform 0.08s;
+  transition: background-color 0.14s, color 0.14s, transform 0.16s;
 }
-.ui-x:hover { background: var(--teal); color: var(--space); }
-.ui-x:active { transform: scale(0.92); }
+.ui-x:hover { background: var(--teal); color: var(--space); transform: rotate(90deg); }
+.ui-x:active { transform: rotate(90deg) scale(0.92); }
 .ui-x:focus-visible { outline: 3px solid var(--firefly); outline-offset: 2px; }
 .ui-modal-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 4px 22px 16px;
+  padding: 4px 14px 16px 22px;
   color: var(--ink);
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
@@ -404,9 +453,12 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
-  padding: 12px 22px 18px;
-  border-top: 2px solid color-mix(in srgb, var(--teal) 14%, transparent);
+  padding: 10px 22px 14px;
+  border-top: 1px solid var(--hair);
+  border-radius: 0 0 var(--r-l) var(--r-l);
+  background: color-mix(in srgb, var(--space) 26%, transparent);
 }
+.ui-modal-foot .btn { min-height: 36px; min-width: 84px; padding: 6px 18px; }
 .ui-confirm-text { font-size: 16px; line-height: 1.65; white-space: pre-line; color: var(--ink); }
 
 /* ---------- dialogue box ---------- */
@@ -427,13 +479,14 @@
   bottom: 20px;
   min-height: 120px;
   padding: 20px 52px 20px 26px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   color: var(--ink);
   background:
     radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--teal) 12%, transparent), transparent 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--panel) 90%, var(--teal)), var(--panel));
-  border: 2px solid color-mix(in srgb, var(--teal) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teal) 60%, var(--panel));
   box-shadow:
+    var(--edge),
     0 0 0 4px color-mix(in srgb, var(--space) 55%, transparent),
     0 0 26px color-mix(in srgb, var(--teal) 22%, transparent),
     0 14px 36px rgba(0, 0, 0, 0.5);
@@ -448,10 +501,10 @@
   padding: 4px 16px;
   border-radius: 12px;
   font: 18px/1.3 var(--font-display);
-  color: var(--space);
-  background: var(--firefly);
-  border: 2px solid color-mix(in srgb, var(--firefly) 60%, var(--space));
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--firefly) 40%, var(--space)), 0 0 16px color-mix(in srgb, var(--firefly) 45%, transparent);
+  color: #2a1e00;
+  background: linear-gradient(180deg, #ffe895, var(--firefly) 60%, #f7c038);
+  border: 1px solid #ffe9ab;
+  box-shadow: 0 3px 0 #a37a1c, 0 4px 16px color-mix(in srgb, var(--firefly) 28%, transparent);
   overflow-wrap: anywhere;
 }
 .ui-dialog-name[hidden] { display: none; }
@@ -490,20 +543,22 @@
   gap: 8px;
   pointer-events: none;
 }
-/* a panel is open: toasts dock at the bottom edge so they never sit on the panel title */
-#ui:has(> .ui-back) > .ui-toasts { top: auto; bottom: 8px; flex-direction: column-reverse; }
+/* a panel is open: toasts dock at the bottom left, clear of the panel's title and of the buttons at its lower right */
+#ui:has(> .ui-back) > .ui-toasts { top: auto; bottom: 10px; right: auto; left: 10px; align-items: flex-start; flex-direction: column-reverse; }
+/* the battle bag or team list is open: use the empty right side of the message bar */
+#ui:has(.bt-pop:not([style*="none"])) > .ui-toasts { top: auto; bottom: 18px; right: 22px; flex-direction: column-reverse; }
 .ui-toast {
   display: flex;
   align-items: center;
   gap: 10px;
   max-width: 560px;
   padding: 8px 18px 8px 14px;
-  border-radius: 14px;
-  font: 15px/1.45 var(--font-body);
+  border-radius: var(--r-m);
+  font: 14px/1.45 var(--font-body);
   color: var(--ink);
   background: color-mix(in srgb, var(--panel) 94%, transparent);
-  border: 2px solid color-mix(in srgb, var(--teal) 45%, transparent);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px color-mix(in srgb, var(--teal) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teal) 50%, var(--panel));
+  box-shadow: var(--edge), 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px color-mix(in srgb, var(--teal) 18%, transparent);
   white-space: pre-line;
   overflow-wrap: anywhere;
   pointer-events: none;
@@ -535,11 +590,125 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .btn:hover, .btn:active, .btn.small:not([disabled]):not(.disabled):active { transform: none; }
+  .btn:hover, .btn:active, .btn.small:active, button.card:hover, button.card:active, .ui-x:hover, .ui-x:active { transform: none; }
 }
 
 /* scrollable modal bodies: always-visible scrollbar + a fade at the bottom edge while more content is below */
-.ui-modal-body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--teal) 70%, transparent) transparent; scrollbar-gutter: stable; }
+.ui-modal-body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--teal) 65%, var(--panel)) transparent; scrollbar-gutter: stable; }
 .ui-modal-body::-webkit-scrollbar { width: 8px; }
 .ui-modal-body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--teal) 70%, transparent); border-radius: 4px; }
 .ui-modal-body.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); mask-image: linear-gradient(#000 calc(100% - 34px), transparent); }
+
+/* ==================================================================
+   One look for surfaces that panels lay out themselves.
+   Panels inject their layout CSS after this file; the #ui prefix lets
+   the rules below win. Only surface and type here, layout stays theirs.
+   ================================================================== */
+
+/* ---------- one scrollbar per panel ----------
+   A list that is the panel's main part takes exactly the height that is left, so list and panel body never scroll one inside the other. */
+.ui-modal-body:has(> :is(.sf-pan, .q-log) > .scroll) { display: flex; flex-direction: column; overflow: hidden; }
+:is(.sf-pan, .q-log):has(> .scroll) { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+:is(.sf-pan, .q-log):has(> .scroll) > * { flex: none; }
+#ui :is(.sf-pan, .q-log) > .scroll { flex: 0 1 auto; min-height: 0; max-height: none; }
+#ui .sf-detail .scroll { max-height: 410px; }
+#ui .mining-wrap { width: 614px; }  /* board, start button and hint all fit without scrolling */
+#ui .train-mvbox { overscroll-behavior: auto; }
+#ui .train-list { padding: 2px 6px 2px 2px; }
+#ui .train-main .card > .bar { margin: 6px 0 8px; }
+
+/* ---------- HUD bar ---------- */
+#ui .sf-hud {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--space) 96%, var(--teal)), color-mix(in srgb, var(--panel) 88%, transparent));
+  border-bottom-color: color-mix(in srgb, var(--teal) 32%, transparent);
+}
+#ui .sf-hud-coinbox { padding: 2px 11px; border-radius: 999px; color: var(--firefly); }
+#ui .sf-hud-hint { color: color-mix(in srgb, var(--teal) 45%, var(--ink)); opacity: 1; }
+#ui .sf-hud-hint:hover { color: var(--firefly); text-decoration: none; }
+/* navigation, not actions: flat until touched */
+#ui .sf-hud-btns .btn, #ui .shp-nav .btn {
+  background: color-mix(in srgb, var(--teal) 9%, transparent);
+  border-color: color-mix(in srgb, var(--teal) 26%, transparent);
+  box-shadow: none;
+}
+#ui .sf-hud-btns .btn:hover, #ui .shp-nav .btn:hover { background: color-mix(in srgb, var(--teal) 24%, transparent); border-color: var(--teal); transform: none; }
+#ui .sf-hud-btns .btn:active, #ui .shp-nav .btn:active { background: color-mix(in srgb, var(--teal) 34%, transparent); }
+#ui .shp-nav { border-radius: 14px; background: color-mix(in srgb, var(--space) 84%, transparent); border-color: color-mix(in srgb, var(--teal) 30%, transparent); }
+
+/* ---------- list rows and small tiles ---------- */
+#ui .sf-item, #ui .sf-move, #ui .sf-evpick, #ui .sf-brow, #ui .bt-row, #ui .sf-cx,
+#ui .daily-day, #ui .achieve-card, #ui .settings-sec, #ui .guide-step {
+  border: 1px solid var(--hair);
+  border-radius: var(--r-m);
+  background: var(--row);
+  transition: background-color 0.14s, border-color 0.14s, transform 0.14s;
+}
+#ui .sf-item:hover, #ui .sf-brow:hover, #ui .sf-cx:not(.unseen):hover { background: var(--row-hi); border-color: color-mix(in srgb, var(--teal) 45%, transparent); }
+#ui .sf-item { padding: 8px 12px; }
+#ui .sf-move { border-left: 3px solid var(--mc, #888); background: linear-gradient(90deg, color-mix(in srgb, var(--mc, #888) 14%, transparent), var(--row) 46%); }
+#ui .sf-boxcol { background: color-mix(in srgb, var(--space) 34%, transparent); border: 1px solid var(--hair); border-radius: var(--r-m); }
+#ui .daily-day.got { border-color: #5fbf6b; }
+#ui .daily-day.big { background: color-mix(in srgb, var(--firefly) 13%, transparent); }
+#ui .daily-day.next, #ui .achieve-card.ready {
+  border-color: var(--firefly);
+  background: color-mix(in srgb, var(--firefly) 9%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--firefly) 22%, transparent);
+}
+#ui .achieve-info .badge { margin-left: 6px; }
+#ui .q-card.q-cur { border-color: var(--firefly); box-shadow: 0 0 0 1px var(--firefly); }
+#ui .expedition-row .btn { flex-direction: column; gap: 2px; line-height: 1.35; }
+#ui .expedition-row .btn > b + br { display: none; }
+
+/* section labels: a short firefly tick in front */
+#ui .sf-sec { display: flex; align-items: center; gap: 8px; color: color-mix(in srgb, var(--teal) 55%, var(--ink)); }
+#ui .sf-sec::before { content: ''; flex: none; width: 3px; height: 12px; border-radius: 2px; background: var(--firefly); }
+
+/* small print: nothing the player has to read goes below 11px */
+#ui .sf-hpnum, #ui .sf-exptxt, #ui .sf-enum, #ui .achieve-rw { font-size: 12px; }
+#ui .sf-cx-no { font-size: 11px; opacity: 0.75; }
+#ui .sf-move-desc, #ui .sf-item-desc, #ui .q-rew { font-size: 13px; }
+#ui .sf-empty { margin: 8px 0; border: 1px dashed var(--line); border-radius: var(--r-m); color: var(--muted); }
+
+/* ---------- title screen ---------- */
+#ui .tt-btn { flex-direction: column; gap: 0; font-weight: 700; border-radius: 16px; }
+
+/* ---------- battle ---------- */
+#ui .bt-plate, #ui .bt-bottom, #ui .bt-pop {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, var(--teal)), color-mix(in srgb, var(--space) 70%, var(--panel)));
+  border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--panel));
+  box-shadow: var(--edge), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+#ui .bt-plate { opacity: 0.96; }
+#ui .bt-plate.off { opacity: 0; }
+#ui .bt-lv, #ui .bt-row .cnt { color: var(--firefly); }
+#ui .bt-hprow b, #ui .bt-exprow b { font-size: 11px; }
+#ui .bt-bar { background: color-mix(in srgb, var(--space) 88%, var(--ink)); }
+#ui .bt-hprow .bt-bar { height: 12px; }
+#ui .bt-chips .chip { height: 20px; }
+#ui .bt-ab, #ui .bt-rule, #ui .bt-shield, #ui .bt-tag { font-size: 12px; }
+#ui .bt-msg { border-radius: var(--r-m); background: color-mix(in srgb, var(--space) 45%, transparent); }
+#ui .bt-row:hover { background: var(--row-hi); border-color: var(--teal); }
+#ui .bt-row.dis { opacity: 0.55; }
+#ui .bt-row.dis:hover { background: var(--row); border-color: var(--hair); }
+#ui .bt-row .t2 { opacity: 1; color: var(--muted); }
+/* keep the way back in sight however long the list is */
+#ui .bt-popfoot {
+  position: sticky; bottom: -14px; z-index: 1; /* -14px: over the list's bottom padding */
+  margin: 8px -16px -14px; padding: 8px 16px 12px;
+  border-top: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--space) 66%, var(--panel));
+}
+/* move buttons: tinted by their element; two full text lines fit in the 42px button */
+#ui .bt-bottom.wide .bt-menu { gap: 7px 8px; }
+#ui .bt-mv {
+  --glow: var(--c, var(--teal));
+  gap: 0;
+  padding: 0 12px !important;
+  border: 1px solid color-mix(in srgb, var(--c, var(--teal)) 45%, var(--panel));
+  border-left: 5px solid var(--c, var(--teal)) !important;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--panel) 64%, var(--c, var(--teal))), color-mix(in srgb, var(--panel) 90%, var(--c, var(--teal))) 70%);
+}
+#ui .bt-mv .nm { font-size: 16px; line-height: 21px; }
+#ui .bt-mv .meta { height: 17px; line-height: 17px; opacity: 1; }
+#ui .bt-mv .meta .chip { height: 16px; min-width: 22px; padding: 0 5px; font-size: 11px; }
+#ui .bt-mv .meta .num { margin-left: 2px; }

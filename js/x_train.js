@@ -69,6 +69,7 @@
     const out = [];
     const add = (id) => { if (G.MOVES[id] && !out.includes(id)) out.push(id); };
     mon.moves.forEach((m) => add(m.id));
+    (mon.sc || []).forEach(add); (mon.kn || []).forEach(add); // taught from a sheet, or known before and set aside here
     lineOf(mon.sp).forEach((sp) => {
       const s = G.SPECIES[sp];
       if (!s) return;
@@ -84,6 +85,8 @@
     const st = { uid: null, tab: 0, pick: [], pickUid: null, results: [], msg: '' };
     const body = ui.el('div', { class: 'train-wrap' });
     ui.modal({ title: '特训舱', body, wide: true, buttons: [{ label: '离开', onClick: (close) => close() }] });
+    // closing by any way with an unsaved choice of moves: say that it did not take effect
+    const gone = setInterval(() => { if (body.isConnected) return; clearInterval(gone); if (st.tab === 1 && st.dirty) ui.toast('技能配置还没有保存，刚才的选择没有生效。', 3000); }, 200);
 
     const curMon = () => G.S.team.find((m) => m.uid === st.uid) || null;
     const afterChange = () => { G.hud.refresh(); G.save(); render(); };
@@ -187,7 +190,7 @@
           class: 'card train-mv' + (on ? ' sel' : ''),
           onclick: () => {
             if (on) { if (st.pick.length <= 1) { fail('至少保留 1 个技能'); return; } st.pick = st.pick.filter((v) => v !== id); }
-            else { if (st.pick.length >= 4) { fail('最多携带 4 个技能'); return; } st.pick.push(id); }
+            else { if (st.pick.length >= 4) { fail('已经选满 4 个：先点掉一个打勾的技能，再选这个。'); return; } st.pick.push(id); }
             st.mvTop = box.scrollTop; sfx('click'); render();
           },
         }, [
@@ -208,6 +211,7 @@
           if (why) { fail(why); return; }
           G.S.coins -= fee;
           const old = mon.moves;
+          old.forEach((m) => { if (!st.pick.includes(m.id)) mon.kn = (mon.kn || []).filter((v) => v !== m.id).concat(m.id); });
           mon.moves = st.pick.map((id) => old.find((m) => m.id === id) || { id, pp: G.MOVES[id].pp });
           sfx('buff'); ui.toast('技能配置已保存。');
           st.pickUid = null; st.dirty = false; afterChange();

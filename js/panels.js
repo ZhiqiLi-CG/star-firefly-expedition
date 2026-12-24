@@ -292,6 +292,7 @@
     return entry.m;
   }
   function refreshAll() {
+    try { if (G.S && G.S.started) G.save(); } catch (e) { /* ignore */ } // a change made in a panel is kept even if the page is closed right away
     for (const e of live.slice()) {
       if (e.wrap.isConnected) e.seen = true;
       else if (e.seen) { drop(e); continue; }

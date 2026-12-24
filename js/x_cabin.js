@@ -32,6 +32,7 @@
     const own = {};
     S.team.forEach((m) => { own[m.uid] = 1; });
     S.box.forEach((m) => { own[m.uid] = 1; });
+    try { JSON.stringify((S.x_expedition && S.x_expedition.slots) || [], (k, v) => { if (k === 'uid') own[v] = 1; return v; }); } catch (e) { /* ignore */ } // away on dispatch is still ours
     Object.keys(bond).forEach((k) => { if (!own[k]) delete bond[k]; });
     return S.x_cabin;
   }
