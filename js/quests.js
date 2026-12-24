@@ -852,7 +852,7 @@
     const numText = done ? '✓ 已完成' : q.goal > 1 ? `${p} / ${q.goal}` : '进行中';
     return h('div', { class: 'card q-card' + (done ? ' dim q-done' : '') + (isCur ? ' q-cur' : '') }, [
       h('div', { class: 'q-head' }, [
-        h('span', { class: 'badge q-tag' + (q.main ? ' q-tag-main' : ''), text: q.main ? '主线' : '支线' }),
+        h('span', { class: 'badge q-tag' + (q.main ? ' q-tag-main' : ''), text: q.main ? '主线' : (q.tag || '支线') }),
         h('span', { class: 'q-title' }, [q.title, isCur ? h('span', { class: 'q-curmark', text: '当前目标' }) : null]),
         h('span', { class: 'q-num num', text: numText }),
       ]),
@@ -907,6 +907,8 @@
   }
 
   G.quests = {
+    // content modules register their own log entries: { id, title, desc (string), goal, value(), reward, req: [ids], tag }
+    add(q) { if (!q || !q.id || QMAP[q.id]) return; if (!q.goal) q.goal = 1; QUESTS.push(q); QMAP[q.id] = q; },
     list: QUESTS,
     get: (id) => QMAP[id] || null,
     isDone,
