@@ -353,7 +353,7 @@
     say(first ? ['诞生之环的上空，三道铜环慢慢合拢，又慢慢分开。它从环里探出头，长须垂到水面上。', ring('「你量过我七回。该我把自己交给你量了。」'), '它没有摆出架势，可三道环还在转。想靠近，总得先跟上它的步子。'] : ['它绕了一圈，又回到你面前。三道环让出一条路。'], () => G.ui.confirm('靠近周天蛟？把它的步子缓下来，再递出胶囊。失手也没关系，它不会走。', () => {
       st().met = 1; const foe = G.makeMon(SP, G.clamp(topLv(), 72, 84)); foe.iv = Math.max(foe.iv, 26); setMoves(foe, ['apex_align', 'apex_quarter', 'apex_round', 'star_nebula']); foe.hp = G.statsOf(foe).hp; G.save();
       G.startBattle({ kind: 'wild', foes: [foe], name: '周天蛟', canCatch: true, canRun: true, backdrop: BACK(), onEnd(res) {
-        if (res.caught) { st().caught = 1; saved(); return say(['胶囊合上的时候，三道环一道一道套了进去，最后只剩一声很轻的「嗒」。', '舰桥传来消息：内环上多了一小格刻痕。四分之一度，不多不少。', '格子里刻着你的名字：{name}。', doc('原来那四分之一度不是误差。是留给一个人站的地方。')]); }
+        if (res.caught) { st().caught = 1; saved(); return say(['胶囊合上的时候，三道环一道一道套了进去，最后只剩一声很轻的「嗒」。', '舰桥传来消息：内环上多了一小格刻痕。四分之一度，不多不少。', '格子里刻着你的名字：{name}。', doc('原来那四分之一度不是误差。它在走，我们也在走，机器永远差一点。最后这一段，得有人自己走过去。')]); }
         saved();
         return say(res.win ? ['它低下头，伏在水面上歇了一会儿。三道环没有停。', '过了片刻，它又绕了回来，像是在说：再来。'] : res.ran ? ['你退后几步。它停在原处，没有走。'] : ['你在医疗舱里醒来。窗外很远的地方，三道环还停在诞生之环的上空。']);
       } });

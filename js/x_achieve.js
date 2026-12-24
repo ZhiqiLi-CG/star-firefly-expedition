@@ -41,7 +41,7 @@
   const A = [
     // 探索
     { id: 'steps', cat: '探索', name: '星际漫步', desc: '累计行走步数', goals: [500, 3000, 10000], rw: [c(100), c(300), c(800)], f: () => ST().steps || 0 },
-    { id: 'planets', cat: '探索', name: '征服星域', desc: '击败行星守护者', goals: [1, 4, 7], rw: [c(200), c(600), { coins: 2000, items: { capsule3: 3 } }], f: bossCount },
+    { id: 'planets', cat: '探索', name: '一盏一盏', desc: '赢得星球守护者的认可', goals: [1, 4, 7], rw: [c(200), c(600), { coins: 2000, items: { capsule3: 3 } }], f: bossCount },
     { id: 'talk', cat: '探索', name: '热心访客', desc: '与居民交谈次数', goals: [5, 20, 50], rw: [c(100), c(300), c(700)], f: () => cnt('talk') },
     { id: 'ore', cat: '探索', name: '矿脉猎手', desc: '采集矿物数量', goals: [10, 50, 150], rw: [c(150), c(500), c(1200)], f: () => cnt('ore') },
     { id: 'medic', cat: '探索', name: '飞船常客', desc: '在医疗舱或居民处治疗次数', goals: [3, 15], rw: [c(100), c(400)], f: () => cnt('heal') },
@@ -50,23 +50,23 @@
     { id: 'wins', cat: '对战', name: '常胜巡航员', desc: '累计战斗胜利', goals: [10, 50, 150, 400], rw: [c(150), c(400), c(1000), { coins: 2500, items: { potion3: 3 } }], f: () => ST().wins || 0 },
     { id: 'battles', cat: '对战', name: '身经百战', desc: '累计参加战斗', goals: [20, 100, 300], rw: [c(100), c(400), c(1000)], f: () => cnt('battles') },
     { id: 'streak', cat: '对战', name: '连胜达人', desc: '最高连续胜利场数', goals: [5, 15], rw: [c(300), { coins: 1000, items: { revive: 2 } }], f: () => cnt('bestStreak') },
-    { id: 'boss1', cat: '对战', name: '首领猎人', desc: '击败第一位行星守护者', goals: [1], rw: [{ coins: 300, items: { potion2: 2 } }], f: () => (G.S.flags.boss_verda ? 1 : 0) },
-    { id: 'bossall', cat: '对战', name: '七星之主', desc: '击败全部七位守护者', goals: [7], rw: [{ coins: 3000, items: { capsule3: 5, battery: 3 } }], f: bossCount },
+    { id: 'boss1', cat: '对战', name: '第一盏灯', desc: '赢得第一位守护者的认可', goals: [1], rw: [{ coins: 300, items: { potion2: 2 } }], f: () => (G.S.flags.boss_verda ? 1 : 0) },
+    { id: 'bossall', cat: '对战', name: '七灯齐亮', desc: '赢得全部七位守护者的认可', goals: [7], rw: [{ coins: 3000, items: { capsule3: 5, battery: 3 } }], f: bossCount },
     { id: 'tower', cat: '对战', name: '登塔者', desc: '试炼之塔最高层数', goals: [5, 15, 30], rw: [c(300), c(900), { coins: 2500, items: { potion3: 3 } }], f: () => (G.S.tower && G.S.tower.best) || 0 },
     { id: 'floors', cat: '对战', name: '步步高升', desc: '累计通过试炼之塔层数', goals: [20, 100], rw: [c(400), c(1500)], f: () => cnt('floors') },
     // 收集
-    { id: 'caught', cat: '收集', name: '图鉴收藏家', desc: '收服的不同星灵种类', goals: [5, 15, 30, 50], rw: [c(150), c(400), c(1000), { coins: 3000, items: { capsule3: 5 } }], f: () => Object.keys(G.S.caught || {}).length },
-    { id: 'capture', cat: '收集', name: '胶囊投手', desc: '累计成功收服次数', goals: [10, 50, 150], rw: [c(200), c(600), c(1500)], f: () => ST().caught || 0 },
+    { id: 'caught', cat: '收集', name: '图鉴收藏家', desc: '收容的不同星灵种类', goals: [5, 15, 30, 50], rw: [c(150), c(400), c(1000), { coins: 3000, items: { capsule3: 5 } }], f: () => Object.keys(G.S.caught || {}).length },
+    { id: 'capture', cat: '收集', name: '胶囊投手', desc: '累计成功收容次数', goals: [10, 50, 150], rw: [c(200), c(600), c(1500)], f: () => ST().caught || 0 },
     { id: 'seen', cat: '收集', name: '博闻强识', desc: '图鉴中遇见的星灵种类', goals: [10, 30, 60], rw: [c(100), c(400), c(1000)], f: () => Object.keys(G.S.seen || {}).length },
     { id: 'final', cat: '收集', name: '完全体收藏', desc: '拥有的最终形态星灵种类', goals: [3, 8, 15], rw: [c(300), c(1000), { coins: 2500, items: { battery: 3 } }], f: finalOwned },
-    { id: 'elements', cat: '收集', name: '七色全齐', desc: '收服过的属性种类', goals: [4, 7], rw: [c(300), { coins: 1500, items: { capsule2: 5 } }], f: elementsOwned },
+    { id: 'elements', cat: '收集', name: '七色全齐', desc: '收容过的属性种类', goals: [4, 7], rw: [c(300), { coins: 1500, items: { capsule2: 5 } }], f: elementsOwned },
     { id: 'owned', cat: '收集', name: '星灵大家庭', desc: '队伍与仓库中的星灵总数', goals: [10, 30], rw: [c(300), c(1000)], f: () => allMons().length },
     // 培养
     { id: 'toplv', cat: '培养', name: '突破极限', desc: '最高等级的星灵', goals: [20, 50, 80, 100], rw: [c(200), c(700), c(1500), { coins: 4000, items: { potion3: 5 } }], f: maxLv },
-    { id: 'lv30', cat: '培养', name: '精锐部队', desc: '30 级以上的星灵数量', goals: [1, 6], rw: [c(300), c(1200)], f: () => countLv(30) },
+    { id: 'lv30', cat: '培养', name: '可靠的伙伴', desc: '30 级以上的星灵数量', goals: [1, 6], rw: [c(300), c(1200)], f: () => countLv(30) },
     { id: 'teamlv', cat: '培养', name: '全队成长', desc: '队伍等级总和', goals: [60, 180, 360], rw: [c(200), c(800), c(2000)], f: teamLvSum },
     { id: 'fullteam', cat: '培养', name: '满编出征', desc: '队伍成员数量', goals: [6], rw: [{ coins: 300, items: { potion2: 3 } }], f: () => (G.S.team || []).length },
-    { id: 'lv50', cat: '培养', name: '传奇训练师', desc: '50 级以上的星灵数量', goals: [1, 3], rw: [c(1000), { coins: 3000, items: { revive: 3 } }], f: () => countLv(50) },
+    { id: 'lv50', cat: '培养', name: '老练巡航员', desc: '50 级以上的星灵数量', goals: [1, 3], rw: [c(1000), { coins: 3000, items: { revive: 3 } }], f: () => countLv(50) },
     // 财富
     { id: 'coins', cat: '财富', name: '萤光富翁', desc: '持有的星币数量', goals: [1000, 5000, 20000], rw: [c(100), c(500), { coins: 2000, items: { capsule2: 5 } }], f: () => G.S.coins || 0 },
     { id: 'buy', cat: '财富', name: '购物达人', desc: '商店购买物品总数', goals: [5, 30, 100], rw: [c(100), c(400), c(1000)], f: () => cnt('buy') },
@@ -95,6 +95,7 @@
   };
   let onChange = null;
   const evaluate = () => {
+    if (!G.S || !G.S.started) return false; // no journey yet, or a sealed copy of one (a fight inside a rift)
     const x = st(); let changed = false;
     A.forEach((a) => {
       const p = prog(a);

@@ -157,17 +157,17 @@
       say([tang('坐。这活儿要慢。'), '她把灯芯穿进灯壳，再用笔尖托着那粒灯火，一点一点送进去。', '灯没有亮。火在里面，安安静静的，像睡着了。',
         tang('不是坏了。它从来没在这么低的地方待过。'), tang('山顶有座旧灯架。带上会御风的伙伴，让风把它吹醒。'), tang('还有，夜里的灯会招东西来。守住它。')],
       () => { ['shell', 'wick', 'fire'].forEach((k) => { delete G.S.bag['lg_ray_' + k]; }); give('lg_ray_lamp'); setStep(6); });
-    } else if (s.step === 6) say([tang('山顶，灯架，风系的伙伴。三样都要有。'), tang('我？我恐高。所以才画影子。')]);
+    } else if (s.step === 6) say([tang('山顶，灯架，风系的伙伴。三样都要有。'), tang('我就不上去了。影子要站在底下，才看得全。')]);
     else if (s.step === 7) say([tang('我在这儿都看见了，山顶亮了一下，像有人推开了窗。'), tang('去见它吧。别急着扔胶囊，先让它看清楚你是谁。')]);
     else if (s.step === 8) {
       const mon = G.S.team.concat(G.S.box).find((m) => m.sp === SP);
       say([tang('它跟你走了？'), mon ? `${G.monName(mon)}的影子慢慢铺满了码头，盖住她的帽子，她的笔，和她脚边的布。` : '她看着你的神情，没有再问。', tang('别动。就一下。'),
-        '她在布上落了最后一笔。第四个圆点，亮的。', tang('我画了十一年影子，第一次是影子的主人自己停下来等我。'),
+        '她在布上落了最后一笔。第四个圆点，亮的。', tang('我画了二十年影子，第一次是影子的主人自己停下来等我。'),
         tang('灯架上那盏灯别取下来。它现在跟着你，七颗星球的夜，总得有人留着灯。'), tang('这幅给你。我去找下一片了。……下一片说不定更大。')],
       () => { delete G.S.bag.lg_ray_cloth; delete G.S.bag.lg_ray_lamp; give('lg_ray_print'); setStep(9); });
     } else say([G.pick([tang('你知道吗，那盏灯晚上会朝你的船那边偏。'), tang('我还在等下一片影子。不急，影子总会来的。'), tang('它从码头上飞过去的时候，记得让它慢一点。我想再画一张。')])]);
   }
-  const TANG_AT = { marea_1: [352, 482], terron_1: [356, 446], aeris_1: [506, 472] };
+  const TANG_AT = { marea_1: [664, 430], terron_1: [356, 446], aeris_1: [506, 472] };
   function tangEnt(area) {
     const s = peek().step, here = s < 2 ? 'marea_1' : s < 5 ? 'terron_1' : 'aeris_1'; if (area !== here) return null;
     const e = { id: 'lg_ray_tang', x: TANG_AT[area][0], y: TANG_AT[area][1], label: WHO, h: 72, onClick: talk };
