@@ -19,7 +19,9 @@
       .train-mv{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer}
       .train-mv .train-desc{font-size:12px;opacity:.75}
       .train-res{font-size:13px;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
-      .train-btns{display:flex;gap:8px;flex-wrap:wrap}
+      .train-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .train-mvbox{display:flex;flex-direction:column;gap:6px;max-height:262px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
+      .train-mvbox .train-mv{flex:none}
       .train-why{font-size:12px;color:#ff9a8a}
     `;
     document.head.appendChild(st);
@@ -98,7 +100,7 @@
       G.S.team.forEach((m) => {
         list.appendChild(ui.el('div', {
           class: 'card train-item' + (m.uid === st.uid ? ' sel' : ''),
-          onclick: () => { if (st.uid !== m.uid) { st.uid = m.uid; st.results = []; st.pickUid = null; sfx('click'); render(); } },
+          onclick: () => { if (st.uid !== m.uid) { if (st.tab === 1 && st.dirty) ui.toast('技能配置还没有保存，刚才的选择没有生效。', 2600); st.dirty = false; st.mvTop = 0; st.uid = m.uid; st.results = []; st.pickUid = null; sfx('click'); render(); } },
         }, [
           ui.monIcon(m.sp, 40, m.lum ? { lum: true } : undefined),
           ui.el('div', { class: 'col' }, [
@@ -110,7 +112,7 @@
 
       // right side
       const tabs = ui.el('div', { class: 'tabs' }, ['潜能强化', '技能重配', '经验特训'].map((n, i) =>
-        ui.el('div', { class: 'tab' + (st.tab === i ? ' on' : ''), text: n, onclick: () => { st.tab = i; sfx('click'); render(); } })));
+        ui.el('div', { class: 'tab' + (st.tab === i ? ' on' : ''), text: n, onclick: () => { if (st.tab === 1 && i !== 1 && st.dirty) ui.toast('技能配置还没有保存，刚才的选择没有生效。', 2600); st.dirty = false; st.mvTop = 0; st.tab = i; sfx('click'); render(); } })));
       const panel = ui.el('div', { class: 'col', style: 'gap:8px' });
       if (st.tab === 0) buildIv(panel, mon);
       else if (st.tab === 1) buildMoves(panel, mon);
@@ -176,7 +178,8 @@
       if (st.pickUid !== mon.uid) { st.pickUid = mon.uid; st.pick = mon.moves.map((m) => m.id); }
       const fee = 50 + mon.lv * 4;
       panel.appendChild(ui.el('div', { class: 'muted', text: '可选技能为该星灵及其进化前形态在当前等级能学会的全部技能。选 1~4 个，费用 ' + fee + ' 星币。' }));
-      const box = ui.el('div', { class: 'scroll col', style: 'gap:6px' });
+      const box = ui.el('div', { class: 'train-mvbox' });
+      box.addEventListener('scroll', () => { st.mvTop = box.scrollTop; });
       movePool(mon).forEach((id) => {
         const mv = G.MOVES[id], on = st.pick.includes(id);
         const own = mon.moves.find((m) => m.id === id);
@@ -185,7 +188,7 @@
           onclick: () => {
             if (on) { if (st.pick.length <= 1) { fail('至少保留 1 个技能'); return; } st.pick = st.pick.filter((v) => v !== id); }
             else { if (st.pick.length >= 4) { fail('最多携带 4 个技能'); return; } st.pick.push(id); }
-            sfx('click'); render();
+            st.mvTop = box.scrollTop; sfx('click'); render();
           },
         }, [
           ui.el('span', { class: 'badge', text: on ? '✔' : '＋' }),
@@ -196,7 +199,6 @@
           ]),
         ]));
       });
-      panel.appendChild(box);
       const same = st.pick.length === mon.moves.length && st.pick.every((id) => mon.moves.some((m) => m.id === id));
       let why = '';
       if (same) why = '技能没有变化'; else if (G.S.coins < fee) why = '星币不足（需 ' + fee + '）';
@@ -208,11 +210,14 @@
           const old = mon.moves;
           mon.moves = st.pick.map((id) => old.find((m) => m.id === id) || { id, pp: G.MOVES[id].pp });
           sfx('buff'); ui.toast('技能配置已保存。');
-          st.pickUid = null; afterChange();
+          st.pickUid = null; st.dirty = false; afterChange();
         },
       });
       if (why) b.disabled = true;
-      panel.appendChild(ui.el('div', { class: 'train-btns' }, [b, why ? ui.el('span', { class: 'train-why', text: why }) : '']));
+      panel.appendChild(ui.el('div', { class: 'train-btns' }, [b, ui.el('span', { class: 'train-why', text: why || '选好后按这里保存，不保存不会生效。' })]));
+      panel.appendChild(box);
+      st.dirty = !same;
+      setTimeout(() => { box.scrollTop = st.mvTop || 0; }, 0);
     }
 
     // ---- tab 3: exp ----
