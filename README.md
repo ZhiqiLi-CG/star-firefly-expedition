@@ -4,7 +4,7 @@
 
 **在线试玩：<https://zhiqili-cg.github.io/star-firefly-expedition/>**
 
-**预告片：[demo/trailer.mp4](demo/trailer.mp4)**（94 秒）
+**预告片：[demo/trailer.mp4](demo/trailer.mp4)**（60 秒）· 短版 [demo/trailer_short.mp4](demo/trailer_short.mp4)（20 秒）
 
 ## 玩法
 
