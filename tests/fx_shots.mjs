@@ -34,7 +34,7 @@ async function battle(sp, foe, moves, backdrop) {
   return page;
 }
 async function menu(page) { for (let i = 0; i < 400; i++) { if (await page.locator('.bt-menu button', { hasText: '技能' }).count()) return; await page.mouse.click(480, 520); await page.waitForTimeout(40); } throw new Error('no menu'); }
-const SP = { moss: 'moss_2a', tide: 'tide_2a', flame: 'flame_2a', bolt: 'bolt_2a', rock: 'rock_2a', gale: 'gale_2a', star: 'star_2a', plain: 'moss_1a' }, BG = { moss: 'forest', tide: 'ocean', flame: 'volcano', bolt: 'storm', rock: 'canyon', gale: 'sky', star: 'nebula', plain: 'canyon' };
+const SP = { moss: 'moss_2a', tide: 'tide_2a', flame: 'flame_2a', bolt: 'bolt_2a', rock: 'rock_2a', gale: 'gale_2a', star: 'star_2a', plain: 'moss_1a', frost: 'frost_1b', brawl: 'brawl_1b', shade: 'shade_1b', gear: 'gear_1b', venom: 'venom_1b', chime: 'chime_1b' }, BG = { moss: 'forest', tide: 'ocean', flame: 'volcano', bolt: 'storm', rock: 'canyon', gale: 'sky', star: 'nebula', plain: 'canyon', frost: 'ice', brawl: 'arena', shade: 'dusk', gear: 'wreck', venom: 'swamp', chime: 'dune' };
 {
   const page = await battle('moss_2a', 'rock_1a', ['c_tackle']);
   const all = await page.evaluate(() => ({ mv: Object.values(G.MOVES).map((m) => ({ id: m.id, el: m.el, cat: m.cat, name: m.name })), sp: Object.keys(G.SPECIES) }));

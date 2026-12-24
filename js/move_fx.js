@@ -18,6 +18,8 @@
     moss: ['#62cf6e', '#22683a', '#dcffa8'], tide: ['#43aef2', '#1b5fae', '#d6f6ff'], flame: ['#ff7a35', '#b32a14', '#ffe08a'],
     bolt: ['#ffd633', '#c07a08', '#fffbd0'], rock: ['#c0935c', '#6b4a2c', '#f3dcb0'], gale: ['#7fe3cf', '#23747f', '#f0fffb'],
     star: ['#b98cff', '#5a37b8', '#f6e6ff'], plain: ['#ffdc82', '#664168', '#fff9dc'],
+    frost: ['#9fe4ff', '#3a86c8', '#f2fdff'], brawl: ['#f08a4a', '#8a3524', '#ffe2b8'], shade: ['#6a5aa8', '#221a44', '#f2e9a8'],
+    gear: ['#e0a53c', '#4a5670', '#5fe0d8'], venom: ['#b4dc3c', '#7a2f86', '#f0ffc0'], chime: ['#e8b070', '#a04868', '#fff0d8'],
   };
 
   // ---------------- drawing primitives ----------------
@@ -695,5 +697,9 @@
     };
   }
 
-  G.MoveFx = { ARCH, TABLE, make };
+  // Packs in their own files add rows (and archetypes) for their moves: G.MoveFx.add({ move_id: [dur, hit, shake, dim, K.slash({...}), ...] })
+  //   K.<archetype>(params) builds a layer; new archetypes go in ARCH first, then G.MoveFx.K.<name> exists on the next read.
+  const K = new Proxy({}, { get: (_, k) => (ARCH[k] ? A(k) : undefined) });
+  const kit = { TAU, cl, seg, mix, eo, ei, es, H, bell, rgba, glow, puff, ell, ribbon, poly, spiky, prop, sparks, zigzag, arcLine, at };
+  G.MoveFx = { ARCH, TABLE, PAL, K, kit, make, add(rows) { for (const id in rows) TABLE[id] = rows[id]; } };
 })();
