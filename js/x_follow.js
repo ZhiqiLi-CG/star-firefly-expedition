@@ -10,7 +10,7 @@
   'use strict';
   const G = window.G, TR = G.terrain, TAU = Math.PI * 2, clamp = G.clamp;
   const has = () => !!(G.S && G.S.flags && G.S.started);
-  const EMPTY = { found: {}, seen: {}, keep: {}, used: {}, bond: {}, sync: 0, wear: '', off: 0, wild: {}, full: {}, day: {}, half: {} };
+  const EMPTY = { found: {}, seen: {}, keep: {}, used: {}, bond: {}, sync: 0, wear: '', off: 0, wild: {}, full: {}, day: {}, half: {}, ice: {} };
   const peek = () => (G.S && G.S.flags && G.S.flags.fw_st ? S() : EMPTY); // read only; does not start the state
   const S = () => {
     const f = G.S.flags, s = f.fw_st && typeof f.fw_st === 'object' ? f.fw_st : (f.fw_st = {});
@@ -579,8 +579,8 @@
   const bondN = (uid) => (demo.on ? 9 : peek().bond[uid] || 0), hearts = (uid) => HEARTS.filter((v) => bondN(uid) >= v).length;
   const addBond = (uid, n) => { if (demo.on || !uid) return; const s = S(), a = hearts(uid); s.bond[uid] = (s.bond[uid] || 0) + n; if (hearts(uid) > a && R && R.pal) { emote('♥', 2.4); R.hearts = G.t; sfx('buff'); } };
 
-  let R = null, iceArea = {}; // R: everything about the visit in progress; iceArea: frozen pools, until the area is entered anew. The first half of a pair is kept in the save.
-  const ice = (id) => !!iceArea[id], stageOf = (s) => (found(s.id) ? s.k.length - 1 : Math.min(s.k.length - 1, (demo.on ? demo.step : peek().half[s.id]) || 0));
+  let R = null, iceArea = {}; // R: everything about the visit in progress; iceArea: pools frozen in a demo. In the game a frozen pool stays frozen: it is kept in the save, like the first half of a pair.
+  const ice = (id) => !!iceArea[id] || (!demo.on && !!peek().ice[id]), stageOf = (s) => (found(s.id) ? s.k.length - 1 : Math.min(s.k.length - 1, (demo.on ? demo.step : peek().half[s.id]) || 0));
   G.on('enterArea', () => { iceArea = {}; });
 
   const inLiq = (T, x, y) => { let r = null; for (const l of T.liq) { const p = l.poly; let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; if (on) r = l; } return r; };
@@ -757,7 +757,7 @@
   }
   function finish(a) {
     const s = a.s, p = R.pal, st = R.st, sy = a.hit === 1, last = stageOf(s) >= s.k.length - 1, was = found(s.id), e = envOf(s); p.vis = 1; p.off = 0; { const u = st.player, N = st.T.nav, sd = s.x >= u.x ? -1 : 1, q = N.nearest(clamp(u.x + sd * 48, 26, 934), u.y - 4, u); if (p.kind === 'fly') { p.trail = []; p.goal = q; } else { p.trail = N.path(N.free(p.x, p.y) ? p : N.nearest(p.x, p.y, u), q); p.rest = 1; } } p.hop = 1; /* back to the pilot's far side, clear of what it has just done */ p.still = 0; R.lx = R.ly = null; R.act = null; emote(sy ? '♥' : '♪', 2);
-    if (a.el === 'frost') { iceArea[s.id] = 1; nav(st, true); }
+    if (a.el === 'frost') { if (demo.on) iceArea[s.id] = 1; else S().ice[s.id] = 1; nav(st, true); }
     if (!demo.on) { const v = S(); v.used[a.el] = (v.used[a.el] || 0) + 1; if (sy) { v.sync++; addBond(p.uid, 1); } }
     if (a.el === 'chime' && last) letOut(s, e);
     if (!last) { if (demo.on) demo.step = stageOf(s) + 1; else S().half[s.id] = stageOf(s) + 1; const nx = s.k[stageOf(s)]; R.vis['e' + s.id] = G.t; delete R.told[s.id + nx + p.uid]; snd('open'); if (!skillsOf(p.sp).includes(nx)) talk(LL(`后面还有东西。这回要的是「${SKILL[nx].n}」。`, `There\'s more behind it. This time it needs ${SKILL[nx].n}.`), 4.5); if (!demo.on) commit(); return; }
