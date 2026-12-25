@@ -116,13 +116,16 @@ void main(){
   const colPx = grab(0), depPx = grab(1);
   const big = document.createElement('canvas'); big.width = big.height = S2; const bx = big.getContext('2d'), im = bx.createImageData(S2, S2), D = new Float32Array(S2 * S2);
   for (let y = 0; y < S2; y++) for (let x0 = 0; x0 < S2; x0++) { const i = (y * S2 + x0) * 4, j = ((S2 - 1 - y) * S2 + x0) * 4; D[y * S2 + x0] = depPx[j + 3] ? (depPx[j] * 256 + depPx[j + 1]) / 65535 * 600 : 1e4; im.data[i] = colPx[j]; im.data[i + 1] = colPx[j + 1]; im.data[i + 2] = colPx[j + 2]; im.data[i + 3] = colPx[j + 3]; }
-  // ink: a pixel is line if something clearly nearer lies within R pixels (outer outline: background next to the model)
-  const R = Math.max(1, Math.round(S2 / 640 * (M.lineW || 2.6))), T = M.lineDepth || 5, lc = (M.line || '#141c3c'), lr = parseInt(lc.slice(1, 3), 16), lg = parseInt(lc.slice(3, 5), 16), lb = parseInt(lc.slice(5, 7), 16);
-  const offs = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx * dx + dy * dy <= R * R && (dx || dy)) offs.push([dx, dy]);
-  for (let y = 0; y < S2; y++) for (let x0 = 0; x0 < S2; x0++) {
-    const d = D[y * S2 + x0]; let ink = false;
-    for (const [dx, dy] of offs) { const xx = x0 + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= S2 || yy >= S2) continue; if (D[yy * S2 + xx] < d - T) { ink = true; break; } }
-    if (ink) { const i = (y * S2 + x0) * 4; im.data[i] = lr; im.data[i + 1] = lg; im.data[i + 2] = lb; im.data[i + 3] = 255; }
+  if (window.CLEAN_INK) cleanInk(M, S2, D, im.data);
+  else {
+    // ink: a pixel is line if something clearly nearer lies within R pixels (outer outline: background next to the model)
+    const R = Math.max(1, Math.round(S2 / 640 * (M.lineW || 2.6))), T = M.lineDepth || 5, lc = (M.line || '#141c3c'), lr = parseInt(lc.slice(1, 3), 16), lg = parseInt(lc.slice(3, 5), 16), lb = parseInt(lc.slice(5, 7), 16);
+    const offs = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx * dx + dy * dy <= R * R && (dx || dy)) offs.push([dx, dy]);
+    for (let y = 0; y < S2; y++) for (let x0 = 0; x0 < S2; x0++) {
+      const d = D[y * S2 + x0]; let ink = false;
+      for (const [dx, dy] of offs) { const xx = x0 + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= S2 || yy >= S2) continue; if (D[yy * S2 + xx] < d - T) { ink = true; break; } }
+      if (ink) { const i = (y * S2 + x0) * 4; im.data[i] = lr; im.data[i + 1] = lg; im.data[i + 2] = lb; im.data[i + 3] = 255; }
+    }
   }
   bx.putImageData(im, 0, 0);
   const c2 = document.createElement('canvas'); c2.width = c2.height = W; const x = c2.getContext('2d'); x.imageSmoothingQuality = 'high';

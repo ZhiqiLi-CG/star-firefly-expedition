@@ -10,8 +10,6 @@
     if (o.spike) out.push(Object.assign({ a: at(0.62), b, ra: th * 0.9, rb: 0.25, col, k: 1.4 }, o.m ? { m: 1 } : {}));
     return out;
   };
-  const crest = (pts, ws, th, col) => pts.slice(0, -1).map((p, i) => { const q = pts[i + 1], d = [q[0] - p[0], q[1] - p[1], 0], L = Math.hypot(...d);
-    return { c: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0], r: [L * 0.72, ws[i], th], rot: orient(d, 0), col, k: 2.2 }; });
   // body axis: breaching up-left at ~42°; F = forward (towards the head), N = dorsal normal (up-right)
   const F = [-0.74, 0.67], N = [0.67, 0.74], R = -0.74;
   const P = (x, y, f, n) => [x + F[0] * f + N[0] * n, y + F[1] * f + N[1] * n];
@@ -24,6 +22,17 @@
   const spiral = [];
   { let prev = null; for (let i = 0; i <= 7; i++) { const f = i / 7, a = 0.6 + f * 4.6, r = 34 - f * 24, p = [26 + Math.cos(a) * r, 4.2 + f * 0.8, Math.sin(a) * r * 0.9]; if (prev) spiral.push({ paint: 1, a: prev, b: p, ra: 2.2, rb: 2, col: FOAM }); prev = p; } }
   const eye = P(-46, 94, 5, 4.4);
+  const at = (Q, t) => { const f = Math.min(0.99999, Math.max(0, t)) * (Q.length - 1), i = Math.floor(f), u = f - i, q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return b.map((_, n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  // resample a curve so that steps are short where it bends or swells and long where it runs straight; keeps the curve parameter in [4]
+  const fit = (f, n, t0 = 0, t1 = 1) => { const M = 160, R = Array.from({ length: M + 1 }, (_, i) => f(t0 + (t1 - t0) * i / M)), W = [0]; const dv = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(M, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L, (b[3] - a[3]) / L]; };
+    let len = 0; for (let i = 1; i <= M; i++) len += Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); for (let i = 1; i <= M; i++) { const a = dv(i - 1), b = dv(i), l = Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); W.push(W[i - 1] + Math.sqrt((Math.hypot(...a.map((v, k) => v - b[k])) + 0.4 * l / len) * l / len)); }
+    let j = 0; return Array.from({ length: n + 1 }, (_, i) => { const w = W[M] * i / n; while (j < M - 1 && W[j + 1] < w) j++; const u = Math.min(1, (w - W[j]) / (W[j + 1] - W[j] || 1)), t = t0 + (t1 - t0) * (j + u) / M; return [...f(t).slice(0, 4), t]; }); };
+  const run = (Q, n, t0 = 0, t1 = 1) => fit((t) => at(Q, t), n, t0, t1);
+  // the breaker: one smooth tapering hook of water with a foam tip (short even steps, so its outline is a true curve)
+  const wv = run([[-16, 9, 7], [-5, 24, 12.5], [5, 38, 11], [10, 51, 8.4], [20, 58, 6.2], [30, 53, 4], [33, 41, 0.6]].map(([f, n, r]) => [...P(-16, 66, f, n), 0, r]), 18), breaker = [];
+  wv.slice(1).forEach((q, i) => { const p = wv[i]; breaker.push({ g: p[4] < 0.48 ? 'wave' : 'curl', a: p.slice(0, 3), b: q.slice(0, 3), ra: p[3], rb: Math.max(q[3], p[3] - 0.85 * Math.hypot(p[0] - q[0], p[1] - q[1])), col: WATER, k: i ? 2 : 1 }); });
+  const root = breaker.filter((p) => p.g === 'wave').map((p) => ({ ...p, paint: 1, ra: p.ra + 0.8, rb: p.rb + 0.8 })); // keeps the back stripe off the water
+  for (let i = 0; i + 1 < wv.length; i++) if (wv[i][4] > 0.7) breaker.push({ g: 'curl', paint: 1, a: wv[i].slice(0, 3), b: wv[i + 1].slice(0, 3), ra: wv[i][3] + 1.6, rb: wv[i + 1][3] + 1.6, col: FOAM });
   // idle: breaching — jaws open and close on a nodding head, the towering breaker rocks and its lip curls, the pectoral beats,
   // the tail fin thrashes, splash crown flickers and the foam spiral swirls back and forth; body and water disc stay put
   const G = (g, ps) => ps.map((p) => Object.assign(p, { g })); // tag generated parts with an animation group
@@ -74,11 +83,7 @@
     // heavy brow over the eye (near side only)
     { g: 'head', a: [eye[0] - 5.4, eye[1] + 6.2, 8.4], b: [eye[0] + 6, eye[1] + 1.4, 9.6], ra: 1.8, rb: 2.8, col: DARK, k: 2 },
     // the towering breaker on its back: a broad sail standing out of the spine, rising, then curling forward towards the head
-    { g: 'body', c: [...P(-16, 66, -2, 21), 0], r: [26, 10, 2.4], rot: [0, 0, R], col: WATER, k: 2.4 },
-    { g: 'wave', c: [...P(-16, 66, 4, 34), 0], r: [11, 15, 2.4], rot: [0, 0, R + 0.3], col: WATER, k: 2.6 },
-    ...G('curl', crest([P(-16, 66, 7, 45), P(-16, 66, 13, 52), P(-16, 66, 22, 53), P(-16, 66, 29, 48), P(-16, 66, 31, 41)], [7, 5.6, 4.2, 3], 2.4, WATER)),
-    { g: 'curl', c: [...P(-16, 66, 17, 54.5), 0], r: [8, 3, 3], rot: [0, 0, R], col: FOAM, k: 1.6 },
-    { g: 'curl', c: [...P(-16, 66, 31, 43), 0], r: [2.8, 2.8, 2.8], col: FOAM, k: 1.2 },
+    ...breaker,
     // sickle pectoral thrust forward (near side; the far one hides behind the chest)
     ...G('pec', leaf([-22, 60, 13], [-50, 28, 32], 8, 2.2, MAIN, { spike: 1, roll: 0.9 })),
     // eyes
@@ -94,5 +99,6 @@
     ...[0, 4.4, 8.8].map((s) => { const c = P(-38, 79, -s, 0); return { g: 'body', paint: 1, a: [c[0] - N[0] * 5.5, c[1] - N[1] * 5.5, 13.4], b: [c[0] + N[0] * 5.5, c[1] + N[1] * 5.5, 12.6], ra: 1, rb: 0.9, col: DARK, m: 1 }; }),
     { g: 'body', paint: 1, a: [-24, 72, 15.4], b: [14, 34, 10], ra: 2.6, rb: 1.4, col: FOAM, m: 1 },
     ...G('swirl', spiral),
+    ...root,
   ] };
 })();

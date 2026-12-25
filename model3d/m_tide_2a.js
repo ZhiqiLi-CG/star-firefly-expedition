@@ -11,9 +11,17 @@
     if (o.spike) out.push(Object.assign({ a: at(0.62), b, ra: th * 0.9, rb: 0.25, col, k: 1.4 }, o.m ? { m: 1 } : {}));
     return out;
   };
-  // a curling wave crest: flat segments through pts with half-widths ws
-  const crest = (pts, ws, th, col) => pts.slice(0, -1).map((p, i) => { const q = pts[i + 1], d = [q[0] - p[0], q[1] - p[1], 0], L = Math.hypot(...d);
-    return { c: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0], r: [L * 0.72, ws[i], th], rot: orient(d, 0), col, k: 2.2 }; });
+  const at = (Q, t) => { const f = Math.min(0.99999, Math.max(0, t)) * (Q.length - 1), i = Math.floor(f), u = f - i, q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return b.map((_, n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  // resample a curve so that steps are short where it bends or swells and long where it runs straight; keeps the curve parameter in [4]
+  const fit = (f, n, t0 = 0, t1 = 1) => { const M = 160, R = Array.from({ length: M + 1 }, (_, i) => f(t0 + (t1 - t0) * i / M)), W = [0]; const dv = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(M, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L, (b[3] - a[3]) / L]; };
+    let len = 0; for (let i = 1; i <= M; i++) len += Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); for (let i = 1; i <= M; i++) { const a = dv(i - 1), b = dv(i), l = Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); W.push(W[i - 1] + Math.sqrt((Math.hypot(...a.map((v, k) => v - b[k])) + 0.4 * l / len) * l / len)); }
+    let j = 0; return Array.from({ length: n + 1 }, (_, i) => { const w = W[M] * i / n; while (j < M - 1 && W[j + 1] < w) j++; const u = Math.min(1, (w - W[j]) / (W[j + 1] - W[j] || 1)), t = t0 + (t1 - t0) * (j + u) / M; return [...f(t).slice(0, 4), t]; }); };
+  const run = (Q, n, t0 = 0, t1 = 1) => fit((t) => at(Q, t), n, t0, t1);
+  // the breaker: one smooth tapering hook of water with a foam tip (short even steps, so its outline is a true curve)
+  const wv = run([[10, 33, 0, 3.2], [3, 37, 0, 5.2], [-2.5, 43.5, 0, 5], [-7, 50.5, 0, 3.8], [-13, 53, 0, 2.7], [-18, 50, 0, 1.8], [-19, 44, 0, 0.4]], 18), breaker = [];
+  wv.slice(1).forEach((q, i) => { const p = wv[i]; breaker.push({ g: p[4] < 0.48 ? 'wave' : 'curl', a: p.slice(0, 3), b: q.slice(0, 3), ra: p[3], rb: Math.max(q[3], p[3] - 0.85 * Math.hypot(p[0] - q[0], p[1] - q[1])), col: WATER, k: i ? 2 : 1 }); });
+  const root = breaker.filter((p) => p.g === 'wave').map((p) => ({ ...p, paint: 1, ra: p.ra + 0.8, rb: p.rb + 0.8 })); // keeps the back stripe off the water
+  for (let i = 0; i + 1 < wv.length; i++) if (wv[i][4] > 0.7) breaker.push({ g: 'curl', paint: 1, a: wv[i].slice(0, 3), b: wv[i + 1].slice(0, 3), ra: wv[i][3] + 1.6, rb: wv[i + 1][3] + 1.6, col: FOAM });
   // idle: swimming — tail stalk and crescent sweep with a lag, pectorals flap, the wave on the back rocks and curls, slight head nod
   const G = (g, ps) => ps.map((p) => Object.assign(p, { g })); // tag generated parts with an animation group
   const ANIM = {
@@ -46,10 +54,7 @@
     { g: 'head', a: [-26, 27, 0], b: [-37, 25, 0], ra: 7, rb: 3, col: MAIN, k: 4 },
     { g: 'jaw', a: [-20, 21.5, 0], b: [-32, 22, 0], ra: 5, rb: 2.5, col: MAIN, k: 3 },
     // the little wave dorsal: rises from the back and curls forward, white foam on the lip
-    { g: 'body', c: [0, 37.5, 0], r: [10, 4.6, 1.8], rot: [0, 0, 0.1], col: WATER, k: 2 },
-    { g: 'wave', c: [-3, 42, 0], r: [4.6, 6.4, 1.8], rot: [0, 0, 0.42], col: WATER, k: 2.2 },
-    ...G('curl', crest([[-5, 46], [-9, 51], [-14, 51.5], [-18, 48]], [3.6, 3, 2.3], 1.7, WATER)),
-    { g: 'curl', c: [-10, 51.6, 0], r: [3.6, 1.9, 2.1], rot: [0, 0, 0.1], col: FOAM, k: 1.4 },
+    ...breaker,
     // water-crescent tail
     ...G('fluke', leaf([27, 33, 0], [43, 50, 0], 4.6, 1.7, WATER, { spike: 1 })),
     ...G('fluke', leaf([27, 31, 0], [40, 20, 0], 3.8, 1.6, WATER, { spike: 1 })),
@@ -68,5 +73,6 @@
     { g: 'body', paint: 1, a: [-12, 33, 9], b: [-13, 25, 9.6], ra: 0.7, rb: 0.6, col: DARK, m: 1 },
     { g: 'body', paint: 1, a: [-9, 33, 9.2], b: [-10, 25, 9.8], ra: 0.7, rb: 0.6, col: DARK, m: 1 },
     { g: 'body', paint: 1, a: [-6, 27.5, 9.4], b: [24, 30.4, 5], ra: 1.9, rb: 1, col: FOAM, m: 1 },
+    ...root,
   ] };
 })();

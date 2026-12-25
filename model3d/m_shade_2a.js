@@ -1,64 +1,43 @@
-// shade_2a 墨囊仔 — line concept: an ink sac that got up and walked. Stage a (about 60 units): a round black-violet mantle that
-// looks poured over a smoke-grey body, its hem running down in drips; four short tentacles dipped in ink at the ends, two tall
-// eye stalks with hooded moon-pale eyes, a stubby siphon in front, and a mantle tip drawn out and hooked over like a wet brush.
-// One drop always falls from the tip, lands on its own back rim and is soaked up again (it rises unseen inside the body).
-// Units: forward is -x, y up (ground 0), z towards the viewer. m:1 = mirrored in z. Shares span with 2b and 2c.
+// shade_2a 墨囊仔 — a baby cuttlefish shaped like a falling drop of ink: a full round mantle whose tip curls over with one drop
+// about to fall, a pale mask with two large W-pupilled eyes, a smooth lavender fin down each side and six curled arms; two longer ones are held up ready.
+// Units: forward is -x, y up, z towards the viewer. m:1 = mirrored in z. It stands on its curled arm tips.
 (function () {
-  const INK = '#40345f', DEEP = '#2b2246', SMOKE = '#9a95ae', BONE = '#efe9dc', MOON = '#fff2b0', SLIT = '#17122a';
-  const bone = (a, b, ra, rb, col, o) => Object.assign({ a, b, ra, rb, col, k: 1.2 }, o);
-  const ball = (c, r, col, o) => Object.assign({ c, r, col, k: 1.2 }, o);
-  const H = [-1, 21, 0], HR = [18, 10.5, 15.5], M = [5, 35.5, 0], MR = [19.5, 16, 18.5];
-  // point on the body at angle th (0 = face, 90 = viewer side) and height y
-  const skin = (th, y, out) => { const t = th * Math.PI / 180, q = Math.sqrt(Math.max(0, 1 - ((y - H[1]) / HR[1]) ** 2)); return [H[0] - Math.cos(t) * (HR[0] * q + out), y, Math.sin(t) * (HR[2] * q + out)]; };
-  const parts = [ball(H, HR, SMOKE, { k: 3 })];
-  // tentacle legs: hip, knee, foot, curled tip; f = front pair, r = rear pair
-  const leg = (n, p) => {
-    parts.push(bone(p[0], p[1], 6, 4.8, SMOKE, { g: n + '1', m: 1, k: 3 }), bone(p[1], p[2], 4.8, 3.4, SMOKE, { g: n + '2', m: 1, k: 1.5 }),
-      bone(p[2], p[3], 3.4, 2.6, INK, { g: n + '3', m: 1, k: 0.8 }), bone(p[3], p[4], 2.6, 1, INK, { g: n + '3', m: 1, k: 1 }));
-  };
-  const LF = [[-10, 17, 9], [-20, 14, 16], [-25, 4, 19], [-33, 3, 21], [-37, 8, 21.5]], LR = [[10, 16, 9], [20, 13, 13], [25, 4, 14.5], [31, 3, 17], [35, 8, 18]];
-  leg('f', LF); leg('r', LR);
-  // siphon
-  parts.push(bone([-15, 18, 0], [-25, 16.5, 0], 3.6, 4.2, SMOKE, { g: 'siph', k: 1.6 }), { g: 'siph', paint: 1, c: [-29.3, 16.2, 0], r: [2.2, 2.9, 2.4], col: DEEP });
-  // mantle, hem drips
-  parts.push(ball(M, MR, INK, { g: 'mantle', k: 0.8 }), ball([0.5, 27, 0], [20.5, 5, 18.6], INK, { k: 3 }));
-  for (const [th, y, r] of [[14, 21.5, 2.6], [40, 13.5, 3.3], [68, 19, 2.8], [94, 14, 3.4], [120, 18, 2.8], [150, 13, 3.2], [-22, 16, 3], [-60, 19, 2.8]]) { const q = skin(th, 20, 2.2); parts.push(bone(skin(th, 26, 1.6), [q[0], y, q[2]], r + 1.2, r, INK, { k: 1 })); }
-  // mantle tip: a brush drawn out and hooked over backwards
-  const T = [[9, 42, 0], [17, 53, 0], [26, 55, 0], [30.5, 48, 0]];
-  parts.push(bone(T[0], T[1], 10, 5.6, INK, { g: 'tip1', k: 5 }), bone(T[1], T[2], 5.6, 4, INK, { g: 'tip2', k: 2.5 }), bone(T[2], T[3], 4, 1.8, DEEP, { g: 'tip3', k: 2 }));
-  // the falling drop
-  const D = [30, 43, 0];
-  parts.push(ball(D, [3.4, 3.6, 3.4], DEEP, { g: 'drop', k: 0.8 }), bone(D, [D[0], D[1] + 6.6, 0], 2.8, 0.4, DEEP, { g: 'drop', k: 0.8 }));
-  // two smoke bands over the mantle (they multiply on 2b)
-  for (const [x, w] of [[2, 2.3], [11, 2]]) parts.push({ g: 'mantle', paint: 1, a: [x, 52, 6], b: [x + 2, 40, 21], ra: w * 0.6, rb: w * 1.2, col: SMOKE });
-  // eye stalks; each side has its own groups so that they sway apart
-  const G = [-0.78, 0, 0.62];
-  const root = [], mid = [];
-  for (const s of [1, -1]) {
-    const n = s > 0 ? 'near' : 'far', a = [-12, 27, 8 * s], b = [-19, 42, 11.5 * s], e = [-20, 56, 14 * s]; root.push(a); mid.push(b);
-    parts.push(bone(a, b, 3.8, 2.3, SMOKE, { g: n + '1', k: 2 }), bone(b, e, 2.3, 2.5, SMOKE, { g: n + '2', k: 1 }));
-    parts.push(ball(e, [5.4, 5, 5.4], MOON, { g: n + '2', k: 0.5 }), { g: n + '2', c: [e[0] + 0.3, e[1] + 3.7, e[2]], r: [6.7, 3.3, 6.4], rot: [0, 0, 0.52], col: INK, k: 0.4 });
-    parts.push({ g: n + '2', paint: 1, c: [e[0] + G[0] * 4.8, e[1] - 0.9, e[2] + G[2] * 4.8], r: [3.1, 1.5, 3.1], col: SLIT });
-  }
-  for (const p of parts) if (!p.g) p.g = 'body';   // body moves only in the clips
-  // ---- motion ----
-  const sw = (piv, ax, amp, ph, up, f) => ({ piv, ax, amp, ph, bias: -amp * Math.sin(ph), up, f: f || 1 });
-  const FAR = 400, Mb = [5, 27, 0];
-  const anim = {
-    mantle: sw(Mb, 'z', 0.05, 0), tip1: sw(T[0], 'z', 0.08, -0.6, 'mantle'), tip2: sw(T[1], 'z', 0.14, -1.2, 'tip1'), tip3: sw(T[2], 'z', 0.12, -1.7, 'tip2'),
-    near1: sw(root[0], 'z', 0.1, 0.4), near2: sw(mid[0], 'z', 0.16, -0.3, 'near1'), far1: sw(root[1], 'z', -0.1, 0), far2: sw(mid[1], 'z', -0.16, -0.7, 'far1'),
-    siph: sw([-14, 18, 0], 'z', 0.12, 0.8, undefined, 2), f3: sw(LF[2], 'z', -0.2, 0, undefined), r3: sw(LR[2], 'z', 0.2, -1),
-    // a far pivot turns a small angle into a slide: down behind the back, up again inside the body
-    dropx: sw([D[0], -FAR, 0], 'z', -11 / FAR, Math.PI / 6), drop: sw([D[0] - FAR, D[1], 0], 'z', 13 / FAR, Math.PI / 2, 'dropx'),
-  };
-  const HIP = [13, 11, 0], body = (o) => Object.assign({ up: 'body' }, o);
-  // atk: rears up on the hind pair and whips both front tentacles up and forward, ink tips last; stalks and brush tip lag behind
-  const atk = { body: { piv: HIP, ax: 'z', amp: -0.42, wind: 0.25 }, f1: body({ piv: LF[0], ax: 'z', amp: -0.45, wind: 0.2 }), f2: { piv: LF[1], ax: 'z', amp: -0.55, wind: 0.2, d: 0.05, up: 'f1' }, f3: { piv: LF[2], ax: 'z', amp: 0.5, d: 0.1, up: 'f2' },
-    siph: body({ piv: [-14, 18, 0], ax: 'z', amp: 0.3 }), mantle: body({ piv: Mb, ax: 'z', amp: 0.12 }), tip1: { piv: T[0], ax: 'z', amp: 0.3, d: 0.08, up: 'mantle' }, tip2: { piv: T[1], ax: 'z', amp: 0.5, d: 0.14, up: 'tip1' }, tip3: { piv: T[2], ax: 'z', amp: 0.3, d: 0.17, up: 'tip2' }, drop: { piv: T[3], ax: 'z', amp: 0.3, d: 0.19, up: 'tip3' },
-    near1: body({ piv: root[0], ax: 'z', amp: 0.35, d: 0.04 }), near2: { piv: mid[0], ax: 'z', amp: 0.3, d: 0.09, up: 'near1' }, far1: body({ piv: root[1], ax: 'z', amp: 0.35, d: 0.06 }), far2: { piv: mid[1], ax: 'z', amp: 0.3, d: 0.11, up: 'far1' } };
-  // cast: bows, and the hooked tip is thrown over the head like a loaded brush, flicking its drop at the enemy; the stalks duck forward under it
-  const cast = { mantle: { piv: Mb, ax: 'z', amp: 0.3 }, tip1: { piv: T[0], ax: 'z', amp: 0.95, d: 0.03, up: 'mantle' }, tip2: { piv: T[1], ax: 'z', amp: 0.9, d: 0.07, up: 'tip1', wind: 0.15 }, tip3: { piv: T[2], ax: 'z', amp: 1.65, d: 0.1, up: 'tip2', wind: 0.1 }, drop: { piv: T[3], ax: 'z', amp: 0.5, d: 0.12, up: 'tip3' },
-    near1: { piv: root[0], ax: 'z', amp: 0.75 }, near2: { piv: mid[0], ax: 'z', amp: -0.2, d: 0.05, up: 'near1' }, far1: { piv: root[1], ax: 'z', amp: 0.55 }, far2: { piv: mid[1], ax: 'z', amp: -0.2, d: 0.05, up: 'far1' },
-    siph: { piv: [-14, 18, 0], ax: 'z', amp: -0.3 }, f3: { piv: LF[2], ax: 'z', amp: -0.6, d: 0.04 }, r3: { piv: LR[2], ax: 'z', amp: 0.6, d: 0.04 } };
-  globalThis.MODEL = { pad: 3, anim, atk, cast, yaw: 0.66, pitch: 0.14, span: 70, cx: 2, cy: 60, parts };
+  const MAIN = '#5d4a96', DARK = '#332757', LAV = '#a79fc4', MASK = '#d9d3ea', MOON = '#ffe98f', INK = '#150f2a';
+  // --- modelling kit: smooth tubes (Catmull-Rom, fine steps, almost no blend between steps so joints never swell), blades, decals ---
+  const P = [], nor = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, X3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const face = (d, n) => { const u = nor(d), v = nor(X3(n, u)), w = X3(u, v); return [Math.atan2(v[2], w[2]), -Math.asin(u[2]), Math.atan2(u[1], u[0])]; };
+  const at = (Q, t) => { const f = Math.min(0.99999, Math.max(0, t)) * (Q.length - 1), i = Math.floor(f), u = f - i, q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return b.map((_, n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  // resample a curve so that steps are short where it bends or swells and long where it runs straight; keeps the curve parameter in [4]
+  const fit = (f, n, t0 = 0, t1 = 1) => { const M = 160, R = Array.from({ length: M + 1 }, (_, i) => f(t0 + (t1 - t0) * i / M)), W = [0]; const dv = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(M, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L, (b[3] - a[3]) / L]; };
+    let len = 0; for (let i = 1; i <= M; i++) len += Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); for (let i = 1; i <= M; i++) { const a = dv(i - 1), b = dv(i), l = Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); W.push(W[i - 1] + Math.sqrt((Math.hypot(...a.map((v, k) => v - b[k])) + 0.4 * l / len) * l / len)); }
+    let j = 0; return Array.from({ length: n + 1 }, (_, i) => { const w = W[M] * i / n; while (j < M - 1 && W[j + 1] < w) j++; const u = Math.min(1, (w - W[j]) / (W[j + 1] - W[j] || 1)), t = t0 + (t1 - t0) * (j + u) / M; return [...f(t).slice(0, 4), t]; }); };
+  const run = (Q, n, t0 = 0, t1 = 1) => fit((t) => at(Q, t), n, t0, t1);
+  // a line that runs beside a spine Q: off(u, r) sideways in the picture plane, rad(u, r) its thickness
+  const beside = (Q, t0, t1, n, off, rad) => fit((t) => { const u = Math.min(0.99999, Math.max(0, (t - t0) / (t1 - t0))), p = at(Q, t), a = at(Q, t - 0.02), b = at(Q, t + 0.02), L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = off(u, p[3]); return [p[0] - (b[1] - a[1]) / L * s, p[1] + (b[0] - a[0]) / L * s, p[2], rad(u, p[3])]; }, n, t0, t1);
+  const tube = (g, S, col, o = {}) => { for (let i = 0; i + 1 < S.length; i++) { const a = S[i], b = S[i + 1], L = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), ra = Math.max(0.25, a[3]); let rb = Math.max(0.25, b[3]); if (Math.abs(ra - rb) > 0.9 * L) rb = ra + Math.sign(rb - ra) * 0.9 * L; const { k0, ...r } = o; P.push({ g: typeof g === 'function' ? g(a.length > 4 ? (a[4] + b[4]) / 2 : (i + 0.5) / (S.length - 1)) : g, a: a.slice(0, 3), b: b.slice(0, 3), ra, rb, col, k: i ? 0.25 : (k0 == null ? 0.6 : k0), ...r }); } };
+  const C = (g, a, b, ra, rb, col, k = 0.6, o) => P.push({ g, a, b, ra, rb, col, k, ...o }), E = (g, c, r, col, k = 0.6, o) => P.push({ g, c, r: typeof r === 'number' ? [r, r, r] : r, col, k, ...o }), D = (g, c, r, col, o) => E(g, c, r, col, 0, { paint: 1, ...o });
+  const B = (g, a, b, w, th, n, col, k = 0.4, o) => { const d = b.map((v, i) => v - a[i]); P.push({ g, c: a.map((v, i) => (v + b[i]) / 2), r: [Math.hypot(...d) / 2, w, th], rot: face(d, n), col, k, ...o }); };
+  const eye = (g, c, r, iris, o = {}) => { const m = o.m == null ? 1 : o.m, W = o.white || '#ffffff', a = o.a || 0; E(g, c, [r, r * 0.86, r * 0.6], W, 0.3, { m, rot: [0, 0.2, a] }); D(g, [c[0] - r * 0.2, c[1], c[2] + r * 0.42], [r * 0.62, r * 0.76, r * 0.6], iris, { m }); D(g, [c[0] - r * 0.28, c[1], c[2] + r * 0.6], [r * 0.24, r * 0.62, r * 0.6], INK, { m }); };
+  const O = [0, 30, 0], S1 = [17, 73, 0];
+  tube((t) => (t < 0.62 ? 'body' : 'tip'), run([[-3, 26, 0, 19], [-1, 40, 0, 22], [6, 57, 0, 19], [16, 72, 0, 11.5], [27, 81, 0, 5.4], [37, 81, 0, 2.6], [43, 74, 0, 1.4]], 14), MAIN, { k0: 1 });
+  tube('drop', [[44, 71, 0, 0.6], [44.4, 66, 0, 3], [44.4, 62.5, 0, 4]], DARK, { k0: 0.2 });
+  // swimming fins: one long smooth wing of a fin down each side
+  for (const s of [1, -1]) tube('fin', run([[20, 66, 9 * s, 2], [17, 53, 25 * s, 5.4], [13, 38, 31 * s, 6], [7, 26, 27 * s, 0.6]], 9), LAV, { k0: 0.6 });
+  // mask, eyes
+  D('body', [-19, 40, 0], [15, 10.5, 17.5], MASK, { rot: [0, 0, 0.1] });
+  E('body', [-15.5, 41.5, 11.5], [6.6, 7.6, 6.4], MOON, 0.4, { m: 1 });
+  const wv = (g, c, m) => { const q = [[2.6, 2.4], [1.3, -2], [0, 1.6], [-1.3, -2], [-2.6, 2.4]], T = m > 0 ? [0.75, 0, 0.66] : [0.45, 0, 0.89], p = ([x, y]) => [c[0] + T[0] * x * 1.35, c[1] + y * 1.15, c[2] + T[2] * x * 1.35]; for (let i = 0; i < 4; i++) C(g, p(q[i]), p(q[i + 1]), 1.15, 1.15, INK, 0, { paint: 1 }); };
+  wv('body', [-19.4, 42, 16], 1); wv('body', [-21.4, 42, -9], -1);
+  C('lid', [-22.4, 47.6, 7], [-11, 51, 17], 2.2, 3.2, DARK, 0.5, { m: 1 });
+  // three spots on the brow
+  for (const [x, y, z, r] of [[-2, 57, 19, 3.2], [7, 67, 13.5, 2.5], [6, 53, 21.5, 2]]) D('body', [x, y, z], r, LAV);
+  // arms: four that carry, two raised in front
+  tube('leg', run([[-11, 24, 11, 5.4], [-20, 12, 19, 4.6], [-31, 5, 24, 3.4], [-39, 10, 26, 0.6]], 6), MAIN, { m: 1, k0: 1 });
+  tube('leg', run([[9, 24, 12, 5.4], [16, 12, 22, 4.6], [27, 5, 29, 3.4], [35, 11, 31, 0.6]], 6), MAIN, { m: 1, k0: 1 });
+  tube('arm', run([[-16, 22, 8, 4.2], [-31, 14, 16, 3.4], [-46, 17, 21, 2.9], [-52, 29, 22, 3.2], [-45, 36, 22, 0.6]], 9), LAV, { m: 1, k0: 0.4 });
+  const A = [-17, 26, 6];
+  const anim = { fin: { piv: [14, 46, 18], ax: 'y', amp: 0.16, ph: 0.4, up: 'body' }, body: { piv: O, ax: 'z', amp: 0.03 }, tip: { piv: S1, ax: 'z', amp: 0.12, ph: -0.9, up: 'body' }, drop: { piv: [46, 78, 0], ax: 'z', amp: 0.2, ph: -2, up: 'tip' }, lid: { piv: [-12, 50, 14], ax: 'z', amp: 0, up: 'body' }, arm: { piv: A, ax: 'z', amp: 0.16, ph: 0.6, up: 'body', alt: 1 }, leg: { piv: O, ax: 'z', amp: 0 } };
+  const atk = { fin: { piv: [14, 46, 18], ax: 'y', amp: 0.35, up: 'body' }, body: { piv: O, ax: 'z', amp: 0.26 }, tip: { piv: S1, ax: 'z', amp: 0.3, d: 0.05, up: 'body' }, drop: { piv: [46, 78, 0], ax: 'z', amp: 0.5, d: 0.08, up: 'tip' }, lid: { piv: [-12, 50, 14], ax: 'z', amp: 0.1, up: 'body' }, arm: { piv: A, ax: 'z', amp: -0.7, wind: 0.6, d: 0.03, up: 'body' } };
+  const cast = { fin: { piv: [14, 46, 18], ax: 'y', amp: -0.4, up: 'body' }, body: { piv: O, ax: 'z', amp: -0.16 }, tip: { piv: S1, ax: 'z', amp: 0.35, d: 0.04, up: 'body' }, drop: { piv: [46, 78, 0], ax: 'z', amp: 0.4, d: 0.06, up: 'tip' }, lid: { piv: [-12, 50, 14], ax: 'z', amp: -0.25, up: 'body' }, arm: { piv: A, ax: 'x', amp: -0.7, d: 0.03, up: 'body' } };
+  globalThis.MODEL = { pad: 3, yaw: 0.66, pitch: 0.14, span: 70, cx: 2, cy: 60, anim, atk, cast, parts: P };
 })();

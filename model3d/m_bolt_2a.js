@@ -1,94 +1,45 @@
-// bolt_2a 雷羽雏 (to be renamed) — storm eel, stage a: a young amber elver swimming through the air in one lazy wave,
-// big head with a round alert yellow eye, a long undulating violet ribbon fin under the belly (like an electric eel's),
-// small pectoral fins, a leaf tail fin with a yellow spark, and one violet lightning bolt on each flank. Grows into the frilled storm eel bolt_2b
-// and the eel-dragon bolt_2c (same amber / violet palette, same flank bolt).
+// bolt_2a 噼啪鳗 — a young storm eel swimming through the air in one lazy wave: one clean amber line, cream underside, a single
+// violet sail-fin along the back, spark whiskers, three charge dots on the flank and a violet leaf tail with a yellow tip.
 // Units: forward is -x, y up, z towards the viewer. m:1 = mirrored in z. Limbless; floats above the ground.
 (function () {
-  const MAIN = '#ee9e1a', DARK = '#b0600e', BELLY = '#fff0cc', FIN = '#5234c2', FIN_D = '#3a2492', TIP = '#d6c8ff', VOLT = '#ffe03a', INK = '#10183a';
-  const dir = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); return { L, az: Math.atan2(dy, dx), ay: -Math.asin(dz / L) }; };
-  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  const X = (o, e) => Object.assign(o, e || {});
-  const blade = (a, b, w, th, col, e) => { const d = dir(a, b); return X({ c: mid(a, b), r: [d.L / 2, w, th], rot: [0, d.ay, d.az], col, k: 0.8 }, e); };
-  const stripe = (a, b, w, zc, zr, col, e) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return X({ paint: 1, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zc], r: [Math.hypot(dx, dy) / 2 + w * 0.5, w, zr], rot: [0, 0, Math.atan2(dy, dx)], col }, e); };
-  // ---- spine: control points [x, y, z, radius] from neck to tail tip, Catmull-Rom smoothed ----
-  const Q = [[-14, 42, 0, 7], [-7, 37, 1, 6.5], [0, 31, 2, 6], [8, 27, 2.5, 5.4], [16, 28, 2, 4.8], [23, 33, 1, 4.1], [29, 39, 0, 3.5], [36, 41, -1, 2.9], [43, 38, -2, 2.3], [49, 33, -2, 1.7], [55, 31, -1.5, 1.2]];
-  const cr = (a, b, c, d, t) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
-  const S = [], q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))];
-  for (let i = 0; i < Q.length - 1; i++) for (let k = 0; k < 2; k++) S.push([0, 1, 2, 3].map((e) => cr(q(i - 1)[e], q(i)[e], q(i + 1)[e], q(i + 2)[e], k / 2)));
-  S.push(Q[Q.length - 1].slice());
-  const T = (i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
-  const N = (i) => { const t = T(i); return [-t[1], t[0]]; }; // dorsal side
-  const P = [];
-  // idle motion: turn about piv by amp * sin(2*pi*f*phase + ph); the bias cancels the offset at phase 0, so frame 0 is the still pose
-  const sw = (piv, ax, amp, ph, e) => Object.assign({ piv, ax, amp, ph, bias: -amp * Math.sin(ph) }, e || {});
-  const seg = (i) => (i >= 17 ? 'tail3' : i >= 14 ? 'tail2' : i >= 10 ? 'tail' : i < 2 ? 'head' : i < 6 ? 'b1' : 'b2'); // moving group of spine sample i
-  for (let i = 0; i < S.length - 1; i++) P.push({ g: seg(i), a: S[i].slice(0, 3), b: S[i + 1].slice(0, 3), ra: S[i][3], rb: S[i + 1][3], col: MAIN, k: 2.5 });
-  // ---- smooth ribbon fins: long flat ellipsoids laid along the dorsal (+1) / ventral (-1) edge ----
-  const ribbon = (i0, i1, hf, side, col) => {
-    for (let i = i0; i <= i1; i++) {
-      const s = (i - i0) / Math.max(1, i1 - i0), h = hf(s), p = S[i], t = T(i), n = N(i), o = side * (p[3] * 0.6 + h * 0.5);
-      P.push({ g: seg(i), c: [p[0] + n[0] * o, p[1] + n[1] * o, p[2]], r: [4.8, h * 0.5 + p[3] * 0.4, 0.9], rot: [0, 0, Math.atan2(t[1], t[0])], col, k: 0.5 });
-    }
-  };
-  // long flat ellipsoids, each spanning several samples, so the fin edge runs in a few broad smooth waves
-  const wave = (i0, i1, st, hf, side, col) => {
-    for (let i = i0; i <= i1; i += st) {
-      const s = (i - i0) / Math.max(1, i1 - i0), h = hf(s), p = S[i], t = T(i), n = N(i), o = side * (p[3] * 0.6 + h * 0.5);
-      const A = S[Math.max(0, i - st)], B = S[Math.min(S.length - 1, i + st)], L = Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.42;
-      P.push({ g: seg(i), c: [p[0] + n[0] * o, p[1] + n[1] * o, p[2]], r: [L, h * 0.5 + p[3] * 0.4, 0.9], rot: [0, 0, Math.atan2(t[1], t[0])], col, k: 0.5 });
-    }
-  };
-  // the elver's long undulating belly fin (its signature; it swims and sparks with it), a small dorsal fin near the tail
-  wave(4, 19, 3, (s) => (2.4 + 4.4 * Math.sin(Math.PI * Math.min(1, 0.12 + s * 1.05))) * (s * 5 % 2 < 1 ? 1 : 0.82), -1, FIN);
-  ribbon(13, 19, (s) => 1.2 + 2.4 * Math.sin(Math.PI * Math.min(1, 0.2 + s * 0.9)), 1, FIN);
-  // leaf-shaped tail fin with a yellow spark
-  { const p = S[S.length - 1], t = T(S.length - 1); P.push({ g: 'tail3', c: [p[0] + t[0] * 5, p[1] + t[1] * 5, p[2]], r: [9.5, 5, 0.9], rot: [0, 0, Math.atan2(t[1], t[0])], col: FIN, k: 0.6 });
-    P.push({ g: 'tail3', paint: 1, c: [p[0] + t[0] * 10.5, p[1] + t[1] * 10.5, p[2]], r: [4.5, 6.5, 3], rot: [0, 0, Math.atan2(t[1], t[0])], col: VOLT }); }
-  // ---- head: big for the body, tilted up a little, wedge snout, lower jaw ----
-  P.push(
-    { g: 'head', c: [-22, 44, 0], r: [11.5, 9.8, 9.2], rot: [0, 0, -0.1], col: MAIN, k: 4 },
-    { g: 'head', c: [-13, 41.5, 0], r: [7, 7.4, 7.4], col: MAIN, k: 4 },
-    { g: 'head', a: [-29, 44.6, 0], b: [-38, 46.2, 0], ra: 6, rb: 3.4, col: MAIN, k: 3 },
-    { g: 'maw', c: [-29.5, 42.5, 0], r: [6, 3.2, 3.8], col: '#7a1230', k: 0.3 }, // mouth lining, hidden inside the closed head
-    { g: 'jaw', a: [-25, 39.6, 0], b: [-36.5, 41.4, 0], ra: 4.2, rb: 2.2, col: MAIN, k: 2 },
-    // tube nostrils on the snout tip (sparking yellow)
-    { g: 'head', a: [-37.4, 47.4, 1.9], b: [-40.4, 50.2, 2.6], ra: 1, rb: 0.75, col: MAIN, k: 0.8, m: 1 },
-    // round alert eyes
-    { g: 'head', c: [-26.5, 47, 7], r: [4, 4.3, 2.7], rot: [0, 0, -0.1], col: '#ffffff', k: 0.6, m: 1 },
-    // small pectoral fins standing up behind the cheeks, swept back
-    blade([-11, 42, 7], [4, 42.5, 10.5], 3.6, 0.9, FIN, { g: 'fin', m: 1, k: 0.6 }),
-  );
-  // ---- paint: cream belly (near side), iris, pupil, mouth line, nostril, lightning bolt on the flank ----
-  for (let i = 0; i < S.length - 2; i += 2) {
-    const p = S[i], t = T(i), n = N(i);
-    P.push({ g: seg(i), paint: 1, c: [p[0] - n[0] * p[3] * 0.82, p[1] - n[1] * p[3] * 0.82, p[2] + p[3] * 0.9], r: [p[3] * 2, p[3] * 0.4, p[3] * 0.62], rot: [0, 0, Math.atan2(t[1], t[0])], col: BELLY });
-  }
-  P.push(
-    { g: 'jaw', paint: 1, c: [-30, 39.6, 0], r: [8.5, 2.6, 6.5], rot: [0, 0, 0.17], col: BELLY },
-    { g: 'head', paint: 1, c: [-27.5, 47, 9.4], r: [2.7, 3.1, 1.6], col: VOLT, m: 1 },
-    { g: 'head', paint: 1, c: [-28, 47, 9.9], r: [1, 2.3, 1.2], col: INK, m: 1 },
-    stripe([-38.8, 44.4], [-25, 42.8], 0.45, 0, 9, INK, { g: 'head' }),
-    { g: 'head', paint: 1, c: [-40.6, 50.4, 2.7], r: [1.1, 1.1, 1.1], col: VOLT, m: 1 },
-  );
-  // one bold lightning bolt on each flank: three strokes, Z-shaped, along the body behind the head
-  { const o = (i, f) => { const p = S[i], n = N(i); return [p[0] + n[0] * f * p[3], p[1] + n[1] * f * p[3]]; };
-    const B = [o(2, 0.75), o(5, 0.05), o(5, 0.5), o(9, -0.35)];
-    for (let j = 0; j < 3; j++) P.push(stripe(B[j], B[j + 1], 2.1 - j * 0.3, 0, 10, FIN_D, { g: j > 1 ? 'b2' : 'b1' })); }
-  const Z = (piv, amp, up, d) => ({ piv: piv.slice(0, 3), ax: 'z', amp, up, d: d || 0 }); // clip group: turn in the side view (+ = head down / tail up)
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: 6,
-    anim: {
-      head: sw(S[2].slice(0, 3), 'z', 0.09, 0), fin: sw([-11, 42, 7], 'z', 0.3, 0, { f: 2 }),
-      tail: sw(S[10].slice(0, 3), 'z', 0.16, 0.7), tail2: sw(S[14].slice(0, 3), 'z', 0.19, 0, { up: 'tail' }), tail3: sw(S[17].slice(0, 3), 'z', 0.25, -0.7, { up: 'tail2' }),
-      jaw: Z([-23, 41.5, 0], 0, 'head'), maw: Z([-23, 41.5, 0], 0, 'head'), // closed in the idle loop, ride on the head
-    },
-    // strike: the wave snaps straight and the elver darts forward like a thrown spear, biting
-    atk: {
-      dart: Z([10, -150, 0], 0.12), b2: Z(S[10], -0.45, 'dart'), b1: Z(S[6], 0.9, 'b2', 0.04), head: Z(S[2], -0.4, 'b1', 0.07), jaw: Z([-23, 41.5, 0], 0.8, 'head', 0.05), maw: Z([-23, 41.5, 0], 0.4, 'head', 0.05), fin: Z([-11, 42, 7], -0.5, 'b1', 0.1),
-      tail: Z(S[10], -0.55, 'dart', 0.04), tail2: Z(S[14], 0.7, 'tail', 0.11), tail3: Z(S[17], 0.3, 'tail2', 0.19),
-    },
-    // cast: curls up into a C, head thrown up squeaking, the yellow tail spark raised overhead and aimed forward
-    cast: {
-      b2: Z(S[10], -0.1), b1: Z(S[6], -0.3, 'b2', 0.04), head: Z(S[2], -0.3, 'b1', 0.07), jaw: Z([-23, 41.5, 0], 0.65, 'head'), maw: Z([-23, 41.5, 0], 0.32, 'head'), fin: Z([-11, 42, 7], 0.8, 'b1', 0.09),
-      tail: Z(S[10], 0.8, undefined, 0.03), tail2: Z(S[14], 1.0, 'tail', 0.09), tail3: Z(S[17], 0.73, 'tail2', 0.16),
-    }, parts: P };
+  const MAIN = '#f0a01e', BELLY = '#fff0cc', FIN = '#5a37cc', VOLT = '#ffe03a', INK = '#10183a';
+  // --- modelling kit: smooth tubes (Catmull-Rom, fine steps, almost no blend between steps so joints never swell), blades, decals ---
+  const P = [], nor = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, X3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const face = (d, n) => { const u = nor(d), v = nor(X3(n, u)), w = X3(u, v); return [Math.atan2(v[2], w[2]), -Math.asin(u[2]), Math.atan2(u[1], u[0])]; };
+  const at = (Q, t) => { const f = Math.min(0.99999, Math.max(0, t)) * (Q.length - 1), i = Math.floor(f), u = f - i, q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return b.map((_, n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  // resample a curve so that steps are short where it bends or swells and long where it runs straight; keeps the curve parameter in [4]
+  const fit = (f, n, t0 = 0, t1 = 1) => { const M = 160, R = Array.from({ length: M + 1 }, (_, i) => f(t0 + (t1 - t0) * i / M)), W = [0]; const dv = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(M, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L, (b[3] - a[3]) / L]; };
+    let len = 0; for (let i = 1; i <= M; i++) len += Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); for (let i = 1; i <= M; i++) { const a = dv(i - 1), b = dv(i), l = Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); W.push(W[i - 1] + Math.sqrt((Math.hypot(...a.map((v, k) => v - b[k])) + 0.4 * l / len) * l / len)); }
+    let j = 0; return Array.from({ length: n + 1 }, (_, i) => { const w = W[M] * i / n; while (j < M - 1 && W[j + 1] < w) j++; const u = Math.min(1, (w - W[j]) / (W[j + 1] - W[j] || 1)), t = t0 + (t1 - t0) * (j + u) / M; return [...f(t).slice(0, 4), t]; }); };
+  const run = (Q, n, t0 = 0, t1 = 1) => fit((t) => at(Q, t), n, t0, t1);
+  // a line that runs beside a spine Q: off(u, r) sideways in the picture plane, rad(u, r) its thickness
+  const beside = (Q, t0, t1, n, off, rad) => fit((t) => { const u = Math.min(0.99999, Math.max(0, (t - t0) / (t1 - t0))), p = at(Q, t), a = at(Q, t - 0.02), b = at(Q, t + 0.02), L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = off(u, p[3]); return [p[0] - (b[1] - a[1]) / L * s, p[1] + (b[0] - a[0]) / L * s, p[2], rad(u, p[3])]; }, n, t0, t1);
+  const tube = (g, S, col, o = {}) => { for (let i = 0; i + 1 < S.length; i++) { const a = S[i], b = S[i + 1], L = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), ra = Math.max(0.25, a[3]); let rb = Math.max(0.25, b[3]); if (Math.abs(ra - rb) > 0.9 * L) rb = ra + Math.sign(rb - ra) * 0.9 * L; const { k0, ...r } = o; P.push({ g: typeof g === 'function' ? g(a.length > 4 ? (a[4] + b[4]) / 2 : (i + 0.5) / (S.length - 1)) : g, a: a.slice(0, 3), b: b.slice(0, 3), ra, rb, col, k: i ? 0.25 : (k0 == null ? 0.6 : k0), ...r }); } };
+  const C = (g, a, b, ra, rb, col, k = 0.6, o) => P.push({ g, a, b, ra, rb, col, k, ...o }), E = (g, c, r, col, k = 0.6, o) => P.push({ g, c, r: typeof r === 'number' ? [r, r, r] : r, col, k, ...o }), D = (g, c, r, col, o) => E(g, c, r, col, 0, { paint: 1, ...o });
+  const B = (g, a, b, w, th, n, col, k = 0.4, o) => { const d = b.map((v, i) => v - a[i]); P.push({ g, c: a.map((v, i) => (v + b[i]) / 2), r: [Math.hypot(...d) / 2, w, th], rot: face(d, n), col, k, ...o }); };
+  const eye = (g, c, r, iris, o = {}) => { const m = o.m == null ? 1 : o.m, W = o.white || '#ffffff', a = o.a || 0; E(g, c, [r, r * 0.86, r * 0.6], W, 0.3, { m, rot: [0, 0.2, a] }); D(g, [c[0] - r * 0.2, c[1], c[2] + r * 0.42], [r * 0.62, r * 0.76, r * 0.6], iris, { m }); D(g, [c[0] - r * 0.28, c[1], c[2] + r * 0.6], [r * 0.24, r * 0.62, r * 0.6], INK, { m }); };
+  const Q = [[-24, 46, 0, 8.8], [-10, 43, 0, 8.6], [4, 34, 1, 7.8], [18, 30, 1, 6.8], [31, 36, 0, 5.6], [43, 43, -1, 4.2], [54, 41, -2, 3], [62, 36, -2, 2.2]];
+  const grp = (t) => (t < 0.36 ? 'body' : t < 0.66 ? 'mid' : 'tail');
+  const along = (...a) => beside(Q, ...a);
+  tube(grp, along(0.12, 0.98, 15, (u, r) => r + 1 + 1.6 * Math.sin(Math.PI * u), (u) => 0.5 + 3.4 * Math.pow(Math.sin(Math.PI * u), 0.7)), FIN, { k0: 0.3 });
+  tube(grp, run(Q, 17), MAIN);
+  // leaf tail
+  tube('tip', run([[60, 37, -2, 2.4], [69, 40, -2, 4.6], [78, 49, -2, 0.4]], 5), FIN, { k0: 0.4 });
+  tube('tip', run([[60, 36, -2, 2.2], [70, 32, -2, 3.8], [79, 24, -2, 0.4]], 5), FIN, { k0: 0.4 });
+  // head
+  E('head', [-28, 47.5, 0], [12.5, 10.4, 10.6], MAIN, 3); C('head', [-33, 45, 0], [-43, 42.5, 0], 6.8, 4.6, MAIN, 4);
+  tube(grp, along(0.02, 0.9, 13, (u, r) => -r * 1.02, (u, r) => r * 0.86), BELLY, { paint: 1 });
+  D('head', [-36, 36.4, 0], [15, 5.6, 12], BELLY, { rot: [0, 0, 0.12] });
+  tube('head', run([[-48, 41.6, 4, 0.8], [-38, 41, 9, 0.8], [-31, 43.6, 10.6, 0.8]], 3), INK, { paint: 1, m: 1 });
+  eye('head', [-32, 49.5, 8.4], 5, VOLT, { a: 0.1 });
+  tube('whisk', run([[-44, 44.5, 3, 1.5], [-50, 49, 5, 1.2], [-54, 56, 6, 0.4]], 3), VOLT, { m: 1 });
+  tube('fin', run([[-14, 40, 7, 2.4], [-6, 35, 15, 4.4], [6, 30, 20, 0.5]], 4), FIN, { m: 1, k0: 0.4 });
+  for (const [t, r] of [[0.3, 2.1], [0.42, 1.8], [0.54, 1.5]]) { const p = at(Q, t); D(grp(t), [p[0], p[1] + 1.2, p[2] + p[3]], [r, r, 3], VOLT); }
+  const p1 = at(Q, 0.36).slice(0, 3), p2 = at(Q, 0.66).slice(0, 3), H = [-16, 44, 0], T = [61, 36, -2], W = [-44, 44, 3], F = [-14, 40, 7];
+  const anim = { head: { piv: H, ax: 'z', amp: 0.07, ph: -0.3, up: 'body' }, whisk: { piv: W, ax: 'z', amp: 0.16, ph: 0.6, up: 'head' }, fin: { piv: F, ax: 'x', amp: 0.35, up: 'body' }, mid: { piv: p1, ax: 'z', amp: 0.12, ph: -0.9, up: 'body' }, tail: { piv: p2, ax: 'z', amp: 0.2, ph: -1.8, up: 'mid' }, tip: { piv: T, ax: 'z', amp: 0.25, ph: -2.5, bias: 0.3, up: 'tail' }, body: { piv: p1, ax: 'z', amp: 0 } };
+  // atk: coils back, then the tail whips over the head
+  const atk = { body: { piv: p1, ax: 'z', amp: 0.35 }, head: { piv: H, ax: 'z', amp: -0.15, up: 'body' }, whisk: { piv: W, ax: 'z', amp: -0.5, d: 0.05, up: 'head' }, fin: { piv: F, ax: 'x', amp: 0.6, up: 'body' }, mid: { piv: p1, ax: 'z', amp: 0.42, d: 0.02, up: 'body' }, tail: { piv: p2, ax: 'z', amp: 0.5, d: 0.05, up: 'mid' }, tip: { piv: T, ax: 'z', amp: 0.6, d: 0.09, up: 'tail' } };
+  // cast: head thrown up, whiskers spread, tail lifted like an aerial
+  const cast = { body: { piv: p1, ax: 'z', amp: -0.42 }, head: { piv: H, ax: 'z', amp: -0.2, d: 0.04, up: 'body' }, whisk: { piv: W, ax: 'x', amp: 0.8, up: 'head' }, fin: { piv: F, ax: 'x', amp: -0.8, up: 'body' }, mid: { piv: p1, ax: 'z', amp: 0.2, up: 'body' }, tail: { piv: p2, ax: 'z', amp: 0.55, d: 0.04, up: 'mid' }, tip: { piv: T, ax: 'z', amp: 0.4, d: 0.08, up: 'tail' } };
+  globalThis.MODEL = { pad: 2, yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: 6, anim, atk, cast, parts: P };
 })();

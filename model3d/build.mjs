@@ -6,11 +6,11 @@ const pw = require(path.join(os.homedir(), 'sunny_town/tests/node_modules/playwr
 const chrome = (() => { const base = path.join(os.homedir(), '.cache/ms-playwright'); const walk = (d, n) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), st = fs.statSync(p); if (st.isDirectory() && n < 4) { const r = walk(p, n + 1); if (r) return r; } else if (/^(headless_shell|chrome|chrome-headless-shell)$/.test(f)) return p; } }; for (const d of fs.readdirSync(base).filter((x) => x.startsWith('chromium')).sort().reverse()) { const r = walk(path.join(base, d), 0); if (r) return r; } })();
 const all = fs.readdirSync(here).filter((f) => /^m_.+\.js$/.test(f)).map((f) => f.slice(2, -3)).sort();
 const ids = process.argv.length > 2 ? process.argv.slice(2) : all;
-const client = fs.readFileSync(path.join(here, 'client.js'), 'utf8'), outDir = path.join(root, 'assets/creatures'); fs.mkdirSync(outDir, { recursive: true });
+const client = fs.readFileSync(path.join(here, 'ink.js'), 'utf8') + '\n' + fs.readFileSync(path.join(here, 'client.js'), 'utf8'), outDir = path.join(root, 'assets/creatures'); fs.mkdirSync(outDir, { recursive: true });
 const browser = await pw.chromium.launch({ executablePath: chrome, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const id of ids) {
   const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } }); const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await page.setContent(`<!DOCTYPE html><body style="margin:0"><canvas id="gl" width="${SIZE}" height="${SIZE}"></canvas><script>window.SS=1.5;</script><script>${fs.readFileSync(path.join(here, `m_${id}.js`), 'utf8')}</script><script>${client}</script>`);
+  await page.setContent(`<!DOCTYPE html><body style="margin:0"><canvas id="gl" width="${SIZE}" height="${SIZE}"></canvas><script>window.CLEAN_INK=${process.env.CLEAN_INK !== '0'};window.SS=1.5;</script><script>${fs.readFileSync(path.join(here, `m_${id}.js`), 'utf8')}</script><script>${client}</script>`);
   // animated models (MODEL.anim) are rendered as a horizontal strip of FR frames over one motion cycle
   const url = await page.evaluate(async (fr) => {
     if (!MODEL.anim) return window.renderModel(MODEL, '');

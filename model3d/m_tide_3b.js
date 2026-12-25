@@ -1,93 +1,40 @@
-// tide_3b — frost-veil ray (grown 3a): a huge ray hovering with long pointed wings raised high in a V; long glowing tentacles
-// trail back and down from the trailing edges of its wings, its horn-lobes have grown into swept frost horns and the lantern lure
-// has grown with it. No legs. ~112 units tall; same span as tide_3a.
-// Built in a local frame (nose -x, back +y, wings ±z), then posed by one rotation + offset.
+// tide_3b 霜角灯鳐 — the ray full grown: scythe wings twice as wide, a pair of long frost horns, a big lamp under the chin and four
+// glowing streamers instead of the whip tail. Same violet, teal spots and lamp as tide_3a.
+// Units: forward is -x, y up, z towards the viewer. The whole ray is rolled about the x axis so that its back shows.
 (function () {
-  const MAIN = '#5b36cc', DARK = '#2e1c80', PALE = '#e6defe', GLOW = '#58f2da', INK = '#10183a';
-  const D = Math.PI / 180;
-  const mat = ([ax, ay, az]) => { const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
-    return [[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]]; };
-  const mul = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
-  const eul = (R) => [Math.atan2(R[2][1], R[2][2]), -Math.asin(Math.max(-1, Math.min(1, R[2][0]))), Math.atan2(R[1][0], R[0][0])];
-  const nz = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const add = (a, b, s) => a.map((v, i) => v + b[i] * (s == null ? 1 : s));
-  // rotation whose local x is (roughly) X and local z is Z
-  const axes = (X, Z) => { Z = nz(Z); X = nz(add(X, Z, -dot(X, Z))); const Y = cross(Z, X); return eul([[X[0], Y[0], Z[0]], [X[1], Y[1], Z[1]], [X[2], Y[2], Z[2]]]); };
-  const pose = (parts, rot, off, sc) => { const P = mat(rot), T = (p) => [0, 1, 2].map((i) => (P[i][0] * p[0] + P[i][1] * p[1] + P[i][2] * p[2]) * sc + off[i]);
-    return { T, parts: parts.map((q) => { const o = { ...q }; if (q.c) { o.c = T(q.c); o.r = q.r.map((v) => v * sc); o.rot = eul(mul(P, mat(q.rot || [0, 0, 0]))); }
-      if (q.a) { o.a = T(q.a); o.b = T(q.b); o.ra = q.ra * sc; o.rb = q.rb * sc; } if (q.k) o.k = q.k * sc; return o; }) }; };
-  const both = (q) => { const m = JSON.parse(JSON.stringify(q)); if (m.c) m.c[2] = -m.c[2]; if (m.a) { m.a[2] = -m.a[2]; m.b[2] = -m.b[2]; } if (m.rot) m.rot = [-m.rot[0], -m.rot[1], m.rot[2]]; if (m.g) m.g += 'R'; return [q, m]; };
-  // idle motion: a group turning about piv; the bias cancels the phase offset, so phase 0 is exactly the still pose
-  const sw = (piv, ax, amp, ph, o) => ({ piv, ax, amp, ph, bias: -amp * Math.sin(ph), ...o });
-  // wing geometry (+z side): root, span direction raised by the dihedral and swept back
-  const ROOT = [3, 2, 10], S = nz([0.28, Math.sin(36 * D), Math.cos(36 * D)]);
-  const wp = (d, back) => add(add(ROOT, S, d), [1, 0, 0], back || 0);
-  const wseg = (d, back, chord, len, thick) => ({ c: wp(d, back), r: [chord, thick, len], rot: axes([1, 0, 0], S), col: MAIN, k: 7 });
-  const local = [
-    // body and head
-    { c: [0, 0, 0], r: [23, 8, 15], col: MAIN, k: 3 },
-    { c: [-17, 1.5, 0], r: [10.5, 7, 10.5], col: MAIN, k: 5 },
-    // long pointed wings raised in a V
-    ...both({ g: 'wing', ...wseg(11, 1.6, 24, 12, 3) }), ...both({ g: 'wing2', ...wseg(26, 0.4, 15, 11, 2.3) }), ...both({ g: 'wing2', ...wseg(40, 0, 7, 9, 1.7) }),
-    // frost horns swept back from the horn-lobes
-    ...both({ a: [-25, 2.5, 6.5], b: [-21, 12, 9], ra: 2.6, rb: 2, col: PALE, k: 1.5 }),
-    ...both({ a: [-21, 12, 9], b: [-9, 20, 10], ra: 2, rb: 0.3, col: PALE, k: 1 }),
-    // whip tail lifted behind, glowing barb
-    { g: 'tail', a: [20, 1, 0], b: [38, 6, -2], ra: 3.4, rb: 2.2, col: MAIN, k: 2.5 },
-    { g: 'tail2', a: [38, 6, -2], b: [54, 14, -5], ra: 2.2, rb: 1.2, col: MAIN, k: 1.6 },
-    { g: 'tail2', a: [54, 14, -5], b: [62, 23, -7], ra: 3, rb: 0.3, col: GLOW, k: 0.8 },
-    // eyes: narrower, with a brow
-    ...both({ c: [-24.5, 3, 5.4], r: [3.4, 2.5, 2.4], col: '#ffffff', k: 0.6 }),
-    ...both({ a: [-28.5, 5, 5.6], b: [-21, 6.6, 7.6], ra: 1.2, rb: 1.9, col: DARK, k: 1 }),
-    // paint: underside, iris, pupil, glowing spots on wings and back
-    { paint: 1, c: [0, -7.6, 0], r: [26, 2.6, 18], col: PALE },
-    ...both({ paint: 1, c: [-26.6, 3.2, 6.2], r: [2.6, 2.2, 2.4], col: GLOW }),
-    ...both({ paint: 1, c: [-27.4, 3.3, 6.5], r: [0.9, 1.9, 2], col: INK }),
-    ...both({ g: 'wing', paint: 1, c: wp(13, 4), r: [4, 4, 4], col: GLOW }),
-    ...both({ g: 'wing2', paint: 1, c: wp(29, 2), r: [3.2, 3.2, 3.2], col: GLOW }),
-    { paint: 1, c: [4, 8, 0], r: [4, 3, 3.5], col: GLOW },
-  ];
-  const { T, parts } = pose(local, [0, 24 * D, 0], [-2, 56, 0], 1.1);
-  // glide: wings beat in two segments (tips late), tail rolls up and down, tentacles ripple one after another, the lure lamp swings
-  const anim = {
-    wing: sw(T(ROOT), 'x', -0.26, 0), wing2: sw(T(wp(18)), 'x', -0.18, -0.6, { up: 'wing' }),
-    wingR: sw(T([ROOT[0], ROOT[1], -ROOT[2]]), 'x', 0.26, 0), wing2R: sw(T([wp(18)[0], wp(18)[1], -wp(18)[2]]), 'x', 0.18, -0.6, { up: 'wingR' }),
-    tail: sw(T([20, 1, 0]), 'z', 0.18, 0.4), tail2: sw(T([38, 6, -2]), 'z', 0.28, -0.3, { up: 'tail' }),
-  };
-  // a bundle of long tentacles streaming back from under the tail root, gently waving
-  for (const [z, L, ph] of [[-7, 1, 0.4], [-3.5, 1.15, 1.6], [0, 1.25, 2.6], [3.5, 1.12, 3.7], [7, 0.95, 5]]) {
-    let q = T([16, -5, z]); const pts = [q];
-    for (let i = 1; i <= 4; i++) { q = add(q, [12 * L, -10 * L + Math.sin(i * 1.7 + ph) * 3, z * 0.4]); pts.push(q); }
-    const n = 'tent' + z, lag = 1.2 - (z + 7) * 0.04;
-    anim[n] = sw(pts[0], 'z', 0.065, lag); anim[n + 't'] = sw(pts[2], 'z', 0.14, lag - 0.8, { up: n });
-    for (let i = 0; i < 4; i++) parts.push({ g: i < 2 ? n : n + 't', a: pts[i], b: pts[i + 1], ra: 2.5 - i * 0.55, rb: 2.5 - (i + 1) * 0.55 + (i === 3 ? -0.1 : 0), col: GLOW, k: 1.4 });
-  }
-  // the grown lure: hangs from under the chin, a bigger lamp
-  const chin = T([-21, -4, 0]);
-  parts.push({ g: 'lure', a: chin, b: [chin[0] - 4, chin[1] - 12, chin[2] + 1], ra: 2, rb: 1.5, col: MAIN, k: 1.5 },
-    { g: 'lamp', a: [chin[0] - 4, chin[1] - 12, chin[2] + 1], b: [chin[0] - 4.6, chin[1] - 18, chin[2] + 1], ra: 1.5, rb: 1.3, col: MAIN, k: 1 },
-    { g: 'lamp', c: [chin[0] - 4.8, chin[1] - 22, chin[2] + 1], r: [4.4, 5.2, 4.4], col: GLOW, k: 1 });
-  anim.lure = sw(chin, 'z', 0.24, 0.3); anim.lamp = sw([chin[0] - 4, chin[1] - 12, chin[2] + 1], 'z', 0.24, -0.4, { up: 'lure' });
-  // clips: everything not tagged above rides on 'body' (the whole ray), which only turns in a clip
-  parts.forEach((p) => { p.g = p.g || 'body'; });
-  // a strike that keeps each group's idle pivot and axis
-  const st = (g, amp, up, d, ax) => ({ piv: anim[g].piv, ax: ax || anim[g].ax, amp, up, d });
-  const body = (amp) => ({ piv: T([0, 0, 0]), ax: 'z', amp });
-  // atk: the tail barb snaps over the back while all five tentacles sweep round under the belly to the front, wings beating down
-  const atk = {
-    body: body(0.22), wing: st('wing', 0.24, 'body', 0.03), wing2: st('wing2', 0.08, 'wing', 0.12), wingR: st('wingR', -0.24, 'body', 0.03), wing2R: st('wing2R', -0.08, 'wingR', 0.12),
-    tail: st('tail', 1.17, 'body', 0.03), tail2: st('tail2', 1.07, 'tail', 0.1), lure: st('lure', -1.35, 'body', 0.04), lamp: st('lamp', -0.5, 'lure', 0.14),
-  };
-  // cast: nose up, wings flung high, tentacles flared with upturned tips, the big lamp swung out in front
-  const cast = {
-    body: body(-0.3), wing: st('wing', -0.3, 'body', 0.04), wing2: st('wing2', -0.4, 'wing', 0.13), wingR: st('wingR', 0.3, 'body', 0.04), wing2R: st('wing2R', 0.4, 'wingR', 0.13),
-    tail: st('tail', 0.4, 'body', 0.08), tail2: st('tail2', 0.4, 'tail', 0.16), lure: st('lure', -1.05, 'body', 0.03), lamp: st('lamp', -0.5, 'lure', 0.12),
-  };
-  [-7, -3.5, 0, 3.5, 7].forEach((z, i) => {
-    const n = 'tent' + z, e = i - 2;
-    atk[n] = st(n, 2.15 - e * 0.13, 'body', 0.024 * i + 0.03, 'y'); atk[n + 't'] = st(n + 't', 0.25 + e * 0.38, n, 0.024 * i + 0.095);
-    cast[n] = st(n, 0.2 - e * 0.28, 'body', 0.023 * i + 0.025); cast[n + 't'] = st(n + 't', 0.9 - e * 0.1, n, 0.023 * i + 0.09);
-  });
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 64, cx: 2, cy: 56, anim, atk, cast, parts };
+  const MAIN = '#5b36cc', DARK = '#3c2196', TEAL = '#4df0cf', GLOW = '#eafff4', ICE = '#e2ecff', INK = '#120f36';
+  // --- modelling kit: smooth tubes (Catmull-Rom, fine steps, almost no blend between steps so joints never swell), blades, decals ---
+  const P = [], nor = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, X3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const face = (d, n) => { const u = nor(d), v = nor(X3(n, u)), w = X3(u, v); return [Math.atan2(v[2], w[2]), -Math.asin(u[2]), Math.atan2(u[1], u[0])]; };
+  const at = (Q, t) => { const f = Math.min(0.99999, Math.max(0, t)) * (Q.length - 1), i = Math.floor(f), u = f - i, q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return b.map((_, n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  // resample a curve so that steps are short where it bends or swells and long where it runs straight; keeps the curve parameter in [4]
+  const fit = (f, n, t0 = 0, t1 = 1) => { const M = 160, R = Array.from({ length: M + 1 }, (_, i) => f(t0 + (t1 - t0) * i / M)), W = [0]; const dv = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(M, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L, (b[3] - a[3]) / L]; };
+    let len = 0; for (let i = 1; i <= M; i++) len += Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); for (let i = 1; i <= M; i++) { const a = dv(i - 1), b = dv(i), l = Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); W.push(W[i - 1] + Math.sqrt((Math.hypot(...a.map((v, k) => v - b[k])) + 0.4 * l / len) * l / len)); }
+    let j = 0; return Array.from({ length: n + 1 }, (_, i) => { const w = W[M] * i / n; while (j < M - 1 && W[j + 1] < w) j++; const u = Math.min(1, (w - W[j]) / (W[j + 1] - W[j] || 1)), t = t0 + (t1 - t0) * (j + u) / M; return [...f(t).slice(0, 4), t]; }); };
+  const run = (Q, n, t0 = 0, t1 = 1) => fit((t) => at(Q, t), n, t0, t1);
+  // a line that runs beside a spine Q: off(u, r) sideways in the picture plane, rad(u, r) its thickness
+  const beside = (Q, t0, t1, n, off, rad) => fit((t) => { const u = Math.min(0.99999, Math.max(0, (t - t0) / (t1 - t0))), p = at(Q, t), a = at(Q, t - 0.02), b = at(Q, t + 0.02), L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = off(u, p[3]); return [p[0] - (b[1] - a[1]) / L * s, p[1] + (b[0] - a[0]) / L * s, p[2], rad(u, p[3])]; }, n, t0, t1);
+  const tube = (g, S, col, o = {}) => { for (let i = 0; i + 1 < S.length; i++) { const a = S[i], b = S[i + 1], L = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), ra = Math.max(0.25, a[3]); let rb = Math.max(0.25, b[3]); if (Math.abs(ra - rb) > 0.9 * L) rb = ra + Math.sign(rb - ra) * 0.9 * L; const { k0, ...r } = o; P.push({ g: typeof g === 'function' ? g(a.length > 4 ? (a[4] + b[4]) / 2 : (i + 0.5) / (S.length - 1)) : g, a: a.slice(0, 3), b: b.slice(0, 3), ra, rb, col, k: i ? 0.25 : (k0 == null ? 0.6 : k0), ...r }); } };
+  const C = (g, a, b, ra, rb, col, k = 0.6, o) => P.push({ g, a, b, ra, rb, col, k, ...o }), E = (g, c, r, col, k = 0.6, o) => P.push({ g, c, r: typeof r === 'number' ? [r, r, r] : r, col, k, ...o }), D = (g, c, r, col, o) => E(g, c, r, col, 0, { paint: 1, ...o });
+  const B = (g, a, b, w, th, n, col, k = 0.4, o) => { const d = b.map((v, i) => v - a[i]); P.push({ g, c: a.map((v, i) => (v + b[i]) / 2), r: [Math.hypot(...d) / 2, w, th], rot: face(d, n), col, k, ...o }); };
+  const eye = (g, c, r, iris, o = {}) => { const m = o.m == null ? 1 : o.m, W = o.white || '#ffffff', a = o.a || 0; E(g, c, [r, r * 0.86, r * 0.6], W, 0.3, { m, rot: [0, 0.2, a] }); D(g, [c[0] - r * 0.2, c[1], c[2] + r * 0.42], [r * 0.62, r * 0.76, r * 0.6], iris, { m }); D(g, [c[0] - r * 0.28, c[1], c[2] + r * 0.6], [r * 0.24, r * 0.62, r * 0.6], INK, { m }); };
+  const R0 = 0.8, cs = Math.cos(R0), sn = Math.sin(R0), CY = 64, L = (f, s, u, r) => { const p = [-f, CY - s * sn + u * cs, s * cs + u * sn]; if (r != null) p.push(r); return p; }, V = (f, s, u) => [-f, -s * sn + u * cs, s * cs + u * sn], N = V(0, 0, 1);
+  E('body', L(0, 0, 0), [25, 9, 16], MAIN, 1, { rot: [R0, 0, 0] });
+  for (const s of [1, -1]) { const g = s > 0 ? 'wn' : 'wf', h = s > 0 ? 'on' : 'of';
+    B(g, L(16, 0, 0), L(-7, 39 * s, 0), 17.5, 3.4, N, MAIN, 8);
+    tube(h, run([L(7, 26 * s, 0, 2.6), L(2, 42 * s, 0.5, 4.2), L(-9, 56 * s, 1.5, 3.8), L(-26, 65 * s, 4, 2.4), L(-46, 67 * s, 7, 0.4)], 8), MAIN, { k0: 6 }); B(g, L(2, 24 * s, 0), L(-15, 59 * s, 1.6), 7.5, 2.6, N, MAIN, 7);
+    D(g, L(-3, 24 * s, 3.2), [6, 4.4, 4], TEAL); D(g, L(-7, 36 * s, 2.8), [4, 3.2, 3.4], TEAL);
+    // frost horns
+    tube('horn', run([L(8, 8 * s, 6, 4.8), L(5, 13 * s, 20, 4), L(-7, 16 * s, 34, 2.7), L(-26, 15 * s, 44, 0.4)], 6), ICE, { k0: 0.8 });
+    const c = L(18, 10 * s, 4.6); E('body', c, [5.2, 5.2, 5.2], GLOW, 0.4); D('body', [c[0] - 2.4, c[1] + 0.4, c[2] + 3.2], [3.6, 3.8, 3], TEAL); D('body', [c[0] - 3, c[1] + 0.4, c[2] + 4.2], [1.4, 3, 2.6], INK);
+    C('body', L(24, 6.6 * s, 7.6), L(12.5, 12.5 * s, 9), 1.2, 2.8, DARK, 0.4); }
+  tube('lamp', run([L(20, 0, -5, 2.8), [-32, 48, -8, 2.4], [-37, 34, -9, 2.1], [-34, 23, -9, 2]], 6), DARK, { k0: 0.5 }); E('lamp', [-34, 14, -9], 9.5, TEAL, 0.4); D('lamp', [-38, 15.5, -3], [5.4, 5.6, 5], GLOW);
+  // streamers
+  [[-9, 78, 's1'], [-3, 65, 's2'], [4, 50, 's1'], [10, 35, 's2']].forEach(([s, y, g]) => { const p = L(-17, s, 0), q = (u, w, r) => [p[0] + (88 - p[0]) * u, p[1] + (y - p[1]) * u + w, p[2] * (1 - u), r]; tube(g, run([q(0, 0, 3), q(0.28, -3.5, 3), q(0.55, 0, 2.5), q(0.8, 4, 1.9), q(1, 1, 0.4)], 8), TEAL, { k0: 0.4 }); });
+  const O = [0, CY, 0], Lp = [-20, 58, -4], S0 = [17, CY, 0], ON = L(8, 30, 0), OF = L(8, -30, 0), K = L(17, 0, 4);
+  const anim = { body: { piv: O, ax: 'x', amp: 0.03 }, horn: { piv: K, ax: 'z', amp: 0 , up: 'body' }, wn: { piv: O, ax: 'x', amp: 0.2, up: 'body' }, wf: { piv: O, ax: 'x', amp: -0.2, up: 'body' }, on: { piv: ON, ax: 'x', amp: 0.16, ph: -0.8, up: 'wn' }, of: { piv: OF, ax: 'x', amp: -0.16, ph: -0.8, up: 'wf' }, lamp: { piv: Lp, ax: 'z', amp: 0.14, ph: -0.8, up: 'body' }, s1: { piv: S0, ax: 'z', amp: 0.1, ph: -0.6, up: 'body' }, s2: { piv: S0, ax: 'z', amp: 0.1, ph: -1.8, up: 'body' } };
+  // atk: horns down, wings clap; cast: rears, wings wide, lamp swings up, streamers fan out
+  const atk = { body: { piv: O, ax: 'z', amp: 0.42 }, horn: { piv: K, ax: 'z', amp: 0.35, d: 0.03, up: 'body' }, wn: { piv: O, ax: 'x', amp: -0.5, up: 'body' }, wf: { piv: O, ax: 'x', amp: 0.5, up: 'body' }, on: { piv: ON, ax: 'x', amp: -0.4, d: 0.05, up: 'wn' }, of: { piv: OF, ax: 'x', amp: 0.4, d: 0.05, up: 'wf' }, lamp: { piv: Lp, ax: 'z', amp: 0.5, d: 0.05, up: 'body' }, s1: { piv: S0, ax: 'z', amp: 0.3, d: 0.04, up: 'body' }, s2: { piv: S0, ax: 'z', amp: 0.1, d: 0.08, up: 'body' } };
+  const cast = { body: { piv: O, ax: 'z', amp: -0.28 }, horn: { piv: K, ax: 'z', amp: -0.12, d: 0.03, up: 'body' }, wn: { piv: O, ax: 'x', amp: 0.3, up: 'body' }, wf: { piv: O, ax: 'x', amp: -0.3, up: 'body' }, on: { piv: ON, ax: 'x', amp: 0.3, d: 0.04, up: 'wn' }, of: { piv: OF, ax: 'x', amp: -0.3, d: 0.04, up: 'wf' }, lamp: { piv: Lp, ax: 'z', amp: -0.95, d: 0.04, up: 'body' }, s1: { piv: S0, ax: 'z', amp: 0.4, d: 0.03, up: 'body' }, s2: { piv: S0, ax: 'z', amp: -0.2, d: 0.03, up: 'body' } };
+  globalThis.MODEL = { pad: 18, yaw: 0.62, pitch: 0.14, span: 64, cx: 4, cy: 62, anim, atk, cast, parts: P };
 })();

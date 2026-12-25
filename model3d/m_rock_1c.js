@@ -1,96 +1,47 @@
-// rock_1c 引途磐王 — the ibex king (stage c, ~125 units): rearing on its hind legs, massive curled horns of amber crystal,
-// a mane of slate shards from nape to rump, a slate gorget on the chest, stone bracers, long beard, amber way-marks.
+// rock_1c 琥角磐王 — the ibex grown into a mountain: enormous sloping shoulders under a mantle of three slate slabs, a low heavy
+// head between two full spirals of banded amber, one forehoof raised to stamp. Slate hooves and beard, amber chevron on the flank.
 // Units: forward is -x, y up (feet at 0), z towards the viewer. m:1 = mirrored in z.
 (function () {
-  const MAIN = '#a45a26', DARK = '#62341a', BELLY = '#f6e6c6', STONE = '#4c5676', AMBER = '#ffb630', AMBER_D = '#e0841c', INK = '#10183a';
-  // amber crystal horn: curls up, back, down past the ear and forward along the cheek
-  const H = [], HR = [];
-  for (let i = 0; i <= 10; i++) { const t = i / 10, th = (144 - 285 * t) * Math.PI / 180, R = 17.5 - 7 * t; H.push([-17 + R * Math.cos(th), 106 + R * Math.sin(th), 5 + 7.5 * t]); HR.push(6.4 - 5.2 * t); }
-  const leg = (g, z, up, kn, hf) => [
-    { g, a: [-20, 72, z], b: up, ra: 7.6, rb: 4.8, col: MAIN, k: 4 },
-    { g: g + 'Shin', a: up, b: kn, ra: 4.6, rb: 3.8, col: MAIN, k: 1.5 },
-    { g: g + 'Shin', c: [(up[0] + kn[0]) / 2, (up[1] + kn[1]) / 2, z], r: [4.9, 8.2, 5], rot: [0, 0, Math.atan2(up[0] - kn[0], kn[1] - up[1]) + Math.PI], col: STONE, k: 0.3 },
-    { g: g + 'Shin', c: hf, r: [4.6, 3.1, 4], rot: [0, 0, 0.4], col: STONE, k: 0.8 },
-  ];
-  const parts = [
-    // rearing body: tilted torso, deep chest, heavy hips, thick neck, head, muzzle, beard, ears
-    { g: 'body', c: [6, 56, 0], r: [27, 21, 16], rot: [0, 0, -0.65], col: MAIN, k: 4 },
-    { g: 'body', c: [-16, 76, 0], r: [20, 21, 17], col: MAIN, k: 8 },
-    { g: 'hl', c: [21, 40, 0], r: [15, 16, 13.5], col: MAIN, k: 6 },
-    { g: 'neck', a: [-19, 86, 0], b: [-27, 102, 0], ra: 13, rb: 8.5, col: MAIN, k: 6 },
-    { g: 'head', c: [-32, 108, 0], r: [11, 9.5, 8.8], col: MAIN, k: 4 },
-    { g: 'head', a: [-38, 106, 0], b: [-50, 100, 0], ra: 7.4, rb: 4.8, col: MAIN, k: 4 },
-    { g: 'beard', a: [-43, 98, 0], b: [-41, 84, 0], ra: 3.6, rb: 0.8, col: DARK, k: 1.5 },
-    { g: 'ear', c: [-21, 111, 8], r: [6.5, 2.6, 1.8], rot: [0, -0.45, 0.35], col: DARK, k: 1.5, m: 1 },
-    // massive curled amber-crystal horns
-    ...H.slice(0, -1).map((a, i) => ({ g: 'head', a, b: H[i + 1], ra: HR[i], rb: HR[i + 1], col: AMBER, k: 0.9, m: 1 })),
-    // mane of slate shards, nape → rump
-    { g: 'neck', a: [-22, 102, 0], b: [-12, 117, 0], ra: 4.6, rb: 0.6, col: STONE, k: 0.8 },
-    { g: 's1', a: [-14, 92, 0], b: [0, 107, 0], ra: 5.4, rb: 0.6, col: STONE, k: 0.8 },
-    { g: 's2', a: [-6, 82, 0], b: [10, 95, 0], ra: 5.6, rb: 0.6, col: STONE, k: 0.8 },
-    { g: 's3', a: [5, 73, 0], b: [21, 82, 0], ra: 5.2, rb: 0.6, col: STONE, k: 0.8 },
-    { g: 's4', a: [15, 65, 0], b: [29, 70, 0], ra: 4.4, rb: 0.5, col: STONE, k: 0.8 },
-    { g: 's5', a: [25, 56, 0], b: [36, 58, 0], ra: 3.4, rb: 0.4, col: STONE, k: 0.8 },
-    // forelegs raised (near one higher), stone bracers
-    ...leg('near', 12, [-38, 72, 13], [-41, 56, 13], [-40.6, 53, 13]),
-    ...leg('far', -12, [-33, 62, -12], [-29, 47, -12], [-28.2, 44.4, -12]),
-    // hind legs planted under the body
-    { g: 'hl', c: [18, 32, 10], r: [13.5, 16, 9], rot: [0, 0, 0.3], col: MAIN, k: 6, m: 1 },
-    { g: 'hl', a: [21, 22, 10], b: [28, 11, 10], ra: 6.4, rb: 4.2, col: MAIN, k: 2.5, m: 1 },
-    { g: 'hl', a: [28, 11, 10], b: [18, 4.5, 10], ra: 4.2, rb: 3.7, col: MAIN, k: 1.5, m: 1 },
-    { g: 'hl', c: [26, 11, 10], r: [5, 7, 5.2], rot: [0, 0, 0.6], col: STONE, k: 0.3, m: 1 },
-    { c: [16.5, 3.2, 10], r: [5.8, 3.3, 5.2], col: STONE, k: 0.8, m: 1 },
-    { g: 'tail', a: [32, 44, 0], b: [41, 53, 0], ra: 4.2, rb: 1.4, col: DARK, k: 2 },
-    // fierce eyes + heavy brow
-    { g: 'head', c: [-35, 110.4, 6.6], r: [4.4, 3.1, 3], col: '#ffffff', k: 0.6, m: 1 },
-    { g: 'head', a: [-41.5, 111.8, 7.2], b: [-28, 116.5, 7.8], ra: 1.8, rb: 2.7, col: DARK, k: 1.2, m: 1 },
-    // paint: underside, throat, jaw, iris, bar pupil, nostril, mouth
-        { g: 'neck', paint: 1, c: [-28, 84, 0], r: [7, 17, 10], rot: [0, 0, 0.45], col: BELLY },
-    { g: 'body', paint: 1, c: [18, 71, 0], r: [27, 6, 18], rot: [0, 0, -0.65], col: DARK },
-    { g: 'head', paint: 1, c: [-45, 98, 0], r: [10, 3.4, 7], rot: [0, 0, 0.35], col: BELLY },
-    { g: 'head', paint: 1, c: [-36.4, 110.3, 9.4], r: [2.7, 2.6, 2], col: AMBER, m: 1 },
-    { g: 'head', paint: 1, c: [-36.7, 110.3, 10], r: [2.3, 0.8, 1.5], col: INK, m: 1 },
-    { g: 'head', paint: 1, c: [-50, 101.5, 3.4], r: [1, 0.8, 1.3], col: INK, m: 1 },
-    { g: 'head', paint: 1, a: [-50.6, 97.8, 2.8], b: [-42, 98.8, 6], ra: 0.55, rb: 0.55, col: INK, m: 1 },
-    // facet bands on the horns
-    ...[2, 4, 6, 8].map((i) => ({ g: 'head', paint: 1, c: H[i], r: [1, HR[i] + 1.2, HR[i] + 1.2], rot: [0, 0, Math.atan2(H[i + 1][1] - H[i - 1][1], H[i + 1][0] - H[i - 1][0])], col: AMBER_D, m: 1 })),
-    // amber way-marks on the flank
-    { g: 'body', paint: 1, a: [9, 66, 15.6], b: [0, 64, 16.6], ra: 1.9, rb: 1.9, col: AMBER, m: 1 },
-    { g: 'body', paint: 1, a: [0, 64, 16.6], b: [5, 55, 16.6], ra: 1.9, rb: 1.9, col: AMBER, m: 1 },
-  ];
-  // idle motion; rest(): with a phase offset, the bias keeps PHASE=0 at the still pose
-  const rest = (a) => ({ ...a, bias: -a.amp * Math.sin(a.ph || 0) });
-  const anim = {
-    neck: { piv: [-17, 84, 0], ax: 'z', amp: 0.04 },
-    head: rest({ piv: [-26, 101, 0], ax: 'z', amp: 0.08, ph: -0.5, up: 'neck' }),
-    ear: { piv: [-26.5, 109, 6], ax: 'z', amp: 0.25, f: 2, up: 'head' },
-    beard: rest({ piv: [-43, 99, 0], ax: 'z', amp: -0.16, ph: -0.8, up: 'head' }),
-    // raised forelegs strike the air in turn
-    near: { piv: [-20, 72, 12], ax: 'z', amp: 0.08 }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: 0.28, up: 'near' },
-    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.08 }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.28, up: 'far' },
-    tail: rest({ piv: [32, 44, 0], ax: 'z', amp: -0.2, ph: -0.6 }),
-  };
-  // attack: the king comes crashing down from his rear — whole upper body falls forward off the hips, crystal horns first, forelegs punching out
-  const spines = (amp, up) => Object.fromEntries([[-14, 92], [-6, 82], [5, 73], [15, 65], [25, 56]].map(([x, y], i) => ['s' + (i + 1), { piv: [x, y, 0], ax: 'z', amp, d: 0.02 + 0.04 * i, up }]));
-  const atk = {
-    hl: { piv: [18, 5, 0], ax: 'z', amp: 0.16 }, tail: { piv: [32, 44, 0], ax: 'z', amp: 0.5, d: 0.05, up: 'hl' },
-    body: { piv: [20, 42, 0], ax: 'z', amp: 0.32, up: 'hl' }, ...spines(-0.2, 'body'),
-    near: { piv: [-20, 72, 12], ax: 'z', amp: -0.2, up: 'body' }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: -0.95, d: 0.05, up: 'near' },
-    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.2, up: 'body' }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.3, d: 0.11, up: 'far' },
-    neck: { piv: [-17, 84, 0], ax: 'z', amp: 0.3, up: 'body', d: 0.03 },
-    head: { piv: [-26, 101, 0], ax: 'z', amp: 0.5, d: 0.06, up: 'neck' },
-    ear: { piv: [-26.5, 109, 6], ax: 'z', amp: -0.3, d: 0.13, up: 'head' },
-    beard: { piv: [-43, 99, 0], ax: 'z', amp: -0.8, d: 0.17, up: 'head' },
-  };
-  // cast: stands to full height, chest and forelegs flung open, head thrown back, the slate mane fanned out
-  const cast = {
-    body: { piv: [20, 42, 0], ax: 'z', amp: -0.28 }, ...spines(0.5, 'body'), tail: { piv: [32, 44, 0], ax: 'z', amp: 0.5, d: 0.12 },
-    near: { piv: [-20, 72, 12], ax: 'z', amp: -0.4, up: 'body' }, nearShin: { piv: [-38, 72, 13], ax: 'z', amp: -0.6, d: 0.05, up: 'near' },
-    far: { piv: [-20, 72, -12], ax: 'z', amp: -0.3, up: 'body' }, farShin: { piv: [-33, 62, -12], ax: 'z', amp: -0.9, d: 0.1, up: 'far' },
-    neck: { piv: [-17, 84, 0], ax: 'z', amp: -0.05, up: 'body' },
-    head: { piv: [-26, 101, 0], ax: 'z', amp: -0.4, d: 0.06, up: 'neck' },
-    ear: { piv: [-26.5, 109, 6], ax: 'z', amp: -0.3, d: 0.05, up: 'head' },
-    beard: { piv: [-43, 99, 0], ax: 'z', amp: 0.7, d: 0.14, up: 'head' },
-  };
-  globalThis.MODEL = { yaw: 0.62, pitch: 0.14, span: 72, cy: 66, cx: 0, anim, atk, cast, parts };
+  const MAIN = '#a85a26', DARK = '#6d3417', SLATE = '#5a648c', AMBER = '#ffb326', BAND = '#c9781a', CREAM = '#f6e6c6', INK = '#1a1530';
+  // --- modelling kit: smooth tubes (Catmull-Rom, fine steps, almost no blend between steps so joints never swell), blades, decals ---
+  const P = [], nor = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, X3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const face = (d, n) => { const u = nor(d), v = nor(X3(n, u)), w = X3(u, v); return [Math.atan2(v[2], w[2]), -Math.asin(u[2]), Math.atan2(u[1], u[0])]; };
+  const at = (Q, t) => { const f = Math.min(0.99999, Math.max(0, t)) * (Q.length - 1), i = Math.floor(f), u = f - i, q = (j) => Q[Math.max(0, Math.min(Q.length - 1, j))], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return b.map((_, n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  // resample a curve so that steps are short where it bends or swells and long where it runs straight; keeps the curve parameter in [4]
+  const fit = (f, n, t0 = 0, t1 = 1) => { const M = 160, R = Array.from({ length: M + 1 }, (_, i) => f(t0 + (t1 - t0) * i / M)), W = [0]; const dv = (i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(M, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L, (b[3] - a[3]) / L]; };
+    let len = 0; for (let i = 1; i <= M; i++) len += Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); for (let i = 1; i <= M; i++) { const a = dv(i - 1), b = dv(i), l = Math.hypot(...[0, 1, 2].map((k) => R[i][k] - R[i - 1][k])); W.push(W[i - 1] + Math.sqrt((Math.hypot(...a.map((v, k) => v - b[k])) + 0.4 * l / len) * l / len)); }
+    let j = 0; return Array.from({ length: n + 1 }, (_, i) => { const w = W[M] * i / n; while (j < M - 1 && W[j + 1] < w) j++; const u = Math.min(1, (w - W[j]) / (W[j + 1] - W[j] || 1)), t = t0 + (t1 - t0) * (j + u) / M; return [...f(t).slice(0, 4), t]; }); };
+  const run = (Q, n, t0 = 0, t1 = 1) => fit((t) => at(Q, t), n, t0, t1);
+  // a line that runs beside a spine Q: off(u, r) sideways in the picture plane, rad(u, r) its thickness
+  const beside = (Q, t0, t1, n, off, rad) => fit((t) => { const u = Math.min(0.99999, Math.max(0, (t - t0) / (t1 - t0))), p = at(Q, t), a = at(Q, t - 0.02), b = at(Q, t + 0.02), L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = off(u, p[3]); return [p[0] - (b[1] - a[1]) / L * s, p[1] + (b[0] - a[0]) / L * s, p[2], rad(u, p[3])]; }, n, t0, t1);
+  const tube = (g, S, col, o = {}) => { for (let i = 0; i + 1 < S.length; i++) { const a = S[i], b = S[i + 1], L = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), ra = Math.max(0.25, a[3]); let rb = Math.max(0.25, b[3]); if (Math.abs(ra - rb) > 0.9 * L) rb = ra + Math.sign(rb - ra) * 0.9 * L; const { k0, ...r } = o; P.push({ g: typeof g === 'function' ? g(a.length > 4 ? (a[4] + b[4]) / 2 : (i + 0.5) / (S.length - 1)) : g, a: a.slice(0, 3), b: b.slice(0, 3), ra, rb, col, k: i ? 0.25 : (k0 == null ? 0.6 : k0), ...r }); } };
+  const C = (g, a, b, ra, rb, col, k = 0.6, o) => P.push({ g, a, b, ra, rb, col, k, ...o }), E = (g, c, r, col, k = 0.6, o) => P.push({ g, c, r: typeof r === 'number' ? [r, r, r] : r, col, k, ...o }), D = (g, c, r, col, o) => E(g, c, r, col, 0, { paint: 1, ...o });
+  const B = (g, a, b, w, th, n, col, k = 0.4, o) => { const d = b.map((v, i) => v - a[i]); P.push({ g, c: a.map((v, i) => (v + b[i]) / 2), r: [Math.hypot(...d) / 2, w, th], rot: face(d, n), col, k, ...o }); };
+  const eye = (g, c, r, iris, o = {}) => { const m = o.m == null ? 1 : o.m, W = o.white || '#ffffff', a = o.a || 0; E(g, c, [r, r * 0.86, r * 0.6], W, 0.3, { m, rot: [0, 0.2, a] }); D(g, [c[0] - r * 0.2, c[1], c[2] + r * 0.42], [r * 0.62, r * 0.76, r * 0.6], iris, { m }); D(g, [c[0] - r * 0.28, c[1], c[2] + r * 0.6], [r * 0.24, r * 0.62, r * 0.6], INK, { m }); };
+  const Q = [[-37, 90, 0, 10], [-26, 86, 0, 14.5], [-8, 78, 0, 21.5], [14, 68, 0, 19], [32, 61, 0, 15.5], [44, 58, 0, 13.5]];
+  tube((t) => (t < 0.25 ? 'neck' : 'torso'), run(Q, 9), MAIN);
+  D('torso', [-23, 66, 0], [10, 15, 13], CREAM, { rot: [0, 0, 0.35] });
+  // head
+  E('head', [-45, 91, 0], [12, 10.5, 10.5], MAIN, 3); C('head', [-51, 87, 0], [-66, 75, 0], 8, 5.6, MAIN, 4); D('head', [-68, 71, 0], [9, 6.4, 9], CREAM, { rot: [0, 0, 0.6] }); D('head', [-71, 77, 3.6], [1.6, 1.4, 2], INK, { m: 1 });
+  tube('beard', run([[-57, 74, 0, 4.4], [-55, 62, 0, 4], [-50, 50, 0, 0.5]], 3), SLATE, { k0: 0.6 });
+  eye('head', [-52.5, 91, 8.2], 4.2, AMBER, { a: 0.5 }); C('head', [-61, 90, 6], [-44, 98, 9.6], 1.2, 2.8, DARK, 0.4, { m: 1 });
+  // horns: one even spiral each side, bands painted square to the line
+  const H = [[-42, 100, 6, 9.4], [-30, 115, 13, 9.4], [-10, 119, 21, 8.8], [7, 106, 28, 8], [8, 87, 32, 7], [-6, 76, 35, 5.8], [-21, 80, 37, 4.4], [-25, 92, 38, 0.8]];
+  tube('head', run(H, 22), AMBER, { k0: 0.4 }); tube('head', run(H.map(([x, y, z, r]) => [x, y, -z, r]), 11), AMBER, { k0: 0.4 });
+  for (const t of [0.2, 0.38, 0.56]) { const p = at(H, t), a = at(H, t - 0.02), b = at(H, t + 0.02); D('head', p.slice(0, 3), [1.3, p[3] + 1.5, p[3] + 1.5], BAND, { rot: face(b.map((v, i) => v - a[i]).slice(0, 3), [0, 0, 1]), m: 1 }); }
+  // slate mantle: three overlapping slabs, each a clean blade
+  for (const [x, y, w, h, a] of [[-6, 100, 17, 9, 0.12], [13, 90, 15, 7.6, -0.42], [30, 78, 12.5, 6, -0.45]]) E('torso', [x, y, 0], [w, h, w * 0.86], SLATE, 0.5, { rot: [0, 0, a] });
+  // legs
+  const leg = (g, q, x, z, y0 = 0) => { const S = run(q, 4); tube(g, S.slice(0, 4), MAIN, { k0: 4 }); C(g, S[3].slice(0, 3), S[4].slice(0, 3), S[3][3] + 1, S[4][3] + 0.4, SLATE, 0.4); C(g, [x, y0 + 5, z], [x - 3, y0 + 2.6, z], 6.2, 5, SLATE, 0.8); };
+  leg('fn', [[-14, 66, 13, 12], [-15, 42, 15, 8], [-14, 24, 15, 6], [-15, 7, 15, 5.4]], -16, 15);
+  tube('ff', run([[-18, 66, -13, 11], [-34, 50, -14, 7.4], [-33, 36, -14, 5.8]], 3), MAIN, { k0: 4 }); C('ff', [-33, 36, -14], [-27, 22, -14], 6.8, 5.4, SLATE, 0.4); C('ff', [-27, 21, -14], [-30, 17, -14], 6.2, 5.2, SLATE, 0.8);
+  for (const [x, z] of [[5, 11], [-9, -11]]) { E('hind', [38 + x * 0.6, 50, z], [13.5, 18, 9], MAIN, 3, { rot: [0, 0, -0.2] }); leg('hind', [[35 + x, 38, z + 1, 9.5], [40 + x, 28, z + 1, 6.6], [46 + x, 19, z + 1, 5.4], [43 + x, 7, z + 1, 5]], 42 + x, z + 1); }
+  tube('tail', run([[56, 64, 0, 4.6], [65, 58, 0, 4.4], [70, 46, 0, 0.6]], 3), DARK, { k0: 1.5 });
+  C('torso', [5, 63, 20.5], [13, 55, 16], 2.8, 2.8, AMBER, 0, { paint: 1 }); C('torso', [13, 55, 16], [22, 61, 16.5], 2.8, 2.8, AMBER, 0, { paint: 1 });
+  const O = [36, 56, 0], NK = [-22, 84, 0], HD = [-37, 92, 0], FF = [-18, 66, -13], FN = [-14, 66, 13], T = [56, 64, 0], BR = [-57, 74, 0];
+  const anim = { torso: { piv: O, ax: 'z', amp: 0 }, neck: { piv: NK, ax: 'z', amp: 0.03 }, head: { piv: HD, ax: 'z', amp: 0.05, ph: -0.6, up: 'neck' }, beard: { piv: BR, ax: 'z', amp: 0.18, ph: -1.4, up: 'head' }, ff: { piv: FF, ax: 'z', amp: 0.1, ph: 0.6 }, fn: { piv: FN, ax: 'z', amp: 0 }, hind: { piv: O, ax: 'z', amp: 0 }, tail: { piv: T, ax: 'x', amp: 0.3 } };
+  // atk: rears and drives the horns down; cast: stands tall, stamps, horns thrown back
+  const atk = { torso: { piv: O, ax: 'z', amp: 0.16, wind: 1.3 }, neck: { piv: NK, ax: 'z', amp: 0.18, d: 0.03, up: 'torso' }, head: { piv: HD, ax: 'z', amp: 0.26, d: 0.04, up: 'neck' }, beard: { piv: BR, ax: 'z', amp: -0.8, d: 0.07, up: 'head' }, ff: { piv: FF, ax: 'z', amp: -0.5, wind: 0.6, up: 'torso' }, fn: { piv: FN, ax: 'z', amp: -0.25, up: 'torso' }, tail: { piv: T, ax: 'z', amp: 0.6, d: 0.05 } };
+  const cast = { torso: { piv: O, ax: 'z', amp: -0.3 }, neck: { piv: NK, ax: 'z', amp: -0.1, d: 0.02, up: 'torso' }, head: { piv: HD, ax: 'z', amp: -0.2, d: 0.04, up: 'neck' }, beard: { piv: BR, ax: 'z', amp: 0.4, d: 0.07, up: 'head' }, ff: { piv: FF, ax: 'z', amp: -0.35, up: 'torso' }, fn: { piv: FN, ax: 'z', amp: -0.7, up: 'torso' }, tail: { piv: T, ax: 'z', amp: 0.5, d: 0.05 } };
+  globalThis.MODEL = { pad: 8, yaw: 0.62, pitch: 0.14, span: 72, cy: 62, cx: -2, anim, atk, cast, parts: P };
 })();
