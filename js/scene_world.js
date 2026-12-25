@@ -141,7 +141,7 @@
     putWild(r.sp, r.lv, [l ? { x: l.x, y: l.y + 5, rx: l.rx * 0.45, ry: l.ry * 0.35 } : { x: q.x, y: q.y + 26, rx: 30, ry: 9 }], { rare: true, lum: r.lum, wait: 1.6 });
     react(l ? 'l' + l.id : q.key, 'rare', q.x, q.y - 16, 1.6);
     G.audio.sfx('buff');
-    toast(`有什么从${q.n}里出来了！`);
+    toast(LL(`有什么从${q.n}里出来了！`, `Something came out of the ${q.n.replace(/^the /i, '').toLowerCase()}!`));
   }
 
   function wanderTarget(w) {
@@ -223,46 +223,46 @@
     const p = st.player, planetId = st.planet.id, areaId = st.area.id;
     p.dir = npc.x >= p.x ? 1 : -1;
     G.audio.sfx('open');
-    const lines = npc.dialog && npc.dialog.length ? npc.dialog : ['你好呀，巡航员！今天也要小心探索哦。'];
+    const lines = npc.dialog && npc.dialog.length ? npc.dialog : [LL('你好呀，巡航员！今天也要小心探索哦。', 'Hello there, Wayfarer! Take care out there today.')];
     say(lines, npc.name, () => {
       const msgs = [];
       if (npc.gift && npc.gift.item && !G.S.flags['npc_' + npc.id]) {
         const n = npc.gift.n || 1;
         G.setFlag('npc_' + npc.id);
         G.addItem(npc.gift.item, n);
-        msgs.push(`获得了 ${itemName(npc.gift.item)} ×${n}`);
+        msgs.push(LL(`获得了 ${itemName(npc.gift.item)} ×${n}`, `Got ${itemName(npc.gift.item)} ×${n}`));
         G.audio.sfx('coin');
       }
       if (npc.heal) {
         G.healAll();
         G.emit('heal', {});
-        msgs.push('队伍里的星灵都恢复了精神！');
+        msgs.push(LL('队伍里的星灵都恢复了精神！', 'Every Lumen in the team feels fresh again!'));
         G.audio.sfx('heal');
       }
-      if (msgs.length) { toast(msgs.join('　')); G.hud.refresh(); }
+      if (msgs.length) { toast(msgs.join(LL('　', ' · '))); G.hud.refresh(); }
       G.emit('talk', { npc: npc.id, name: npc.name, planet: planetId, area: areaId });
       if (msgs.length) G.save();
     });
   }
 
   const FRIENDLY = [
-    '灯亮着呢。这里有我，你去忙你的。',
-    '风吹过的时候，我还会想起那天。什么时候再来比一场？',
-    '下次来不用带礼物。把那几位伙伴带来就行。',
+    LL('灯亮着呢。这里有我，你去忙你的。', 'The lamp is lit. I\'m here to mind it, so go and do what you need to do.'),
+    LL('风吹过的时候，我还会想起那天。什么时候再来比一场？', 'When the wind passes, I still think of that day. When will you come for another match?'),
+    LL('下次来不用带礼物。把那几位伙伴带来就行。', 'No need to bring a gift next time. Just bring those partners of yours.'),
   ];
 
   function talkBoss() {
     const b = st.area.boss;
     st.player.dir = b.x >= st.player.x ? 1 : -1;
     if (G.S.flags[b.flag]) { say([G.pick(FRIENDLY)], b.name); return; }
-    const intro = b.intro && b.intro.length ? b.intro : ['路在我身后。想过去，先陪我打一场。'];
+    const intro = b.intro && b.intro.length ? b.intro : [LL('路在我身后。想过去，先陪我打一场。', 'The road is behind me. If you want to pass, fight me first.')];
     say(intro, b.name, startBoss);
   }
 
   function startBoss() {
     if (!st || st.leaving) return;
     const b = st.area.boss;
-    if (!G.SPECIES[b.sp]) { toast('首领似乎不在状态……'); return; }
+    if (!G.SPECIES[b.sp]) { toast(LL('首领似乎不在状态……', 'The Boss doesn\'t seem to be up to it...')); return; }
     let mon;
     try { mon = G.gentle(G.makeMon(b.sp, b.lv)); if (b.atk && b.atk !== 1) mon.atkMul = b.atk; if (b.def && b.def !== 1) mon.defMul = b.def; if (b.name) mon.nick = b.name; } catch (e) { console.error(e); return; }
     G.startBattle({
@@ -276,11 +276,11 @@
         G.hud.refresh();
         G.audio.sfx('coin');
         const next = G.PLANET_ORDER.map((id) => G.PLANETS[id]).find((p) => p && p.unlock === b.flag);
-        const lines = [`${b.name}认可了你们，把灯重新拧亮了。获得 ${coins} 星币。`];
-        if (next) lines.push(`光顺着溪流往外走，照出了通往「${next.name}」的航线！回到萤火号，在舰桥的星图上出发吧。`);
-        else if ((G.OUTER_PLANETS || []).includes(b.flag.slice(5))) lines.push('外环上又多了一盏为你亮着的灯。回萤火号看看，它似乎有什么想托付给你。');
-        else lines.push('所有星球的守护首领都认可了你！回船上来吧，大家都趴在窗边看呢。');
-        say(lines, '萤火号通讯');
+        const lines = [LL(`${b.name}认可了你们，把灯重新拧亮了。获得 ${coins} 星币。`, `${b.name} accepted you all and lit the lamp again. You got ${coins} Star Coins.`)];
+        if (next) lines.push(LL(`光顺着溪流往外走，照出了通往「${next.name}」的航线！回到萤火号，在舰桥的星图上出发吧。`, `The light runs out along the stream and shows the route to ${next.name}! Go back to the Firefly and set off from the Star Map on the Bridge.`));
+        else if ((G.OUTER_PLANETS || []).includes(b.flag.slice(5))) lines.push(LL('外环上又多了一盏为你亮着的灯。回萤火号看看，它似乎有什么想托付给你。', 'On the Outer Ring, one more lamp now burns for you. Go back to the Firefly and see; there seems to be something it wants to entrust to you.'));
+        else lines.push(LL('所有星球的守护首领都认可了你！回船上来吧，大家都趴在窗边看呢。', 'The guardians of every planet have accepted you! Come back to the ship. Everyone is pressed up against the windows, watching.'));
+        say(lines, LL('萤火号通讯', 'Firefly Comms'));
       },
     });
   }
@@ -334,7 +334,7 @@
     if (!pool.length) return false;
     const s = G.weighted(pool), q = id ? null : T.nav.nearest(e.x + (Math.random() < 0.5 ? -44 : 44), e.y + 18, st.player);
     putWild(s.sp, rollLv(s), id ? T.zones[id] : [{ x: q.x, y: q.y, rx: 34, ry: 9 }], { exp: G.t + 14, lum: G.rollLum(), wait: 1.4 });
-    G.fx.text(e.x, e.y - 50, '有星灵！', '#ffe27a');
+    G.fx.text(e.x, e.y - 50, LL('有星灵！', 'A Lumen!'), '#ffe27a');
     G.audio.sfx('open');
     return true;
   }
@@ -347,7 +347,7 @@
     if (r < 0.36 && findCreature(e, a.find)) return;
     if (r < 0.5 || (always && r < 0.8)) { G.addItem(ore, 1); G.emit('ore', { item: ore }); G.fx.text(x, y, '+1 ' + itemName(ore), '#ffe27a'); G.audio.sfx('ore'); }
     else if (r < 0.56) { const id = G.pick(['potion', 'capsule']); G.addItem(id, 1); G.fx.text(x, y, '+1 ' + itemName(id), '#9ff4c8'); G.audio.sfx('coin'); }
-    else if (r < 0.82 || always) { const n = G.randInt(8, 18) + 4 * G.planetRank(st.planet.id); G.S.coins += n; G.fx.text(x, y, `+${n} 星币`, '#ffd23f'); G.audio.sfx('coin'); }
+    else if (r < 0.82 || always) { const n = G.randInt(8, 18) + 4 * G.planetRank(st.planet.id); G.S.coins += n; G.fx.text(x, y, LL(`+${n} 星币`, `+${n} Coins`), '#ffd23f'); G.audio.sfx('coin'); }
     G.hud.refresh(); G.save();
   }
 
@@ -362,7 +362,7 @@
     st.T.rebuild();
     const g = st.T.gate;
     TR.burst(st.parts, 'spark', g.x, g.y + 14, st.T.P, 3); TR.snd('sparkle'); G.audio.sfx('levelup');
-    toast(sec.open || '三个音连成了旋律，高台的晶门打开了！');
+    toast(sec.open || LL('三个音连成了旋律，高台的晶门打开了！', 'The three notes became a melody, and the crystal gate on the ledge opened!'));
     G.save();
   }
 
@@ -374,37 +374,37 @@
     if (n < all.length) { G.fx.text(e.x, e.y - 104, `${n} / ${all.length}`, '#ffe9a8'); return; }
     if (G.t < (st.c.lampAt || 0)) return;
     st.c.lampAt = G.t + 240; TR.snd('sparkle');
-    toast('这里的灯全亮了，暗处有什么轻轻放下了一份谢礼。'); payoff({ key: 'lamps', act: 'lamp', x: e.x, y: e.y - 40 }, true);
+    toast(LL('这里的灯全亮了，暗处有什么轻轻放下了一份谢礼。', 'Every lamp here is lit. Somewhere in the dark, something quietly set down a gift of thanks.')); payoff({ key: 'lamps', act: 'lamp', x: e.x, y: e.y - 40 }, true);
   }
 
   function openChest() {
     const f = 'nook_chest_' + st.area.id, e = st.T.chest;
-    if (G.S.flags[f]) { G.fx.text(e.x, e.y - 40, '已经空了', '#cfe8ff'); return; }
+    if (G.S.flags[f]) { G.fx.text(e.x, e.y - 40, LL('已经空了', 'Already empty'), '#cfe8ff'); return; }
     G.setFlag(f);
     const n = 120 + 60 * G.planetRank(st.planet.id);
     G.S.coins += n; G.addItem('capsule2', 2); G.addItem('potion2', 1);
     react('chest', 'chest', e.x, e.y - 20, 2); TR.snd('sparkle'); G.audio.sfx('coin');
-    toast(`宝箱里有 ${n} 星币、${itemName('capsule2')} ×2、${itemName('potion2')} ×1！`);
+    toast(LL(`宝箱里有 ${n} 星币、${itemName('capsule2')} ×2、${itemName('potion2')} ×1！`, `In the chest: ${n} Star Coins, ${itemName('capsule2')} ×2, ${itemName('potion2')} ×1!`));
     G.hud.refresh(); G.save();
   }
 
   function clickProp(e) {
     const a = TR.ACT[e.act], T = st.T, h = TR.HGT[e.k], s = propState(e.key);
-    if (!G.S.flags.hint_props) { G.setFlag('hint_props'); toast('这里的东西点一点会有反应，偶尔还有惊喜！'); }
+    if (!G.S.flags.hint_props) { G.setFlag('hint_props'); toast(LL('这里的东西点一点会有反应，偶尔还有惊喜！', 'Things here respond when you click them, and now and then there is a surprise!')); }
     if (e.k === 'chest') {
       if (T.nav.same(st.player, T.L.pads ? { x: e.x, y: e.y + 16 } : T.gate)) return; // opened on arrival
-      toast((T.L.secret && T.L.secret.hint) || '晶门挡住了高台。附近有三件会发声的东西，从最低的音敲到最高的音试试？'); return;
+      toast((T.L.secret && T.L.secret.hint) || LL('晶门挡住了高台。附近有三件会发声的东西，从最低的音敲到最高的音试试？', 'A crystal gate blocks the ledge. Three things nearby make a sound. Try tapping them from the lowest note to the highest?')); return;
     }
     if (e.act === 'rare') { // the tell itself: the creature shows when the player gets there
       react(e.l ? 'l' + e.l.id : e.key, e.l ? 'water' : 'rare', e.x, e.y - 14, 0.6); TR.snd(e.l ? 'plop' : 'leaf');
-      if (!rareReady() || rareSpot() !== e) G.fx.text(e.x, e.y - 44, '静悄悄的……', '#cfe8ff');
+      if (!rareReady() || rareSpot() !== e) G.fx.text(e.x, e.y - 44, LL('静悄悄的……', 'All quiet...'), '#cfe8ff');
       return;
     }
     if (s.broken > G.t) return;
     react(e.key, e.act, e.x, h ? e.y - h[1] * e.s * 0.55 : e.y, a.k);
     TR.snd(a.s, e.note == null ? (e.tone == null ? (e.seed || 0) % 5 : e.tone) : e.note);
     if (e.k === 'lamp') { lightLamp(e, s); return; }
-    if (e.k === 'burrow') { const q = st.shy[e.key]; if (q) { q.still = 0; q.hide = 1.6; } G.fx.text(e.x, e.y - 44, '嘘……离近点，站着别动', '#cfe8ff'); return; }
+    if (e.k === 'burrow') { const q = st.shy[e.key]; if (q) { q.still = 0; q.hide = 1.6; } G.fx.text(e.x, e.y - 44, LL('嘘……离近点，站着别动', 'Shh... come close and stand still'), '#cfe8ff'); return; }
     if (e.note != null) strike(e);
     if (a.hits) { // cracks after a few knocks
       s.n = (s.n || 0) + 1;
@@ -431,7 +431,7 @@
         q.still = 0; q.k = 0; s.at = G.t + G.rand(110, 170);
         const at = st.T.nav.nearest(e.x, e.y + 24, p);
         putWild(q.sp, rollLv(def), [{ x: at.x, y: at.y, rx: 34, ry: 9 }], { exp: G.t + 20, lum: G.rollLum(2), wait: 2 });
-        G.fx.text(e.x, e.y - 46, '它出来了！', '#ffe27a'); G.audio.sfx('open');
+        G.fx.text(e.x, e.y - 46, LL('它出来了！', 'It came out!'), '#ffe27a'); G.audio.sfx('open');
       }
     }
   }
@@ -488,8 +488,8 @@
     const e = TR.hit(st.T, x, y);
     return e ? { kind: 'prop', ref: e } : null;
   }
-  const exitName = (ex) => ex.label || (ex.to === 'ship' ? '返回萤火号' : areaName(ex.to));
-  const exitLabel = (ex) => { const w = textW(exitName(ex), `700 14px ${FONT}`) / 2 + 12; return [ex.x - w, ex.y - 111, ex.x + w, ex.y - 85]; };
+  const exitName = (ex) => ex.label || (ex.to === 'ship' ? LL('返回萤火号', 'Back to the Firefly') : areaName(ex.to));
+  const exitLabel = (ex) => { const w = textW(exitName(ex), `700 14px ${FONT}`) / 2 + 12, cx = Math.max(w + 4, Math.min(G.W - w - 4, ex.x)); return [cx - w, ex.y - 111, cx + w, ex.y - 85]; };
   // the sign a companion spot (js/x_follow.js) floats above itself while the pilot is near; other modules may give e.sign = [x0, y0, x1, y1]
   const signOf = (e) => e.sign || (e.live && e.label && !('mark' in e) ? [e.x - 17, e.y - e.h - 53, e.x + 17, e.y - e.h - 16] : null);
 
@@ -722,7 +722,7 @@
       if (!st) {
         ctx.fillStyle = '#0a1230'; ctx.fillRect(0, 0, G.W, G.H);
         ctx.fillStyle = '#cfe8ff'; ctx.font = '20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('这里没有可以探索的区域。', G.W / 2, G.H / 2);
+        ctx.fillText(LL('这里没有可以探索的区域。', 'There is nothing to explore here.'), G.W / 2, G.H / 2);
         return;
       }
       const a = st.area, p = st.player, t = G.t, c = st.c;
@@ -787,7 +787,7 @@
           if (G.drawCreature) G.drawCreature(ctx, b.sp, b.x, b.y, size, { flip: p.x > b.x, t: t * (beaten ? 0.6 : 1) });
         } });
         labels.push(Object.assign({ key: 'boss', kind: 'boss', ref: b, x: b.x, y: b.y - size * sc - 22, foot: b.y, hover: isHover('boss', b), pri: 80 },
-          beaten ? { text: b.name, size: 12, color: '#d9f7ea' } : { text: `首领 · ${b.name}  Lv.${b.lv}`, size: 14, bold: true, color: '#fff1c2', bg: 'rgba(60,14,30,0.78)', border: col }));
+          beaten ? { text: b.name, size: 12, color: '#d9f7ea' } : { text: LL(`首领 · ${b.name}  Lv.${b.lv}`, `Boss · ${b.name}  Lv.${b.lv}`), size: 14, bold: true, color: '#fff1c2', bg: 'rgba(60,14,30,0.78)', border: col }));
       }
       const away = (w) => dist(w.x, w.y, p.x, p.y) - (st.lab['w' + w.id] ? 30 : 0);
       const near3 = st.c.wild.filter((w) => away(w) < 260).sort((u, v) => away(u) - away(v)).slice(0, 3);
@@ -818,7 +818,7 @@
         // levels are written over the few creatures nearest to the pilot, over rare ones, and over the one pointed at
         if (hov || aimed || w.rare || w.lum || near3.includes(w) || (st.main && st.main.ref === w)) {
           labels.push({ key: 'w' + w.id, kind: 'wild', ref: w, x: w.x, y: top - 12, size: 11, alpha, hover: hov, color: w.rare ? '#ffe9a8' : '#e8f4ff', border: w.rare ? '#c79af0' : null,
-            text: hov && seen ? `${w.lum ? '辉光·' : ''}${G.SPECIES[w.sp].name} Lv.${w.lv}` : `Lv.${w.lv}`, mark: aimed ? '!' : '', markColor: '#ff8a5c', pri: w.rare || w.lum ? 30 : 20 });
+            text: hov && seen ? `${w.lum ? LL('辉光·', 'Radiant ') : ''}${G.SPECIES[w.sp].name} Lv.${w.lv}` : `Lv.${w.lv}`, mark: aimed ? '!' : '', markColor: '#ff8a5c', pri: w.rare || w.lum ? 30 : 20 });
         }
       }
       sprites.push({ y: p.y + 0.01, draw: () => {
@@ -842,7 +842,7 @@
   // ---------- drawing helpers ----------
   function areaName(id) {
     const ar = st.planet.areas.find((x) => x.id === id);
-    return ar ? '前往 ' + ar.name : '前往';
+    return ar ? LL('前往 ', 'To ') + ar.name : LL('前往', 'Go');
   }
 
   const isHover = (kind, ref) => !!(st.hover && st.hover.kind === kind && st.hover.ref === ref);
@@ -956,7 +956,7 @@
     ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y - 6); ctx.lineTo(x, y + 1); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#fff6cf'; ctx.lineWidth = 1.4; rr(ctx, x - 24, y - 24, 48, 19, 6); ctx.stroke();
     ctx.fillStyle = '#3a2600'; ctx.font = `700 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('◆ 主线', x, y - 14);
+    ctx.fillText(LL('◆ 主线', '◆ Main'), x, y - 14);
     ctx.restore();
   }
 
@@ -1037,7 +1037,7 @@
     let w = ctx.measureText(title).width;
     let hint = '';
     if (st.hint) {
-      hint = '任务：' + st.hint;
+      hint = LL('任务：', 'Quest: ') + st.hint;
       ctx.font = `12px ${FONT}`;
       w = Math.max(w, ctx.measureText(hint).width);
     }
@@ -1079,7 +1079,7 @@
     ctx.shadowBlur = 0;
     if (st.area.boss && !G.S.flags[st.area.boss.flag]) {
       ctx.font = `12px ${FONT}`; ctx.fillStyle = '#ffb08a';
-      ctx.fillText(`守护首领「${st.area.boss.name}」就在这片区域`, cx, cy + 36);
+      ctx.fillText(LL(`守护首领「${st.area.boss.name}」就在这片区域`, `The guardian ${st.area.boss.name} is somewhere in this area`), cx, cy + 36);
     }
     ctx.restore();
   }

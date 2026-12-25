@@ -11,7 +11,7 @@ let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log(`${c ? 'ok  ' 
 
 function engine() {
   const box = { console, Math, JSON, Object, Array, Date, Set, setInterval() {}, setTimeout() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
-  box.window = box; vm.createContext(box);
+  box.window = box; vm.createContext(box); box.LL = (zh) => zh; box.SF_LANG = 'zh';
   const data = fs.readdirSync(path.join(root, 'js')).filter((f) => /^data_.*\.js$/.test(f)).map((f) => f.slice(0, -3)), leg = data.filter((d) => /legend/.test(d));
   for (const f of ['core', ...data.filter((d) => !/legend/.test(d)), 'planets', 'abilities', 'guardian_young', ...leg, 'battle', 'x_rift']) { try { vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), box, { filename: f }); } catch (e) { console.log('  (skipped ' + f + ': ' + e.message + ')'); } }
   return box.G;

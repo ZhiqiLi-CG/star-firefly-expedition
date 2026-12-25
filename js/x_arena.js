@@ -3,38 +3,38 @@
   const ELS = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star'];
 
   const RANKS = [
-    { name: '见习巡航员', color: '#8fd6c8' },
-    { name: '铜翼巡航员', color: '#d09a64' },
-    { name: '银翼巡航员', color: '#c4d2e0' },
-    { name: '金翼巡航员', color: '#f2c832' },
-    { name: '星轨领航员', color: '#7fb4f0' },
-    { name: '流星领航员', color: '#f0703c' },
-    { name: '银河星冠', color: '#b48cf0' },
+    { name: LL('见习巡航员', 'Trainee Wayfarer'), color: '#8fd6c8' },
+    { name: LL('铜翼巡航员', 'Bronze Wing Wayfarer'), color: '#d09a64' },
+    { name: LL('银翼巡航员', 'Silver Wing Wayfarer'), color: '#c4d2e0' },
+    { name: LL('金翼巡航员', 'Gold Wing Wayfarer'), color: '#f2c832' },
+    { name: LL('星轨领航员', 'Orbit Navigator'), color: '#7fb4f0' },
+    { name: LL('流星领航员', 'Meteor Navigator'), color: '#f0703c' },
+    { name: LL('银河星冠', 'Galactic Crown'), color: '#b48cf0' },
   ];
 
   // [name, taunt (before the fight), line when beaten]
   const PILOTS = [
-    [['小满', '我刚拿到巡航证，咱们来切磋一下吧！', '哇，你好厉害！下次我会更努力的。'],
-     ['阿禾', '草丛里练出来的默契，可不是白给的哦。', '输得心服口服，请收下我的祝贺！'],
-     ['朵朵', '我的星灵今天特别精神，你要小心啦！', '呜，被你超过了……不过真开心！']],
-    [['潮生', '海风吹来的好运气，这场就归我啦。', '漂亮的指挥！我的潮水也退下了。'],
-     ['蓝鲸', '稳扎稳打是我的风格，来试试看吧。', '你的节奏比我快一拍，佩服。'],
-     ['沐阳', '铜翼可不是随便戴的，让我看看你的本事！', '好，这枚铜翼的荣誉你当之无愧。']],
-    [['赤羽', '热血上头的时候，我从来不会认输！', '哈哈，输得痛快！再来一场吧？'],
-     ['炎秋', '炽岩星的火花，足够把你的队伍点亮。', '火苗熄了，但我的斗志还在。'],
-     ['银杏', '银翼之路从这里开始，请多指教。', '你的队伍配合得真默契，恭喜晋级。']],
-    [['雷小闪', '我的星灵比光还快，你跟得上吗？', '一眨眼就结束了……你才是更快的那个。'],
-     ['云梯', '站得高看得远，你的招数我早看穿啦。', '居然被你算准了，真让人高兴。'],
-     ['方知', '战术手册我背了三遍，来验证一下吧。', '看来书上没写的东西，你全都会。']],
-    [['石磊', '岩石一样稳，是我唯一的秘诀。', '稳不过你的灵活，这一局我认了。'],
-     ['风铃', '星轨领航员可不会手下留情哦。', '风向变了呢，恭喜你，前辈！'],
-     ['慕星', '夜空下的比试最浪漫，准备好了吗？', '好美的一场战斗，我会一直记得。']],
-    [['流光', '流星划过只有一瞬，抓住它吧！', '被你抓住了！这瞬间真耀眼。'],
-     ['夏燎', '火力全开，今天不留任何余地！', '烧得干干净净，痛快！'],
-     ['苍穹', '离银河星冠只差一步，别在这里倒下哦。', '你已经站在最亮的那一级台阶上了。']],
-    [['星野', '银河星冠的守门人就是我，欢迎来挑战！', '你的光芒已经照到我这里了，恭喜！'],
-     ['月见', '这场比试，我想看到你全部的实力。', '原来这就是萤火号巡航员的真正实力。'],
-     ['萤火长官', '最后一场了。输赢都有夜宵，放开打。', '银河星冠归你了。夜宵也归你。']],
+    [[LL('小满', 'Pip'), LL('我刚拿到巡航证，咱们来切磋一下吧！', "I just got my Wayfarer's license. How about a friendly match?"), LL('哇，你好厉害！下次我会更努力的。', "Wow, you're really good! I'll work harder for next time.")],
+     [LL('阿禾', 'Barley'), LL('草丛里练出来的默契，可不是白给的哦。', "We trained in the tall grass, and it shows. You'll see."), LL('输得心服口服，请收下我的祝贺！', 'Fair and square. Congratulations, and I mean it!')],
+     [LL('朵朵', 'Posy'), LL('我的星灵今天特别精神，你要小心啦！', 'My Lumens are full of energy today. Watch yourself!'), LL('呜，被你超过了……不过真开心！', 'Aww, you got past me… I still had a great time, though!')]],
+    [[LL('潮生', 'Merrick'), LL('海风吹来的好运气，这场就归我啦。', "The sea breeze brought me good luck. This one's mine."), LL('漂亮的指挥！我的潮水也退下了。', "Beautifully led! That's my tide going out.")],
+     [LL('蓝鲸', 'Big Blue'), LL('稳扎稳打是我的风格，来试试看吧。', 'Slow and steady is how I do things. Come and try me.'), LL('你的节奏比我快一拍，佩服。', "You were half a beat ahead of me. I'm impressed.")],
+     [LL('沐阳', 'Sunny'), LL('铜翼可不是随便戴的，让我看看你的本事！', "You don't get a bronze wing for nothing. Show me what you've got!"), LL('好，这枚铜翼的荣誉你当之无愧。', "Good. You've earned every bit of that bronze wing.")]],
+    [[LL('赤羽', 'Redwing'), LL('热血上头的时候，我从来不会认输！', "When my blood's up, I don't know how to give in!"), LL('哈哈，输得痛快！再来一场吧？', 'Ha! That was a great way to lose. Go again?')],
+     [LL('炎秋', 'Autumn'), LL('炽岩星的火花，足够把你的队伍点亮。', 'One spark from Ignea is enough to light up your whole team.'), LL('火苗熄了，但我的斗志还在。', "The flame's out. The fight in me isn't.")],
+     [LL('银杏', 'Ginkgo'), LL('银翼之路从这里开始，请多指教。', 'The road to silver starts here. I look forward to it.'), LL('你的队伍配合得真默契，恭喜晋级。', 'Your team really knows each other. Congratulations on moving up.')]],
+    [[LL('雷小闪', 'Dash'), LL('我的星灵比光还快，你跟得上吗？', 'My Lumens are quicker than light. Can you keep up?'), LL('一眨眼就结束了……你才是更快的那个。', "Over in a blink… You're the quick one here.")],
+     [LL('云梯', 'Stratus'), LL('站得高看得远，你的招数我早看穿啦。', "You see far from up high. I've already read your every move."), LL('居然被你算准了，真让人高兴。', "And you'd worked me out all along. That makes me happy, somehow.")],
+     [LL('方知', 'Sage'), LL('战术手册我背了三遍，来验证一下吧。', "I've read the tactics manual three times. Let's check it against you."), LL('看来书上没写的东西，你全都会。', 'It seems you know everything the book left out.')]],
+    [[LL('石磊', 'Rocco'), LL('岩石一样稳，是我唯一的秘诀。', "Steady as a rock. That's my whole secret."), LL('稳不过你的灵活，这一局我认了。', "Steady lost to nimble. I'll take that one.")],
+     [LL('风铃', 'Aria'), LL('星轨领航员可不会手下留情哦。', "Orbit Navigators don't pull their punches, you know."), LL('风向变了呢，恭喜你，前辈！', "The wind's changed. Congratulations. I should be learning from you!")],
+     [LL('慕星', 'Stella'), LL('夜空下的比试最浪漫，准备好了吗？', 'A match under the night sky is as romantic as it gets. Ready?'), LL('好美的一场战斗，我会一直记得。', "What a lovely battle. I'll remember it always.")]],
+    [[LL('流光', 'Streak'), LL('流星划过只有一瞬，抓住它吧！', 'A meteor only lasts a moment. Catch it if you can!'), LL('被你抓住了！这瞬间真耀眼。', 'You caught me! What a dazzling moment.')],
+     [LL('夏燎', 'Blaze'), LL('火力全开，今天不留任何余地！', "Full burn! I'm holding nothing back today!"), LL('烧得干干净净，痛快！', 'Burned right down to nothing. That felt great!')],
+     [LL('苍穹', 'Zenith'), LL('离银河星冠只差一步，别在这里倒下哦。', "One step from the Galactic Crown. Don't fall here."), LL('你已经站在最亮的那一级台阶上了。', "You're standing on the brightest step of all now.")]],
+    [[LL('星野', 'Orion'), LL('银河星冠的守门人就是我，欢迎来挑战！', 'I keep the door to the Galactic Crown. Welcome, challenger!'), LL('你的光芒已经照到我这里了，恭喜！', 'Your light has reached me all the way over here. Congratulations!')],
+     [LL('月见', 'Selene'), LL('这场比试，我想看到你全部的实力。', "I'd like to see everything you can do in this match."), LL('原来这就是萤火号巡航员的真正实力。', "So this is what the Firefly's Wayfarer can really do.")],
+     [LL('萤火长官', 'Chief Firefly'), LL('最后一场了。输赢都有夜宵，放开打。', "Last match. There's a late supper either way, so don't hold back."), LL('银河星冠归你了。夜宵也归你。', 'The Galactic Crown is yours. So is the supper.')]],
   ];
 
   // reward items at each rank's last pilot
@@ -210,7 +210,7 @@
   function card(p) {
     const ok = isUnlocked(p), done = isBeaten(p);
     const btn = G.ui.el('button', {
-      class: 'btn' + (ok ? ' primary' : ''), text: ok ? (done ? '再次挑战' : '挑战') : '未解锁',
+      class: 'btn' + (ok ? ' primary' : ''), text: ok ? (done ? LL('再次挑战', 'Rematch') : LL('挑战', 'Challenge')) : LL('未解锁', 'Locked'),
       onclick: () => challenge(p),
     });
     if (!ok) btn.disabled = true;
@@ -223,8 +223,8 @@
       ]),
       G.ui.el('div', { class: 'arena-side' }, [
         G.ui.el('div', { class: 'num', text: 'Lv.' + p.lv }),
-        G.ui.el('div', { class: 'muted', text: (done ? '重赛 ' : '首胜 ') + rewardText(p, done) }),
-        done ? G.ui.el('div', { class: 'arena-done', text: '✔ 已击败' }) : null,
+        G.ui.el('div', { class: 'muted', text: (done ? LL('重赛 ', 'Rematch: ') : LL('首胜 ', 'First win: ')) + rewardText(p, done) }),
+        done ? G.ui.el('div', { class: 'arena-done', text: LL('✔ 已击败', '✔ Defeated') }) : null,
         btn,
       ].filter(Boolean)),
     ]);
@@ -244,7 +244,7 @@
     }));
     const rk = LADDER[tabRank - 1];
     const total = ALL.filter(isBeaten).length;
-    main.appendChild(G.ui.el('div', { class: 'muted', style: 'margin-bottom:6px', text: '竞技场进度 ' + total + '/21 ——击败前一位对手即可解锁下一位。首胜奖励丰厚，重赛只有 10% 的星币。' }));
+    main.appendChild(G.ui.el('div', { class: 'muted', style: 'margin-bottom:6px', text: LL('竞技场进度 ', 'Arena progress: ') + total + LL('/21 ——击败前一位对手即可解锁下一位。首胜奖励丰厚，重赛只有 10% 的星币。', '/21. Beat each opponent to unlock the next. First wins pay well; rematches pay 10% of the Star Coins.') }));
     main.appendChild(tabs);
     main.appendChild(G.ui.el('div', { class: 'arena-list scroll' }, rk.pilots.map(card)));
   }
@@ -256,8 +256,8 @@
     tabRank = first ? first.r : 7;
     main = G.ui.el('div', {});
     G.ui.modal({
-      title: '巡航员竞技场', body: main, wide: true,
-      buttons: [{ label: '关闭', onClick: (close) => close() }],
+      title: LL('巡航员竞技场', 'Wayfarer Arena'), body: main, wide: true,
+      buttons: [{ label: LL('关闭', 'Close'), onClick: (close) => close() }],
       onClose: () => { main = null; },
     });
     render();
@@ -268,9 +268,9 @@
   let modalClose = null;
   function challenge(p) {
     if (!isUnlocked(p)) return;
-    if (!G.teamAlive()) { G.ui.toast('队伍里没有能战斗的星灵，先回飞船修复吧。'); return; }
+    if (!G.teamAlive()) { G.ui.toast(LL('队伍里没有能战斗的星灵，先回飞船修复吧。', 'No one on your team can fight. Head back to the ship to mend first.')); return; }
     const foes = p.team.filter((t) => G.SPECIES[t.sp]).map((t) => G.makeMon(t.sp, t.lv));
-    if (!foes.length) { G.ui.toast('这位对手暂时不在线。'); return; }
+    if (!foes.length) { G.ui.toast(LL('这位对手暂时不在线。', "This opponent isn't around right now.")); return; }
     if (G.ui.clear) G.ui.clear();
     main = null;
     G.startBattle({
@@ -289,20 +289,20 @@
       const coins = first ? p.coins : Math.floor(p.coins * 0.1);
       G.S.coins += coins;
       let itemTxt = '';
-      if (first && p.item) { G.addItem(p.item.item, p.item.n); itemTxt = '，' + G.ITEMS[p.item.item].name + ' ×' + p.item.n; }
+      if (first && p.item) { G.addItem(p.item.item, p.item.n); itemTxt = LL('，', ', ') + G.ITEMS[p.item.item].name + ' ×' + p.item.n; }
       S.beaten[p.id] = 1;
       G.hud.refresh(); G.save();
       G.audio.sfx('win'); setTimeout(() => G.audio.sfx('coin'), 350);
-      title = first ? '挑战成功！' : '重赛获胜！';
-      sub = '获得 🪙 ' + coins + itemTxt + (first ? '' : '（重赛 10%）');
+      title = first ? LL('挑战成功！', 'Challenge won!') : LL('重赛获胜！', 'Rematch won!');
+      sub = LL('获得 🪙 ', 'Received 🪙 ') + coins + itemTxt + (first ? '' : LL('（重赛 10%）', ' (rematch, 10%)'));
       const next = ALL[p.idx + 1];
-      if (first && next) sub += '　已解锁：' + next.name;
+      if (first && next) sub += LL('　已解锁：', '  ·  Unlocked: ') + next.name;
       body = p.lose;
     } else {
       G.save();
-      title = '这次惜败……';
-      sub = '整备一下队伍再来吧，没有任何损失。';
-      body = '“' + p.taunt + '” —— 下次再切磋！';
+      title = LL('这次惜败……', 'Not this time…');
+      sub = LL('整备一下队伍再来吧，没有任何损失。', "Get your team ready and try again. You've lost nothing.");
+      body = '“' + p.taunt + LL('” —— 下次再切磋！', '” Until next time!');
     }
     const node = G.ui.el('div', { class: 'arena-res' }, [
       avatar(p),
@@ -315,11 +315,11 @@
     G.ui.modal({
       title, body: node,
       buttons: [
-        { label: '返回竞技场', primary: true, onClick: (close) => { close(); open(); } },
-        { label: '关闭', onClick: (close) => close() },
+        { label: LL('返回竞技场', 'Back to Arena'), primary: true, onClick: (close) => { close(); open(); } },
+        { label: LL('关闭', 'Close'), onClick: (close) => close() },
       ],
     });
   }
 
-  G.addExtra({ id: 'arena', label: '竞技', open });
+  G.addExtra({ id: 'arena', label: LL('竞技', 'Arena'), open });
 })();

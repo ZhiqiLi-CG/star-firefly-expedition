@@ -10,80 +10,80 @@
   const G = window.G, DOM = typeof document !== 'undefined';
   const ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'frost', 'brawl', 'shade', 'gear', 'venom', 'chime', 'plain'];
   const FULL = 100, KEEP = 40, OPEN_FLAG = 'boss_marea', FOE_FLAG = 'boss_aeris', FOE_LV = 45;
-  const elName = (e) => (G.ELS[e] ? G.ELS[e].name : '？');
+  const elName = (e) => (G.ELS[e] ? G.ELS[e].name : LL('？', '?'));
   const sfx = (n) => { try { G.audio.sfx(n); } catch (e) { /* sound off */ } };
 
   // ================================================================ the table
   // [main+second element, name, power, effects, closing effect, its settings, accent, one line (hint before, note after discovery)]
   const ROWS = [
-    ['tide+moss', '春潮没岸', 80, 'regen:3 team:10', 'wave', {}, 'props:petal', '水涨到岸边，睡着的种子就都醒了。'],
-    ['flame+moss', '野火逢春', 100, 'burn:100 dot:余烬,3', 'bloom', { n: 9, hot: 1 }, 'props:ember', '烧过的山坡，来年开得最满。'],
-    ['moss+rock', '根穿千岩', 90, 'wash foe.def:-1', 'cage', { kind: 'vine' }, 'props:rock', '石头很硬，可是它不着急。'],
-    ['gale+moss', '万叶回风', 85, 'haste:2', 'whirl', { debris: 'leaf' }, 'props:leaf', '整座林子的叶子，一齐转了个身。'],
-    ['star+moss', '星下发芽', 75, 'heal:30 me.spa:1', 'bloom', { n: 7, star: 1 }, 'props:star', '有些花只在看得见星星的地方开。'],
-    ['frost+moss', '雪底春芽', 80, 'shield:20 cure', 'spire', { kind: 'ice' }, 'sprout', '雪盖得越厚，下面越暖和。'],
-    ['venom+moss', '幽林蚀宴', 85, 'poison:100 drain:50', 'maw', {}, 'props:leaf', '林子深处摆好了宴席，客人是谁却没有说。'],
-    ['chime+moss', '林间合唱', 75, 'teamcure team:12', 'chord', { kind: 'eq' }, 'props:leaf', '先是一声虫鸣，然后整片林子都跟着唱。'],
-    ['moss+plain', '踏青', 80, 'regen:3 me.spe:1', 'ghosts', {}, 'sprout', '天气好的时候，跑到哪里花就开到哪里。'],
-    ['bolt+moss', '惊蛰', 90, 'para:100 me.best:1', 'storm', {}, 'sprout', '第一声雷，是敲给地底下听的。'],
-    ['flame+tide', '沸海蒸云', 95, 'foe.acc:-1 seal:2', 'geyser', { mist: 1 }, 'cloud', '水火见了面，谁也没赢，满天都是白汽。'],
-    ['bolt+tide', '雷走千浪', 100, 'para:70', 'wave', { second: 1 }, 'bolts', '浪头有多远，闪电就能跑多远。'],
-    ['tide+rock', '浪磨礁', 85, 'guard:3', 'wave', {}, 'props:rock', '礁石被磨了一万年，浪也被挡了一万年。'],
-    ['gale+tide', '海天倒悬', 90, 'wash foe.spe:-1', 'whirl', { debris: 'drop', second: 1 }, 'props:drop', '风把海提了起来，一时分不清哪边是天。'],
-    ['star+tide', '月引潮', 90, 'echo:45,1', 'eclipse', { moon: 1 }, 'props:drop', '潮水退了还会再来，月亮记着时辰。'],
-    ['frost+tide', '冰封万里', 90, 'foe.spe:-2 slow:2', 'cage', { kind: 'ice' }, 'props:shard', '浪还举在半空，就不动了。'],
-    ['chime+tide', '鲸落长歌', 75, 'heal:30 sleep:50', 'chord', { kind: 'staff', whale: 1 }, 'props:bubble', '那么大的身影，歌声却轻得像要睡着。'],
-    ['venom+tide', '黑潮', 80, 'poison:100 foe.spd:-1', 'wave', { dark: 1 }, 'cloud', '海水换了颜色的那天，最好别下水。'],
-    ['tide+plain', '水仗开始', 85, 'flinch team:8', 'rain', { prop: 'bubble', big: 'drop' }, 'props:drop', '夏天的规矩：先泼到人的算赢。'],
-    ['flame+gale', '火借风势', 110, 'burn:70 boost:3', 'whirl', { debris: 'ember' }, 'props:ember', '火苗本来很小，直到有谁在后面吹了口气。'],
-    ['flame+rock', '熔山倾落', 115, 'foe.def:-1', 'geyser', { rocks: 1 }, 'props:rock', '山也有憋不住的时候。'],
-    ['flame+star', '坠日', 120, 'foe.spd:-1', 'comet', { kind: 'sun' }, 'rings', '黄昏时它总要落下来，只是今天近了点。'],
-    ['flame+bolt', '焚雷', 105, 'sure', 'beam', {}, 'bolts', '一道光里有两种烫法。'],
-    ['flame+brawl', '炉中拳', 100, 'unshield me.atk:1', 'slam', { kind: 'fist' }, 'props:ember', '拳头先在炉子里放了一会儿。'],
-    ['gear+flame', '满炉', 95, 'boost:3', 'gears', {}, 'props:ember', '添一铲煤，所有的轮子都快起来。'],
-    ['flame+chime', '篝火之夜', 75, 'team:14 ward:3', 'lantern', {}, 'props:note', '围着火坐下，总有人先哼起歌。'],
-    ['shade+flame', '灯下黑', 90, 'foe.acc:-1 seal:2', 'eclipse', {}, 'props:ember', '最亮的地方旁边，有最黑的一小块。'],
-    ['venom+flame', '毒焰', 100, 'burn:60 punish:30', 'maw', { hot: 1 }, 'props:ember', '火是绿色的，旁边写着「请勿靠近」。'],
-    ['bolt+gale', '云中万雷', 100, 'haste:2', 'storm', { n: 9 }, 'props:feather', '云越厚，里面越热闹。'],
-    ['bolt+star', '天穹放电', 100, 'expose:3', 'orbit', {}, 'bolts', '星星之间也会打火花，只是很少落到地上。'],
-    ['bolt+gear', '过载', 120, 'me.spe:1 recoil:15', 'gears', {}, 'bolts', '仪表的指针早就过了红线，谁也没去关。'],
-    ['bolt+frost', '冰里的闪电', 90, 'para:100 foe.spe:-1', 'spire', { kind: 'ice', second: 1 }, 'bolts', '冰封得住光，封不住多久。'],
-    ['bolt+brawl', '雷光百裂', 23, 'multi:5', 'ghosts', { n: 10 }, 'bolts', '看见一拳的时候，已经挨了五拳。'],
-    ['chime+bolt', '惊弦', 90, 'first flinch', 'chord', { kind: 'string' }, 'bolts', '弦绷到最紧，只等一根手指。'],
-    ['star+rock', '陨星雨', 95, 'expose:3', 'rain', { prop: 'rock', big: 'rock', hot: 1 }, 'rings', '许愿之前，先看看它往哪儿落。'],
-    ['rock+brawl', '镇岳', 105, 'flinch foe.atk:-1', 'slam', { kind: 'foot' }, 'props:rock', '跺一脚，整座山都坐正了。'],
-    ['rock+gear', '铸城', 75, 'shield:25 me.def:1', 'quake', { wall: 1 }, 'props:cog', '一块石头，一颗铆钉，一座城。'],
-    ['frost+rock', '冻土', 85, 'foe.def:-1 slow:3', 'quake', {}, 'props:shard', '脚陷进去的时候是软的，拔出来就难了。'],
-    ['rock+shade', '山影压城', 90, 'seal:3', 'slam', { kind: 'mountain' }, 'props:moon', '太阳落到山后面，影子先到了。'],
-    ['chime+rock', '空谷回音', 75, 'echo:30,2', 'chord', { kind: 'staff' }, 'props:rock', '喊一声，山谷会替你再喊两遍。'],
-    ['star+gale', '追星', 90, 'haste:3', 'comet', { kind: 'star' }, 'props:feather', '它们跑得比流星还早到一步。'],
-    ['frost+gale', '暴雪夜', 90, 'dot:风雪,3 foe.acc:-1', 'whirl', { debris: 'snow' }, 'props:snow', '伸出手，看不见自己的手。'],
-    ['shade+gale', '夜行', 95, 'first sure', 'cross', { n: 2 }, 'props:feather', '门没响，灯没晃，它们已经走过去了。'],
-    ['chime+gale', '风铃万盏', 75, 'ward:3 regen:3', 'lantern', { bell: 1 }, 'props:feather', '风一来，坏运气就被叮叮当当地赶走。'],
-    ['gale+brawl', '乘风连踢', 28, 'multi:4 me.spe:1', 'ghosts', { n: 8 }, 'props:feather', '脚不沾地的时候，踢得最快。'],
-    ['gale+plain', '顺风', 80, 'relay:25', 'cross', { n: 5, flat: 1 }, 'props:feather', '这阵风会送下一个伙伴一程。'],
-    ['shade+star', '全食', 105, 'wash foe.spa:-1', 'eclipse', { big: 1 }, 'props:star', '有那么几秒，天上只剩一个圈。'],
-    ['star+chime', '星空奏鸣', 85, 'me.spa:1 me.spd:1', 'chord', { kind: 'staff', stars: 1 }, 'props:star', '每颗星是一个音，得躺着听。'],
-    ['star+gear', '星轨校准', 90, 'focus:3', 'orbit', { brass: 1 }, 'props:cog', '齿轮拨过一格，星星挪了一寸。'],
-    ['frost+star', '极光之幕', 80, 'guard:3', 'aurora', {}, 'props:star', '天冷到极处，夜空会自己挂上帘子。'],
-    ['star+plain', '许愿', 70, 'wish:45', 'rain', { prop: 'star', big: 'star5' }, 'props:star', '闭上眼数三下，愿望下一回合才到。'],
-    ['shade+frost', '无声长夜', 85, 'sleep:60', 'aurora', { dark: 1 }, 'props:snow', '没有风，没有灯，连呼吸也慢了下来。'],
-    ['gear+frost', '冷轧', 90, 'foe.def:-2', 'slam', { kind: 'press' }, 'props:shard', '钢板走过两只辊子，薄得能透光。'],
-    ['frost+chime', '冰棱风琴', 85, 'foe.spd:-1 echo:40,1', 'spire', { kind: 'organ' }, 'props:note', '屋檐下的冰棱长短不齐，正好是一个音阶。'],
-    ['brawl+frost', '破冰', 110, 'punish:30', 'slam', { kind: 'fist' }, 'props:shard', '冻住的东西最怕一拳。'],
-    ['shade+brawl', '影子对练', 95, 'echo:50,1', 'ghosts', { dark: 1 }, 'rings', '收拳之后，影子才刚出拳。'],
-    ['brawl+gear', '千锤', 100, 'foe.def:-1 me.atk:1', 'slam', { kind: 'hammer', n: 3 }, 'props:cog', '打铁的人数着数，数到一千才停。'],
-    ['brawl+chime', '战鼓', 80, 'boost:3', 'chord', { kind: 'drum' }, 'props:note', '鼓点一起，后排的脚也跟着跺。'],
-    ['brawl+plain', '勾肩搭背', 90, 'relay:15 me.atk:1', 'slam', { kind: 'paw' }, 'props:star5', '不讲招式，讲交情。'],
-    ['brawl+venom', '醉拳', 95, 'foe.atk:-1 foe.acc:-1', 'cross', { n: 6, wob: 1 }, 'props:bubble', '走三步退一步，谁也猜不到下一步。'],
-    ['venom+shade', '暗沼', 85, 'poison:100 seal:3', 'maw', { dark: 1 }, 'cloud', '水面很平，平得让人想踩一脚。'],
-    ['shade+gear', '停摆', 85, 'first flinch slow:2', 'gears', { clock: 1 }, 'props:cog', '所有的钟同时忘了下一秒。'],
-    ['shade+plain', '捉迷藏', 75, 'foe.acc:-2', 'ghosts', { dark: 1, n: 7 }, 'props:star5', '数到十，回头，一个也不见。'],
-    ['venom+gear', '腐蚀液', 85, 'foe.def:-1 foe.spd:-1 expose:2', 'rain', { prop: 'drop', big: 'bubble' }, 'props:cog', '漏了一滴，铁板上就多一个洞。'],
-    ['gear+chime', '八音盒', 80, 'sleep:50 regen:3', 'orbit', { box: 1 }, 'props:note', '拧三圈发条，房间里的人就都困了。'],
-    ['gear+plain', '修修补补', 70, 'heal:30 pp:25', 'rain', { prop: 'cog', big: 'cog' }, 'props:plus', '螺丝拧紧，拍拍灰，又能跑了。'],
-    ['venom+gale', '瘴风', 85, 'poison:100 dot:瘴气,3', 'whirl', { debris: 'bubble' }, 'cloud', '风从沼泽那边吹来，带着点甜味。'],
-    ['chime+plain', '即兴合奏', 80, 'luck:2', 'chord', { kind: 'eq', rainbow: 1 }, 'props:note', '没有谱子，下一个音谁也不知道。'],
+    ['tide+moss', LL('春潮没岸', 'Spring Flood'), 80, 'regen:3 team:10', 'wave', {}, 'props:petal', LL('水涨到岸边，睡着的种子就都醒了。', 'The water climbs to the bank, and every sleeping seed wakes up.')],
+    ['flame+moss', LL('野火逢春', 'Wildfire Spring'), 100, LL('burn:100 dot:余烬,3', 'burn:100 dot:Embers,3'), 'bloom', { n: 9, hot: 1 }, 'props:ember', LL('烧过的山坡，来年开得最满。', 'The hillside that burned is the one that blooms fullest next year.')],
+    ['moss+rock', LL('根穿千岩', 'Rootbreaker'), 90, 'wash foe.def:-1', 'cage', { kind: 'vine' }, 'props:rock', LL('石头很硬，可是它不着急。', 'The stone is very hard, but it\'s in no hurry.')],
+    ['gale+moss', LL('万叶回风', 'Leafwheel'), 85, 'haste:2', 'whirl', { debris: 'leaf' }, 'props:leaf', LL('整座林子的叶子，一齐转了个身。', 'Every leaf in the forest turns over at the same moment.')],
+    ['star+moss', LL('星下发芽', 'Starlit Sprout'), 75, 'heal:30 me.spa:1', 'bloom', { n: 7, star: 1 }, 'props:star', LL('有些花只在看得见星星的地方开。', 'Some flowers only open where they can see the stars.')],
+    ['frost+moss', LL('雪底春芽', 'Under the Snow'), 80, 'shield:20 cure', 'spire', { kind: 'ice' }, 'sprout', LL('雪盖得越厚，下面越暖和。', 'The thicker the snow, the warmer it is underneath.')],
+    ['venom+moss', LL('幽林蚀宴', 'Gloomwood Feast'), 85, 'poison:100 drain:50', 'maw', {}, 'props:leaf', LL('林子深处摆好了宴席，客人是谁却没有说。', 'A feast is laid deep in the woods. Nobody has said who the guests are.')],
+    ['chime+moss', LL('林间合唱', 'Forest Choir'), 75, 'teamcure team:12', 'chord', { kind: 'eq' }, 'props:leaf', LL('先是一声虫鸣，然后整片林子都跟着唱。', 'First a single cricket, then the whole forest joins in.')],
+    ['moss+plain', LL('踏青', 'Spring Outing'), 80, 'regen:3 me.spe:1', 'ghosts', {}, 'sprout', LL('天气好的时候，跑到哪里花就开到哪里。', 'On a fine day, wherever they run, flowers open behind them.')],
+    ['bolt+moss', LL('惊蛰', 'First Thunder'), 90, 'para:100 me.best:1', 'storm', {}, 'sprout', LL('第一声雷，是敲给地底下听的。', 'The first thunder of the year is a knock meant for those underground.')],
+    ['flame+tide', LL('沸海蒸云', 'Boiling Sea'), 95, 'foe.acc:-1 seal:2', 'geyser', { mist: 1 }, 'cloud', LL('水火见了面，谁也没赢，满天都是白汽。', 'Fire met water. Nobody won, and the sky is full of steam.')],
+    ['bolt+tide', LL('雷走千浪', 'Bolt over Waves'), 100, 'para:70', 'wave', { second: 1 }, 'bolts', LL('浪头有多远，闪电就能跑多远。', 'However far the waves go, lightning can run that far too.')],
+    ['tide+rock', LL('浪磨礁', 'Reefgrinder'), 85, 'guard:3', 'wave', {}, 'props:rock', LL('礁石被磨了一万年，浪也被挡了一万年。', 'The reef has been ground down for ten thousand years. The waves have been held back for just as long.')],
+    ['gale+tide', LL('海天倒悬', 'Upturned Sea'), 90, 'wash foe.spe:-1', 'whirl', { debris: 'drop', second: 1 }, 'props:drop', LL('风把海提了起来，一时分不清哪边是天。', 'The wind picks up the sea, and for a moment there\'s no telling which way is sky.')],
+    ['star+tide', LL('月引潮', 'Moon\'s Pull'), 90, 'echo:45,1', 'eclipse', { moon: 1 }, 'props:drop', LL('潮水退了还会再来，月亮记着时辰。', 'The tide goes out and comes back again. The moon keeps the time.')],
+    ['frost+tide', LL('冰封万里', 'Frozen Leagues'), 90, 'foe.spe:-2 slow:2', 'cage', { kind: 'ice' }, 'props:shard', LL('浪还举在半空，就不动了。', 'The waves still have their arms up, and there they stay.')],
+    ['chime+tide', LL('鲸落长歌', 'Whalefall Song'), 75, 'heal:30 sleep:50', 'chord', { kind: 'staff', whale: 1 }, 'props:bubble', LL('那么大的身影，歌声却轻得像要睡着。', 'So vast a shape, and a song so soft it seems to be falling asleep.')],
+    ['venom+tide', LL('黑潮', 'Black Tide'), 80, 'poison:100 foe.spd:-1', 'wave', { dark: 1 }, 'cloud', LL('海水换了颜色的那天，最好别下水。', 'On days when the sea changes color, it\'s best not to go in.')],
+    ['tide+plain', LL('水仗开始', 'Water Fight'), 85, 'flinch team:8', 'rain', { prop: 'bubble', big: 'drop' }, 'props:drop', LL('夏天的规矩：先泼到人的算赢。', 'Summer rules: the first to soak somebody wins.')],
+    ['flame+gale', LL('火借风势', 'Fanned Flames'), 110, 'burn:70 boost:3', 'whirl', { debris: 'ember' }, 'props:ember', LL('火苗本来很小，直到有谁在后面吹了口气。', 'It was only a small flame, until someone behind it blew.')],
+    ['flame+rock', LL('熔山倾落', 'Melting Peak'), 115, 'foe.def:-1', 'geyser', { rocks: 1 }, 'props:rock', LL('山也有憋不住的时候。', 'Even mountains have times when they can\'t hold it in.')],
+    ['flame+star', LL('坠日', 'Falling Sun'), 120, 'foe.spd:-1', 'comet', { kind: 'sun' }, 'rings', LL('黄昏时它总要落下来，只是今天近了点。', 'It comes down every dusk. Today it\'s just a little closer.')],
+    ['flame+bolt', LL('焚雷', 'Burning Thunder'), 105, 'sure', 'beam', {}, 'bolts', LL('一道光里有两种烫法。', 'One flash of light, two ways to get burned.')],
+    ['flame+brawl', LL('炉中拳', 'Furnace Fist'), 100, 'unshield me.atk:1', 'slam', { kind: 'fist' }, 'props:ember', LL('拳头先在炉子里放了一会儿。', 'The fist spent a while in the furnace first.')],
+    ['gear+flame', LL('满炉', 'Full Furnace'), 95, 'boost:3', 'gears', {}, 'props:ember', LL('添一铲煤，所有的轮子都快起来。', 'One more shovel of coal, and all the wheels pick up speed.')],
+    ['flame+chime', LL('篝火之夜', 'Bonfire Night'), 75, 'team:14 ward:3', 'lantern', {}, 'props:note', LL('围着火坐下，总有人先哼起歌。', 'Sit round a fire, and sooner or later someone starts humming.')],
+    ['shade+flame', LL('灯下黑', 'Dark by the Lamp'), 90, 'foe.acc:-1 seal:2', 'eclipse', {}, 'props:ember', LL('最亮的地方旁边，有最黑的一小块。', 'Right next to the brightest spot there is always a small patch of the darkest.')],
+    ['venom+flame', LL('毒焰', 'Green Fire'), 100, 'burn:60 punish:30', 'maw', { hot: 1 }, 'props:ember', LL('火是绿色的，旁边写着「请勿靠近」。', 'The flame is green, and the sign beside it says "Please Keep Back".')],
+    ['bolt+gale', LL('云中万雷', 'Cloud of Bolts'), 100, 'haste:2', 'storm', { n: 9 }, 'props:feather', LL('云越厚，里面越热闹。', 'The thicker the cloud, the livelier it gets inside.')],
+    ['bolt+star', LL('天穹放电', 'Skyspark'), 100, 'expose:3', 'orbit', {}, 'bolts', LL('星星之间也会打火花，只是很少落到地上。', 'The stars throw sparks at each other, too. They just seldom reach the ground.')],
+    ['bolt+gear', LL('过载', 'Overload'), 120, 'me.spe:1 recoil:15', 'gears', {}, 'bolts', LL('仪表的指针早就过了红线，谁也没去关。', 'The needle went past the red line long ago. Nobody has gone to turn it off.')],
+    ['bolt+frost', LL('冰里的闪电', 'Icebound Bolt'), 90, 'para:100 foe.spe:-1', 'spire', { kind: 'ice', second: 1 }, 'bolts', LL('冰封得住光，封不住多久。', 'Ice can hold the light in, but not for long.')],
+    ['bolt+brawl', LL('雷光百裂', 'Hundred Flashes'), 23, 'multi:5', 'ghosts', { n: 10 }, 'bolts', LL('看见一拳的时候，已经挨了五拳。', 'By the time you see one punch, you\'ve taken five.')],
+    ['chime+bolt', LL('惊弦', 'Startled String'), 90, 'first flinch', 'chord', { kind: 'string' }, 'bolts', LL('弦绷到最紧，只等一根手指。', 'The string is drawn as tight as it goes, waiting for a single finger.')],
+    ['star+rock', LL('陨星雨', 'Meteor Rain'), 95, 'expose:3', 'rain', { prop: 'rock', big: 'rock', hot: 1 }, 'rings', LL('许愿之前，先看看它往哪儿落。', 'Before you make a wish, check where it\'s going to land.')],
+    ['rock+brawl', LL('镇岳', 'Settle the Peak'), 105, 'flinch foe.atk:-1', 'slam', { kind: 'foot' }, 'props:rock', LL('跺一脚，整座山都坐正了。', 'One stamp, and the whole mountain sits up straight.')],
+    ['rock+gear', LL('铸城', 'Forge a City'), 75, 'shield:25 me.def:1', 'quake', { wall: 1 }, 'props:cog', LL('一块石头，一颗铆钉，一座城。', 'One stone, one rivet, one city.')],
+    ['frost+rock', LL('冻土', 'Permafrost'), 85, 'foe.def:-1 slow:3', 'quake', {}, 'props:shard', LL('脚陷进去的时候是软的，拔出来就难了。', 'Soft when your foot goes in. Getting it out is another matter.')],
+    ['rock+shade', LL('山影压城', 'Mountain Shadow'), 90, 'seal:3', 'slam', { kind: 'mountain' }, 'props:moon', LL('太阳落到山后面，影子先到了。', 'The sun goes down behind the mountain, and the shadow arrives first.')],
+    ['chime+rock', LL('空谷回音', 'Valley Echo'), 75, 'echo:30,2', 'chord', { kind: 'staff' }, 'props:rock', LL('喊一声，山谷会替你再喊两遍。', 'Shout once, and the valley will shout it twice more for you.')],
+    ['star+gale', LL('追星', 'Starchaser'), 90, 'haste:3', 'comet', { kind: 'star' }, 'props:feather', LL('它们跑得比流星还早到一步。', 'They run so fast they get there a step before the shooting star.')],
+    ['frost+gale', LL('暴雪夜', 'Blizzard Night'), 90, LL('dot:风雪,3 foe.acc:-1', 'dot:Snowstorm,3 foe.acc:-1'), 'whirl', { debris: 'snow' }, 'props:snow', LL('伸出手，看不见自己的手。', 'Hold out your hand and you can\'t see it.')],
+    ['shade+gale', LL('夜行', 'Nightwalk'), 95, 'first sure', 'cross', { n: 2 }, 'props:feather', LL('门没响，灯没晃，它们已经走过去了。', 'The door made no sound, the lamp never flickered, and they\'ve already gone by.')],
+    ['chime+gale', LL('风铃万盏', 'Myriad Chimes'), 75, 'ward:3 regen:3', 'lantern', { bell: 1 }, 'props:feather', LL('风一来，坏运气就被叮叮当当地赶走。', 'When the wind comes, bad luck is jingled out of the house.')],
+    ['gale+brawl', LL('乘风连踢', 'Windborne Kicks'), 28, 'multi:4 me.spe:1', 'ghosts', { n: 8 }, 'props:feather', LL('脚不沾地的时候，踢得最快。', 'Kicks are fastest when your feet never touch the ground.')],
+    ['gale+plain', LL('顺风', 'Fair Wind'), 80, 'relay:25', 'cross', { n: 5, flat: 1 }, 'props:feather', LL('这阵风会送下一个伙伴一程。', 'This wind will see the next partner on their way.')],
+    ['shade+star', LL('全食', 'Totality'), 105, 'wash foe.spa:-1', 'eclipse', { big: 1 }, 'props:star', LL('有那么几秒，天上只剩一个圈。', 'For a few seconds, all that\'s left in the sky is a ring.')],
+    ['star+chime', LL('星空奏鸣', 'Night Sky Sonata'), 85, 'me.spa:1 me.spd:1', 'chord', { kind: 'staff', stars: 1 }, 'props:star', LL('每颗星是一个音，得躺着听。', 'Every star is a note. You have to listen lying down.')],
+    ['star+gear', LL('星轨校准', 'Orbit Tuning'), 90, 'focus:3', 'orbit', { brass: 1 }, 'props:cog', LL('齿轮拨过一格，星星挪了一寸。', 'The gear clicks over one notch, and the stars shift by an inch.')],
+    ['frost+star', LL('极光之幕', 'Polar Curtain'), 80, 'guard:3', 'aurora', {}, 'props:star', LL('天冷到极处，夜空会自己挂上帘子。', 'When the cold can go no further, the night sky hangs its own curtains.')],
+    ['star+plain', LL('许愿', 'Make a Wish'), 70, 'wish:45', 'rain', { prop: 'star', big: 'star5' }, 'props:star', LL('闭上眼数三下，愿望下一回合才到。', 'Close your eyes and count to three. The wish takes until next turn to arrive.')],
+    ['shade+frost', LL('无声长夜', 'Soundless Night'), 85, 'sleep:60', 'aurora', { dark: 1 }, 'props:snow', LL('没有风，没有灯，连呼吸也慢了下来。', 'No wind, no lamps. Even breathing slows down.')],
+    ['gear+frost', LL('冷轧', 'Cold Rolling'), 90, 'foe.def:-2', 'slam', { kind: 'press' }, 'props:shard', LL('钢板走过两只辊子，薄得能透光。', 'The steel goes between two rollers and comes out thin enough to let light through.')],
+    ['frost+chime', LL('冰棱风琴', 'Icicle Organ'), 85, 'foe.spd:-1 echo:40,1', 'spire', { kind: 'organ' }, 'props:note', LL('屋檐下的冰棱长短不齐，正好是一个音阶。', 'The icicles under the eaves are all different lengths. Together they make a scale.')],
+    ['brawl+frost', LL('破冰', 'Icebreaker'), 110, 'punish:30', 'slam', { kind: 'fist' }, 'props:shard', LL('冻住的东西最怕一拳。', 'What frozen things fear most is one good punch.')],
+    ['shade+brawl', LL('影子对练', 'Shadow Sparring'), 95, 'echo:50,1', 'ghosts', { dark: 1 }, 'rings', LL('收拳之后，影子才刚出拳。', 'The fist is already back when the shadow throws its punch.')],
+    ['brawl+gear', LL('千锤', 'Thousand Hammers'), 100, 'foe.def:-1 me.atk:1', 'slam', { kind: 'hammer', n: 3 }, 'props:cog', LL('打铁的人数着数，数到一千才停。', 'The smith keeps count, and doesn\'t stop until a thousand.')],
+    ['brawl+chime', LL('战鼓', 'War Drums'), 80, 'boost:3', 'chord', { kind: 'drum' }, 'props:note', LL('鼓点一起，后排的脚也跟着跺。', 'Once the drums begin, feet in the back row start stamping, too.')],
+    ['brawl+plain', LL('勾肩搭背', 'Arm in Arm'), 90, 'relay:15 me.atk:1', 'slam', { kind: 'paw' }, 'props:star5', LL('不讲招式，讲交情。', 'It isn\'t about technique. It\'s about friendship.')],
+    ['brawl+venom', LL('醉拳', 'Tipsy Fists'), 95, 'foe.atk:-1 foe.acc:-1', 'cross', { n: 6, wob: 1 }, 'props:bubble', LL('走三步退一步，谁也猜不到下一步。', 'Three steps forward, one step back, and nobody can guess the next.')],
+    ['venom+shade', LL('暗沼', 'Dark Mire'), 85, 'poison:100 seal:3', 'maw', { dark: 1 }, 'cloud', LL('水面很平，平得让人想踩一脚。', 'The water is very flat. So flat you almost want to step on it.')],
+    ['shade+gear', LL('停摆', 'Stopped Clocks'), 85, 'first flinch slow:2', 'gears', { clock: 1 }, 'props:cog', LL('所有的钟同时忘了下一秒。', 'Every clock forgets the next second at the same time.')],
+    ['shade+plain', LL('捉迷藏', 'Hide-and-Seek'), 75, 'foe.acc:-2', 'ghosts', { dark: 1, n: 7 }, 'props:star5', LL('数到十，回头，一个也不见。', 'Count to ten, turn around, and there\'s no one in sight.')],
+    ['venom+gear', LL('腐蚀液', 'Corrosive Drip'), 85, 'foe.def:-1 foe.spd:-1 expose:2', 'rain', { prop: 'drop', big: 'bubble' }, 'props:cog', LL('漏了一滴，铁板上就多一个洞。', 'One drop leaks, and the iron plate has one more hole.')],
+    ['gear+chime', LL('八音盒', 'Music Box'), 80, 'sleep:50 regen:3', 'orbit', { box: 1 }, 'props:note', LL('拧三圈发条，房间里的人就都困了。', 'Three turns of the key, and everyone in the room is sleepy.')],
+    ['gear+plain', LL('修修补补', 'Patch Job'), 70, 'heal:30 pp:25', 'rain', { prop: 'cog', big: 'cog' }, 'props:plus', LL('螺丝拧紧，拍拍灰，又能跑了。', 'Tighten the screws, brush off the dust, and it runs again.')],
+    ['venom+gale', LL('瘴风', 'Miasma Wind'), 85, LL('poison:100 dot:瘴气,3', 'poison:100 dot:Miasma,3'), 'whirl', { debris: 'bubble' }, 'cloud', LL('风从沼泽那边吹来，带着点甜味。', 'The wind blows in from the marsh, with a hint of something sweet.')],
+    ['chime+plain', LL('即兴合奏', 'Jam Session'), 80, 'luck:2', 'chord', { kind: 'eq', rainbow: 1 }, 'props:note', LL('没有谱子，下一个音谁也不知道。', 'There\'s no score. Nobody knows what the next note is, either.')],
   ];
   const keyOf = (a, b) => [a, b].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).join('+');
   const PAIRS = {}, LIST = [];
@@ -91,8 +91,8 @@
   const SAME_FIN = { moss: ['bloom', { n: 8 }], tide: ['wave', {}], flame: ['geyser', { rocks: 1 }], bolt: ['storm', {}], rock: ['quake', {}], gale: ['whirl', { debris: 'feather' }], star: ['orbit', {}], frost: ['spire', { kind: 'ice' }], brawl: ['slam', { kind: 'fist' }], shade: ['cross', { n: 3 }], gear: ['gears', {}], venom: ['maw', {}], chime: ['chord', { kind: 'staff' }], plain: ['ghosts', {}] };
   const PROP = { moss: 'leaf', tide: 'drop', flame: 'ember', bolt: 'zap', rock: 'rock', gale: 'feather', star: 'star', frost: 'snow', brawl: 'star5', shade: 'moon', gear: 'cog', venom: 'bubble', chime: 'note', plain: 'plus' };
   function pairOf(ea, eb) { // the pair two elements make; every combination gives something
-    if (ea === eb) return { key: 'same+' + ea, same: 1, main: ea, sec: ea, name: '同心', pow: 95, fx: 'own:3', fin: SAME_FIN[ea][0], o: SAME_FIN[ea][1], acc: 'props:' + PROP[ea], line: `两份${elName(ea)}系的光，合成了一份。` };
-    return PAIRS[keyOf(ea, eb)] || { key: 'side+' + keyOf(ea, eb), side: 1, main: ea, sec: eb, name: '并肩', pow: 85, fx: 'spark:25', fin: 'beam', o: {}, acc: 'props:' + PROP[eb], line: '没有说好的招式，那就一起往前冲。' };
+    if (ea === eb) return { key: 'same+' + ea, same: 1, main: ea, sec: ea, name: LL('同心', 'One Heart'), pow: 95, fx: 'own:3', fin: SAME_FIN[ea][0], o: SAME_FIN[ea][1], acc: 'props:' + PROP[ea], line: LL(`两份${elName(ea)}系的光，合成了一份。`, `Two shares of ${elName(ea)} light, made into one.`) };
+    return PAIRS[keyOf(ea, eb)] || { key: 'side+' + keyOf(ea, eb), side: 1, main: ea, sec: eb, name: LL('并肩', 'Side by Side'), pow: 85, fx: 'spark:25', fin: 'beam', o: {}, acc: 'props:' + PROP[eb], line: LL('没有说好的招式，那就一起往前冲。', 'No move agreed on? Then just charge ahead together.') };
   }
   const elsOf = (sp) => { const e = G.SPECIES[sp] && G.SPECIES[sp].el; return Array.isArray(e) ? e : e ? [e] : ['plain']; };
   // first elements decide; two creatures with the same first element look for a second one
@@ -105,43 +105,43 @@
   }
 
   // ================================================================ effect words
-  const SN = { atk: '攻击', def: '防御', spa: '特攻', spd: '特防', spe: '速度', acc: '命中' };
-  const stName = (s) => ({ burn: '灼伤', poison: '中毒', para: '麻痹', sleep: '睡眠' }[s]);
-  const status = (s) => ({ say: (n) => `${+n >= 100 ? '' : n + '% 几率'}使对手${stName(s)}`, run: (k, n) => { if (Math.random() * 100 < +n && k.x.canInflict(k.x.foe, s)) k.x.inflict(k.x.foe, s); } });
+  const SN = { atk: LL('攻击', 'Attack'), def: LL('防御', 'Defense'), spa: LL('特攻', 'Spirit'), spd: LL('特防', 'Ward'), spe: LL('速度', 'Speed'), acc: LL('命中', 'Accuracy') };
+  const stName = (s) => ({ burn: LL('灼伤', 'Burn'), poison: LL('中毒', 'Poison'), para: LL('麻痹', 'Paralysis'), sleep: LL('睡眠', 'Sleep') }[s]);
+  const status = (s) => ({ say: (n) => LL(`${+n >= 100 ? '' : n + '% 几率'}使对手${stName(s)}`, `${+n >= 100 ? 'inflicts' : n + '% chance to inflict'} ${stName(s).toLowerCase()} on the target`), run: (k, n) => { if (Math.random() * 100 < +n && k.x.canInflict(k.x.foe, s)) k.x.inflict(k.x.foe, s); } });
   const lasting = (id, name, say) => ({ say, run: (k, n) => k.mark(id, name, +n) });
   const FX = {
     burn: status('burn'), poison: status('poison'), para: status('para'), sleep: status('sleep'),
-    heal: { say: (n) => `自己恢复 ${n}% 体力`, run: (k, n) => k.x.heal(+n / 100) },
-    team: { say: (n) => `后排伙伴各恢复 ${n}% 体力`, run: (k, n) => { let c = 0; k.bench().forEach((m) => { const mx = k.b.maxHp(m), v = Math.min(mx - m.hp, Math.ceil(mx * n / 100)); if (v > 0) { m.hp += v; c++; } }); if (c) k.x.notice(`后排的 ${c} 只伙伴也恢复了一些体力。`); } },
-    cure: { say: () => '解除自己的异常状态', run: (k) => k.x.cure() },
-    teamcure: { say: () => '解除全队的异常状态', run: (k) => { k.x.cure(); let c = 0; k.bench().forEach((m) => { if (m.status) { m.status = null; c++; } }); if (c) k.x.notice('后排伙伴的异常状态也解除了。'); } },
-    shield: { say: (n) => `立起能挡 ${n}% 体力的护盾`, run: (k, n) => { const v = Math.floor(k.x.maxHp() * n / 100); if (v > (k.x.self.shield || 0)) k.x.shield(v, k.name); } },
-    unshield: { say: () => '先打碎对手的护盾' }, // done before the hit, see turn()
-    wash: { say: () => '抹去对手提高过的能力', run: (k) => { const T = k.x.foe; for (const s of Object.keys(T.st)) if (T.st[s] > 0 && T.mon.hp > 0) k.x.stage(T, s, -T.st[s]); } },
-    flinch: { say: () => '抢先命中时使对手畏缩', fx: () => ({ k: 'flinch', ch: 100 }) },
-    first: { say: () => '必定先手' },
-    sure: { say: () => '必定命中要害' },
-    drain: { say: (n) => `吸取造成伤害的 ${n}%`, fx: (n) => ({ k: 'drain', pct: +n }) },
-    recoil: { say: (n) => `自己受到伤害 ${n}% 的反震`, fx: (n) => ({ k: 'recoil', pct: +n }) },
-    multi: { say: (n) => `连续命中 ${n} 次`, fx: (n) => ({ k: 'multi', min: +n, max: +n }) },
-    punish: { say: (n) => `对手有异常状态或降低过的能力时，威力 +${n}%` },
-    pp: { say: (n) => `自己的技能次数各补回 ${n}%`, run: (k, n) => { k.x.mon.moves.forEach((r) => { const M = G.MOVES[r.id]; if (M) r.pp = Math.min(M.pp, r.pp + Math.ceil(M.pp * n / 100)); }); k.x.notice('技能的使用次数补回了一些。'); } },
-    spark: { say: (n) => `联携槽留下 ${n}`, run: (k, n) => { k.L.left = +n; } },
-    regen: lasting('regen', '生息', (n) => `我方 ${n} 回合内每回合恢复 1/16 体力，换人也有效`),
-    guard: lasting('guard', '屏障', (n) => `我方 ${n} 回合内受到的伤害 ×0.75`),
-    ward: lasting('ward', '清音', (n) => `我方 ${n} 回合内不会陷入异常状态，能力不会被降低`),
-    haste: lasting('haste', '疾行', (n) => `我方 ${n} 回合内抢先行动`),
-    boost: lasting('boost', '高昂', (n) => `我方 ${n} 回合内招式威力 ×1.2`),
-    focus: lasting('focus', '瞄准', (n) => `我方 ${n} 回合内更容易命中，也更容易打中要害`),
-    seal: lasting('seal', '压制', (n) => `对手 ${n} 回合内造成的伤害 ×0.8`),
-    slow: lasting('slow', '迟滞', (n) => `对手 ${n} 回合内总是后出手`),
-    expose: lasting('expose', '破绽', (n) => `对手 ${n} 回合内受到的伤害 ×1.2`),
-    own: { say: (n) => `我方 ${n} 回合内本系招式威力 ×1.25`, run: (k, n) => k.mark('own', '同心', +n, { el: k.pair.main }) },
-    dot: { say: (w, n) => `${w}缠住对手 ${n} 回合，每回合损失体力（不会因此倒下）`, run: (k, w, n) => k.mark('dot', w, +n) },
-    echo: { say: (p, n) => `${n > 1 ? `之后 ${n} 个` : '下一个'}回合结束时，回响再造成 ${p}% 的伤害（不会因此倒下）`, run: (k, p, n) => k.mark('echo', '回响', +n + 1, { v: Math.max(1, Math.floor(k.total * p / 100)), fresh: 1 }) },
-    wish: { say: (n) => `下一回合结束时，场上的伙伴恢复 ${n}% 体力`, run: (k, n) => k.mark('wish', '愿望', 2, { v: +n / 100, fresh: 1 }) },
-    relay: { say: (n) => `下一只上场的伙伴恢复 ${n}% 体力，双攻各提高 1 级`, run: (k, n) => k.mark('relay', '接力', 9, { v: +n / 100 }) },
-    luck: { say: (n) => `从六种好处里随机得到 ${n} 种`, run: (k, n) => { const pool = ['heal:25', 'team:12', 'boost:3', 'guard:3', 'haste:2', 'expose:3']; for (let i = 0; i < n; i++) run1(k, pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); } },
+    heal: { say: (n) => LL(`自己恢复 ${n}% 体力`, `restores ${n}% of own HP`), run: (k, n) => k.x.heal(+n / 100) },
+    team: { say: (n) => LL(`后排伙伴各恢复 ${n}% 体力`, `restores ${n}% HP to each partner in the back row`), run: (k, n) => { let c = 0; k.bench().forEach((m) => { const mx = k.b.maxHp(m), v = Math.min(mx - m.hp, Math.ceil(mx * n / 100)); if (v > 0) { m.hp += v; c++; } }); if (c) k.x.notice(LL(`后排的 ${c} 只伙伴也恢复了一些体力。`, `${c} partner${c === 1 ? '' : 's'} in the back row recovered some HP, too.`)); } },
+    cure: { say: () => LL('解除自己的异常状态', 'cures own status condition'), run: (k) => k.x.cure() },
+    teamcure: { say: () => LL('解除全队的异常状态', 'cures the whole team\'s status conditions'), run: (k) => { k.x.cure(); let c = 0; k.bench().forEach((m) => { if (m.status) { m.status = null; c++; } }); if (c) k.x.notice(LL('后排伙伴的异常状态也解除了。', 'Status conditions in the back row were cured, too.')); } },
+    shield: { say: (n) => LL(`立起能挡 ${n}% 体力的护盾`, `raises a shield that blocks damage up to ${n}% of max HP`), run: (k, n) => { const v = Math.floor(k.x.maxHp() * n / 100); if (v > (k.x.self.shield || 0)) k.x.shield(v, k.name); } },
+    unshield: { say: () => LL('先打碎对手的护盾', 'shatters the target\'s shield first') }, // done before the hit, see turn()
+    wash: { say: () => LL('抹去对手提高过的能力', 'wipes out the target\'s stat gains'), run: (k) => { const T = k.x.foe; for (const s of Object.keys(T.st)) if (T.st[s] > 0 && T.mon.hp > 0) k.x.stage(T, s, -T.st[s]); } },
+    flinch: { say: () => LL('抢先命中时使对手畏缩', 'makes the target flinch if it hits first'), fx: () => ({ k: 'flinch', ch: 100 }) },
+    first: { say: () => LL('必定先手', 'always goes first') },
+    sure: { say: () => LL('必定命中要害', 'always lands a critical hit') },
+    drain: { say: (n) => LL(`吸取造成伤害的 ${n}%`, `drains ${n}% of the damage dealt`), fx: (n) => ({ k: 'drain', pct: +n }) },
+    recoil: { say: (n) => LL(`自己受到伤害 ${n}% 的反震`, `takes ${n}% of the damage as recoil`), fx: (n) => ({ k: 'recoil', pct: +n }) },
+    multi: { say: (n) => LL(`连续命中 ${n} 次`, `hits ${n} times in a row`), fx: (n) => ({ k: 'multi', min: +n, max: +n }) },
+    punish: { say: (n) => LL(`对手有异常状态或降低过的能力时，威力 +${n}%`, `power +${n}% if the target has a status condition or lowered stats`) },
+    pp: { say: (n) => LL(`自己的技能次数各补回 ${n}%`, `restores ${n}% of the uses of each own move`), run: (k, n) => { k.x.mon.moves.forEach((r) => { const M = G.MOVES[r.id]; if (M) r.pp = Math.min(M.pp, r.pp + Math.ceil(M.pp * n / 100)); }); k.x.notice(LL('技能的使用次数补回了一些。', 'Some move uses were restored.')); } },
+    spark: { say: (n) => LL(`联携槽留下 ${n}`, `leaves ${n} in the Link Gauge`), run: (k, n) => { k.L.left = +n; } },
+    regen: lasting('regen', LL('生息', 'Renewal'), (n) => LL(`我方 ${n} 回合内每回合恢复 1/16 体力，换人也有效`, `your side recovers 1/16 HP each turn for ${n} turns, even after switching`)),
+    guard: lasting('guard', LL('屏障', 'Barrier'), (n) => LL(`我方 ${n} 回合内受到的伤害 ×0.75`, `your side takes ×0.75 damage for ${n} turns`)),
+    ward: lasting('ward', LL('清音', 'Clear Tone'), (n) => LL(`我方 ${n} 回合内不会陷入异常状态，能力不会被降低`, `for ${n} turns, your side takes no status conditions and its stats can't be lowered`)),
+    haste: lasting('haste', LL('疾行', 'Haste'), (n) => LL(`我方 ${n} 回合内抢先行动`, `your side moves first for ${n} turns`)),
+    boost: lasting('boost', LL('高昂', 'High Spirits'), (n) => LL(`我方 ${n} 回合内招式威力 ×1.2`, `your side's moves have ×1.2 power for ${n} turns`)),
+    focus: lasting('focus', LL('瞄准', 'Aimed'), (n) => LL(`我方 ${n} 回合内更容易命中，也更容易打中要害`, `for ${n} turns, your side hits more often and lands more critical hits`)),
+    seal: lasting('seal', LL('压制', 'Suppressed'), (n) => LL(`对手 ${n} 回合内造成的伤害 ×0.8`, `the rival side deals ×0.8 damage for ${n} turns`)),
+    slow: lasting('slow', LL('迟滞', 'Slowed'), (n) => LL(`对手 ${n} 回合内总是后出手`, `the rival side always moves last for ${n} turns`)),
+    expose: lasting('expose', LL('破绽', 'Exposed'), (n) => LL(`对手 ${n} 回合内受到的伤害 ×1.2`, `the rival side takes ×1.2 damage for ${n} turns`)),
+    own: { say: (n) => LL(`我方 ${n} 回合内本系招式威力 ×1.25`, `your side's moves of this type have ×1.25 power for ${n} turns`), run: (k, n) => k.mark('own', LL('同心', 'One Heart'), +n, { el: k.pair.main }) },
+    dot: { say: (w, n) => LL(`${w}缠住对手 ${n} 回合，每回合损失体力（不会因此倒下）`, `shrouds the target in ${w} for ${n} turns, costing HP each turn (never the last HP)`), run: (k, w, n) => k.mark('dot', w, +n) },
+    echo: { say: (p, n) => LL(`${n > 1 ? `之后 ${n} 个` : '下一个'}回合结束时，回响再造成 ${p}% 的伤害（不会因此倒下）`, `the reverb deals ${p}% of the damage again at the end of ${n > 1 ? `each of the next ${n} turns` : 'the next turn'} (never the last HP)`), run: (k, p, n) => k.mark('echo', LL('回响', 'Reverb'), +n + 1, { v: Math.max(1, Math.floor(k.total * p / 100)), fresh: 1 }) },
+    wish: { say: (n) => LL(`下一回合结束时，场上的伙伴恢复 ${n}% 体力`, `at the end of next turn, the partner in battle recovers ${n}% HP`), run: (k, n) => k.mark('wish', LL('愿望', 'Wish'), 2, { v: +n / 100, fresh: 1 }) },
+    relay: { say: (n) => LL(`下一只上场的伙伴恢复 ${n}% 体力，双攻各提高 1 级`, `the next partner to enter recovers ${n}% HP, with Attack and Spirit up 1 stage each`), run: (k, n) => k.mark('relay', LL('接力', 'Relay'), 9, { v: +n / 100 }) },
+    luck: { say: (n) => LL(`从六种好处里随机得到 ${n} 种`, `grants ${n} of six benefits at random`), run: (k, n) => { const pool = ['heal:25', 'team:12', 'boost:3', 'guard:3', 'haste:2', 'expose:3']; for (let i = 0; i < n; i++) run1(k, pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); } },
   };
   const parse = (s) => s.split(' ').filter(Boolean).map((w) => { const [k, v] = w.split(':'); return [k, v == null ? [] : v.split(',')]; });
   const stageWord = (k) => /^(me|foe)\.(\w+)$/.exec(k);
@@ -151,7 +151,7 @@
     if (FX[id].run) FX[id].run(k, ...a);
   }
   function describe(pair) {
-    return parse(pair.fx).map(([id, a]) => { const q = stageWord(id); if (q) { const n = +a[0]; return `${q[1] === 'me' ? '自己' : '对手'}的${q[2] === 'best' ? '攻击或特攻' : SN[q[2]]}${n > 0 ? '提高' : '降低'} ${Math.abs(n)} 级`; } return FX[id].say(...a); }).join('；') + '。';
+    return LL(parse(pair.fx).map(([id, a]) => { const q = stageWord(id); if (q) { const n = +a[0]; return `${q[1] === 'me' ? '自己' : '对手'}的${q[2] === 'best' ? '攻击或特攻' : SN[q[2]]}${n > 0 ? '提高' : '降低'} ${Math.abs(n)} 级`; } return FX[id].say(...a); }).join('；') + '。', ((s) => s[0].toUpperCase() + s.slice(1))(parse(pair.fx).map(([id, a]) => { const q = stageWord(id); if (q) { const n = +a[0]; return `${n > 0 ? 'raises' : 'lowers'} ${q[1] === 'me' ? 'own' : "the target's"} ${q[2] === 'best' ? 'Attack or Spirit' : SN[q[2]]} by ${Math.abs(n)} stage${Math.abs(n) === 1 ? '' : 's'}`; } return FX[id].say(...a); }).join('; ')) + '.');
   }
 
   // ================================================================ state
@@ -163,7 +163,7 @@
   const foundEls = () => { const s = new Set(); LIST.forEach((p) => { if (known(p.key)) { s.add(p.main); s.add(p.sec); } }); return s.size; };
 
   // the two moves the engine sees; filled in right before a link is used. Not enumerable: lists of moves stay as they are.
-  for (const s of ['p', 'f']) Object.defineProperty(G.MOVES, 'link_' + s, { enumerable: false, configurable: true, value: { id: 'link_' + s, link: s, name: '联携', el: 'plain', cat: 'spec', pow: 90, acc: 0, pp: 1, pri: 0, desc: '', fx: [], k: 1 } });
+  for (const s of ['p', 'f']) Object.defineProperty(G.MOVES, 'link_' + s, { enumerable: false, configurable: true, value: { id: 'link_' + s, link: s, name: LL('联携', 'Link'), el: 'plain', cat: 'spec', pow: 90, acc: 0, pp: 1, pri: 0, desc: '', fx: [], k: 1 } });
   const casts = {}; // what the screen needs to play link_p / link_f
 
   // ================================================================ lasting marks, through G.battleExt
@@ -171,17 +171,17 @@
     regen: () => ({ endTurn(x) { if (x.hpFrac() < 1) x.heal(1 / 16); } }),
     guard: () => ({ quiet: true, inDamage: (x, v) => v * 0.75 }),
     ward: () => ({ blockStatus: () => true, blockDrop: () => true }),
-    haste: () => ({ tell: '抢先行动！', priority: (x, v) => v + 1 }),
+    haste: () => ({ tell: LL('抢先行动！', 'It moves first!'), priority: (x, v) => v + 1 }),
     slow: () => ({ quiet: true, priority: (x, v) => v - 1 }),
     boost: () => ({ quiet: true, outPower: (x, v) => v * 1.2 }),
     own: (m) => ({ quiet: true, outPower: (x, v, M) => (M.el === m.el ? v * 1.25 : v) }),
     focus: () => ({ quiet: true, critRate: (x, v) => Math.max(v, 0.3), accuracy: (x, v) => v * 1.3 }),
     seal: () => ({ quiet: true, outPower: (x, v) => v * 0.8 }),
     expose: () => ({ quiet: true, inDamage: (x, v) => v * 1.2 }),
-    dot: (m) => ({ endTurn(x) { const n = Math.min(x.mon.hp - 1, Math.max(1, Math.floor(x.maxHp() / (x.b.kind === 'boss' ? 32 : 16)))); if (n > 0) x.hurt(x.self, n, `${x.who(x.self)} 被${m.name}消磨着！`); } }),
-    echo: (m) => ({ endTurn(x) { if (m.fresh) { m.fresh = 0; return; } const n = Math.min(x.mon.hp - 1, m.v); if (n > 0) { x.notice('刚才那一击的回响，又到了一次！'); x.hurt(x.self, n, ''); } } }),
-    wish: (m) => ({ endTurn(x) { if (m.fresh) { m.fresh = 0; return; } if (x.hpFrac() < 1) { x.notice('愿望到了。'); x.heal(m.v); } } }),
-    relay: (m) => ({ enter(x) { if (x.mon.uid === m.uid || m.left <= 0) return; m.left = 0; x.notice(`${x.who(x.self)} 接过了这一棒！`); x.heal(m.v); x.stage(x.self, 'atk', 1); x.stage(x.self, 'spa', 1); } }),
+    dot: (m) => ({ endTurn(x) { const n = Math.min(x.mon.hp - 1, Math.max(1, Math.floor(x.maxHp() / (x.b.kind === 'boss' ? 32 : 16)))); if (n > 0) x.hurt(x.self, n, LL(`${x.who(x.self)} 被${m.name}消磨着！`, `${x.who(x.self)} is being worn down by ${m.name}!`)); } }),
+    echo: (m) => ({ endTurn(x) { if (m.fresh) { m.fresh = 0; return; } const n = Math.min(x.mon.hp - 1, m.v); if (n > 0) { x.notice(LL('刚才那一击的回响，又到了一次！', 'The last blow comes round again!')); x.hurt(x.self, n, ''); } } }),
+    wish: (m) => ({ endTurn(x) { if (m.fresh) { m.fresh = 0; return; } if (x.hpFrac() < 1) { x.notice(LL('愿望到了。', 'The wish has arrived.')); x.heal(m.v); } } }),
+    relay: (m) => ({ enter(x) { if (x.mon.uid === m.uid || m.left <= 0) return; m.left = 0; x.notice(LL(`${x.who(x.self)} 接过了这一棒！`, `${x.who(x.self)} took up the baton!`)); x.heal(m.v); x.stage(x.self, 'atk', 1); x.stage(x.self, 'spa', 1); } }),
   };
   const GOOD = { regen: 1, guard: 1, ward: 1, haste: 1, boost: 1, own: 1, focus: 1, wish: 1, relay: 1 };
   const AT_END = { regen: 1, dot: 1, echo: 1, wish: 1 }; // these act at the end of the very turn they appear in
@@ -199,7 +199,7 @@
             const to = GOOD[id] ? side.key : side.key === 'p' ? 'f' : 'p'; if (!GOOD[id] && x.foe.mon.hp <= 0) return;
             K.marks = K.marks.filter((m) => !(m.id === id && m.side === to));
             const m = Object.assign({ id, name, left, side: to, uid: side.mon.uid, born: b.turnNo }, o); m.fx = MARK_FX[id](m); K.marks.push(m);
-            if (id !== 'echo' && id !== 'dot') x.notice(`${GOOD[id] === (side.key === 'p' ? 1 : 0) ? '我方' : '对手'}进入「${name}」${left < 9 && !AT_END[id] ? `，持续 ${left} 回合` : ''}。`);
+            if (id !== 'echo' && id !== 'dot') x.notice(LL(`${GOOD[id] === (side.key === 'p' ? 1 : 0) ? '我方' : '对手'}进入「${name}」${left < 9 && !AT_END[id] ? `，持续 ${left} 回合` : ''}。`, `${GOOD[id] === (side.key === 'p' ? 1 : 0) ? 'Your side' : 'The rival side'} is affected by ${name}${left < 9 && !AT_END[id] ? ` for ${left} turn${left === 1 ? '' : 's'}` : ''}.`));
           } };
         for (const [id, a] of parse(now.pair.fx)) run1(k, id + (a.length ? ':' + a.join(',') : ''));
       },
@@ -239,16 +239,16 @@
     const use = ev.find((e) => e.t === 'use' && e.side === 'p');
     if (act.t === 'move' && use) {
       const M = G.MOVES[use.move], again = L.last === use.move;
-      if (again) { L.rep++; add('重复', Math.max(2, 7 - 2 * L.rep)); } else { L.rep = 0; add('换招', 18); }
-      if (M && M.el && !L.els.has(M.el)) { L.els.add(M.el); add('新的系', 8); }
-      if (M && M.cat === 'stat' && !again) add('布局', 6);
-      if (!again && ev.some((e) => e.t === 'hit' && e.side === 'f' && e.mult > 1)) add('克制', 7);
+      if (again) { L.rep++; add(LL('重复', 'Repeat'), Math.max(2, 7 - 2 * L.rep)); } else { L.rep = 0; add(LL('换招', 'New move'), 18); }
+      if (M && M.el && !L.els.has(M.el)) { L.els.add(M.el); add(LL('新的系', 'New type'), 8); }
+      if (M && M.cat === 'stat' && !again) add(LL('布局', 'Setup'), 6);
+      if (!again && ev.some((e) => e.t === 'hit' && e.side === 'f' && e.mult > 1)) add(LL('克制', 'Strong'), 7);
       L.last = use.move;
     } else if (act.t === 'switch' && b.p.mon !== before.mon) {
-      if (L.out.includes(b.p.mon.uid)) add('换回', 5); else add('轮换', 18);
+      if (L.out.includes(b.p.mon.uid)) add(LL('换回', 'Return'), 5); else add(LL('轮换', 'Rotate'), 18);
       L.out = L.out.filter((u) => u !== b.p.mon.uid).concat(b.p.mon.uid).slice(-3); L.last = null; L.rep = 0;
-    } else if (act.t === 'item') add('照料', 6);
-    if (ev.some((e) => e.t === 'faint' && e.side === 'p')) add('不甘心', 14);
+    } else if (act.t === 'item') add(LL('照料', 'Care'), 6);
+    if (ev.some((e) => e.t === 'faint' && e.side === 'p')) add(LL('不甘心', 'Resolve'), 14);
     return got;
   }
   function attach(b, opts) {
@@ -268,7 +268,7 @@
       let mate = null, slots = null, topUp = null, real = null;
       if (act.t === 'link') {
         const o = canLink(b, 'p') && partners(b, 'p').find((q) => q.m === act.mate || q.i === act.i);
-        if (!o) return [{ t: 'msg', text: '现在还不能联携。' }];
+        if (!o) return [{ t: 'msg', text: LL('现在还不能联携。', 'You can\'t link yet.') }];
         mate = o.m; aim(b, 'p', mate); slots = before.mon.moves;
         slots.lk = { id: 'link_p', pp: 1 }; // a named slot: the four move slots are never touched
         if (!b.hasUsableMoves()) { topUp = slots[0]; topUp.pp = 1; }
@@ -287,7 +287,7 @@
       const got = mate ? [] : earn(b, act, ev, before);
       K.p.g = Math.min(FULL, K.p.g + got.reduce((n, q) => n + q[1], 0));
       const tail = [];
-      if (b.turnNo > before.no) for (const m of K.marks) if (m.left > 0 && m.id !== 'relay' && (m.born < b.turnNo || AT_END[m.id])) { m.left--; if (m.left === 0 && m.id !== 'echo' && m.id !== 'wish' && !b.over) tail.push({ t: 'msg', text: `${m.side === 'p' ? '我方' : '对手'}的「${m.name}」散去了。` }); }
+      if (b.turnNo > before.no) for (const m of K.marks) if (m.left > 0 && m.id !== 'relay' && (m.born < b.turnNo || AT_END[m.id])) { m.left--; if (m.left === 0 && m.id !== 'echo' && m.id !== 'wish' && !b.over) tail.push({ t: 'msg', text: LL(`${m.side === 'p' ? '我方' : '对手'}的「${m.name}」散去了。`, `${m.name} has worn off ${m.side === 'p' ? 'your' : 'the rival'} side.`) }); }
       K.marks = K.marks.filter((m) => m.left > 0);
       if (!b.over) foeGauge(b, ev, tail);
       const cut = ev.findIndex((e) => e.t === 'end' || e.t === 'needSwitch'); ev.splice(cut < 0 ? ev.length : cut, 0, ...tail, gauge(got));
@@ -301,15 +301,15 @@
     const id = 'link_' + key, i = ev.findIndex((e) => e.t === 'use' && e.move === id), L = b.link[key], c = casts[id], M = G.MOVES[id];
     if (i < 0) { if (key === 'f') L.g = 60; return false; }
     L.g = L.left; L.left = 0; L.called.add(mate.uid); L.last = null; if (key === 'p') b.link.used++;
-    let j = i - 1; while (j >= 0 && !(ev[j].t === 'msg' && ev[j].text.includes(`「${M.name}」`))) j--;
-    if (j >= 0) ev[j].text = `${key === 'p' ? '' : '对手的 '}${c.na} 与 ${c.nb} 联携——「${M.name}」！`;
+    let j = i - 1; while (j >= 0 && !(ev[j].t === 'msg' && ev[j].text.includes(LL(`「${M.name}」`, `used ${M.name}!`)))) j--;
+    if (j >= 0) ev[j].text = LL(`${key === 'p' ? '' : '对手的 '}${c.na} 与 ${c.nb} 联携——「${M.name}」！`, `${key === 'p' ? '' : 'Rival '}${c.na} and ${c.nb} link up: ${M.name}!`);
     if (key === 'p') {
       const S = st(), k = c.pair.key, first = !S.seen[k]; S.seen[k] = (S.seen[k] || 0) + 1;
       if (first && !c.pair.side && !(b.opts && b.opts.rift)) { // inside a rift nothing is paid or written into the book
         const coins = c.pair.same ? 60 : 150; G.S.coins += coins;
         const e = ev.findIndex((q, n) => n > i && (q.t === 'faint' || q.t === 'end' || q.t === 'use')); let at = e < 0 ? ev.length : e;
         if (e >= 0 && ev[e].t === 'use') while (at > i + 1 && ev[at - 1].t === 'msg') at--;
-        ev.splice(at, 0, { t: 'msg', text: `新的联携「${c.pair.name}」记进了联携谱！（${coins} 星币）` });
+        ev.splice(at, 0, { t: 'msg', text: LL(`新的联携「${c.pair.name}」记进了联携谱！（${coins} 星币）`, `New link recorded in the Link Chart: ${c.pair.name}! (${coins} Star Coins)`) });
       }
     }
     return true;
@@ -322,7 +322,7 @@
     if (L.g < FULL || L.arm || L.called.size >= 2 || !alive(b.f.mon)) return;
     const list = partners(b, 'f').map((q) => ({ m: q.m, p: pairFor(b.f.mon.sp, q.m.sp) })).sort((x, y) => (x.p.side ? 1 : 0) - (y.p.side ? 1 : 0) || y.p.pow - x.p.pow), t = list[0]; if (!t) return;
     L.arm = { mon: b.f.mon, mate: t.m, pair: t.p };
-    tail.push({ t: 'msg', text: `小心！对手的 ${G.monName(b.f.mon)} 和后排的 ${G.monName(t.m)} 对上了眼神——下一回合，它们要联携「${t.p.name}」！` });
+    tail.push({ t: 'msg', text: LL(`小心！对手的 ${G.monName(b.f.mon)} 和后排的 ${G.monName(t.m)} 对上了眼神——下一回合，它们要联携「${t.p.name}」！`, `Look out! Rival ${G.monName(b.f.mon)} has caught the eye of ${G.monName(t.m)} in the back row. Next turn they'll link for ${t.p.name}!`) });
   }
   let live = null; // the battle made last
   const create = G.Battle.create;
@@ -334,12 +334,12 @@
   };
 
   // ================================================================ log
-  const Q = (id, req, title, desc, goal, value, reward) => { if (G.quests && G.quests.add) G.quests.add({ id: 'lk_' + id, tag: '联携', req: [req], title, desc, goal, value, reward }); };
-  Q('q1', 'm_boss_marea', '两个名字一起喊', '战斗时换着花样出招，联携槽会涨得更快。槽满之后点「联携」，叫一位后排伙伴一起出手。舰桥的双环台上有联携谱。', 1, () => Math.min(1, Object.keys(peek().seen).length), { coins: 300, items: { potion2: 2 } });
-  Q('q2', 'lk_q1', '换个搭档', '两只星灵的属性决定联携的招式。试出 5 种不同的联携。', 5, () => Math.min(5, found()), { coins: 800, items: { battery: 1 } });
-  Q('q3', 'lk_q2', '人人有份', '让 14 种属性的星灵都参加过一次联携。', 14, foundEls, { coins: 2000, items: { capsule3: 2 } });
-  Q('q4', 'lk_q2', '半本联携谱', '试出 34 种联携。还没试过的，联携谱上写着一句提示。', 34, () => Math.min(34, found()), { coins: 4000, items: { remint: 2, notes: 3 } });
-  Q('q5', 'lk_q4', '谁和谁都合得来', `把联携谱上的 ${LIST.length} 种联携全部试出来。`, LIST.length, found, { coins: 12000, items: { capsule3: 6, notes: 6 } });
+  const Q = (id, req, title, desc, goal, value, reward) => { if (G.quests && G.quests.add) G.quests.add({ id: 'lk_' + id, tag: LL('联携', 'Link'), req: [req], title, desc, goal, value, reward }); };
+  Q('q1', 'm_boss_marea', LL('两个名字一起喊', 'Call Both Names'), LL('战斗时换着花样出招，联携槽会涨得更快。槽满之后点「联携」，叫一位后排伙伴一起出手。舰桥的双环台上有联携谱。', 'Vary your moves in battle and the Link Gauge fills faster. When it\'s full, press "Link" and call a partner from the back row to strike with you. The Twin-Ring Stand on the bridge holds the Link Chart.'), 1, () => Math.min(1, Object.keys(peek().seen).length), { coins: 300, items: { potion2: 2 } });
+  Q('q2', 'lk_q1', LL('换个搭档', 'A Different Partner'), LL('两只星灵的属性决定联携的招式。试出 5 种不同的联携。', 'The elements of the two Lumens decide the link move. Discover 5 different links.'), 5, () => Math.min(5, found()), { coins: 800, items: { battery: 1 } });
+  Q('q3', 'lk_q2', LL('人人有份', 'Everyone Gets a Turn'), LL('让 14 种属性的星灵都参加过一次联携。', 'Have Lumens of all 14 elements take part in a link.'), 14, foundEls, { coins: 2000, items: { capsule3: 2 } });
+  Q('q4', 'lk_q2', LL('半本联携谱', 'Half a Link Chart'), LL('试出 34 种联携。还没试过的，联携谱上写着一句提示。', 'Discover 34 links. For the ones you haven\'t tried, the chart gives a line of hint.'), 34, () => Math.min(34, found()), { coins: 4000, items: { remint: 2, notes: 3 } });
+  Q('q5', 'lk_q4', LL('谁和谁都合得来', 'Good with Everyone'), LL(`把联携谱上的 ${LIST.length} 种联携全部试出来。`, `Discover all ${LIST.length} links on the Link Chart.`), LIST.length, found, { coins: 12000, items: { capsule3: 6, notes: 6 } });
 
   G.link = { LIST, PAIRS, FX, ORDER, FULL, KEEP, pairOf, pairFor, describe, partners, canLink, state: peek, known, found, opened };
   if (!DOM || !G.MoveFx) return;
@@ -705,11 +705,11 @@
     side(1, A, S.a, S.la, ea, S.cast.na); side(-1, B, S.b, S.lb, eb, S.cast.nb);
     const a = inn * (1 - out); if (a < 0.02) return;
     const w = 7 + 26 * (1 - seg(k, 0.12, 0.36)) + out * 60, bar = (d0, d1, col) => poly(c, [[mid + lean + d0, -20], [mid + lean + d1, -20], [mid - lean + d1, 620], [mid - lean + d0, 620]], rgba(col, a)); bar(-w - 7, w + 7, INK); bar(-w, w, W);
-    const e = 1 + 0.9 * (1 - eo(seg(k, 0.12, 0.3))); for (const [s, m, el] of [[-1, A, ea], [1, B, eb]]) { c.save(); c.globalAlpha = a * seg(k, 0.12, 0.2); c.translate(mid + 58 + s * 46 * e, 92 + s * 5); ell(c, 0, 0, 40, 40); c.fillStyle = INK; c.fill(); ell(c, 0, 0, 34, 34); c.fillStyle = m.c; c.fill(); c.strokeStyle = m.c3; c.lineWidth = 3; c.stroke(); c.fillStyle = INK; c.font = `36px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(elName(el), 0, 2); c.restore(); }
+    const e = 1 + 0.9 * (1 - eo(seg(k, 0.12, 0.3))); for (const [s, m, el] of [[-1, A, ea], [1, B, eb]]) { c.save(); c.globalAlpha = a * seg(k, 0.12, 0.2); c.translate(mid + 58 + s * 46 * e, 92 + s * 5); ell(c, 0, 0, 40, 40); c.fillStyle = INK; c.fill(); ell(c, 0, 0, 34, 34); c.fillStyle = m.c; c.fill(); c.strokeStyle = m.c3; c.lineWidth = 3; c.stroke(); c.fillStyle = INK; c.font = LL(`36px ${FONT}`, `20px ${FONT}`); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(elName(el), 0, 2); c.restore(); }
     // the name, one character after the other
-    const N = Array.from(S.pair.name), fs = N.length > 4 ? 82 : 98, step = fs * 1.04, ty = 462, bw = (N.length * step / 2 + 70) * eo(seg(k, 0.2, 0.36)), band = (y0, y1, col) => poly(c, [[480 - bw - (y0 - ty) * 0.35, y0], [480 + bw - (y0 - ty) * 0.35, y0], [480 + bw - (y1 - ty) * 0.35, y1], [480 - bw - (y1 - ty) * 0.35, y1]], col);
+    const N = Array.from(S.pair.name), fs = LL(N.length > 4 ? 82 : 98, (c.font = `100px ${FONT}`, Math.min(84, 78000 / c.measureText(S.pair.name).width))), step = fs * 1.04, ty = 462, bw = (LL(N.length * step / 2, c.measureText(S.pair.name).width * fs / 200) + 70) * eo(seg(k, 0.2, 0.36)), band = (y0, y1, col) => poly(c, [[480 - bw - (y0 - ty) * 0.35, y0], [480 + bw - (y0 - ty) * 0.35, y0], [480 + bw - (y1 - ty) * 0.35, y1], [480 - bw - (y1 - ty) * 0.35, y1]], col);
     c.save(); c.globalAlpha = 1 - out; band(ty - 62, ty + 62, INK); band(ty - 74, ty - 66, A.c); band(ty + 66, ty + 74, B.c); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.font = `${fs}px ${FONT}`;
-    N.forEach((ch, i) => { const u = seg(k, 0.27 + i * 0.075, 0.4 + i * 0.075); if (u <= 0) return; const s = 1 + 1.6 * (1 - eo(u)), m = i < N.length / 2 ? A : B, g = c.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0.45, W); g.addColorStop(1, m.c); c.save(); c.globalAlpha *= min(1, u * 3); c.translate(480 + (i - (N.length - 1) / 2) * step, ty + 4); c.rotate((1 - eo(u)) * 0.3); c.scale(s, s); c.strokeStyle = m.c2; c.lineWidth = 13; c.strokeText(ch, 0, 0); c.fillStyle = g; c.fillText(ch, 0, 0); c.restore(); }); c.restore();
+    N.forEach((ch, i) => { const u = seg(k, 0.27 + i * LL(0.075, 0.3 / N.length), 0.4 + i * LL(0.075, 0.3 / N.length)); if (u <= 0) return; const s = 1 + 1.6 * (1 - eo(u)), m = i < N.length / 2 ? A : B, g = c.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0.45, W); g.addColorStop(1, m.c); c.save(); c.globalAlpha *= min(1, u * 3); c.translate(480 + LL((i - (N.length - 1) / 2) * step, c.measureText(S.pair.name.slice(0, i)).width + (c.measureText(ch).width - c.measureText(S.pair.name).width) / 2), ty + 4); c.rotate((1 - eo(u)) * 0.3); c.scale(s, s); c.strokeStyle = m.c2; c.lineWidth = 13; c.strokeText(ch, 0, 0); c.fillStyle = g; c.fillText(ch, 0, 0); c.restore(); }); c.restore();
   }
   function mate(c, t, S) { // the partner on the field: leaps in, gathers light, strikes, leaves
     const land = 0.36, size = S.sA * 0.96, end = T3 + HIT + 0.75; if (t >= end) return; const go = seg(t, end - 0.37, end), x0 = S.dir > 0 ? -120 : G.W + 120; let x = S.bx, y = S.bg, sq = 0, lean = 0;
@@ -781,7 +781,7 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
   const layer = () => document.getElementById('ui-layer-battle');
   const load = (sp) => { if (sp && G.spriteWhen) G.spriteWhen(sp, () => {}); };
   function bar(foe) {
-    const fill = el('div', { class: 'lk-fill' }), r = el('div', { class: 'lk-row' + (foe ? ' lk-foe' : ''), title: foe ? '对手的联携槽，满了会先预告' : '联携槽：换着花样出招、轮换伙伴、打中弱点都会涨；一直重复同一招涨得很慢' }, [el('b', { text: '联携' }), el('div', { class: 'lk-bar' }, [fill, ...[25, 50, 75].map((n) => el('i', { style: `left:${n}%` }))])]);
+    const fill = el('div', { class: 'lk-fill' }), r = el('div', { class: 'lk-row' + (foe ? ' lk-foe' : ''), title: foe ? LL('对手的联携槽，满了会先预告', 'The rival\'s Link Gauge. When full, a link is announced first') : LL('联携槽：换着花样出招、轮换伙伴、打中弱点都会涨；一直重复同一招涨得很慢', 'Link Gauge: fills when you vary moves, rotate partners and hit weak spots; repeating one move fills it slowly') }, [el('b', { text: LL('联携', 'Link') }), el('div', { class: 'lk-bar' }, [fill, ...[25, 50, 75].map((n) => el('i', { style: `left:${n}%` }))])]);
     r.set = (v) => { fill.style.width = G.clamp(v, 0, 100) + '%'; r.classList.toggle('full', v >= FULL); }; return r;
   }
   function mount() {
@@ -794,27 +794,27 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
   G.on('linkGauge', (d) => {
     if (!B.b || d.b !== B.b) return;
     if (B.row) { B.row.set(d.p); const g = d.got.filter((q) => q[1] > 0); if (g.length) { const n = el('div', { class: 'lk-got' }, g.map((q, i) => el('span', { text: `${q[0]} +${q[1]}`, style: `animation-delay:${i * 0.12}s` }))); B.row.appendChild(n); setTimeout(() => n.remove(), 2400); } }
-    if (B.foe) { B.foe.set(d.f); B.foe.querySelector('b').textContent = d.arm ? `将联携「${d.arm}」` : '联携'; }
+    if (B.foe) { B.foe.set(d.f); B.foe.querySelector('b').textContent = d.arm ? LL(`将联携「${d.arm}」`, `Next: ${d.arm}`) : LL('联携', 'Link'); }
     
   });
   const menuOpen = () => { const l = layer(), m = l && l.querySelector('.bt-bottom:not(.wide) .bt-menu'); return !!(m && m.children.length === 4 && m.querySelector('.btn.primary')); };
   const shut = () => { if (B.pop) { B.pop.remove(); B.pop = null; } };
   function tick() {
     const l = layer(), b = B.b; if (!l || !b) return; const cine = !!cineT || !!B.hush; l.classList.toggle('lk-cine', cine); /* the closing effect keeps the whole screen */ const open = menuOpen(), on = !cine && open && canLink(b, 'p');
-    if (on && !B.go) { const m = partners(b, 'p')[0].m, col = (x) => G.ELS[G.Battle.elsOf(x)[0]].color; B.go = el('button', { class: 'lk-go', 'aria-label': '联携（L）', title: '联携（L）', style: `--a:${col(b.p.mon)};--b:${col(m)}`, onclick: (ev) => { ev.stopPropagation(); press(); } }, [el('span', { text: '联携' })]); l.appendChild(B.go); sfx('levelup'); if (!st().tut) { B.tip = el('div', { class: 'lk-tipb', text: '联携槽满了！叫一位后排伙伴，两只一起出手。' }); l.appendChild(B.tip); } }
+    if (on && !B.go) { const m = partners(b, 'p')[0].m, col = (x) => G.ELS[G.Battle.elsOf(x)[0]].color; B.go = el('button', { class: 'lk-go', 'aria-label': LL('联携（L）', 'Link (L)'), title: LL('联携（L）', 'Link (L)'), style: `--a:${col(b.p.mon)};--b:${col(m)}`, onclick: (ev) => { ev.stopPropagation(); press(); } }, [el('span', { text: LL('联携', 'Link') })]); l.appendChild(B.go); sfx('levelup'); if (!st().tut) { B.tip = el('div', { class: 'lk-tipb', text: LL('联携槽满了！叫一位后排伙伴，两只一起出手。', 'The Link Gauge is full! Call a partner from the back row and strike together.') }); l.appendChild(B.tip); } }
     if (!on && B.tip) { B.tip.remove(); B.tip = null; }
     if (!on && B.go) { B.go.remove(); B.go = null; } if (!open) shut();
   }
   function press() { const b = B.b; if (!b || !canLink(b, 'p')) return; st().tut = 1; if (B.tip) { B.tip.remove(); B.tip = null; } if (B.pop) { shut(); return; } const list = partners(b, 'p'); if (b.opts.linkDemo && list.length === 1) { fire(list[0].m); return; } sfx('open'); choose(b); }
-  const powText = (p) => { const m = /multi:(\d)/.exec(p.fx); return `威力 ${p.pow}${m ? '×' + m[1] : ''}`; };
+  const powText = (p) => { const m = /multi:(\d)/.exec(p.fx); return LL(`威力 ${p.pow}${m ? '×' + m[1] : ''}`, `Power ${p.pow}${m ? '×' + m[1] : ''}`); };
   function choose(b) {
-    const RULE = '占用这一回合；每位伙伴每场只应一次。伤害按两个系里更有利的那个算。', tip = el('div', { class: 'lk-tip', text: RULE }), hint = (e, text) => { for (const n of ['pointerenter', 'focus']) e.addEventListener(n, () => { tip.textContent = text; }); for (const n of ['pointerleave', 'blur']) e.addEventListener(n, () => { tip.textContent = RULE; }); return e; };
+    const RULE = LL('占用这一回合；每位伙伴每场只应一次。伤害按两个系里更有利的那个算。', 'Uses this turn. Each partner answers once per battle. Damage uses the better of the two types.'), tip = el('div', { class: 'lk-tip', text: RULE }), hint = (e, text) => { for (const n of ['pointerenter', 'focus']) e.addEventListener(n, () => { tip.textContent = text; }); for (const n of ['pointerleave', 'blur']) e.addEventListener(n, () => { tip.textContent = RULE; }); return e; };
     const me = b.p.mon, foe = b.f.mon, rank = (m) => (m.hp <= 0 ? 2 : b.link.p.called.has(m.uid) ? 1 : 0), rows = b.p.team.filter((m) => m !== me).sort((p, q) => rank(p) - rank(q)).map((m) => {
       const p = pairFor(me.sp, m.sp), k = known(p.key) || p.side, called = b.link.p.called.has(m.uid), x = G.typeMult(bestEl(p, me, foe), G.Battle.elsOf(foe)), ea = elA(me.sp, p), eb = other(p, ea);
-      const note = m.hp <= 0 ? '无法战斗' : called ? '已应过' : '', full = k ? `${powText(p)}。${describe(p)}` : `还没试过。${p.line}`;
-      return hint(el('button', { class: 'lk-it', disabled: !(m.hp > 0 && !called), style: `--a:${G.ELS[ea].color};--b:${G.ELS[eb].color}`, onclick: (e) => { e.stopPropagation(); fire(m); } }, [G.ui.monIcon(m.sp, 40, { lum: !!m.lum, mark: G.markOf ? G.markOf(m.uid) : null }), el('div', { class: 'tx' }, [el('div', { class: 'n' }, [k ? p.name : '？？？', x > 1 ? el('span', { class: 'lk-hint g', text: '克制' }) : x < 1 ? el('span', { class: 'lk-hint b', text: '抵抗' }) : null, el('small', { text: `${G.monName(m)} ${note || 'Lv.' + m.lv}` })]), el('div', { class: 'd', text: full })])]), `${elName(ea)}×${elName(eb)}「${k ? p.name : '？？？'}」${full}`);
+      const note = m.hp <= 0 ? LL('无法战斗', 'Can\'t Fight') : called ? LL('已应过', 'Called') : '', full = k ? LL(`${powText(p)}。${describe(p)}`, `${powText(p)}. ${describe(p)}`) : LL(`还没试过。${p.line}`, `Not tried yet. ${p.line}`);
+      return hint(el('button', { class: 'lk-it', disabled: !(m.hp > 0 && !called), style: `--a:${G.ELS[ea].color};--b:${G.ELS[eb].color}`, onclick: (e) => { e.stopPropagation(); fire(m); } }, [G.ui.monIcon(m.sp, 40, { lum: !!m.lum, mark: G.markOf ? G.markOf(m.uid) : null }), el('div', { class: 'tx' }, [el('div', { class: 'n' }, [k ? p.name : LL('？？？', '???'), x > 1 ? el('span', { class: 'lk-hint g', text: LL('克制', 'Strong') }) : x < 1 ? el('span', { class: 'lk-hint b', text: LL('抵抗', 'Weak') }) : null, el('small', { text: `${G.monName(m)} ${note || 'Lv.' + m.lv}` })]), el('div', { class: 'd', text: full })])]), LL(`${elName(ea)}×${elName(eb)}「${k ? p.name : '？？？'}」${full}`, `${elName(ea)} × ${elName(eb)}, ${k ? p.name : '???'}: ${full}`));
     });
-    B.pop = el('div', { class: 'panel lk-pop' }, [el('div', { class: 'lk-hd' }, [el('h3', { text: `${G.monName(me)} 要叫谁？` }), tip]), el('div', { class: 'lk-list' + (rows.length <= 3 ? ' few' : '') }, rows), el('button', { class: 'btn small lk-back', text: '返回', onclick: () => { sfx('close'); shut(); } })]);
+    B.pop = el('div', { class: 'panel lk-pop' }, [el('div', { class: 'lk-hd' }, [el('h3', { text: LL(`${G.monName(me)} 要叫谁？`, `Who should ${G.monName(me)} call?`) }), tip]), el('div', { class: 'lk-list' + (rows.length <= 3 ? ' few' : '') }, rows), el('button', { class: 'btn small lk-back', text: LL('返回', 'Back'), onclick: () => { sfx('close'); shut(); } })]);
     B.pop.addEventListener('pointerdown', (e) => e.stopPropagation()); layer().appendChild(B.pop);
   }
   // hand the link to the battle screen. battle_ui.js keeps its act() to itself, so its own move button is pressed and the turn wrapper swaps the action.
@@ -842,36 +842,36 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
     cancelAnimationFrame(raf); const c = cv.getContext('2d'), from = { x: 250, y: 430, size: 150 }, to = { x: 700, y: 300, size: 130 }, fx = cast && makeSeq(cast, from, to, { mute: true }), t0 = performance.now(); if (cast) [cast.a, cast.b, cast.foe].forEach(load);
     const loop = () => {
       if (!cv.isConnected) return; const t = (performance.now() - t0) / 1000, k = cv.width / 960; c.setTransform(k, 0, 0, k, 0, 0); const g = c.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#16235a'); g.addColorStop(0.55, '#2b3f7c'); g.addColorStop(0.56, '#1c3350'); g.addColorStop(1, '#0c1a30'); c.fillStyle = g; c.fillRect(0, 0, 960, 600);
-      if (!fx) { c.fillStyle = 'rgba(255,255,255,.16)'; c.font = `230px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('？', 480, 310); return; }
+      if (!fx) { c.fillStyle = 'rgba(255,255,255,.16)'; c.font = `230px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LL('？', '?'), 480, 310); return; }
       const was = cineT; fx.back(c, t); mon(c, cast.foe, to.x, to.y, to.size, { t, noShadow: false }); mon(c, cast.a, from.x, from.y, from.size, { t, flip: true, lum: cast.la, noShadow: false }); fx.draw(c, t); cineT = was; if (t < fx.end + 0.2) raf = requestAnimationFrame(loop);
     }; loop();
   }
   function book(sel) {
     style(); const s = st(); s.met = 1; const cur = { p: sel || LIST.find((p) => known(p.key)) || LIST.find(inTeam) || LIST[0] }, grid = el('div', { class: 'lk-grid' }), side = el('div', { class: 'lk-side' }), top = el('div', { class: 'lk-lay' });
-    const head = (e) => el('div', { class: 'lk-h' + (e === cur.p.main || e === cur.p.sec ? ' on' : ''), style: `background:${G.ELS[e].color}`, text: elName(e), title: elName(e) + '系' });
+    const head = (e) => el('div', { class: 'lk-h' + (e === cur.p.main || e === cur.p.sec ? ' on' : ''), style: `background:${G.ELS[e].color}`, text: LL(elName(e), elName(e).slice(0, 2)), title: LL(elName(e) + '系', elName(e) + ' type') });
     const cell = (q, r) => {
-      const x = pairOf(q, r), k = known(x.key); if (x.side) return el('div', { class: 'lk-c no', text: '·', title: `${elName(q)}和${elName(r)}：并肩` });
-      return el('button', { class: 'lk-c' + (k ? ' got' : inTeam(x) ? ' can' : '') + (x.key === cur.p.key ? ' on' : ''), title: k ? x.name : '未知', 'aria-label': `${elName(q)}和${elName(r)}：${k ? x.name : '未知'}`, text: k ? '' : '?', style: k ? `background:linear-gradient(135deg,${G.ELS[x.main].color} 50%,${x.same ? '#fff' : G.ELS[x.sec].color} 50%)` : null, onclick: () => { cur.p = x; sfx('click'); render(); } });
+      const x = pairOf(q, r), k = known(x.key); if (x.side) return el('div', { class: 'lk-c no', text: '·', title: LL(`${elName(q)}和${elName(r)}：并肩`, `${elName(q)} and ${elName(r)}: Side by Side`) });
+      return el('button', { class: 'lk-c' + (k ? ' got' : inTeam(x) ? ' can' : '') + (x.key === cur.p.key ? ' on' : ''), title: k ? x.name : LL('未知', 'Unknown'), 'aria-label': LL(`${elName(q)}和${elName(r)}：${k ? x.name : '未知'}`, `${elName(q)} and ${elName(r)}: ${k ? x.name : 'unknown'}`), text: k ? '' : '?', style: k ? `background:linear-gradient(135deg,${G.ELS[x.main].color} 50%,${x.same ? '#fff' : G.ELS[x.sec].color} 50%)` : null, onclick: () => { cur.p = x; sfx('click'); render(); } });
     };
     function render() {
       const p = cur.p, k = known(p.key), us = inTeam(p), cv = el('canvas', { class: 'lk-view', width: 640, height: 400 });
-      top.replaceChildren(el('span', {}, ['已记下 ', el('b', { text: `${found()} / ${LIST.length}` })]), el('span', { class: 'muted', text: '虚线框：现在的队伍里就有这一对。圆点：没有专属招式，会用「并肩」。' }));
+      top.replaceChildren(el('span', {}, [LL('已记下 ', 'Recorded '), el('b', { text: `${found()} / ${LIST.length}` })]), el('span', { class: 'muted', text: LL('虚线框：现在的队伍里就有这一对。圆点：没有专属招式，会用「并肩」。', 'Dashed: a pair on your current team. Dot: no move of their own; they use Side by Side.') }));
       grid.replaceChildren(el('div'), ...ORDER.map(head)); ORDER.forEach((r, i) => { grid.appendChild(head(r)); ORDER.forEach((q, j) => grid.appendChild(j > i ? el('div') : cell(q, r))); });
       const cast = () => { const own = us && (elA(us[0].sp, p) === p.main ? us : [us[1], us[0]]), a = own ? own[0].sp : sampleOf(p.main, 0), b = own ? own[1].sp : sampleOf(p.sec, p.same ? 1 : 0); return { side: 'p', pair: p, a, b, la: own && own[0].lum, lb: own && own[1].lum, na: G.SPECIES[a].name, nb: G.SPECIES[b].name, foe: 'rock_2c', seen: 0 }; };
-      side.replaceChildren(...[cv, el('div', { class: 'nm', text: k ? p.name : '？？？' }), el('p', {}, [G.ui.elChip(p.main), ' × ', G.ui.elChip(p.sec), k ? `　${powText(p)}　用过 ${s.seen[p.key]} 次` : '']), el('p', { class: 'q', text: `「${p.line}」` }), k ? el('p', { text: describe(p) }) : el('p', { class: 'muted', text: '在战斗里试出来之后，这里会写上名字和效果。' }), us ? el('p', { class: 'us', text: `队伍里的 ${G.monName(us[0])} 和 ${G.monName(us[1])} 可以联携。` }) : null, k ? el('div', {}, [el('button', { class: 'btn small', text: '再看一遍', onclick: () => preview(cv, cast()) })]) : null].filter(Boolean));
+      side.replaceChildren(...[cv, el('div', { class: 'nm', text: k ? p.name : LL('？？？', '???') }), el('p', {}, [G.ui.elChip(p.main), ' × ', G.ui.elChip(p.sec), k ? LL(`　${powText(p)}　用过 ${s.seen[p.key]} 次`, `  ${powText(p)} · used ${s.seen[p.key]} time${s.seen[p.key] === 1 ? '' : 's'}`) : '']), el('p', { class: 'q', text: LL(`「${p.line}」`, `"${p.line}"`) }), k ? el('p', { text: describe(p) }) : el('p', { class: 'muted', text: LL('在战斗里试出来之后，这里会写上名字和效果。', 'Once you discover it in battle, its name and effects will be written here.') }), us ? el('p', { class: 'us', text: LL(`队伍里的 ${G.monName(us[0])} 和 ${G.monName(us[1])} 可以联携。`, `${G.monName(us[0])} and ${G.monName(us[1])} on your team can make this link.`) }) : null, k ? el('div', {}, [el('button', { class: 'btn small', text: LL('再看一遍', 'Watch Again'), onclick: () => preview(cv, cast()) })]) : null].filter(Boolean));
       requestAnimationFrame(() => preview(cv, k ? cast() : null));
     }
-    render(); G.ui.modal({ title: '联携谱', wide: true, body: el('div', {}, [top, el('div', { class: 'lk-wrap' }, [grid, side])]), onClose: () => { cancelAnimationFrame(raf); G.save(); } });
+    render(); G.ui.modal({ title: LL('联携谱', 'Link Chart'), wide: true, body: el('div', {}, [top, el('div', { class: 'lk-wrap' }, [grid, side])]), onClose: () => { cancelAnimationFrame(raf); G.save(); } });
   }
   const AT = { x: 352, y: 514 };
   function drawTable(c, t, hot) { // a low table with two rings that turn through each other
     c.save(); c.translate(AT.x, AT.y); c.lineJoin = 'round'; ell(c, 0, 2, 50, 13); c.fillStyle = 'rgba(8,10,30,.35)'; c.fill(); c.beginPath(); c.moveTo(-40, -26); c.lineTo(-28, 0); c.quadraticCurveTo(0, 10, 28, 0); c.lineTo(40, -26); c.closePath(); c.fillStyle = '#2f4368'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke(); c.fillStyle = '#4a648f'; c.fillRect(-9, -20, 18, 18); ell(c, 0, -28, 42, 12); c.fillStyle = '#e9dcc0'; c.fill(); c.stroke(); ell(c, 0, -28, 31, 8); c.fillStyle = '#16284f'; c.fill(); c.stroke();
     const p = LIST[(Math.floor(t / 3) * 7) % LIST.length], a = G.ELS[p.main].color, b = G.ELS[p.sec].color, w = abs(cos(t * 1.1)) * 18 + 4; glow(c, 0, -62, hot ? 60 : 46, a, 0.55); for (const [s, m, rx] of [[-1, a, 23 - w * 0.5], [1, b, w]]) { c.strokeStyle = INK; c.lineWidth = 8; ell(c, s * 11, -62 + sin(t * 2 + s) * 2, rx, 21, s * 0.3); c.stroke(); c.strokeStyle = m; c.lineWidth = 4.6; c.stroke(); } c.restore();
   }
-  function visit() { if (peek().met) { book(); return; } const who = '岑曜舰长'; G.ui.dialog(['桌上浮着两只圆环，转着转着就穿到了一起。', { s: who, t: '双环台。老一辈说，光本来是一束。两只星灵站得近了，光自己会想起来。这上头记的就是那些招式。' }, { s: who, t: '打架别总使同一招。换着来，伙伴们看得起劲，联携槽就涨得快。满了就喊后排一声。' }, { s: who, t: '谁和谁搭会出什么，看它们的属性。谱上只留了一句提示，剩下的你自己试。' }], { onDone: () => book() }); }
+  function visit() { if (peek().met) { book(); return; } const who = LL('岑曜舰长', 'Captain Cassian'); G.ui.dialog([LL('桌上浮着两只圆环，转着转着就穿到了一起。', 'Two rings float above the table, turning and turning until one has passed through the other.'), { s: who, t: LL('双环台。老一辈说，光本来是一束。两只星灵站得近了，光自己会想起来。这上头记的就是那些招式。', 'The Twin-Ring Stand. The old hands say light was one beam to begin with. Stand two Lumens close together, and the light remembers by itself. The moves written on here are those.') }, { s: who, t: LL('打架别总使同一招。换着来，伙伴们看得起劲，联携槽就涨得快。满了就喊后排一声。', 'Don\'t keep throwing the same move in a fight. Mix it up. Your partners enjoy the show, and the Link Gauge fills faster. When it\'s full, give the back row a shout.') }, { s: who, t: LL('谁和谁搭会出什么，看它们的属性。谱上只留了一句提示，剩下的你自己试。', 'What a pair can do depends on their elements. The chart only leaves you a one-line hint. The rest you find out yourself.') }], { onDone: () => book() }); }
   G.shipExt = G.shipExt || [];
-  G.shipExt.push((room) => (room === 'bridge' && G.S.started && opened() ? [{ id: 'lk_table', x: AT.x, y: AT.y, hw: 42, h: 90, label: '双环台', mark: peek().met ? null : '!', draw: (c, t, h) => drawTable(c, t, h), onClick: visit }] : []));
-  if (G.addExtra) G.addExtra({ id: 'link', label: '联携', hint: '两只星灵一起出手的招式谱', open: () => (opened() ? visit() : G.ui.toast('得到澜海星守护者的认可之后，伙伴们才学得会联携。')) });
+  G.shipExt.push((room) => (room === 'bridge' && G.S.started && opened() ? [{ id: 'lk_table', x: AT.x, y: AT.y, hw: 42, h: 90, label: LL('双环台', 'Twin-Ring Stand'), mark: peek().met ? null : '!', draw: (c, t, h) => drawTable(c, t, h), onClick: visit }] : []));
+  if (G.addExtra) G.addExtra({ id: 'link', label: LL('联携', 'Link'), hint: LL('两只星灵一起出手的招式谱', 'Moves two Lumens make together'), open: () => (opened() ? visit() : G.ui.toast(LL('得到澜海星守护者的认可之后，伙伴们才学得会联携。', 'Your partners can learn to link once the guardian of Marea has acknowledged you.'))) });
 
   // ================================================================ recording
   // a battle with a full gauge: wait for the yellow 「联携」 button (G.link.ready()), one click plays the sequence. Uses a throwaway state and stops saving.
@@ -881,7 +881,7 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
     const mk = (sp, lv) => { const m = G.makeMon(sp, lv); m.iv = 25; m.nat = 'n0'; m.hp = G.statsOf(m).hp; return m; }; S.team = [mk(spA, 60), mk(spB, 60)];
     const P = Object.values(G.PLANETS).find((p) => p.id === o.place || p.el === elsOf(spA)[0]) || Object.values(G.PLANETS)[0];
     if (G.ui.clear) G.ui.clear(); [spA, spB, foeSp].forEach(load); if (G.sceneName !== 'ship') G.go('ship', { room: 'bridge' });
-    G.startBattle({ kind: 'trainer', foes: [Object.assign(mk(foeSp, 68), { defMul: 1.8, atkMul: 0.35 })], name: '试演', canCatch: false, canRun: true, linkDemo: true, linkFirst: true, noPendant: true, backdrop: P.areas[P.areas.length - 1].backdrop });
+    G.startBattle({ kind: 'trainer', foes: [Object.assign(mk(foeSp, 68), { defMul: 1.8, atkMul: 0.35 })], name: LL('试演', 'Rehearsal'), canCatch: false, canRun: true, linkDemo: true, linkFirst: true, noPendant: true, backdrop: P.areas[P.areas.length - 1].backdrop });
   }
   Object.assign(G.link, { demo, book, makeSeq, FIN, sampleOf, battle: () => B.b, ready: () => !!B.go, cine: () => cineT, fire: () => { const b = B.b, l = b && partners(b, 'p'); return !!(l && l.length && fire(l[0].m)); } });
 })();

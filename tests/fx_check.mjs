@@ -1,7 +1,7 @@
 // Coverage and timing check of the battle move effects: node tests/fx_check.mjs
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const js = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'js'), ctx = { console, addEventListener() {}, document: { addEventListener() {} }, localStorage: { getItem() {}, setItem() {} } };
-ctx.window = ctx; vm.createContext(ctx);
+ctx.window = ctx; vm.createContext(ctx); ctx.LL = (zh) => zh; ctx.SF_LANG = 'zh';
 for (const f of ['core.js', ...fs.readdirSync(js).filter((x) => x.startsWith('data_')), 'move_fx.js']) vm.runInContext(fs.readFileSync(path.join(js, f), 'utf8'), ctx, { filename: f });
 const { MOVES, MoveFx } = ctx.G, ids = Object.keys(MOVES), tab = Object.keys(MoveFx.TABLE), bad = [];
 const P = { x: 250, y: 430, size: 150 }, F = { x: 700, y: 300, size: 130 }, sig = new Map();

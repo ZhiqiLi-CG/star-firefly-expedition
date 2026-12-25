@@ -10,8 +10,8 @@
 (function () {
   const G = window.G;
   const MAX = 5, SHARD = 'pd_shard';
-  const SLOTS = [['c', '核'], ['r', '环'], ['t', '尾']];
-  const STAT = { hp: '体力', atk: '攻击', def: '防御', spa: '特攻', spd: '特防', spe: '速度' };
+  const SLOTS = [['c', LL('核', 'Core')], ['r', LL('环', 'Ring')], ['t', LL('尾', 'Tail')]];
+  const STAT = { hp: LL('体力', 'HP'), atk: LL('攻击', 'Attack'), def: LL('防御', 'Defense'), spa: LL('特攻', 'Spirit'), spd: LL('特防', 'Ward'), spe: LL('速度', 'Speed') };
   const SUBS = Object.keys(STAT);
   const MAIN = [0, 2, 2.4, 2.8, 3.2]; // main stat % at level 1, by tier; +0.4 per level
   const PRICE = [0, 150, 350, 700, 1200]; // coins for cutting, by tier
@@ -29,8 +29,8 @@
   const foeEls = (x) => (x.foe.mon ? G.Battle.elsOf(x.foe.mon) : []);
   const turnsOut = (x) => x.b.turnNo - (x.mem.pd_in == null ? 0 : x.mem.pd_in); // 1 on the first turn after coming out
   // families
-  const elUp = (el) => ({ tell: () => `${elName(el)}系招式更有力了！`, outPower: (x, v, M) => (M.el === el ? more(v, x.def.v) : v) });
-  const elDown = (el) => ({ tell: () => `${elName(el)}系伤害被削弱了！`, inDamage: (x, v, M) => (M.el === el ? less(v, x.def.v) : v) });
+  const elUp = (el) => ({ tell: () => LL(`${elName(el)}系招式更有力了！`, `Its ${elName(el)} moves hit harder!`), outPower: (x, v, M) => (M.el === el ? more(v, x.def.v) : v) });
+  const elDown = (el) => ({ tell: () => LL(`${elName(el)}系伤害被削弱了！`, `${elName(el)} damage was softened!`), inDamage: (x, v, M) => (M.el === el ? less(v, x.def.v) : v) });
   const outIf = (test, tell) => ({ tell, outPower: (x, v, M) => (test(x, M) ? more(v, x.def.v) : v) });
   const inIf = (test, tell) => ({ tell, inDamage: (x, v, M, mult) => (test(x, M, mult) ? less(v, x.def.v) : v) });
   const heal = (x, pct) => { if (x.hpFrac() < 1) { x.announce(); x.heal(pct / 100); } };
@@ -43,90 +43,90 @@
   const SETS = [];
   const addSet = (s) => { if (!SETS.some((o) => o.id === s.id)) SETS.push(Object.assign({ ore: 'ore_' + s.id }, s)); };
   [
-    { id: 'moss', name: '慢芽', tier: 1, note: '长得慢的东西，不容易断。',
-      c: ['露核坠', 'hp', 2, 4, '体力低于一半时，每回合结束恢复 {v}% 体力', { endTurn(x) { if (x.hpFrac() < 0.5) heal(x, x.def.v); } }],
-      r: ['藤扣环', 'def', 20, 40, '被物理招式击中时，有 {v}% 几率提高 1 级防御（每次上场一次）', { hitBy(x, h) { if (on(x.self) && h.M.cat === 'phys' && !x.mem[x.def.key] && chance(x.def.v)) { once(x); rise(x, 'def', 1); } } }],
-      t: ['落籽尾', 'spa', 3, 6, '苔系招式威力 +{v}%', elUp('moss')],
-      two: ['登场时恢复 3% 体力', { enter(x) { heal(x, 3); } }],
-      three: ['体力第一次低于 30% 时，恢复 10% 体力（每场一次）', { damaged(x) { if (x.hpFrac() < 0.3 && oncePerBattle(x)) heal(x, 10); } }] },
-    { id: 'tide', name: '听潮', tier: 1, note: '把珠子贴在耳边，里面一直在涨潮。',
-      c: ['珠核坠', 'spd', 10, 20, '每回合结束时，有 {v}% 几率解除自己的异常状态', { endTurn(x) { if (x.mon.status && chance(x.def.v)) { x.announce(); x.cure(); } } }],
-      r: ['回澜环', 'hp', 5, 10, '受到的焰系伤害 -{v}%', elDown('flame')],
-      t: ['逆流尾', 'spe', 3, 6, '潮系招式威力 +{v}%', elUp('tide')],
-      two: ['每回合结束时恢复 1.5% 体力', { endTurn(x) { heal(x, 1.5); } }],
-      three: ['体力全满时，回合结束会凝出一层水膜，可吸收相当于 5% 体力的伤害', { endTurn(x) { if (x.hpFrac() >= 1) shield(x, 5, '水膜'); } }] },
-    { id: 'venom', name: '泥灯', tier: 2, note: '沼泽里的灯是会眨眼的。',
-      c: ['鼓泡坠', 'hp', 10, 18, '被物理招式击中时，有 {v}% 几率让对手中毒', { hitBy(x, h) { if (h.M.cat === 'phys' && x.canInflict(h.A, 'poison') && chance(x.def.v)) { x.announce(); x.inflict(h.A, 'poison'); } } }],
-      r: ['沉沼环', 'spd', 5, 10, '对手有异常状态时，它造成的伤害 -{v}%', inIf((x) => !!(x.foe.mon && x.foe.mon.status), '对手使不上力气！')],
-      t: ['慢毒尾', 'spa', 4, 8, '毒系招式威力 +{v}%', elUp('venom')],
-      two: ['不会中毒', { blockStatus: (x, s) => s === 'poison' }],
-      three: ['对手有异常状态时，自己的招式威力 +8%', { tell: '趁它难受的时候！', outPower: (x, v) => (x.foe.mon && x.foe.mon.status ? more(v, 8) : v) }] },
-    { id: 'flame', name: '余火', tier: 2, note: '看着灭了，里面还红着。',
-      c: ['熔芯坠', 'atk', 5, 9, '体力低于一半时，招式威力 +{v}%', outIf((x) => x.hpFrac() < 0.5, '余火烧起来了！')],
-      r: ['炉口环', 'def', 7, 14, '受到的霜系伤害 -{v}%', elDown('frost')],
-      t: ['火绒尾', 'spa', 4, 8, '焰系招式威力 +{v}%', elUp('flame')],
-      two: ['伤害招式命中时，有 8% 几率使对手灼伤', { afterAttack(x, h) { if (h.total > 0 && x.canInflict(x.foe, 'burn') && chance(8)) { x.announce(); x.inflict(x.foe, 'burn'); } } }],
-      three: ['击倒对手后，攻击与特攻中较高的一项提高 1 级（每次上场一次）', { foeFainted(x) { if (once(x)) rise(x, best(x), 1); } }] },
-    { id: 'gear', name: '发条', tier: 2, note: '上紧了，它自己会找时候松开。',
-      c: ['簧匣坠', 'def', 6, 12, '上场后第 3 回合开始，受到的伤害 -{v}%，持续 2 回合', inIf((x) => turnsOut(x) === 3 || turnsOut(x) === 4, '簧匣合上了！')],
-      r: ['齿扣环', 'atk', 4, 8, '械系招式威力 +{v}%', elUp('gear')],
-      t: ['回弹尾', 'spe', 5, 10, '速度不会被对手降低；招式的命中率 +{v}%', { tell: '弹回了原位！', blockDrop: (x, s) => s === 'spe', accuracy: (x, v) => more(v, x.def.v) }],
-      two: ['每次上场后，第一次命中的伤害招式威力 +8%', { tell: '第一下拧得最紧！', outPower: (x, v) => (x.mem[x.def.key] ? v : more(v, 8)), afterAttack(x) { x.mem[x.def.key] = 1; } }],
-      three: ['上场后每逢第 3 回合，招式威力 +15%', { loud: 1, tell: '咔哒一声，发条到头了！', outPower: (x, v) => (turnsOut(x) > 0 && turnsOut(x) % 3 === 0 ? more(v, 15) : v) }] },
-    { id: 'bolt', name: '蓄雷', tier: 2, note: '挨一下，记一下，还一下。',
-      c: ['电池坠', 'spa', 6, 12, '受到伤害后，下一次命中的伤害招式威力 +{v}%', { tell: '把挨的打存起来还了回去！', outPower: (x, v) => (x.mem[x.def.key] ? more(v, x.def.v) : v), afterAttack(x) { x.mem[x.def.key] = 0; }, hitBy(x) { x.mem[x.def.key] = 1; } }],
-      r: ['绝缘环', 'spd', 7, 14, '受到的雷系伤害 -{v}%', elDown('bolt')],
-      t: ['导线尾', 'spe', 4, 8, '雷系招式威力 +{v}%', elUp('bolt')],
-      two: ['会心率 +4%', { loud: 1, tell: '火花正好打在要害上！', critRate: (x, v) => Math.min(1, v + 0.04) }],
-      three: ['伤害招式命中时，有 12% 几率降低对手 1 级速度', { afterAttack(x, h) { if (h.total > 0 && on(x.foe) && x.foe.st.spe > -6 && chance(12)) { x.announce(); x.stage(x.foe, 'spe', -1); } } }] },
-    { id: 'rock', name: '叠岩', tier: 3, note: '一层压一层，压的是时间。',
-      c: ['岩心坠', 'def', 8, 15, '体力全满时，受到的伤害 -{v}%', inIf((x) => x.hpFrac() >= 1, '最外面那层挡住了！')],
-      r: ['页岩环', 'hp', 7, 14, '防御和特防不会被对手降低；受到的潮系伤害 -{v}%', { tell: '岩层纹丝不动！', blockDrop: (x, s) => s === 'def' || s === 'spd', inDamage: (x, v, M) => (M.el === 'tide' ? less(v, x.def.v) : v) }],
-      t: ['石锤尾', 'atk', 5, 10, '岩系招式威力 +{v}%', elUp('rock')],
-      two: ['登场时披上一层石壳，可吸收相当于 5% 体力的伤害', { enter(x) { shield(x, 5, '石壳'); } }],
-      three: ['体力高于一半时，致命的一击会留下 1 点体力（每场一次）', { loud: 1, tell: '裂了，但没有碎！', endure: (x, d) => (d >= x.mon.hp && x.mon.hp > 1 && x.hpFrac() > 0.5 && oncePerBattle(x) ? x.mon.hp - 1 : d) }] },
-    { id: 'frost', name: '薄冰', tier: 3, note: '走在上面的人，都会慢下来。',
-      c: ['霜蕊坠', 'spd', 14, 24, '被特殊招式击中时，有 {v}% 几率降低对手 1 级速度', { hitBy(x, h) { if (h.M.cat === 'spec' && on(h.A) && h.A.st.spe > -6 && chance(x.def.v)) { x.announce(); x.stage(h.A, 'spe', -1); } } }],
-      r: ['冰棱环', 'def', 8, 16, '受到的焰系伤害 -{v}%', elDown('flame')],
-      t: ['雪线尾', 'spa', 5, 10, '霜系招式威力 +{v}%', elUp('frost')],
-      two: ['不会被灼伤', { blockStatus: (x, s) => s === 'burn' }],
-      three: ['对手的速度被降低过时，自己的招式威力 +9%', { tell: '脚下打滑的对手躲不开！', outPower: (x, v) => (x.foe.st.spe < 0 ? more(v, 9) : v) }] },
-    { id: 'gale', name: '顺风', tier: 3, note: '风不推人，只是不拦着。',
-      c: ['羽囊坠', 'spe', 5, 10, '招式的命中率 +{v}%', { loud: 1, tell: '风把它送到了！', accuracy: (x, v) => more(v, x.def.v) }],
-      r: ['旋叶环', 'spd', 6, 12, '受到的星系伤害 -{v}%', elDown('star')],
-      t: ['飞羽尾', 'atk', 5, 10, '风系招式威力 +{v}%', elUp('gale')],
-      two: ['每次上场后的第一回合，招式先制度 +1', { loud: 1, tell: '借着落地的风抢先一步！', priority: (x, v) => (turnsOut(x) === 1 ? v + 1 : v) }],
-      three: ['体力第一次低于 1/3 时，速度提高 1 级（每场一次）', { damaged(x) { if (x.hpFrac() < 1 / 3 && oncePerBattle(x)) rise(x, 'spe', 1); } }] },
-    { id: 'shade', name: '月缺', tier: 3, note: '缺的那一口，是它自己藏起来的。',
-      c: ['缺月坠', 'atk', 4, 8, '恢复自己造成伤害的 {v}%', { afterAttack(x, h) { const f = (h.total * x.def.v) / 100 / x.maxHp(); if (h.total > 0 && x.hpFrac() < 1 && f * x.maxHp() >= 1) { if (once(x)) x.announce(); x.heal(f); } } }],
-      r: ['暗帘环', 'hp', 8, 14, '被击倒时，让对手失去相当于自己最大体力 {v}% 的体力', { hitBy(x, h) { if (x.mon.hp <= 0 && on(h.A)) { x.announce(); x.hurt(h.A, Math.floor((x.maxHp() * x.def.v) / 100), `${x.who(h.A)} 被暗帘裹住了！`); } } }],
-      t: ['长影尾', 'spa', 5, 10, '影系招式威力 +{v}%', elUp('shade')],
-      two: ['对手体力不足 1/3 时，招式威力 +8%', { tell: '影子先一步到了！', outPower: (x, v) => (x.foe.mon && x.foe.mon.hp / x.b.maxHp(x.foe.mon) < 1 / 3 ? more(v, 8) : v) }],
-      three: ['对手有异常状态，或体力不足 1/3 时，会心率 +10%', { loud: 1, tell: '看见了缺口！', critRate: (x, v) => (x.foe.mon && (x.foe.mon.status || x.foe.mon.hp / x.b.maxHp(x.foe.mon) < 1 / 3) ? Math.min(1, v + 0.1) : v) }] },
-    { id: 'brawl', name: '擂鼓', tier: 3, note: '第三声响的时候，没人还坐着。',
-      c: ['鼓心坠', 'atk', 1.5, 3, '每命中一次伤害招式，之后的威力 +{v}%，最多叠 3 次，下场后清零', { tell: '鼓点越来越密！', outPower: (x, v) => more(v, x.def.v * Math.min(3, x.mem[x.def.key] || 0)), afterAttack(x, h) { if (h.total > 0) x.mem[x.def.key] = (x.mem[x.def.key] || 0) + 1; } }],
-      r: ['缠手环', 'def', 8, 16, '攻击不会被对手降低；受到的影系伤害 -{v}%', { tell: '缠得很紧！', blockDrop: (x, s) => s === 'atk', inDamage: (x, v, M) => (M.el === 'shade' ? less(v, x.def.v) : v) }],
-      t: ['步点尾', 'spe', 5, 10, '斗系招式威力 +{v}%', elUp('brawl')],
-      two: ['自己的体力比例低于对手时，招式威力 +6%', { tell: '越打越不服气！', outPower: (x, v) => (x.foe.mon && x.hpFrac() < x.foe.mon.hp / x.b.maxHp(x.foe.mon) ? more(v, 6) : v) }],
-      three: ['击倒对手后，恢复 10% 体力', { foeFainted(x) { heal(x, 10); } }] },
-    { id: 'star', name: '星轨', tier: 4, note: '走过一圈，还会回来。',
-      c: ['恒星坠', 'spa', 5, 9, '效果拔群的招式威力 +{v}%', outIf((x, M) => !!M.el && G.typeMult(M.el, foeEls(x)) > 1, '正中轨道！')],
-      r: ['行星环', 'hp', 6, 11, '受到的效果拔群的伤害 -{v}%', inIf((x, M, mult) => mult > 1, '绕开了一部分！')],
-      t: ['彗星尾', 'spe', 6, 12, '星系招式威力 +{v}%', elUp('star')],
-      two: ['所有伤害招式威力 +4%', { tell: '星轨亮了起来！', outPower: (x, v) => more(v, 4) }],
-      three: ['每次上场后的第一次命中，会凝出一层星幕，可吸收相当于 8% 体力的伤害', { afterAttack(x) { if (once(x)) shield(x, 8, '星幕'); } }] },
-    { id: 'chime', name: '余音', tier: 4, note: '敲的人走了，声音还在。',
-      c: ['共鸣坠', 'spd', 25, 45, '每回合结束时，有 {v}% 几率让一项被降低的能力回升 1 级', { endTurn(x) { const k = lowStat(x); if (k && chance(x.def.v)) { x.announce(); x.stage(x.self, k, 1); } } }],
-      r: ['静音环', 'hp', 7, 14, '不会睡着；受到的鸣系伤害 -{v}%', { tell: '四周忽然很安静。', blockStatus: (x, s) => s === 'sleep', inDamage: (x, v, M) => (M.el === 'chime' ? less(v, x.def.v) : v) }],
-      t: ['回声尾', 'spa', 6, 12, '鸣系招式威力 +{v}%', elUp('chime')],
-      two: ['连续使用同一属性的招式时，威力 +6%', { tell: '和上一声叠在了一起！', outPower: (x, v, M) => (M.el && x.mem[x.def.key] === M.el ? more(v, 6) : v), afterAttack(x, h) { x.mem[x.def.key] = h.M.el; } }],
-      three: ['伤害招式命中后，有 20% 几率响起回声，再造成其中 25% 的伤害', { afterAttack(x, h) { if (h.total >= 4 && on(x.foe) && chance(20)) { x.announce(); x.hurt(x.foe, Math.floor(h.total * 0.25), `回声又打中了 ${x.who(x.foe)}！`); } } }] },
-    { id: 'guest', el: 'plain', ore: SHARD, name: '远客', tier: 4, note: '用交过手的人留下的碎屑打成，每一枚都认得几张脸。',
-      c: ['行囊坠', 'hp', 4, 8, '战斗中途换上场时，恢复 {v}% 体力', { enter(x) { if (x.b.turnNo > 0) heal(x, x.def.v); } }],
-      r: ['旧约环', 'def', 4, 8, '对战首领时，受到的伤害 -{v}%', inIf((x) => x.b.kind === 'boss', '旧约还算数！')],
-      t: ['归途尾', 'atk', 4, 8, '对手等级不低于自己时，招式威力 +{v}%', outIf((x) => !!x.foe.mon && x.foe.mon.lv >= x.mon.lv, '走远路的不怕高山！')],
-      two: ['每回合结束时，有 25% 几率解除自己的异常状态', { endTurn(x) { if (x.mon.status && chance(25)) { x.announce(); x.cure(); } } }],
-      three: ['队伍里只剩它还站着时，招式威力 +12%', { tell: '还有我在！', outPower: (x, v) => (x.self.team.length > 1 && x.self.team.filter((m) => m.hp > 0).length === 1 ? more(v, 12) : v) }] },
+    { id: 'moss', name: LL('慢芽', 'Slow Bud'), tier: 1, note: LL('长得慢的东西，不容易断。', "What grows slowly doesn't break easily."),
+      c: [LL('露核坠', 'Dewcore Pendant'), 'hp', 2, 4, LL('体力低于一半时，每回合结束恢复 {v}% 体力', 'Below half HP, recovers {v}% HP at the end of each turn'), { endTurn(x) { if (x.hpFrac() < 0.5) heal(x, x.def.v); } }],
+      r: [LL('藤扣环', 'Vineclasp Ring'), 'def', 20, 40, LL('被物理招式击中时，有 {v}% 几率提高 1 级防御（每次上场一次）', 'When hit by a physical move, {v}% chance to raise Defense by 1 stage (once per entry)'), { hitBy(x, h) { if (on(x.self) && h.M.cat === 'phys' && !x.mem[x.def.key] && chance(x.def.v)) { once(x); rise(x, 'def', 1); } } }],
+      t: [LL('落籽尾', 'Seedfall Tail'), 'spa', 3, 6, LL('苔系招式威力 +{v}%', 'Moss move power +{v}%'), elUp('moss')],
+      two: [LL('登场时恢复 3% 体力', 'Recovers 3% HP on entry'), { enter(x) { heal(x, 3); } }],
+      three: [LL('体力第一次低于 30% 时，恢复 10% 体力（每场一次）', 'Recovers 10% HP the first time HP falls below 30% (once per battle)'), { damaged(x) { if (x.hpFrac() < 0.3 && oncePerBattle(x)) heal(x, 10); } }] },
+    { id: 'tide', name: LL('听潮', 'Tide-Listening'), tier: 1, note: LL('把珠子贴在耳边，里面一直在涨潮。', 'Hold the bead to your ear: inside, the tide is always coming in.'),
+      c: [LL('珠核坠', 'Pearlcore Pendant'), 'spd', 10, 20, LL('每回合结束时，有 {v}% 几率解除自己的异常状态', 'At the end of each turn, {v}% chance to clear its own status condition'), { endTurn(x) { if (x.mon.status && chance(x.def.v)) { x.announce(); x.cure(); } } }],
+      r: [LL('回澜环', 'Backwave Ring'), 'hp', 5, 10, LL('受到的焰系伤害 -{v}%', 'Flame damage taken -{v}%'), elDown('flame')],
+      t: [LL('逆流尾', 'Upstream Tail'), 'spe', 3, 6, LL('潮系招式威力 +{v}%', 'Tide move power +{v}%'), elUp('tide')],
+      two: [LL('每回合结束时恢复 1.5% 体力', 'Recovers 1.5% HP at the end of each turn'), { endTurn(x) { heal(x, 1.5); } }],
+      three: [LL('体力全满时，回合结束会凝出一层水膜，可吸收相当于 5% 体力的伤害', 'At full HP, forms a film of water at the end of the turn that absorbs damage equal to 5% of max HP'), { endTurn(x) { if (x.hpFrac() >= 1) shield(x, 5, LL('水膜', 'Water Film')); } }] },
+    { id: 'venom', name: LL('泥灯', 'Mud Lamp'), tier: 2, note: LL('沼泽里的灯是会眨眼的。', 'In the marsh, the lamps blink.'),
+      c: [LL('鼓泡坠', 'Bubble Pendant'), 'hp', 10, 18, LL('被物理招式击中时，有 {v}% 几率让对手中毒', 'When hit by a physical move, {v}% chance to poison the foe'), { hitBy(x, h) { if (h.M.cat === 'phys' && x.canInflict(h.A, 'poison') && chance(x.def.v)) { x.announce(); x.inflict(h.A, 'poison'); } } }],
+      r: [LL('沉沼环', 'Sinkmire Ring'), 'spd', 5, 10, LL('对手有异常状态时，它造成的伤害 -{v}%', 'Damage taken -{v}% while the foe has a status condition'), inIf((x) => !!(x.foe.mon && x.foe.mon.status), LL('对手使不上力气！', "The foe can't put its weight into it!"))],
+      t: [LL('慢毒尾', 'Slow Venom Tail'), 'spa', 4, 8, LL('毒系招式威力 +{v}%', 'Venom move power +{v}%'), elUp('venom')],
+      two: [LL('不会中毒', "Can't be poisoned"), { blockStatus: (x, s) => s === 'poison' }],
+      three: [LL('对手有异常状态时，自己的招式威力 +8%', 'Move power +8% while the foe has a status condition'), { tell: LL('趁它难受的时候！', "Strike while it's ailing!"), outPower: (x, v) => (x.foe.mon && x.foe.mon.status ? more(v, 8) : v) }] },
+    { id: 'flame', name: LL('余火', 'Banked Fire'), tier: 2, note: LL('看着灭了，里面还红着。', "It looks dead, but it's still red inside."),
+      c: [LL('熔芯坠', 'Meltcore Pendant'), 'atk', 5, 9, LL('体力低于一半时，招式威力 +{v}%', 'Move power +{v}% below half HP'), outIf((x) => x.hpFrac() < 0.5, LL('余火烧起来了！', 'The banked fire flares up!'))],
+      r: [LL('炉口环', 'Furnace-Mouth Ring'), 'def', 7, 14, LL('受到的霜系伤害 -{v}%', 'Frost damage taken -{v}%'), elDown('frost')],
+      t: [LL('火绒尾', 'Tinder Tail'), 'spa', 4, 8, LL('焰系招式威力 +{v}%', 'Flame move power +{v}%'), elUp('flame')],
+      two: [LL('伤害招式命中时，有 8% 几率使对手灼伤', 'Damaging moves have an 8% chance to burn the foe'), { afterAttack(x, h) { if (h.total > 0 && x.canInflict(x.foe, 'burn') && chance(8)) { x.announce(); x.inflict(x.foe, 'burn'); } } }],
+      three: [LL('击倒对手后，攻击与特攻中较高的一项提高 1 级（每次上场一次）', 'After downing a foe, raises the higher of Attack and Spirit by 1 stage (once per entry)'), { foeFainted(x) { if (once(x)) rise(x, best(x), 1); } }] },
+    { id: 'gear', name: LL('发条', 'Clockwork'), tier: 2, note: LL('上紧了，它自己会找时候松开。', 'Wind it tight, and it picks its own moment to let go.'),
+      c: [LL('簧匣坠', 'Springbox Pendant'), 'def', 6, 12, LL('上场后第 3 回合开始，受到的伤害 -{v}%，持续 2 回合', 'From the 3rd turn after entry, damage taken -{v}% for 2 turns'), inIf((x) => turnsOut(x) === 3 || turnsOut(x) === 4, LL('簧匣合上了！', 'The spring box snaps shut!'))],
+      r: [LL('齿扣环', 'Cogclasp Ring'), 'atk', 4, 8, LL('械系招式威力 +{v}%', 'Gear move power +{v}%'), elUp('gear')],
+      t: [LL('回弹尾', 'Rebound Tail'), 'spe', 5, 10, LL('速度不会被对手降低；招式的命中率 +{v}%', "Foes can't lower its Speed; move accuracy +{v}%"), { tell: LL('弹回了原位！', 'It sprang right back!'), blockDrop: (x, s) => s === 'spe', accuracy: (x, v) => more(v, x.def.v) }],
+      two: [LL('每次上场后，第一次命中的伤害招式威力 +8%', 'The first damaging move to land after each entry has +8% power'), { tell: LL('第一下拧得最紧！', 'The first turn of the key is the tightest!'), outPower: (x, v) => (x.mem[x.def.key] ? v : more(v, 8)), afterAttack(x) { x.mem[x.def.key] = 1; } }],
+      three: [LL('上场后每逢第 3 回合，招式威力 +15%', 'Move power +15% on every 3rd turn after entry'), { loud: 1, tell: LL('咔哒一声，发条到头了！', 'Click! The clockwork is fully wound!'), outPower: (x, v) => (turnsOut(x) > 0 && turnsOut(x) % 3 === 0 ? more(v, 15) : v) }] },
+    { id: 'bolt', name: LL('蓄雷', 'Pent Thunder'), tier: 2, note: LL('挨一下，记一下，还一下。', 'Take a hit, note it down, pay it back.'),
+      c: [LL('电池坠', 'Battery Pendant'), 'spa', 6, 12, LL('受到伤害后，下一次命中的伤害招式威力 +{v}%', 'After taking damage, the next damaging move to land has +{v}% power'), { tell: LL('把挨的打存起来还了回去！', 'It saved up the blow and paid it back!'), outPower: (x, v) => (x.mem[x.def.key] ? more(v, x.def.v) : v), afterAttack(x) { x.mem[x.def.key] = 0; }, hitBy(x) { x.mem[x.def.key] = 1; } }],
+      r: [LL('绝缘环', 'Insulator Ring'), 'spd', 7, 14, LL('受到的雷系伤害 -{v}%', 'Bolt damage taken -{v}%'), elDown('bolt')],
+      t: [LL('导线尾', 'Live-Wire Tail'), 'spe', 4, 8, LL('雷系招式威力 +{v}%', 'Bolt move power +{v}%'), elUp('bolt')],
+      two: [LL('会心率 +4%', 'Critical rate +4%'), { loud: 1, tell: LL('火花正好打在要害上！', 'The spark lands right where it hurts!'), critRate: (x, v) => Math.min(1, v + 0.04) }],
+      three: [LL('伤害招式命中时，有 12% 几率降低对手 1 级速度', "Damaging moves have a 12% chance to lower the foe's Speed by 1 stage"), { afterAttack(x, h) { if (h.total > 0 && on(x.foe) && x.foe.st.spe > -6 && chance(12)) { x.announce(); x.stage(x.foe, 'spe', -1); } } }] },
+    { id: 'rock', name: LL('叠岩', 'Layered Rock'), tier: 3, note: LL('一层压一层，压的是时间。', 'Layer on layer, and what presses down is time.'),
+      c: [LL('岩心坠', 'Rockcore Pendant'), 'def', 8, 15, LL('体力全满时，受到的伤害 -{v}%', 'Damage taken -{v}% at full HP'), inIf((x) => x.hpFrac() >= 1, LL('最外面那层挡住了！', 'The outermost layer held!'))],
+      r: [LL('页岩环', 'Shale Ring'), 'hp', 7, 14, LL('防御和特防不会被对手降低；受到的潮系伤害 -{v}%', "Foes can't lower its Defense or Ward; Tide damage taken -{v}%"), { tell: LL('岩层纹丝不动！', "The rock doesn't budge!"), blockDrop: (x, s) => s === 'def' || s === 'spd', inDamage: (x, v, M) => (M.el === 'tide' ? less(v, x.def.v) : v) }],
+      t: [LL('石锤尾', 'Stone Hammer Tail'), 'atk', 5, 10, LL('岩系招式威力 +{v}%', 'Rock move power +{v}%'), elUp('rock')],
+      two: [LL('登场时披上一层石壳，可吸收相当于 5% 体力的伤害', 'Puts on a stone shell on entry that absorbs damage equal to 5% of max HP'), { enter(x) { shield(x, 5, LL('石壳', 'Stone Shell')); } }],
+      three: [LL('体力高于一半时，致命的一击会留下 1 点体力（每场一次）', 'Above half HP, survives a knockout blow with 1 HP (once per battle)'), { loud: 1, tell: LL('裂了，但没有碎！', 'Cracked, but not broken!'), endure: (x, d) => (d >= x.mon.hp && x.mon.hp > 1 && x.hpFrac() > 0.5 && oncePerBattle(x) ? x.mon.hp - 1 : d) }] },
+    { id: 'frost', name: LL('薄冰', 'Thin Ice'), tier: 3, note: LL('走在上面的人，都会慢下来。', 'Everyone who walks on it slows down.'),
+      c: [LL('霜蕊坠', 'Frostpistil Pendant'), 'spd', 14, 24, LL('被特殊招式击中时，有 {v}% 几率降低对手 1 级速度', "When hit by a Spirit move, {v}% chance to lower the foe's Speed by 1 stage"), { hitBy(x, h) { if (h.M.cat === 'spec' && on(h.A) && h.A.st.spe > -6 && chance(x.def.v)) { x.announce(); x.stage(h.A, 'spe', -1); } } }],
+      r: [LL('冰棱环', 'Icicle Ring'), 'def', 8, 16, LL('受到的焰系伤害 -{v}%', 'Flame damage taken -{v}%'), elDown('flame')],
+      t: [LL('雪线尾', 'Snowline Tail'), 'spa', 5, 10, LL('霜系招式威力 +{v}%', 'Frost move power +{v}%'), elUp('frost')],
+      two: [LL('不会被灼伤', "Can't be burned"), { blockStatus: (x, s) => s === 'burn' }],
+      three: [LL('对手的速度被降低过时，自己的招式威力 +9%', "Move power +9% while the foe's Speed is lowered"), { tell: LL('脚下打滑的对手躲不开！', "A foe that's slipping can't dodge!"), outPower: (x, v) => (x.foe.st.spe < 0 ? more(v, 9) : v) }] },
+    { id: 'gale', name: LL('顺风', 'Fair Wind'), tier: 3, note: LL('风不推人，只是不拦着。', "The wind doesn't push. It just doesn't stand in the way."),
+      c: [LL('羽囊坠', 'Downpouch Pendant'), 'spe', 5, 10, LL('招式的命中率 +{v}%', 'Move accuracy +{v}%'), { loud: 1, tell: LL('风把它送到了！', 'The wind carried it home!'), accuracy: (x, v) => more(v, x.def.v) }],
+      r: [LL('旋叶环', 'Whirleaf Ring'), 'spd', 6, 12, LL('受到的星系伤害 -{v}%', 'Star damage taken -{v}%'), elDown('star')],
+      t: [LL('飞羽尾', 'Flight-Feather Tail'), 'atk', 5, 10, LL('风系招式威力 +{v}%', 'Gale move power +{v}%'), elUp('gale')],
+      two: [LL('每次上场后的第一回合，招式先制度 +1', 'Moves gain +1 priority on the first turn after each entry'), { loud: 1, tell: LL('借着落地的风抢先一步！', 'It rides its landing wind and moves first!'), priority: (x, v) => (turnsOut(x) === 1 ? v + 1 : v) }],
+      three: [LL('体力第一次低于 1/3 时，速度提高 1 级（每场一次）', 'Raises Speed by 1 stage the first time HP falls below 1/3 (once per battle)'), { damaged(x) { if (x.hpFrac() < 1 / 3 && oncePerBattle(x)) rise(x, 'spe', 1); } }] },
+    { id: 'shade', name: LL('月缺', 'Waning Moon'), tier: 3, note: LL('缺的那一口，是它自己藏起来的。', 'The missing bite? It hid that itself.'),
+      c: [LL('缺月坠', 'Waning Moon Pendant'), 'atk', 4, 8, LL('恢复自己造成伤害的 {v}%', 'Recovers {v}% of the damage it deals'), { afterAttack(x, h) { const f = (h.total * x.def.v) / 100 / x.maxHp(); if (h.total > 0 && x.hpFrac() < 1 && f * x.maxHp() >= 1) { if (once(x)) x.announce(); x.heal(f); } } }],
+      r: [LL('暗帘环', 'Dark Drape Ring'), 'hp', 8, 14, LL('被击倒时，让对手失去相当于自己最大体力 {v}% 的体力', "When downed, the attacker loses HP equal to {v}% of the wearer's max HP"), { hitBy(x, h) { if (x.mon.hp <= 0 && on(h.A)) { x.announce(); x.hurt(h.A, Math.floor((x.maxHp() * x.def.v) / 100), LL(`${x.who(h.A)} 被暗帘裹住了！`, `${x.who(h.A)} is wrapped in the dark drape!`)); } } }],
+      t: [LL('长影尾', 'Long Shadow Tail'), 'spa', 5, 10, LL('影系招式威力 +{v}%', 'Shade move power +{v}%'), elUp('shade')],
+      two: [LL('对手体力不足 1/3 时，招式威力 +8%', 'Move power +8% while the foe is below 1/3 HP'), { tell: LL('影子先一步到了！', 'The shadow got there first!'), outPower: (x, v) => (x.foe.mon && x.foe.mon.hp / x.b.maxHp(x.foe.mon) < 1 / 3 ? more(v, 8) : v) }],
+      three: [LL('对手有异常状态，或体力不足 1/3 时，会心率 +10%', 'Critical rate +10% while the foe has a status condition or is below 1/3 HP'), { loud: 1, tell: LL('看见了缺口！', 'It sees the gap!'), critRate: (x, v) => (x.foe.mon && (x.foe.mon.status || x.foe.mon.hp / x.b.maxHp(x.foe.mon) < 1 / 3) ? Math.min(1, v + 0.1) : v) }] },
+    { id: 'brawl', name: LL('擂鼓', 'Drumbeat'), tier: 3, note: LL('第三声响的时候，没人还坐着。', 'By the third beat, nobody is still in their seat.'),
+      c: [LL('鼓心坠', 'Drumheart Pendant'), 'atk', 1.5, 3, LL('每命中一次伤害招式，之后的威力 +{v}%，最多叠 3 次，下场后清零', 'Each damaging hit adds +{v}% power to later ones, up to 3 times; resets on leaving the field'), { tell: LL('鼓点越来越密！', 'The drumbeat quickens!'), outPower: (x, v) => more(v, x.def.v * Math.min(3, x.mem[x.def.key] || 0)), afterAttack(x, h) { if (h.total > 0) x.mem[x.def.key] = (x.mem[x.def.key] || 0) + 1; } }],
+      r: [LL('缠手环', 'Handwrap Ring'), 'def', 8, 16, LL('攻击不会被对手降低；受到的影系伤害 -{v}%', "Foes can't lower its Attack; Shade damage taken -{v}%"), { tell: LL('缠得很紧！', 'Wrapped good and tight!'), blockDrop: (x, s) => s === 'atk', inDamage: (x, v, M) => (M.el === 'shade' ? less(v, x.def.v) : v) }],
+      t: [LL('步点尾', 'Footwork Tail'), 'spe', 5, 10, LL('斗系招式威力 +{v}%', 'Brawl move power +{v}%'), elUp('brawl')],
+      two: [LL('自己的体力比例低于对手时，招式威力 +6%', 'Move power +6% while it has a smaller share of HP left than the foe'), { tell: LL('越打越不服气！', 'The longer it fights, the less it will yield!'), outPower: (x, v) => (x.foe.mon && x.hpFrac() < x.foe.mon.hp / x.b.maxHp(x.foe.mon) ? more(v, 6) : v) }],
+      three: [LL('击倒对手后，恢复 10% 体力', 'Recovers 10% HP after downing a foe'), { foeFainted(x) { heal(x, 10); } }] },
+    { id: 'star', name: LL('星轨', 'Star Track'), tier: 4, note: LL('走过一圈，还会回来。', 'Once around, and it comes back again.'),
+      c: [LL('恒星坠', 'Fixed Star Pendant'), 'spa', 5, 9, LL('效果拔群的招式威力 +{v}%', 'Telling hits deal +{v}% power'), outIf((x, M) => !!M.el && G.typeMult(M.el, foeEls(x)) > 1, LL('正中轨道！', 'Dead on its orbit!'))],
+      r: [LL('行星环', 'Planet Ring'), 'hp', 6, 11, LL('受到的效果拔群的伤害 -{v}%', 'Damage taken from telling hits -{v}%'), inIf((x, M, mult) => mult > 1, LL('绕开了一部分！', 'Part of it swung wide!'))],
+      t: [LL('彗星尾', 'Comet Tail'), 'spe', 6, 12, LL('星系招式威力 +{v}%', 'Star move power +{v}%'), elUp('star')],
+      two: [LL('所有伤害招式威力 +4%', 'All damaging moves have +4% power'), { tell: LL('星轨亮了起来！', 'The star track lights up!'), outPower: (x, v) => more(v, 4) }],
+      three: [LL('每次上场后的第一次命中，会凝出一层星幕，可吸收相当于 8% 体力的伤害', 'The first hit it lands after each entry forms a veil of stars that absorbs damage equal to 8% of max HP'), { afterAttack(x) { if (once(x)) shield(x, 8, LL('星幕', 'Star Veil')); } }] },
+    { id: 'chime', name: LL('余音', 'Lingering Note'), tier: 4, note: LL('敲的人走了，声音还在。', 'The one who struck it has gone. The sound is still here.'),
+      c: [LL('共鸣坠', 'Resonance Pendant'), 'spd', 25, 45, LL('每回合结束时，有 {v}% 几率让一项被降低的能力回升 1 级', 'At the end of each turn, {v}% chance to restore 1 stage of a lowered stat'), { endTurn(x) { const k = lowStat(x); if (k && chance(x.def.v)) { x.announce(); x.stage(x.self, k, 1); } } }],
+      r: [LL('静音环', 'Mute Ring'), 'hp', 7, 14, LL('不会睡着；受到的鸣系伤害 -{v}%', "Can't be put to sleep; Chime damage taken -{v}%"), { tell: LL('四周忽然很安静。', 'Suddenly, everything is very quiet.'), blockStatus: (x, s) => s === 'sleep', inDamage: (x, v, M) => (M.el === 'chime' ? less(v, x.def.v) : v) }],
+      t: [LL('回声尾', 'Echo Tail'), 'spa', 6, 12, LL('鸣系招式威力 +{v}%', 'Chime move power +{v}%'), elUp('chime')],
+      two: [LL('连续使用同一属性的招式时，威力 +6%', 'Power +6% when using moves of the same element in a row'), { tell: LL('和上一声叠在了一起！', 'It rings on top of the last note!'), outPower: (x, v, M) => (M.el && x.mem[x.def.key] === M.el ? more(v, 6) : v), afterAttack(x, h) { x.mem[x.def.key] = h.M.el; } }],
+      three: [LL('伤害招式命中后，有 20% 几率响起回声，再造成其中 25% 的伤害', 'After a damaging hit, 20% chance of an echo that deals 25% of the damage again'), { afterAttack(x, h) { if (h.total >= 4 && on(x.foe) && chance(20)) { x.announce(); x.hurt(x.foe, Math.floor(h.total * 0.25), LL(`回声又打中了 ${x.who(x.foe)}！`, `${x.who(x.foe)} is struck again by the echo!`)); } } }] },
+    { id: 'guest', el: 'plain', ore: SHARD, name: LL('远客', 'Far Guest'), tier: 4, note: LL('用交过手的人留下的碎屑打成，每一枚都认得几张脸。', "Made from dust left by those you've faced. Each one knows a few faces."),
+      c: [LL('行囊坠', 'Rucksack Pendant'), 'hp', 4, 8, LL('战斗中途换上场时，恢复 {v}% 体力', 'Recovers {v}% HP when switched in mid-battle'), { enter(x) { if (x.b.turnNo > 0) heal(x, x.def.v); } }],
+      r: [LL('旧约环', 'Old Promise Ring'), 'def', 4, 8, LL('对战首领时，受到的伤害 -{v}%', 'Damage taken -{v}% in boss battles'), inIf((x) => x.b.kind === 'boss', LL('旧约还算数！', 'The old promise still holds!'))],
+      t: [LL('归途尾', 'Homeward Tail'), 'atk', 4, 8, LL('对手等级不低于自己时，招式威力 +{v}%', 'Move power +{v}% against foes of equal or higher level'), outIf((x) => !!x.foe.mon && x.foe.mon.lv >= x.mon.lv, LL('走远路的不怕高山！', 'Long roads teach you not to mind a mountain!'))],
+      two: [LL('每回合结束时，有 25% 几率解除自己的异常状态', 'At the end of each turn, 25% chance to clear its own status condition'), { endTurn(x) { if (x.mon.status && chance(25)) { x.announce(); x.cure(); } } }],
+      three: [LL('队伍里只剩它还站着时，招式威力 +12%', 'Move power +12% while it is the last one standing on the team'), { tell: LL('还有我在！', "I'm still here!"), outPower: (x, v) => (x.self.team.length > 1 && x.self.team.filter((m) => m.hp > 0).length === 1 ? more(v, 12) : v) }] },
   ].forEach(addSet);
 
   const setOf = (id) => SETS.find((s) => s.id === String(id).replace(/_[crt]$/, ''));
@@ -189,8 +189,8 @@
     const c = setCount(side.mon);
     for (const k in c) {
       const S = SETS.find((s) => s.id === k);
-      if (c[k] >= 2) list.push(source(side.mem, k + '_2', S.name + '·双佩', 0, S.two[1]));
-      if (c[k] >= 3) list.push(source(side.mem, k + '_3', S.name + '·成纹', 0, S.three[1]));
+      if (c[k] >= 2) list.push(source(side.mem, k + '_2', S.name + LL('·双佩', ' · Pair'), 0, S.two[1]));
+      if (c[k] >= 3) list.push(source(side.mem, k + '_3', S.name + LL('·成纹', ' · Full Pattern'), 0, S.three[1]));
     }
     cache.set(side.mem, list);
     return list;
@@ -198,7 +198,7 @@
   (G.battleExt = G.battleExt || []).push(battleSources);
 
   // ================================================================ state, costs, actions
-  G.ITEMS[SHARD] = { name: '客星屑', kind: 'pd', desc: '赢下像样的对手后，从场地上扫起来的亮屑。小铆拿它打「远客」星佩，也用它给高阶星佩封边。',
+  G.ITEMS[SHARD] = { name: LL('客星屑', 'Gueststar Dust'), kind: 'pd', desc: LL('赢下像样的对手后，从场地上扫起来的亮屑。小铆拿它打「远客」星佩，也用它给高阶星佩封边。', 'Bright dust swept up after beating a worthy opponent. Rivet forges Far Guest pendants from it and uses it to seal the edges of high-level ones.'),
     icon(c) { [[16, 12, 8], [9, 22, 4.5], [23, 22, 5.5]].forEach(([x, y, r], i) => { c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.7, y); c.lineTo(x, y + r); c.lineTo(x - r * 0.7, y); c.closePath(); c.fillStyle = ['#ffe6a8', '#9fe9dc', '#f0a9c8'][i]; c.fill(); c.strokeStyle = '#22304f'; c.lineWidth = 1.4; c.stroke(); }); } };
   function st() {
     let s = G.S.pd_;
@@ -230,10 +230,10 @@
   // grit may be any ore except the set's own, unless there is enough of that one left; cheapest first
   const gritOf = (s, own) => { const l = oreIds().map((id) => ({ id, n: G.itemCount(id) - (id === s.ore ? own : 0), sell: G.ITEMS[id].sell || 0 })).filter((o) => o.n > 0); return l.sort((a, b) => (a.id === s.ore) - (b.id === s.ore) || a.sell - b.sell); };
   function lack(s, c) { // '' when payable, else what is missing
-    if (G.itemCount(s.ore) < c.ore) return `${G.ITEMS[s.ore].name}不够`;
-    if (c.any && gritOf(s, c.ore).reduce((n, o) => n + o.n, 0) < c.any) return '打磨用的矿石不够';
-    if (c.shard && G.itemCount(SHARD) < c.shard) return '客星屑不够';
-    if (G.S.coins < c.coins) return '星币不够';
+    if (G.itemCount(s.ore) < c.ore) return LL(`${G.ITEMS[s.ore].name}不够`, `Not enough ${G.ITEMS[s.ore].name}`);
+    if (c.any && gritOf(s, c.ore).reduce((n, o) => n + o.n, 0) < c.any) return LL('打磨用的矿石不够', 'Not enough ore for grit');
+    if (c.shard && G.itemCount(SHARD) < c.shard) return LL('客星屑不够', 'Not enough Gueststar Dust');
+    if (G.S.coins < c.coins) return LL('星币不够', 'Not enough Star Coins');
     return '';
   }
   function pay(s, c) {
@@ -297,9 +297,9 @@
     const foes = d.foes || [], top = Math.max(0, ...foes.map((f) => f.lv)), geared = foes.some((f) => Array.isArray(f.pd));
     const n = d.kind === 'boss' ? 2 : d.kind === 'trainer' && top >= 15 ? 1 + (geared ? 1 : 0) : 0;
     if (!n) return;
-    G.addItem(SHARD, n); G.ui.toast(`扫到了${G.ITEMS[SHARD].name} ×${n}`, 2600); G.save();
+    G.addItem(SHARD, n); G.ui.toast(LL(`扫到了${G.ITEMS[SHARD].name} ×${n}`, `Swept up ${G.ITEMS[SHARD].name} ×${n}`), 2600); G.save();
   });
-  G.on('towerFloor', (d) => { if (d.floor % 5 === 0 && G.S.flags.boss_verda) { G.addItem(SHARD, 1); G.ui.toast(`第 ${d.floor} 层的角落里有一粒${G.ITEMS[SHARD].name}。`, 2600); } });
+  G.on('towerFloor', (d) => { if (d.floor % 5 === 0 && G.S.flags.boss_verda) { G.addItem(SHARD, 1); G.ui.toast(LL(`第 ${d.floor} 层的角落里有一粒${G.ITEMS[SHARD].name}。`, `There is a grain of ${G.ITEMS[SHARD].name} in a corner of floor ${d.floor}.`), 2600); } });
 
   // once the seven guardians are beaten, the last creature of a strong opponent wears two pendants of its element's set
   function dressFoes(opts) {
@@ -315,7 +315,7 @@
   G.startBattle = (opts) => {
     const s = G.sceneName !== 'battle' && G.teamAlive() ? dressFoes(opts) : false;
     const r = startBattle0(opts);
-    if (s) setTimeout(() => G.ui.toast(`对手的主将佩着「${s.name}」。`, 2600), 900);
+    if (s) setTimeout(() => G.ui.toast(LL(`对手的主将佩着「${s.name}」。`, `The opponent's ace wears ${s.name} pendants.`), 2600), 900);
     return r;
   };
 
@@ -423,15 +423,15 @@
 ` }));
   }
   const pct = (n) => String(Math.round(n * 100) / 100);
-  const statLine = (p, mon) => { const lv = lvOf(p), r = mon && resonant(mon, p.id), m = mainPct(p.id, lv) * (r ? 1.25 : 1); return [el('span', { class: 'pd-main', text: `${STAT[pieceOf(p.id)[1]]} +${pct(m)}%${r ? '（同系）' : ''}` }), STAT[p.sub] ? el('span', { class: 'pd-sub', text: `　${STAT[p.sub]} +${pct(subPct(lv))}%` }) : null]; };
+  const statLine = (p, mon) => { const lv = lvOf(p), r = mon && resonant(mon, p.id), m = mainPct(p.id, lv) * (r ? 1.25 : 1); return [el('span', { class: 'pd-main', text: LL(`${STAT[pieceOf(p.id)[1]]} +${pct(m)}%${r ? '（同系）' : ''}`, `${STAT[pieceOf(p.id)[1]]} +${pct(m)}%${r ? ' (match)' : ''}`) }), STAT[p.sub] ? el('span', { class: 'pd-sub', text: LL(`　${STAT[p.sub]} +${pct(subPct(lv))}%`, `\u2003${STAT[p.sub]} +${pct(subPct(lv))}%`) }) : null]; };
   const nameLine = (p) => el('div', { class: 'pd-name' }, [pieceOf(p.id)[0], el('span', { class: 'pd-lv', text: 'Lv.' + lvOf(p) })]);
   function costLine(s, c) {
     const it = (id, n, have) => el('span', { class: have < n ? 'no' : '', title: G.ITEMS[id].name }, [itemPic(id, 16), `${G.ITEMS[id].name} ${have}/${n}`]);
     return el('div', { class: 'pd-cost' }, [it(s.ore, c.ore, G.itemCount(s.ore)), c.shard ? it(SHARD, c.shard, G.itemCount(SHARD)) : null,
-      c.any ? (() => { const h = gritOf(s, c.ore).reduce((n, o) => n + o.n, 0); return el('span', { class: h < c.any ? 'no' : '', title: '别的矿石都行，先用便宜的', text: `任意矿石 ${h}/${c.any}` }); })() : null,
-      el('span', { class: G.S.coins < c.coins ? 'no' : '', text: `星币 ${c.coins}` })]);
+      c.any ? (() => { const h = gritOf(s, c.ore).reduce((n, o) => n + o.n, 0); return el('span', { class: h < c.any ? 'no' : '', title: LL('别的矿石都行，先用便宜的', 'Any other ore works; cheapest first'), text: LL(`任意矿石 ${h}/${c.any}`, `Any ore ${h}/${c.any}`) }); })() : null,
+      el('span', { class: G.S.coins < c.coins ? 'no' : '', text: LL(`星币 ${c.coins}`, `Coins ${c.coins}`) })]);
   }
-  const bonusBox = (s, n) => el('div', { class: 'pd-bon' }, [el('div', { class: n == null || n >= 2 ? 'on' : '' }, [el('b', { text: '双佩' }), s.two[0]]), el('div', { class: n == null || n >= 3 ? 'on' : '' }, [el('b', { text: '成纹' }), s.three[0]])]);
+  const bonusBox = (s, n) => el('div', { class: 'pd-bon' }, [el('div', { class: n == null || n >= 2 ? 'on' : '' }, [el('b', { text: LL('双佩', 'Pair') }), s.two[0]]), el('div', { class: n == null || n >= 3 ? 'on' : '' }, [el('b', { text: LL('成纹', 'Full Pattern') }), s.three[0]])]);
 
   let view = null; // the open screen, redrawn after every change
   function open(o) { // {tab: 'craft'|'keep'|'wear', mon, single, onChange}
@@ -447,28 +447,28 @@
     v.done = (text, snd) => { sfx(snd || 'ore'); if (text) G.ui.toast(text); v.render(); if (v.onChange) v.onChange(); };
     v.render();
     const prev = view; view = v;
-    G.ui.modal({ title: v.single ? '佩戴星佩' : '小铆的星佩台', wide: true, body, onClose: () => { view = prev; } });
+    G.ui.modal({ title: v.single ? LL('佩戴星佩', 'Equip Pendants') : LL('小铆的星佩台', "Rivet's Pendant Forge"), wide: true, body, onClose: () => { view = prev; } });
     return v;
   }
   const fail = (t) => { sfx('error'); G.ui.toast(t); };
   function top(v) {
     const tab = (id, text) => el('button', { class: 'tab' + (v.tab === id ? ' on' : ''), text, onclick: () => { v.tab = id; v.render(); } });
-    return el('div', { class: 'pd-top' }, [v.single ? el('span', { class: 'muted', text: '一只星灵有三个佩位：核、环、尾。同一纹样凑两枚、三枚，会有额外的效果。' }) : el('div', { class: 'tabs' }, [tab('craft', '打制'), tab('keep', '打磨与熔炼'), tab('wear', '佩戴')]),
-      v.single ? null : el('div', { class: 'pd-purse' }, [el('span', { title: '客星屑：赢下首领和巡航员后得到' }, [itemPic(SHARD, 18), String(G.itemCount(SHARD))]), el('span', { text: `${G.S.coins} 星币` })])]);
+    return el('div', { class: 'pd-top' }, [v.single ? el('span', { class: 'muted', text: LL('一只星灵有三个佩位：核、环、尾。同一纹样凑两枚、三枚，会有额外的效果。', 'A Lumen has three slots: Core, Ring and Tail. Two or three pendants of one pattern bring extra effects.') }) : el('div', { class: 'tabs' }, [tab('craft', LL('打制', 'Forge')), tab('keep', LL('打磨与熔炼', 'Polish & Melt')), tab('wear', LL('佩戴', 'Equip'))]),
+      v.single ? null : el('div', { class: 'pd-purse' }, [el('span', { title: LL('客星屑：赢下首领和巡航员后得到', 'Gueststar Dust: earned by beating bosses and Wayfarers') }, [itemPic(SHARD, 18), String(G.itemCount(SHARD))]), el('span', { text: LL(`${G.S.coins} 星币`, `${G.S.coins} Coins`) })])]);
   }
 
   // ---------- tab: cut ----------
   function craftTab(v) {
     const list = sets(); if (!list.includes(v.set)) v.set = list.find((s) => !lack(s, cost.craft(s))) || list.find(reachable) || list[0];
     const s = v.set, seen = reachable(s), pl = planetOf(s), c = cost.craft(s), why = lack(s, c);
-    const left = el('div', { class: 'pd-list' }, list.map((q) => { const ok = reachable(q); return el('button', { class: 'pd-it' + (q === s ? ' on' : '') + (ok ? '' : ' dim'), onclick: () => { v.set = q; sfx('click'); v.render(); } }, [icon(q.id + '_c', 32, { dim: !ok }), el('div', null, [el('b', { text: `「${q.name}」` }), el('small', { text: `${G.ITEMS[q.ore].name} ×${G.itemCount(q.ore)}` })])]); }));
+    const left = el('div', { class: 'pd-list' }, list.map((q) => { const ok = reachable(q); return el('button', { class: 'pd-it' + (q === s ? ' on' : '') + (ok ? '' : ' dim'), onclick: () => { v.set = q; sfx('click'); v.render(); } }, [icon(q.id + '_c', 32, { dim: !ok }), el('div', null, [el('b', { text: LL(`「${q.name}」`, q.name) }), el('small', { text: `${G.ITEMS[q.ore].name} ×${G.itemCount(q.ore)}` })])]); }));
     const right = el('div', { class: 'pd-list', style: 'gap:8px' }, [
-      el('div', { style: 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap' }, [el('span', { class: 'title', text: `「${s.name}」` }), el('span', { class: 'muted', text: s.note })]),
-      el('div', { class: 'pd-cost', style: 'flex:none' }, [el('span', { class: 'muted', text: '每枚用料' }), costLine(s, c)]),
-      seen ? null : el('div', { class: 'pd-bon', text: s.ore === SHARD ? '还没有客星屑。赢下首领、巡航员，或登上试炼之塔的每个第五层，就能扫到一些。' : `还没见过这种矿石。它产自${pl ? pl.name : '更远的地方'}。` }),
+      el('div', { style: 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap' }, [el('span', { class: 'title', text: LL(`「${s.name}」`, s.name) }), el('span', { class: 'muted', text: s.note })]),
+      el('div', { class: 'pd-cost', style: 'flex:none' }, [el('span', { class: 'muted', text: LL('每枚用料', 'Cost each') }), costLine(s, c)]),
+      seen ? null : el('div', { class: 'pd-bon', text: s.ore === SHARD ? LL('还没有客星屑。赢下首领、巡航员，或登上试炼之塔的每个第五层，就能扫到一些。', "No Gueststar Dust yet. You'll sweep some up by beating bosses and Wayfarers, or on every fifth floor of the Trial Tower.") : LL(`还没见过这种矿石。它产自${pl ? pl.name : '更远的地方'}。`, `You haven't seen this ore yet. It comes from ${pl ? pl.name : 'somewhere farther out'}.`) }),
       SLOTS.map(([k, sn]) => { const id = s.id + '_' + k, P = s[k], own = st().bag.concat(roster().flatMap((m) => (Array.isArray(m.pd) ? m.pd : []))).filter((p) => p && p.id === id).length;
-        return el('div', { class: 'pd-card' }, [icon(id, 46, { dim: !seen }), el('div', { class: 'pd-tx' }, [el('div', { class: 'pd-name' }, [P[0], el('span', { class: 'muted', style: 'font-size:12px;font-weight:400;margin-left:8px', text: `${sn}位${own ? ` · 已有 ${own}` : ''}` })]), el('span', { class: 'pd-main', text: `${STAT[P[1]]} +${pct(mainPct(id, 1))}%` }), el('span', { class: 'pd-sub', text: '　副纹随机' }), el('div', { text: effectText(id, 1) })]),
-          el('div', { class: 'pd-act' }, [btn('打制', () => { const p = craft(id); if (!p) return fail(lack(s, c) || '现在打不了'); v.done(`打好了「${P[0]}」，副纹是${STAT[p.sub]}。`, 'win'); }, { primary: true, disabled: !!why, title: why })])]); }),
+        return el('div', { class: 'pd-card' }, [icon(id, 46, { dim: !seen }), el('div', { class: 'pd-tx' }, [el('div', { class: 'pd-name' }, [P[0], el('span', { class: 'muted', style: 'font-size:12px;font-weight:400;margin-left:8px', text: LL(`${sn}位${own ? ` · 已有 ${own}` : ''}`, `${sn}${own ? ` · own ${own}` : ''}`) })]), el('span', { class: 'pd-main', text: `${STAT[P[1]]} +${pct(mainPct(id, 1))}%` }), el('span', { class: 'pd-sub', text: LL('　副纹随机', '\u2003Random sub stat') }), el('div', { text: effectText(id, 1) })]),
+          el('div', { class: 'pd-act' }, [btn(LL('打制', 'Forge'), () => { const p = craft(id); if (!p) return fail(lack(s, c) || LL('现在打不了', "Can't forge this right now")); v.done(LL(`打好了「${P[0]}」，副纹是${STAT[p.sub]}。`, `Forged a ${P[0]}. Sub stat: ${STAT[p.sub]}.`), 'win'); }, { primary: true, disabled: !!why, title: why })])]); }),
       bonusBox(s)]);
     return el('div', { class: 'pd-cols' }, [left, right]);
   }
@@ -477,16 +477,16 @@
   function keepTab(v) {
     const all = st().bag.filter(known).map((p) => ({ p, m: null })).concat(roster().flatMap((m) => worn(m).filter(Boolean).map((p) => ({ p, m }))));
     const rank = (o) => SETS.indexOf(setOf(o.p.id)) * 10 + slotOf(o.p.id); all.sort((a, b) => !a.m - !b.m || rank(a) - rank(b) || lvOf(b.p) - lvOf(a.p));
-    if (!all.length) return el('div', { class: 'pd-empty', text: '还没有星佩。先去「打制」打一枚吧。' });
+    if (!all.length) return el('div', { class: 'pd-empty', text: LL('还没有星佩。先去「打制」打一枚吧。', 'No pendants yet. Make one in the Forge tab first.') });
     let cur = all.find((o) => o.p === v.piece); if (!cur) { cur = all[0]; v.piece = cur.p; }
-    const p = cur.p, s = setOf(p.id), lv = lvOf(p), left = el('div', { class: 'pd-list' }, all.map((o) => el('button', { class: 'pd-it' + (o.p === p ? ' on' : ''), onclick: () => { v.piece = o.p; sfx('click'); v.render(); } }, [icon(o.p.id, 32), el('div', null, [el('b', null, [pieceOf(o.p.id)[0], el('span', { class: 'pd-lv', text: 'Lv.' + lvOf(o.p) })]), el('small', { text: o.m ? G.monName(o.m) + ' 佩着' : '收着' })])])));
+    const p = cur.p, s = setOf(p.id), lv = lvOf(p), left = el('div', { class: 'pd-list' }, all.map((o) => el('button', { class: 'pd-it' + (o.p === p ? ' on' : ''), onclick: () => { v.piece = o.p; sfx('click'); v.render(); } }, [icon(o.p.id, 32), el('div', null, [el('b', null, [pieceOf(o.p.id)[0], el('span', { class: 'pd-lv', text: 'Lv.' + lvOf(o.p) })]), el('small', { text: o.m ? LL(G.monName(o.m) + ' 佩着', 'On ' + G.monName(o.m)) : LL('收着', 'In storage') })])])));
     const card = (t, d, c, label, fn, o) => el('div', { class: 'pd-card' }, [el('div', { class: 'pd-tx' }, [el('div', { class: 'pd-name', text: t }), d, c ? costLine(s, c) : null]), el('div', { class: 'pd-act' }, [btn(label, fn, Object.assign({ disabled: !!(c && lack(s, c)), title: c ? lack(s, c) : '' }, o))])]);
     const next = Object.assign({}, p, { lv: lv + 1 }), g = meltGives(p);
     const right = el('div', { class: 'pd-list', style: 'gap:8px' }, [
-      el('div', { class: 'pd-card', style: 'border-color:rgba(255,227,110,.35)' }, [icon(p.id, 64), el('div', { class: 'pd-tx' }, [nameLine(p), statLine(p, cur.m), el('div', { text: effectText(p.id, lv) }), el('div', { class: 'muted', text: `「${s.name}」${SLOTS[slotOf(p.id)][1]}位` })])]),
-      lv < MAX ? card(`打磨到 Lv.${lv + 1}`, [statLine(next, cur.m), el('div', { text: effectText(p.id, lv + 1) })], cost.up(s, lv), '打磨', () => (upgrade(p) ? v.done(`「${pieceOf(p.id)[0]}」打磨到了 Lv.${lvOf(p)}。`, 'levelup') : fail(lack(s, cost.up(s, lv)))), { primary: true }) : el('div', { class: 'pd-bon', text: '已经磨到头了，再磨就薄了。' }),
-      card('重刻副纹', el('div', { text: `现在是${STAT[p.sub] || '空的'}，会换成另外一项。主纹不变。` }), cost.recut(s), '重刻', () => (recut(p) ? v.done(`副纹变成了${STAT[p.sub]}。`) : fail(lack(s, cost.recut(s))))),
-      card('熔掉', el('div', { text: `收回${G.ITEMS[s.ore].name} ×${g.ore}${g.shard ? `、客星屑 ×${g.shard}` : ''}${cur.m ? '。先从星灵身上取下来才能熔。' : ''}` }), null, '熔掉', () => G.ui.confirm(`熔掉「${pieceOf(p.id)[0]}」Lv.${lv}？`, () => { const r = melt(p); if (r) { v.piece = null; v.done('熔成了一小堆料。'); } }), { danger: true, disabled: !!cur.m }),
+      el('div', { class: 'pd-card', style: 'border-color:rgba(255,227,110,.35)' }, [icon(p.id, 64), el('div', { class: 'pd-tx' }, [nameLine(p), statLine(p, cur.m), el('div', { text: effectText(p.id, lv) }), el('div', { class: 'muted', text: LL(`「${s.name}」${SLOTS[slotOf(p.id)][1]}位`, `${s.name} · ${SLOTS[slotOf(p.id)][1]}`) })])]),
+      lv < MAX ? card(LL(`打磨到 Lv.${lv + 1}`, `Polish to Lv.${lv + 1}`), [statLine(next, cur.m), el('div', { text: effectText(p.id, lv + 1) })], cost.up(s, lv), LL('打磨', 'Polish'), () => (upgrade(p) ? v.done(LL(`「${pieceOf(p.id)[0]}」打磨到了 Lv.${lvOf(p)}。`, `${pieceOf(p.id)[0]} polished to Lv.${lvOf(p)}.`), 'levelup') : fail(lack(s, cost.up(s, lv)))), { primary: true }) : el('div', { class: 'pd-bon', text: LL('已经磨到头了，再磨就薄了。', 'Fully polished. Any more and it would wear thin.') }),
+      card(LL('重刻副纹', 'Recut Sub Stat'), el('div', { text: LL(`现在是${STAT[p.sub] || '空的'}，会换成另外一项。主纹不变。`, `Now ${STAT[p.sub] || 'empty'}; it will change to a different one. The main stat stays.`) }), cost.recut(s), LL('重刻', 'Recut'), () => (recut(p) ? v.done(LL(`副纹变成了${STAT[p.sub]}。`, `The sub stat is now ${STAT[p.sub]}.`)) : fail(lack(s, cost.recut(s))))),
+      card(LL('熔掉', 'Melt'), el('div', { text: LL(`收回${G.ITEMS[s.ore].name} ×${g.ore}${g.shard ? `、客星屑 ×${g.shard}` : ''}${cur.m ? '。先从星灵身上取下来才能熔。' : ''}`, `Returns ${G.ITEMS[s.ore].name} ×${g.ore}${g.shard ? `, Gueststar Dust ×${g.shard}` : ''}${cur.m ? '. Take it off the Lumen before melting.' : ''}`) }), null, LL('熔掉', 'Melt'), () => G.ui.confirm(LL(`熔掉「${pieceOf(p.id)[0]}」Lv.${lv}？`, `Melt down ${pieceOf(p.id)[0]} Lv.${lv}?`), () => { const r = melt(p); if (r) { v.piece = null; v.done(LL('熔成了一小堆料。', 'Melted down to a small heap of material.')); } }), { danger: true, disabled: !!cur.m }),
     ]);
     return el('div', { class: 'pd-cols' }, [left, right]);
   }
@@ -494,21 +494,21 @@
   // ---------- tab: wear ----------
   function wearTab(v) {
     if (!v.mon || !roster().includes(v.mon)) v.mon = G.S.team[0];
-    const m = v.mon; if (!m) return el('div', { class: 'pd-empty', text: '队伍里还没有星灵。' });
+    const m = v.mon; if (!m) return el('div', { class: 'pd-empty', text: LL('队伍里还没有星灵。', 'No Lumens on your team yet.') });
     const w = worn(m), cnt = setCount(m), mons = v.single ? [m] : G.S.team.concat((G.S.box || []).filter((b) => Array.isArray(b.pd)));
-    const left = el('div', { class: 'pd-list' }, mons.map((q) => el('button', { class: 'pd-it' + (q === m ? ' on' : ''), onclick: () => { v.mon = q; sfx('click'); v.render(); } }, [G.ui.monIcon(q.sp, 36, lum(q)), el('div', null, [el('b', { text: G.monName(q) }), el('small', { text: `Lv.${q.lv}　星佩 ${worn(q).filter(Boolean).length}/3` })])])));
+    const left = el('div', { class: 'pd-list' }, mons.map((q) => el('button', { class: 'pd-it' + (q === m ? ' on' : ''), onclick: () => { v.mon = q; sfx('click'); v.render(); } }, [G.ui.monIcon(q.sp, 36, lum(q)), el('div', null, [el('b', { text: G.monName(q) }), el('small', { text: LL(`Lv.${q.lv}　星佩 ${worn(q).filter(Boolean).length}/3`, `Lv.${q.lv}\u2003Pendants ${worn(q).filter(Boolean).length}/3`) })])])));
     const now = G.statsOf(m), base = statsOf0(m);
     const stats = el('div', { class: 'pd-stats on' }, SUBS.map((k) => el('span', null, [el('span', { class: 'muted', text: STAT[k] + ' ' }), String(now[k]), now[k] > base[k] ? el('i', { text: '+' + (now[k] - base[k]) }) : null])));
     const mid = el('div', { class: 'pd-list', style: 'gap:7px' }, [
-      SLOTS.map(([, sn], i) => el('button', { class: 'pd-slot' + (v.slot === i ? ' on' : ''), onclick: () => { v.slot = i; sfx('click'); v.render(); } }, w[i] ? [icon(w[i].id, 42), el('div', { style: 'flex:1;min-width:0' }, [nameLine(w[i]), statLine(w[i], m), el('div', { text: effectText(w[i].id, lvOf(w[i])) })])] : [el('div', { class: 'pd-hole', text: sn }), el('div', { class: 'muted', text: `${sn}位空着` })])),
+      SLOTS.map(([, sn], i) => el('button', { class: 'pd-slot' + (v.slot === i ? ' on' : ''), onclick: () => { v.slot = i; sfx('click'); v.render(); } }, w[i] ? [icon(w[i].id, 42), el('div', { style: 'flex:1;min-width:0' }, [nameLine(w[i]), statLine(w[i], m), el('div', { text: effectText(w[i].id, lvOf(w[i])) })])] : [el('div', { class: 'pd-hole', text: sn }), el('div', { class: 'muted', text: LL(`${sn}位空着`, `${sn} slot empty`) })])),
       Object.keys(cnt).filter((k) => cnt[k] >= 2).map((k) => bonusBox(SETS.find((s) => s.id === k), cnt[k]))]);
     const i = v.slot, wants = Object.keys(cnt), cand = st().bag.filter((p) => known(p) && slotOf(p.id) === i).map((p) => ({ p, m: null })).concat(roster().filter((q) => q !== m && worn(q)[i]).map((q) => ({ p: worn(q)[i], m: q })));
     const score = (o) => (wants.includes(setOf(o.p.id).id) ? 100 : 0) + (resonant(m, o.p.id) ? 30 : 0) + setOf(o.p.id).tier * 5 + lvOf(o.p) - (o.m ? 200 : 0); cand.sort((a, b) => score(b) - score(a));
     const right = el('div', { class: 'pd-side' }, [el('div', { class: 'pd-list', style: 'flex:1;min-height:0' }, [
-      el('div', { style: 'display:flex;align-items:center;justify-content:space-between;min-height:30px;flex:none' }, [el('b', { text: `可以佩在${SLOTS[i][1]}位` }), w[i] ? btn('取下', () => { unequip(m, i); v.done('', 'click'); }) : null]),
-      cand.length ? cand.map((o) => el('button', { class: 'pd-it', onclick: () => { const from = o.m; if (equip(m, o.p)) v.done(from ? `从${G.monName(from)}那里换了过来。` : '', 'buff'); } }, [icon(o.p.id, 34), el('div', null, [el('b', null, [pieceOf(o.p.id)[0], el('span', { class: 'pd-lv', text: 'Lv.' + lvOf(o.p) })]), el('small', null, [statLine(o.p, m)]), el('small', { text: effectText(o.p.id, lvOf(o.p)) }), el('small', { class: 'muted', text: `「${setOf(o.p.id).name}」${o.m ? ` · ${G.monName(o.m)} 佩着` : ''}` })])]))
-        : el('div', { class: 'pd-empty', text: `没有别的${SLOTS[i][1]}位星佩了。去机库找小铆打一枚。` })]), el('div', { class: 'pd-bon' }, [stats])]);
-    return el('div', { class: 'pd-cols three' }, v.single ? [el('div', { class: 'pd-list', style: 'align-items:center;text-align:center;gap:8px' }, [G.ui.monIcon(m.sp, 130, lum(m)), el('div', { class: 'title', text: G.monName(m) }), el('div', { class: 'muted', text: `Lv.${m.lv}` }), el('div', { class: 'row' }, G.SPECIES[m.sp].el.map((e) => G.ui.elChip(e))), el('div', { class: 'muted', text: '矿石的属性和星灵一样时，主纹会更强。' })]), mid, right] : [left, mid, right]);
+      el('div', { style: 'display:flex;align-items:center;justify-content:space-between;min-height:30px;flex:none' }, [el('b', { text: LL(`可以佩在${SLOTS[i][1]}位`, `For the ${SLOTS[i][1]} slot`) }), w[i] ? btn(LL('取下', 'Remove'), () => { unequip(m, i); v.done('', 'click'); }) : null]),
+      cand.length ? cand.map((o) => el('button', { class: 'pd-it', onclick: () => { const from = o.m; if (equip(m, o.p)) v.done(from ? LL(`从${G.monName(from)}那里换了过来。`, `Taken over from ${G.monName(from)}.`) : '', 'buff'); } }, [icon(o.p.id, 34), el('div', null, [el('b', null, [pieceOf(o.p.id)[0], el('span', { class: 'pd-lv', text: 'Lv.' + lvOf(o.p) })]), el('small', null, [statLine(o.p, m)]), el('small', { text: effectText(o.p.id, lvOf(o.p)) }), el('small', { class: 'muted', text: LL(`「${setOf(o.p.id).name}」${o.m ? ` · ${G.monName(o.m)} 佩着` : ''}`, `${setOf(o.p.id).name}${o.m ? ` · on ${G.monName(o.m)}` : ''}`) })])]))
+        : el('div', { class: 'pd-empty', text: LL(`没有别的${SLOTS[i][1]}位星佩了。去机库找小铆打一枚。`, `No other ${SLOTS[i][1]} pendants. Have Rivet forge one in the hangar.`) })]), el('div', { class: 'pd-bon' }, [stats])]);
+    return el('div', { class: 'pd-cols three' }, v.single ? [el('div', { class: 'pd-list', style: 'align-items:center;text-align:center;gap:8px' }, [G.ui.monIcon(m.sp, 130, lum(m)), el('div', { class: 'title', text: G.monName(m) }), el('div', { class: 'muted', text: `Lv.${m.lv}` }), el('div', { class: 'row' }, G.SPECIES[m.sp].el.map((e) => G.ui.elChip(e))), el('div', { class: 'muted', text: LL('矿石的属性和星灵一样时，主纹会更强。', 'The main stat is stronger when the ore and the Lumen share an element.') })]), mid, right] : [left, mid, right]);
   }
 
   // ---------- block in the creature detail panel ----------
@@ -516,32 +516,32 @@
     if (!G.S.flags.boss_verda && !Array.isArray(mon.pd)) return null;
     if (!roster().includes(mon)) return null;
     style();
-    const w = worn(mon), c = setCount(mon), act = Object.keys(c).filter((k) => c[k] >= 2).map((k) => { const s = SETS.find((q) => q.id === k); return `「${s.name}」${c[k] >= 3 ? '成纹' : '双佩'}`; });
-    return el('div', null, [el('div', { class: 'sf-sec', style: 'margin-top:12px', text: '星佩' }), el('div', { class: 'pd-sock' }, [w.map((p, i) => (p ? el('span', { title: `${pieceOf(p.id)[0]} Lv.${lvOf(p)}：${effectText(p.id, lvOf(p))}` }, [icon(p.id, 36)]) : el('div', { class: 'pd-hole', text: SLOTS[i][1] }))),
-      el('span', { class: 'muted', style: 'flex:1', text: act[0] || (w.some(Boolean) ? '同一纹样凑两枚就有效果' : '还没有佩戴星佩') }), btn('佩戴', () => open({ single: true, mon, onChange: refresh }), { primary: true })])]);
+    const w = worn(mon), c = setCount(mon), act = Object.keys(c).filter((k) => c[k] >= 2).map((k) => { const s = SETS.find((q) => q.id === k); return LL(`「${s.name}」${c[k] >= 3 ? '成纹' : '双佩'}`, `${s.name} · ${c[k] >= 3 ? 'Full Pattern' : 'Pair'}`); });
+    return el('div', null, [el('div', { class: 'sf-sec', style: 'margin-top:12px', text: LL('星佩', 'Star Pendant') }), el('div', { class: 'pd-sock' }, [w.map((p, i) => (p ? el('span', { title: LL(`${pieceOf(p.id)[0]} Lv.${lvOf(p)}：${effectText(p.id, lvOf(p))}`, `${pieceOf(p.id)[0]} Lv.${lvOf(p)}: ${effectText(p.id, lvOf(p))}`) }, [icon(p.id, 36)]) : el('div', { class: 'pd-hole', text: SLOTS[i][1] }))),
+      el('span', { class: 'muted', style: 'flex:1', text: act[0] || (w.some(Boolean) ? LL('同一纹样凑两枚就有效果', 'Two of one pattern bring an effect') : LL('还没有佩戴星佩', 'No pendants equipped')) }), btn(LL('佩戴', 'Equip'), () => open({ single: true, mon, onChange: refresh }), { primary: true })])]);
   });
 
   // ================================================================ the bench on the ship, first visit, log
-  const WHO = '机械师 小铆';
+  const WHO = LL('机械师 小铆', 'Mechanic Rivet');
   function visit() {
     if (st().intro) return open();
-    G.ui.dialog(['你可算来了！别踩那根线。', '你带回来的矿石，老贝只会放秤上称。我拿一块磨了磨，结果它自己亮了。', '我给它穿了根绳，挂在货舱里那只磁铛蜥身上试了一天。它跑起来都不撞柱子了！',
-      '一只星灵能挂三枚：核挂胸口，环套手脚，尾巴上再来一枚。三枚同一种纹样的话……你自己试，我不剧透。', '这枚「露核坠」是我打的第一枚，边有点歪。送你了，不许笑。'], { speaker: WHO, onDone() {
-      st().intro = 1; gain(make('moss_c', 1, 'def')); changed(); sfx('win'); G.ui.toast('得到了星佩「露核坠」'); open({ tab: 'wear' }); } });
+    G.ui.dialog([LL('你可算来了！别踩那根线。', "There you are at last! Don't step on that wire."), LL('你带回来的矿石，老贝只会放秤上称。我拿一块磨了磨，结果它自己亮了。', 'That ore you bring back? All Barnaby ever does is weigh it. I ground a piece down a little, and it lit up by itself.'), LL('我给它穿了根绳，挂在货舱里那只磁铛蜥身上试了一天。它跑起来都不撞柱子了！', "I put it on a cord and hung it on the Jinglode in the cargo hold for a day. It's stopped running into pillars!"),
+      LL('一只星灵能挂三枚：核挂胸口，环套手脚，尾巴上再来一枚。三枚同一种纹样的话……你自己试，我不剧透。', 'A Lumen can wear three: a core on the chest, a ring on a wrist or ankle, and one more for the tail. And if all three share a pattern… try it yourself. No spoilers.'), LL('这枚「露核坠」是我打的第一枚，边有点歪。送你了，不许笑。', "This Dewcore Pendant is the first one I ever made. The edge is a bit crooked. It's yours. No laughing.")], { speaker: WHO, onDone() {
+      st().intro = 1; gain(make('moss_c', 1, 'def')); changed(); sfx('win'); G.ui.toast(LL('得到了星佩「露核坠」', 'You got a Dewcore Pendant')); open({ tab: 'wear' }); } });
   }
   G.shipExt = G.shipExt || [];
   G.shipExt.push((room) => {
     if (room !== 'hangar' || !G.S.flags.boss_verda) return [];
     const x = 232, y = 446;
-    return [{ id: 'pd_forge', x, y, hw: 36, h: 76, label: '星佩台', mark: st().intro ? null : '!', draw(c, t, hot) { c.save(); c.translate(x, y); drawForge(c, t, hot); c.restore(); }, onClick: visit }];
+    return [{ id: 'pd_forge', x, y, hw: 36, h: 76, label: LL('星佩台', 'Pendant Forge'), mark: st().intro ? null : '!', draw(c, t, hot) { c.save(); c.translate(x, y); drawForge(c, t, hot); c.restore(); }, onClick: visit }];
   });
   const total = () => sets().length * 3, madeN = () => Object.keys(st().made).filter((id) => pieceOf(id)).length;
   if (G.quests && G.quests.add) {
-    const Q = (o) => G.quests.add(Object.assign({ tag: '支线', goal: 1 }, o));
-    Q({ id: 'pd_1', title: '星佩 · 边有点歪', req: ['m_boss_verda'], desc: '小铆在机库里支了一张新台子，说矿石不该只拿去称斤两。去看看，再给一只星灵佩上星佩。', value: () => (roster().some((m) => worn(m).some(Boolean)) || st().q1 ? (st().q1 = 1) : 0), reward: { coins: 200, items: { ore_moss: 6 } } });
-    Q({ id: 'pd_2', title: '星佩 · 三枚成纹', req: ['pd_1'], desc: '在机库的星佩台打制星佩，让一只星灵佩上同一纹样的核、环、尾三枚。', value: () => (roster().some((m) => Object.values(setCount(m)).includes(3)) || st().q2 ? (st().q2 = 1) : 0), reward: { coins: 600, items: { [SHARD]: 2 } } });
-    Q({ id: 'pd_3', title: '星佩 · 磨到头', req: ['pd_2'], desc: '把一枚星佩打磨到 Lv.5。最后两级要用客星屑，赢下首领和巡航员就能扫到。', value: () => (st().bag.concat(roster().flatMap(worn)).some((p) => p && p.lv >= MAX) || st().q3 ? (st().q3 = 1) : 0), reward: { coins: 1500, items: { [SHARD]: 3 } } });
-    Q({ id: 'pd_4', title: '星佩 · 小铆的样册', req: ['pd_2'], desc: '小铆想给每种星佩都留一张图样。矿石散在每一颗星球上，外环也有。', goal: 24, value: () => Math.min(24, madeN()), reward: { coins: 5000, items: { [SHARD]: 6, capsule3: 3 } } });
+    const Q = (o) => G.quests.add(Object.assign({ tag: LL('支线', 'Side'), goal: 1 }, o));
+    Q({ id: 'pd_1', title: LL('星佩 · 边有点歪', 'Star Pendant · A Bit Crooked'), req: ['m_boss_verda'], desc: LL('小铆在机库里支了一张新台子，说矿石不该只拿去称斤两。去看看，再给一只星灵佩上星佩。', 'Rivet has set up a new bench in the hangar and says ore deserves better than a set of scales. Take a look, then put a pendant on one of your Lumens.'), value: () => (roster().some((m) => worn(m).some(Boolean)) || st().q1 ? (st().q1 = 1) : 0), reward: { coins: 200, items: { ore_moss: 6 } } });
+    Q({ id: 'pd_2', title: LL('星佩 · 三枚成纹', 'Star Pendant · Three Make a Pattern'), req: ['pd_1'], desc: LL('在机库的星佩台打制星佩，让一只星灵佩上同一纹样的核、环、尾三枚。', 'Forge pendants at the Pendant Forge in the hangar and have one Lumen wear a Core, Ring and Tail of the same pattern.'), value: () => (roster().some((m) => Object.values(setCount(m)).includes(3)) || st().q2 ? (st().q2 = 1) : 0), reward: { coins: 600, items: { [SHARD]: 2 } } });
+    Q({ id: 'pd_3', title: LL('星佩 · 磨到头', 'Star Pendant · Fully Polished'), req: ['pd_2'], desc: LL('把一枚星佩打磨到 Lv.5。最后两级要用客星屑，赢下首领和巡航员就能扫到。', 'Polish a pendant to Lv.5. The last two levels need Gueststar Dust, which you sweep up by beating bosses and Wayfarers.'), value: () => (st().bag.concat(roster().flatMap(worn)).some((p) => p && p.lv >= MAX) || st().q3 ? (st().q3 = 1) : 0), reward: { coins: 1500, items: { [SHARD]: 3 } } });
+    Q({ id: 'pd_4', title: LL('星佩 · 小铆的样册', "Star Pendant · Rivet's Pattern Book"), req: ['pd_2'], desc: LL('小铆想给每种星佩都留一张图样。矿石散在每一颗星球上，外环也有。', 'Rivet wants a drawing of every kind of pendant. The ore is scattered over all the planets, the Outer Ring included.'), goal: 24, value: () => Math.min(24, madeN()), reward: { coins: 5000, items: { [SHARD]: 6, capsule3: 3 } } });
   }
 
   G.pendants = { SETS, addSet, open, openEquip: (mon, onChange) => open({ single: true, mon, onChange }), craft, equip, unequip, upgrade, recut, melt, meltGives, make, gain, worn, setCount, bonus, cost, lack, pieceOf, setOf, effectText, dressFoes, sources: battleSources, paint, state: st, total, MAX };

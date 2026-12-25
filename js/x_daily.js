@@ -22,16 +22,16 @@
   ];
   // ev = the event that advances the task
   const POOL = [
-    { id: 'win3', ev: 'win', need: 3, text: '赢得 3 场战斗', reward: { coins: 150 } },
-    { id: 'win6', ev: 'win', need: 6, text: '赢得 6 场战斗', reward: { coins: 300 } },
-    { id: 'catch1', ev: 'caught', need: 1, text: '收容 1 只星灵', reward: { coins: 150, items: { capsule: 1 } } },
-    { id: 'catch2', ev: 'caught', need: 2, text: '收容 2 只星灵', reward: { coins: 260, items: { capsule: 2 } } },
-    { id: 'ore3', ev: 'ore', need: 3, text: '采集 3 块矿石', reward: { coins: 160 } },
-    { id: 'heal1', ev: 'heal', need: 1, text: '在医疗舱修复一次队伍', reward: { coins: 80, items: { potion: 1 } } },
-    { id: 'buy1', ev: 'buy', need: 1, text: '在商店购买 1 件物品', reward: { coins: 100 } },
-    { id: 'tower1', ev: 'towerFloor', need: 1, text: '通过试炼之塔的 1 层', reward: { coins: 220, items: { potion2: 1 } } },
-    { id: 'talk3', ev: 'talk', need: 3, text: '与 3 位 NPC 交谈', reward: { coins: 120 } },
-    { id: 'area3', ev: 'enterArea', need: 3, text: '进入 3 个区域', reward: { coins: 120, items: { battery: 1 } } },
+    { id: 'win3', ev: 'win', need: 3, text: LL('赢得 3 场战斗', 'Win 3 battles'), reward: { coins: 150 } },
+    { id: 'win6', ev: 'win', need: 6, text: LL('赢得 6 场战斗', 'Win 6 battles'), reward: { coins: 300 } },
+    { id: 'catch1', ev: 'caught', need: 1, text: LL('收容 1 只星灵', 'Befriend 1 Lumen'), reward: { coins: 150, items: { capsule: 1 } } },
+    { id: 'catch2', ev: 'caught', need: 2, text: LL('收容 2 只星灵', 'Befriend 2 Lumens'), reward: { coins: 260, items: { capsule: 2 } } },
+    { id: 'ore3', ev: 'ore', need: 3, text: LL('采集 3 块矿石', 'Collect 3 ore'), reward: { coins: 160 } },
+    { id: 'heal1', ev: 'heal', need: 1, text: LL('在医疗舱修复一次队伍', 'Mend your team once in the Medbay'), reward: { coins: 80, items: { potion: 1 } } },
+    { id: 'buy1', ev: 'buy', need: 1, text: LL('在商店购买 1 件物品', 'Buy 1 item from the shop'), reward: { coins: 100 } },
+    { id: 'tower1', ev: 'towerFloor', need: 1, text: LL('通过试炼之塔的 1 层', 'Clear 1 floor of the Trial Tower'), reward: { coins: 220, items: { potion2: 1 } } },
+    { id: 'talk3', ev: 'talk', need: 3, text: LL('与 3 位 NPC 交谈', 'Talk to 3 people'), reward: { coins: 120 } },
+    { id: 'area3', ev: 'enterArea', need: 3, text: LL('进入 3 个区域', 'Enter 3 areas'), reward: { coins: 120, items: { battery: 1 } } },
   ];
   const BONUS = { coins: 600, items: { capsule2: 2, revive: 1 } };
 
@@ -78,7 +78,7 @@
   }
   function rwText(rw) {
     const a = [];
-    if (rw.coins) a.push(rw.coins + ' 星币');
+    if (rw.coins) a.push(LL(rw.coins + ' 星币', rw.coins + ' Star Coins'));
     if (rw.items) for (const k in rw.items) a.push((G.ITEMS[k] ? G.ITEMS[k].name : k) + '×' + rw.items[k]);
     return a.join(' + ');
   }
@@ -92,7 +92,7 @@
       const p = poolOf(t.id);
       if (!p || p.ev !== ev || t.done) return;
       t.prog = Math.min(p.need, t.prog + (n || 1)); changed = true;
-      if (t.prog >= p.need) { t.done = true; G.ui.toast('每日委托完成：' + p.text + '（到「每日」领取奖励）'); }
+      if (t.prog >= p.need) { t.done = true; G.ui.toast(LL('每日委托完成：' + p.text + '（到「每日」领取奖励）', 'Daily request done: ' + p.text + ' (claim it under Daily)')); }
     });
     if (changed) { G.save(); if (rerender) rerender(); }
   }
@@ -140,8 +140,8 @@
       const d = ensureToday();
       body.innerHTML = '';
       const tabs = el('div', { class: 'tabs' }, [
-        el('div', { class: 'tab' + (tab === 'checkin' ? ' on' : ''), text: '签到', onclick: () => { tab = 'checkin'; render(); } }),
-        el('div', { class: 'tab' + (tab === 'tasks' ? ' on' : ''), text: '每日委托', onclick: () => { tab = 'tasks'; render(); } }),
+        el('div', { class: 'tab' + (tab === 'checkin' ? ' on' : ''), text: LL('签到', 'Check-In'), onclick: () => { tab = 'checkin'; render(); } }),
+        el('div', { class: 'tab' + (tab === 'tasks' ? ' on' : ''), text: LL('每日委托', 'Daily Requests'), onclick: () => { tab = 'tasks'; render(); } }),
       ]);
       body.appendChild(tabs);
       body.appendChild(tab === 'checkin' ? renderCheckin(d) : renderTasks(d));
@@ -156,12 +156,12 @@
       const strip = el('div', { class: 'daily-strip' }, CHECKIN.map((rw, i) => el('div', {
         class: 'daily-day' + (i < got ? ' got' : '') + (i === nextIdx ? ' next' : '') + (i === 6 ? ' big' : ''),
       }, [
-        el('div', { class: 'daily-n', text: '第 ' + (i + 1) + ' 天' }),
+        el('div', { class: 'daily-n', text: LL('第 ' + (i + 1) + ' 天', 'Day ' + (i + 1)) }),
         el('div', { class: 'daily-r', text: rwText(rw) }),
-        el('div', { class: 'muted', text: i < got ? '已领取' : (i === nextIdx ? '今日可领' : '') }),
+        el('div', { class: 'muted', text: i < got ? LL('已领取', 'Claimed') : (i === nextIdx ? LL('今日可领', 'Ready') : '') }),
       ])));
       const btn = el('button', {
-        class: 'btn primary', text: claimedToday ? '今天已签到' : '签到领取',
+        class: 'btn primary', text: claimedToday ? LL('今天已签到', 'Checked in today') : LL('签到领取', 'Check in'),
         onclick: () => {
           if (c.last === today()) return;
           const alive = liveStreak(d);
@@ -169,15 +169,15 @@
           const rw = CHECKIN[n];
           c.streak = n + 1; c.last = today();
           give(rw);
-          G.ui.toast('签到成功！第 ' + c.streak + ' 天：' + rwText(rw));
+          G.ui.toast(LL('签到成功！第 ' + c.streak + ' 天：' + rwText(rw), 'Checked in! Day ' + c.streak + ': ' + rwText(rw)));
           render();
         },
       });
       if (claimedToday) btn.disabled = true;
       return el('div', {}, [
         el('div', { class: 'daily-head' }, [
-          el('div', { class: 'title', text: '连续签到' }),
-          el('div', { class: 'muted', text: '连续 ' + (claimedToday || live ? Math.min(live, 7) : 0) + ' 天 · 漏签一天将从第 1 天重新开始' }),
+          el('div', { class: 'title', text: LL('连续签到', 'Check-In Streak') }),
+          el('div', { class: 'muted', text: LL('连续 ' + (claimedToday || live ? Math.min(live, 7) : 0) + ' 天 · 漏签一天将从第 1 天重新开始', 'Streak: ' + (claimedToday || live ? Math.min(live, 7) : 0) + ' · Miss a day and it starts over from day 1') }),
         ]),
         strip,
         el('div', { class: 'row', style: 'justify-content:center;margin-top:10px' }, [btn]),
@@ -190,11 +190,11 @@
         const p = poolOf(t.id);
         const pct = Math.round((t.prog / p.need) * 100);
         const btn = el('button', {
-          class: 'btn small primary', text: t.claimed ? '已领取' : '领取',
+          class: 'btn small primary', text: t.claimed ? LL('已领取', 'Claimed') : LL('领取', 'Claim'),
           onclick: () => {
             if (!t.done || t.claimed) return;
             t.claimed = true; give(p.reward);
-            G.ui.toast('获得 ' + rwText(p.reward));
+            G.ui.toast(LL('获得 ' + rwText(p.reward), 'Received ' + rwText(p.reward)));
             render();
           },
         });
@@ -203,37 +203,37 @@
           el('div', { class: 'daily-info' }, [
             el('div', { text: p.text }),
             el('div', { class: 'bar' }, [el('div', { class: 'fill', style: 'width:' + pct + '%' })]),
-            el('div', { class: 'muted', text: t.prog + ' / ' + p.need + '　奖励：' + rwText(p.reward) }),
+            el('div', { class: 'muted', text: LL(t.prog + ' / ' + p.need + '　奖励：' + rwText(p.reward), t.prog + ' / ' + p.need + '  Reward: ' + rwText(p.reward)) }),
           ]),
           btn,
         ]);
       });
       const allClaimed = T.list.length > 0 && T.list.every((t) => t.claimed);
       const bbtn = el('button', {
-        class: 'btn primary', text: T.bonus ? '宝箱已开启' : '开启宝箱',
+        class: 'btn primary', text: T.bonus ? LL('宝箱已开启', 'Chest opened') : LL('开启宝箱', 'Open chest'),
         onclick: () => {
           if (!allClaimed || T.bonus) return;
           T.bonus = true; give(BONUS);
-          G.ui.toast('每日宝箱：' + rwText(BONUS));
+          G.ui.toast(LL('每日宝箱：' + rwText(BONUS), 'Daily chest: ' + rwText(BONUS)));
           render();
         },
       });
       if (!allClaimed || T.bonus) bbtn.disabled = true;
       const box = el('div', { class: 'card daily-box' }, [
-        el('div', { class: 'title', text: '🎁 每日宝箱' }),
-        el('div', { class: 'muted', text: '领取全部 4 个委托奖励后开启：' + rwText(BONUS) }),
+        el('div', { class: 'title', text: LL('🎁 每日宝箱', '🎁 Daily Chest') }),
+        el('div', { class: 'muted', text: LL('领取全部 4 个委托奖励后开启：' + rwText(BONUS), 'Opens once all 4 request rewards are claimed: ' + rwText(BONUS)) }),
         el('div', { style: 'margin-top:8px' }, [bbtn]),
       ]);
       return el('div', {}, [
-        el('div', { class: 'muted', text: '日期 ' + T.date + ' · 每天零点刷新委托' }),
+        el('div', { class: 'muted', text: LL('日期 ' + T.date + ' · 每天零点刷新委托', 'Date ' + T.date + ' · New requests every midnight') }),
         el('div', { style: 'margin-top:8px' }, list),
         box,
       ]);
     }
 
     modal = G.ui.modal({
-      title: '每日', body, wide: true,
-      buttons: [{ label: '关闭', onClick: (close) => close() }],
+      title: LL('每日', 'Daily'), body, wide: true,
+      buttons: [{ label: LL('关闭', 'Close'), onClick: (close) => close() }],
       onClose: () => { rerender = null; },
     });
     rerender = render;
@@ -241,5 +241,5 @@
     G.audio.sfx('open');
   }
 
-  G.addExtra({ id: ID, label: '每日', open });
+  G.addExtra({ id: ID, label: LL('每日', 'Daily'), open });
 })();

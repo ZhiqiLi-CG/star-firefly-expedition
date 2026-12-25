@@ -7,7 +7,7 @@
   'use strict';
   const G = window.G, TAU = Math.PI * 2, ORDER = G.PLANET_ORDER;
   const WAVES = [['verda', 'marea', 'pyra'], ['volta', 'terron', 'aeris'], ['nebula']];
-  const CAP = '岑曜舰长', DOC = '苏萤博士', MEC = '机械师 小铆', SHOP = '补给官 老贝';
+  const CAP = LL('岑曜舰长', 'Captain Cassian'), DOC = LL('苏萤博士', 'Dr. Lucerne'), MEC = LL('机械师 小铆', 'Mechanic Rivet'), SHOP = LL('补给官 老贝', 'Quartermaster Barnaby');
   const SPEED = 190; // the player's walking speed in scene_world.js, for the timed games
 
   // ---------- state ----------
@@ -46,7 +46,7 @@
     if (coins) G.S.coins += coins;
     for (const id in items || {}) G.addItem(id, items[id]);
     sfx('coin'); if (G.hud.refresh) G.hud.refresh();
-    return [coins ? coins + ' 星币' : ''].concat(Object.keys(items || {}).map((id) => G.ITEMS[id].name + ' ×' + items[id])).filter(Boolean).join('、');
+    return [coins ? LL(coins + ' 星币', coins + ' Star Coins') : ''].concat(Object.keys(items || {}).map((id) => G.ITEMS[id].name + ' ×' + items[id])).filter(Boolean).join(LL('、', ', '));
   }
   // one battle; the callbacks run once the world scene is back
   function battle(o, onWin, onLose) {
@@ -81,20 +81,20 @@
   function mirrorFoes(right) {
     const t = G.S.team.slice().sort((a, b) => a.lv - b.lv), keep = Math.max(Math.min(2, t.length), t.length - (right || 0));
     return t.slice(0, keep).map((m) => {
-      const c = JSON.parse(JSON.stringify(m)); c.uid = G.S.uid++; c.nick = '昨日·' + (m.nick || spName(m.sp)); c.status = null; c.lv = Math.min(100, m.lv + 3); c.exp = G.expFor(c.lv);
+      const c = JSON.parse(JSON.stringify(m)); c.uid = G.S.uid++; c.nick = LL('昨日·' + (m.nick || spName(m.sp)), 'Yesterday\'s ' + (m.nick || spName(m.sp))); c.status = null; c.lv = Math.min(100, m.lv + 3); c.exp = G.expFor(c.lv);
       c.moves.forEach((v) => { v.pp = G.MOVES[v.id].pp; }); c.hp = G.statsOf(c).hp; return c;
     });
   }
   const AID = {
-    verda: ['千年苔王', '全队恢复一半体力'], marea: ['深海歌者', '解除异常并补满技能次数'], pyra: ['熔炉君主', '下一场对手的攻势减弱两成'],
-    volta: ['雷霆领主', '下一场对手开战时已失去两成体力'], terron: ['岩脊巨像', '下一场对手的防御降低两成'], aeris: ['苍穹之翼', '唤醒所有倒下的伙伴（四成体力）'], nebula: ['星渊主宰', '领头的伙伴完全恢复'],
+    verda: [LL('千年苔王', 'Elder Moss King'), LL('全队恢复一半体力', 'Restores half the team\'s HP')], marea: [LL('深海歌者', 'Singer of the Deep'), LL('解除异常并补满技能次数', 'Clears status and refills all move uses')], pyra: [LL('熔炉君主', 'Furnace Monarch'), LL('下一场对手的攻势减弱两成', 'Next foes attack with 20% less force')],
+    volta: [LL('雷霆领主', 'Thunder Lord'), LL('下一场对手开战时已失去两成体力', 'Next foes start with 20% of their HP gone')], terron: [LL('岩脊巨像', 'Ridge Colossus'), LL('下一场对手的防御降低两成', 'Next foes lose 20% of their Defense')], aeris: [LL('苍穹之翼', 'Wings of the Firmament'), LL('唤醒所有倒下的伙伴（四成体力）', 'Wakes every fallen partner at 40% HP')], nebula: [LL('星渊主宰', 'Abyss Sovereign'), LL('领头的伙伴完全恢复', 'Fully restores your lead partner')],
   };
   function finalFoes(phase, aid) {
     const lv = floorLv(82, 3);
     let f, o;
-    if (phase === 0) { f = ['moss_1c', 'flame_3b', 'bolt_2c', 'star_1c'].map((sp) => mk(sp, lv)); o = { kind: 'trainer', name: '七色的梦' }; }
-    else if (phase === 1) { f = ['tide_4x', 'flame_4x', 'gale_4x'].map((sp) => mk(sp, lv + 1, { nick: '梦中的' + spName(sp) })); o = { kind: 'trainer', name: '守护者的梦' }; }
-    else { f = [mk('star_4a', lv + 5, { nick: '无名之灯', lum: 1, iv: 31, atkMul: 1.3, defMul: 1.25 })]; o = { kind: 'boss', bossHp: 3.2, name: '第八盏灯' }; }
+    if (phase === 0) { f = ['moss_1c', 'flame_3b', 'bolt_2c', 'star_1c'].map((sp) => mk(sp, lv)); o = { kind: 'trainer', name: LL('七色的梦', 'Seven-Colored Dream') }; }
+    else if (phase === 1) { f = ['tide_4x', 'flame_4x', 'gale_4x'].map((sp) => mk(sp, lv + 1, { nick: LL('梦中的' + spName(sp), 'Dream ' + spName(sp)) })); o = { kind: 'trainer', name: LL('守护者的梦', 'The Guardians\' Dream') }; }
+    else { f = [mk('star_4a', lv + 5, { nick: LL('无名之灯', 'Nameless Lamp'), lum: 1, iv: 31, atkMul: 1.3, defMul: 1.25 })]; o = { kind: 'boss', bossHp: 3.2, name: LL('第八盏灯', 'The Eighth Lamp') }; }
     f.forEach((m) => {
       if (aid === 'pyra') m.atkMul = (m.atkMul || 1) * 0.8;
       if (aid === 'terron') m.defMul = (m.defMul || 1) * 0.8;
@@ -131,7 +131,7 @@
   }
   function fightAwake(key, areaId, pid) {
     const a = awake[key]; if (!a || !a.sp) return;
-    if (!G.S.flags.c2_hint) { G.setFlag('c2_hint'); toast('醒光星灵：比平常强，也更容易出现辉光体。可以安抚，也可以收容。', 4600); }
+    if (!G.S.flags.c2_hint) { G.setFlag('c2_hint'); toast(LL('醒光星灵：比平常强，也更容易出现辉光体。可以安抚，也可以收容。', 'Awakened Lumens are stronger than usual, and more often Radiant. You can soothe them or befriend them.'), 4600); }
     const pack = key === 'verda_3+' && P('verda').s === 1, mon = G.makeWild(a.sp, a.lv, { lum: a.lum });
     mon.atkMul = 1.25; mon.hp = G.statsOf(mon).hp;
     const foes = pack ? [mon, G.makeWild('moss_1c', a.lv), G.makeWild('moss_2c', a.lv + 1)] : [mon];
@@ -143,10 +143,10 @@
         const p = P('verda'); p.hunt = p.hunt || {};
         if (!p.hunt[key]) {
           p.hunt[key] = 1; p.n = Object.keys(p.hunt).length;
-          toast(p.n < 6 ? `它打了个哈欠，躺下了。已经哄睡 ${p.n} / 6` : '最后一群也睡了。林子终于安静下来——去古树深处告诉木昙。', 4200);
+          toast(p.n < 6 ? LL(`它打了个哈欠，躺下了。已经哄睡 ${p.n} / 6`, `It yawns and lies down. Settled to sleep: ${p.n} / 6`) : LL('最后一群也睡了。林子终于安静下来——去古树深处告诉木昙。', 'The last group is asleep too. The woods are quiet at last. Go and tell Hollis in the Elder Tree Deep.'), 4200);
           if (p.n >= 6) { step('verda', 2); return; }
         }
-      } else if (first) toast(`醒光图录：${Object.keys(c.atlas).length} / 21`);
+      } else if (first) toast(LL(`醒光图录：${Object.keys(c.atlas).length} / 21`, `Awakened Light Catalog: ${Object.keys(c.atlas).length} / 21`));
       commit();
     });
   }
@@ -180,7 +180,7 @@
     if (lit || hov) glow(ctx, 0, 26, lit ? 70 : 40, c, lit ? 0.9 : 0.4);
     const g = ctx.createLinearGradient(-10, 0, 12, 40); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c); g.addColorStop(1, lit ? '#ffffff' : '#3b3f78');
     ctx.beginPath(); ctx.moveTo(0, 4); ctx.bezierCurveTo(18, 20, 14, 40, 0, 40); ctx.bezierCurveTo(-14, 40, -18, 20, 0, 4); ctx.fillStyle = g; ctx.globalAlpha = 0.95; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = INK; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('一二三四'[i], 0, 31);
+    ctx.fillStyle = INK; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(LL('一二三四'[i], '1234'[i]), 0, 31);
     ctx.restore();
   }
   function drawRod(ctx, x, y, st, frac, t) { // st: 0 asleep, 1 next target, 2 charged
@@ -223,41 +223,41 @@
   function replay() { song.mode = 'play'; song.at = G.t + 0.7; song.shown = -1; song.pos = 0; }
   function tapBell(i) {
     if (P('marea').s !== 1 || song.mode === 'play') return;
-    if (song.mode === 'idle') { toast(P('marea').n === 2 ? '最后一段，海是倒着唱的：请从末尾往开头敲。' : '听好灯亮的次序，然后照着敲一遍。', 3600); startSong(); return; }
+    if (song.mode === 'idle') { toast(P('marea').n === 2 ? LL('最后一段，海是倒着唱的：请从末尾往开头敲。', 'In the last part, the sea sings backward. Strike from the end to the beginning.') : LL('听好灯亮的次序，然后照着敲一遍。', 'Watch the order the lamps light up in, then strike them the same way.'), 3600); startSong(); return; }
     const want = P('marea').n === 2 ? song.seq[song.seq.length - 1 - song.pos] : song.seq[song.pos];
     ring(i);
-    if (i !== want) { toast('音错了，浪头退了回去。再听一遍。'); replay(); song.at = G.t + 1.6; return; }
+    if (i !== want) { toast(LL('音错了，浪头退了回去。再听一遍。', 'Wrong note. The wave draws back. Listen again.')); replay(); song.at = G.t + 1.6; return; }
     if (++song.pos < song.seq.length) return;
     song.mode = 'idle'; const p = P('marea'); p.n++; snd('sparkle'); commit();
-    if (p.n >= 3) { step('marea', 2); toast('四盏灯一齐亮了。海沟里有谁跟着哼了一句——去问问海伯。', 4600); return; }
-    toast('歌声引来了醒着的星灵！'); later(() => { if (here() === 'marea_1') battle({ foes: evt('marea', 2), name: '循声而来的浪影' }, () => toast(`第 ${p.n} 段记住了。再敲一次灯，听下一段。`)); }, 900);
+    if (p.n >= 3) { step('marea', 2); toast(LL('四盏灯一齐亮了。海沟里有谁跟着哼了一句——去问问海伯。', 'All four lamps light at once. Down in the trench, someone hummed along. Go and ask Morgan.'), 4600); return; }
+    toast(LL('歌声引来了醒着的星灵！', 'The song has drawn Lumens that can\'t sleep!')); later(() => { if (here() === 'marea_1') battle({ foes: evt('marea', 2), name: LL('循声而来的浪影', 'Wave Shade Drawn by Song') }, () => toast(LL(`第 ${p.n} 段记住了。再敲一次灯，听下一段。`, `Part ${p.n} learned. Strike a lamp again to hear the next.`))); }, 900);
   }
 
   // ---------- 炽岩星: five waves at the repair pod ----------
   const WAVE_N = [2, 2, 3, 2, 3];
   function pyraWave() {
     const p = P('pyra'), n = p.n; if (p.s !== 1 || here() !== 'pyra_2') return;
-    battle({ foes: evt('pyra', WAVE_N[n], 0.95), name: `守夜 第 ${n + 1} 波` }, () => {
+    battle({ foes: evt('pyra', WAVE_N[n], 0.95), name: LL(`守夜 第 ${n + 1} 波`, `Night Watch: Wave ${n + 1}`) }, () => {
       p.n++; commit();
       if (p.n >= 5) {
         const left = p.coal; step('pyra', 2);
         const got = give(0, left ? { potion3: left } : { potion2: 1 });
-        say([{ s: '护理机 暖炉', t: '第五波……退了。哔。我数了三遍，外面真的没有脚步声了。' }, { s: '护理机 暖炉', t: `剩下的炉心我改成了修复剂：${got}。你去火山口见见烬叔吧，他一晚上没合眼。` }]); return;
+        say([{ s: LL('护理机 暖炉', 'Medbot Hearth'), t: LL('第五波……退了。哔。我数了三遍，外面真的没有脚步声了。', 'The fifth wave... has gone. Beep. I counted three times. There really are no more footsteps out there.') }, { s: LL('护理机 暖炉', 'Medbot Hearth'), t: LL(`剩下的炉心我改成了修复剂：${got}。你去火山口见见烬叔吧，他一晚上没合眼。`, `I turned the leftover ember cores into medicine: ${got}. Go and see Ashby at the crater. He hasn't closed his eyes all night.`) }]); return;
       }
       pyraRest();
-    }, () => toast(`暖炉把门顶住了。养好伤再来，从第 ${n + 1} 波继续。`, 4600));
+    }, () => toast(LL(`暖炉把门顶住了。养好伤再来，从第 ${n + 1} 波继续。`, `Hearth is holding the door. Rest up, then pick up again from wave ${n + 1}.`), 4600));
   }
   function pyraRest() {
     const p = P('pyra'); if (p.s !== 1) return;
     let m = null; const go = (fn) => () => { m.close(); fn && later(fn, 60); };
     const hurt = G.S.team.filter((x) => x.hp < G.statsOf(x).hp).length;
     m = G.ui.modal({
-      title: `守夜 · 第 ${p.n} / 5 波之后`, closable: false,
-      body: [G.ui.el('p', { text: `护罩还亮着。下一波会来 ${WAVE_N[p.n]} 只。队伍里有 ${hurt} 只星灵带伤。` }), G.ui.el('p', { class: 'muted', text: `炉心还剩 ${p.coal} 块：烧掉一块可以让暖炉修复全队；省下来的，天亮后都换成全效修复舱。` })],
+      title: LL(`守夜 · 第 ${p.n} / 5 波之后`, `Night Watch · Wave ${p.n} of 5 Done`), closable: false,
+      body: [G.ui.el('p', { text: LL(`护罩还亮着。下一波会来 ${WAVE_N[p.n]} 只。队伍里有 ${hurt} 只星灵带伤。`, `The shield is still up. The next wave brings ${WAVE_N[p.n]}. Lumens hurt on your team: ${hurt}.`) }), G.ui.el('p', { class: 'muted', text: LL(`炉心还剩 ${p.coal} 块：烧掉一块可以让暖炉修复全队；省下来的，天亮后都换成全效修复舱。`, `Ember cores left: ${p.coal}. Burn one, and Hearth can mend the whole team. Any you save will be turned into Full Mend Pods at dawn.`) })],
       buttons: [
-        { label: '先撤出去', onClick: go(() => toast('暖炉守着门等你。回来找她就能接着打。')) },
-        { label: `烧一块炉心（剩 ${p.coal}）`, disabled: p.coal <= 0, onClick: go(() => { p.coal--; G.healAll(); sfx('heal'); commit(); pyraWave(); }) },
-        { label: '直接迎战', primary: true, onClick: go(pyraWave) },
+        { label: LL('先撤出去', 'Pull Back'), onClick: go(() => toast(LL('暖炉守着门等你。回来找她就能接着打。', 'Hearth is holding the door until you return. Come back to her and carry on.'))) },
+        { label: LL(`烧一块炉心（剩 ${p.coal}）`, `Burn a core (${p.coal} left)`), disabled: p.coal <= 0, onClick: go(() => { p.coal--; G.healAll(); sfx('heal'); commit(); pyraWave(); }) },
+        { label: LL('直接迎战', 'Fight on'), primary: true, onClick: go(pyraWave) },
       ],
     });
   }
@@ -275,50 +275,50 @@
     const p = P('volta'); if (p.s !== 1) return;
     const run = RUNS[Math.min(2, p.n)];
     if (!relay.on) {
-      if (k !== run[0]) { toast('这根桩是冷的。旧闪电停在亮着的那一根上。'); return; }
-      relay.on = true; relay.i = 1; toast('电光上手了！趁它没散，跑向亮起来的引雷桩！');
-    } else if (k !== run[relay.i]) { toast('不是这一根，去蓝光亮着的那根！'); return; } else relay.i++;
+      if (k !== run[0]) { toast(LL('这根桩是冷的。旧闪电停在亮着的那一根上。', 'This post is cold. The old lightning is resting on the one that\'s lit.')); return; }
+      relay.on = true; relay.i = 1; toast(LL('电光上手了！趁它没散，跑向亮起来的引雷桩！', 'You\'ve got the spark! Run to the lit lightning post before it fades!'));
+    } else if (k !== run[relay.i]) { toast(LL('不是这一根，去蓝光亮着的那根！', 'Not this one. Go to the post with the blue light!')); return; } else relay.i++;
     snd('zap'); if (G.fx.burst) G.fx.burst(RODS[k][0], RODS[k][1] - 66, '#fff3a0', 14);
     if (relay.i >= run.length) {
       relay.on = false; p.n++; commit();
-      if (p.n >= 3) { battle({ foes: evt('volta', 2), name: '追着闪电来的影子' }, () => { step('volta', 2); toast('旧闪电落了地，天上安静了。去塔顶告诉雷伯。', 4600); }, () => { p.n = 2; commit(); toast(`影子跟着闪电散了。歇好了，回「${nm('volta_1')}」把最后一道闪电再送一次。`, 5200); }); return; }
-      toast(`送到了！还有 ${3 - p.n} 道闪电没落地。`); return;
+      if (p.n >= 3) { battle({ foes: evt('volta', 2), name: LL('追着闪电来的影子', 'Shade Chasing Lightning') }, () => { step('volta', 2); toast(LL('旧闪电落了地，天上安静了。去塔顶告诉雷伯。', 'The old lightning has come to ground, and the sky is quiet. Go and tell Bram at the top of the spire.'), 4600); }, () => { p.n = 2; commit(); toast(LL(`影子跟着闪电散了。歇好了，回「${nm('volta_1')}」把最后一道闪电再送一次。`, `The shades scattered with the lightning. When you're rested, go back to ${nm('volta_1')} and bring the last bolt down again.`), 5200); }); return; }
+      toast(LL(`送到了！还有 ${3 - p.n} 道闪电没落地。`, `Delivered! Bolts still in the air: ${3 - p.n}.`)); return;
     }
     const q = RODS[run[relay.i]]; relay.span = pathTime('volta_1', me(), { x: q[0] - 46, y: q[1] }) * 1.25 + 2; relay.until = G.t + relay.span;
   }
 
   // ---------- 嶙峋星: put the seven lights back in the order they went out ----------
   const STELES = [
-    { a: 'terron_1', at: [638, 435], t: '「岩最先合眼。星最后。」' },
-    { a: 'terron_2', at: [200, 480], t: '「潮熄灯的时候，前面暗了三盏，后面还亮着三盏。」' },
-    { a: 'terron_2', at: [700, 500], t: '「苔与风并肩，苔先，风后。焰与雷并肩，焰先，雷后。」', guard: 1 },
-    { a: 'terron_3', at: [140, 385], t: '「风回过头，看见潮还亮着。」' },
+    { a: 'terron_1', at: [638, 435], t: LL('「岩最先合眼。星最后。」', '"Rock closed its eyes first. Star, last of all."') },
+    { a: 'terron_2', at: [200, 480], t: LL('「潮熄灯的时候，前面暗了三盏，后面还亮着三盏。」', '"When Tide put out its lamp, three before it were dark, and three after it still shone."') },
+    { a: 'terron_2', at: [700, 500], t: LL('「苔与风并肩，苔先，风后。焰与雷并肩，焰先，雷后。」', '"Moss and Gale, side by side: Moss first, then Gale. Flame and Bolt, side by side: Flame first, then Bolt."'), guard: 1 },
+    { a: 'terron_3', at: [140, 385], t: LL('「风回过头，看见潮还亮着。」', '"Gale looked back and saw Tide still shining."') },
   ];
   const ANSWER = ['rock', 'moss', 'gale', 'tide', 'flame', 'bolt', 'star'];
   function readStele(i) {
     const p = P('terron'), q = STELES[i]; p.read = p.read || {};
-    const show = () => { const fresh = !p.read[i]; p.read[i] = 1; p.n = Object.keys(p.read).length; snd('open'); say([q.t], '石刻', () => { if (!fresh || p.s !== 1) return; if (p.n >= 4) { step('terron', 2); toast('四块石刻读齐了，去裂层遗迹找石伯。', 4200); } else { commit(); toast(`石刻 ${p.n} / 4`); } }); };
-    if (q.guard && !p.read[i]) { say(['石刻前的影子动了一下。它把这块石头当成了自己的窝。'], '旁白', () => battle({ foes: evt('terron', 2), name: '守着石刻的影子' }, show)); return; }
+    const show = () => { const fresh = !p.read[i]; p.read[i] = 1; p.n = Object.keys(p.read).length; snd('open'); say([q.t], LL('石刻', 'Stone Carving'), () => { if (!fresh || p.s !== 1) return; if (p.n >= 4) { step('terron', 2); toast(LL('四块石刻读齐了，去裂层遗迹找石伯。', 'You have read all four carvings. Go and find Stowe in the Splitstone Ruins.'), 4200); } else { commit(); toast(LL(`石刻 ${p.n} / 4`, `Carvings ${p.n} / 4`)); } }); };
+    if (q.guard && !p.read[i]) { say([LL('石刻前的影子动了一下。它把这块石头当成了自己的窝。', 'The shade in front of the carving stirs. It has taken this stone for its nest.')], LL('旁白', 'Narrator'), () => battle({ foes: evt('terron', 2), name: LL('守着石刻的影子', 'Shade Guarding the Carving') }, show)); return; }
     show();
   }
   function orderPuzzle() {
     const p = P('terron'); if (p.s !== 2) return;
     let pick = [], m = null; const E = G.ui.el, slots = E('div', { class: 'row', style: 'gap:6px;justify-content:center;margin:10px 0' }), chips = E('div', { class: 'row', style: 'gap:8px;justify-content:center;flex-wrap:wrap' });
-    const cell = (el, i) => E('div', { style: `width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;border:2px solid ${el ? G.ELS[el].color : 'rgba(255,255,255,.25)'};color:${el ? G.ELS[el].color : 'rgba(255,255,255,.35)'}`, text: el ? G.ELS[el].name : String(i + 1) });
+    const cell = (el, i) => E('div', { style: `width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${window.SF_LANG === 'en' ? 15 : 20}px;border:2px solid ${el ? G.ELS[el].color : 'rgba(255,255,255,.25)'};color:${el ? G.ELS[el].color : 'rgba(255,255,255,.35)'}`, text: el ? G.ELS[el].name : String(i + 1) });
     const draw = () => {
       slots.innerHTML = ''; chips.innerHTML = ''; ANSWER.forEach((_, i) => slots.appendChild(cell(pick[i], i)));
       ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star'].forEach((e) => { const b = E('button', { class: 'btn', text: G.ELS[e].name, onclick: () => { pick.push(e); snd('note', pick.length % 5); draw(); } }); b.disabled = pick.includes(e); chips.appendChild(b); });
     };
     draw();
     m = G.ui.modal({
-      title: '熄灯的次序',
+      title: LL('熄灯的次序', 'The Order of the Lamps'),
       body: [E('div', { class: 'muted', style: 'line-height:1.7' }, STELES.map((s) => E('div', { text: s.t }))), slots, chips],
-      buttons: [{ label: '重新排', onClick: () => { pick = []; draw(); } }, {
-        label: '放上石台', primary: true, onClick: () => {
-          if (pick.length < 7) { toast('石台上还有空位。'); return; }
-          if (pick.some((e, i) => e !== ANSWER[i])) { toast('石台纹丝不动。次序不对。'); snd('knock'); pick = []; draw(); return; }
+      buttons: [{ label: LL('重新排', 'Rearrange'), onClick: () => { pick = []; draw(); } }, {
+        label: LL('放上石台', 'Place'), primary: true, onClick: () => {
+          if (pick.length < 7) { toast(LL('石台上还有空位。', 'There are still empty slots on the stone table.')); return; }
+          if (pick.some((e, i) => e !== ANSWER[i])) { toast(LL('石台纹丝不动。次序不对。', 'The stone table doesn\'t budge. The order is wrong.')); snd('knock'); pick = []; draw(); return; }
           m.close(); snd('rumble');
-          say([{ s: '拾遗老人 石伯', t: '动了……石台几千年没响过了。' }, { s: '拾遗老人 石伯', t: '你看这次序，一盏接一盏，不慌不忙。灯要是被人抢走的，哪会排队？' }, { s: '拾遗老人 石伯', t: '倒像是有人挨家挨户敲过门。去问巨像吧，它就站在你背后听着呢。' }], '', () => step('terron', 3));
+          say([{ s: LL('拾遗老人 石伯', 'Relic Gleaner Stowe'), t: LL('动了……石台几千年没响过了。', 'It moved... That table hasn\'t made a sound in thousands of years.') }, { s: LL('拾遗老人 石伯', 'Relic Gleaner Stowe'), t: LL('你看这次序，一盏接一盏，不慌不忙。灯要是被人抢走的，哪会排队？', 'Look at the order. One lamp after another, in no hurry at all. If somebody had stolen the lights, would they have queued up for it?') }, { s: LL('拾遗老人 石伯', 'Relic Gleaner Stowe'), t: LL('倒像是有人挨家挨户敲过门。去问巨像吧，它就站在你背后听着呢。', 'It\'s more as if someone had gone knocking from door to door. Go and ask the Colossus. It\'s standing right behind you, listening.') }], '', () => step('terron', 3));
         },
       }],
     });
@@ -347,9 +347,9 @@
   function catchMoth() {
     const p = P('aeris'); if (p.s !== 1 || moth.mode !== 'rest' || blocking()) return;
     moth.mode = 'gone'; moth.area = ''; p.n++; snd('sparkle'); if (G.fx.burst) G.fx.burst(moth.x, moth.y - 40, '#e8fffa', 18);
-    if (p.n < 3) { commit(); toast(`抢到一角信纸（${p.n} / 3）！信蛾往「${areaOf('aeris_' + (p.n + 1)).name}」飞走了。`, 4200); return; }
-    p.n = 2; toast('信蛾护着最后一角信纸，不肯松开！');
-    battle({ foes: evt('aeris', 2), name: '护信的风影' }, () => { p.n = 3; step('aeris', 2); toast('三角信纸拼齐了，拿给观云老者天泽看看。', 4200); }, () => { commit(); toast(`信蛾还护着最后一角信纸。歇好了，去「${nm('aeris_3')}」再追它一次。`, 5200); });
+    if (p.n < 3) { commit(); toast(LL(`抢到一角信纸（${p.n} / 3）！信蛾往「${areaOf('aeris_' + (p.n + 1)).name}」飞走了。`, `Got a corner of the letter (${p.n} / 3)! The Letter Moth has flown off to ${areaOf('aeris_' + (p.n + 1)).name}.`), 4200); return; }
+    p.n = 2; toast(LL('信蛾护着最后一角信纸，不肯松开！', 'The Letter Moth clings to the last corner of the letter and won\'t let go!'));
+    battle({ foes: evt('aeris', 2), name: LL('护信的风影', 'Wind Shade Guarding the Letter') }, () => { p.n = 3; step('aeris', 2); toast(LL('三角信纸拼齐了，拿给观云老者天泽看看。', 'All three pieces of the letter fit together. Take it to Anselm, the old cloudwatcher.'), 4200); }, () => { commit(); toast(LL(`信蛾还护着最后一角信纸。歇好了，去「${nm('aeris_3')}」再追它一次。`, `The Letter Moth still has the last corner of the letter. When you're rested, chase it once more at ${nm('aeris_3')}.`), 5200); });
   }
   function drawMoth(ctx, x, y, t) {
     const f = Math.abs(Math.sin(t * (moth.mode === 'fly' ? 22 : 5))), rest = moth.mode === 'rest', by = y - 44 + Math.sin(t * 3) * 4;
@@ -365,54 +365,54 @@
     if (P('nebula').s !== 1) return;
     const S = G.S, lead = S.team[0], others = ['moss_1a', 'bolt_1a', 'gale_2a', 'star_2a', 'rock_1a'].filter((s) => s !== lead.sp);
     const Q = [
-      { q: '我想不起来了。现在走在你最前面的伙伴，是谁？', ok: G.monName(lead), no: [spName(others[0]), spName(others[1])] },
-      { q: '第一个认可我们的守护者，是谁？', ok: '千年苔王', no: ['深海歌者', '熔炉君主'] },
-      { q: '那……我叫什么名字？', ok: S.name, no: ['萤火号', '没有名字'] },
+      { q: LL('我想不起来了。现在走在你最前面的伙伴，是谁？', 'I can\'t remember. The partner walking at the front of your team right now. Who is it?'), ok: G.monName(lead), no: [spName(others[0]), spName(others[1])] },
+      { q: LL('第一个认可我们的守护者，是谁？', 'Which guardian was the first to accept us?'), ok: LL('千年苔王', 'Elder Moss King'), no: [LL('深海歌者', 'Singer of the Deep'), LL('熔炉君主', 'Furnace Monarch')] },
+      { q: LL('那……我叫什么名字？', 'Then... what is my name?'), ok: S.name, no: [LL('萤火号', 'Firefly'), LL('没有名字', 'No Name')] },
     ];
     let right = 0;
     const ask = (i) => {
       if (i >= Q.length) {
-        say([right === 3 ? '全都记得啊。那我就不用拿出全部的力气了。' : right ? `你答对了 ${right} 个。剩下的，让星灵来替我们记。` : '你都忘了吗？那就用这一仗想起来。', '来吧，今天的你。让我看看，走到明天的人是什么样子。'], '昨天的' + S.name, () => battle({ foes: mirrorFoes(right), name: '昨天的' + S.name }, () => {
-          say([{ s: '昨天的' + S.name, t: '……原来是这样打的。我记下了。' }, { s: '昨天的' + S.name, t: '替我去见它一面吧。昨天的我不知道它在那里。' }], '', () => { step('nebula', 2); toast('倒影散了。去诞生之环找守环长老无垠。', 4200); });
-        }, () => toast('倒影蹲在池边等你。它有的是昨天。', 4200)));
+        say([right === 3 ? LL('全都记得啊。那我就不用拿出全部的力气了。', 'You remember all of it. Then I don\'t need to use everything I have.') : right ? LL(`你答对了 ${right} 个。剩下的，让星灵来替我们记。`, `You got ${right} right. Let the Lumens remember the rest for us.`) : LL('你都忘了吗？那就用这一仗想起来。', 'Have you forgotten everything? Then use this fight to remember.'), LL('来吧，今天的你。让我看看，走到明天的人是什么样子。', 'Come on, today\'s me. Show me what someone looks like who made it to tomorrow.')], LL('昨天的' + S.name, 'Yesterday\'s ' + S.name), () => battle({ foes: mirrorFoes(right), name: LL('昨天的' + S.name, 'Yesterday\'s ' + S.name) }, () => {
+          say([{ s: LL('昨天的' + S.name, 'Yesterday\'s ' + S.name), t: LL('……原来是这样打的。我记下了。', '... So that\'s how you fight. I\'ll remember it.') }, { s: LL('昨天的' + S.name, 'Yesterday\'s ' + S.name), t: LL('替我去见它一面吧。昨天的我不知道它在那里。', 'Go and see it for me. Yesterday\'s me didn\'t know it was there.') }], '', () => { step('nebula', 2); toast(LL('倒影散了。去诞生之环找守环长老无垠。', 'The reflection is gone. Go to the Ring of Birth and find Aeon, the Ring Elder.'), 4200); });
+        }, () => toast(LL('倒影蹲在池边等你。它有的是昨天。', 'The reflection crouches by the pool, waiting for you. It has all of yesterday.'), 4200)));
         return;
       }
       const o = Q[i], list = [o.ok].concat(o.no).sort(() => Math.random() - 0.5); let m = null;
-      m = G.ui.modal({ title: '昨天的' + S.name, closable: false, body: [G.ui.el('p', { text: o.q }), G.ui.el('p', { class: 'muted', text: '每答对一题，倒影就少派出一只星灵。' })], buttons: list.map((a) => ({ label: a, onClick: () => { if (a === o.ok) { right++; snd('sparkle'); } else snd('knock'); m.close(); later(() => ask(i + 1), 60); } })) });
+      m = G.ui.modal({ title: LL('昨天的' + S.name, 'Yesterday\'s ' + S.name), closable: false, body: [G.ui.el('p', { text: o.q }), G.ui.el('p', { class: 'muted', text: LL('每答对一题，倒影就少派出一只星灵。', 'For each right answer, the reflection sends out one Lumen fewer.') })], buttons: list.map((a) => ({ label: a, onClick: () => { if (a === o.ok) { right++; snd('sparkle'); } else snd('knock'); m.close(); later(() => ask(i + 1), 60); } })) });
     };
-    say(['池子里的人先抬起了头。', { s: '昨天的' + S.name, t: '你来啦。我在这儿站了一天，正好是昨天那一天。' }, { s: '昨天的' + S.name, t: '我问你三件事。你答得上来，我就相信你真是从我这里走过去的。' }], '旁白', () => ask(0));
+    say([LL('池子里的人先抬起了头。', 'The one in the pool looks up first.'), { s: LL('昨天的' + S.name, 'Yesterday\'s ' + S.name), t: LL('你来啦。我在这儿站了一天，正好是昨天那一天。', 'You\'re here. I\'ve been standing here for a day. Yesterday, to be exact.') }, { s: LL('昨天的' + S.name, 'Yesterday\'s ' + S.name), t: LL('我问你三件事。你答得上来，我就相信你真是从我这里走过去的。', 'I\'ll ask you three things. Answer them, and I\'ll believe you really did walk on from where I am.') }], LL('旁白', 'Narrator'), () => ask(0));
   }
 
   // ---------- residents: who gives, who takes the report ----------
   const RES = {
-    verda: { give: 2, take: 5, title: '一夜四十年',
-      g: ['你可算回来了。看见我的降落坪没有？昨晚还是平的，今早苔藓就没过脚脖子。', '木昙去数了古树的年轮：一夜长了四十圈。这些年它欠下的春天，一口气全补上了。', '星灵也一样，吃光吃撑了，整夜睡不着，见谁冲谁。', '三片林子里一共六处。把它们打累了哄睡，别伤着。古树深处那一处是一整群，当心。'],
-      w: ['脚下带转盘似的光圈的，就是睡不着的那些。每片林子两处，古树深处那边有一处是一群。'],
-      r: ['都睡下了？好，好。我这把老骨头也能合眼了。', '孩子，你带回来的光没有错。只是跟在它后面，还来了一些旧的光——多年前就上路，今天才走到。', '苔王也醒着。它说有句话压了很久，要先看看你站得稳不稳。', '它这回不会让着你，还叫上了两个老朋友。备好了就去吧。'] },
-    marea: { give: 1, take: 5, title: '倒着唱的海',
-      g: ['嘘，你听。海在唱歌，可是从最后一句往第一句唱。', '昨晚我在栈桥上立了四盏听潮灯，灯会跟着调子亮。我手慢，记不下来。', '你去敲一敲灯：看它怎么亮，你就怎么敲。三段都对上，海就知道有人在听了。', '唱到最后一段，记得倒过来。'],
-      w: ['四盏听潮灯就在栈桥这边。敲一下开始，看清楚次序再动手。最后一段要倒着敲。'],
-      r: ['我在灯塔上听见了，三段都对。', '那调子我年轻时听过。歌者从不对船唱它，只在没有船的夜里，对着天上很远的一个地方唱。', '它在海沟口等你。它说，唱给谁听的，赢了它才告诉你。'] },
-    pyra: { give: 1, take: 5, title: '炉边守夜',
-      g: ['来得正好，搭把手！', '地底下的火一夜之间全回来了。河谷里的星灵热得发昏，看见哪儿有凉气就往哪儿挤。', '暖炉的修复舱是整个河谷唯一凉快的地方。她一个人顶着门，已经顶了大半天。', '去熔岩河谷找她。今晚估计还有五波。'],
-      w: ['暖炉在熔岩河谷，她不肯自己撤。去帮帮她吧。'],
-      r: ['五波都守住了？我在山口数着火把，数到天亮。', '君主今早把半座炉子的火吐了出来，烫得我胡子都卷了。它说这一半火，早年借出去过，前几天才被人还回来。', '还它的人是你吧？它想见你。这回它不站在考官的位子上。'] },
-    volta: { give: 1, take: 5, title: '最后一道旧闪电',
-      g: ['别抬头！……好了，过去了。', '有三道闪电在港口上空转了好几天，落不下来。雷达说它们是很多年前的闪电，那时候这儿还没有港口。', '我在地上立了引雷桩。你从亮着的那根接住电光，跑到下一根，一根一根传下去，它就能落地。', '电光在手里留不住，别磨蹭。'],
-      w: ['从金光亮着的那根桩开始，蓝光亮起来就往那儿跑。散了也不要紧，重新接就是。'],
-      r: ['三道都落了。塔顶这么多年，头一回听得见风声。', '你知道那是什么闪电吗？是领主跑过的脚印。它有一夜从天这头跑到那头，来回七趟，怀里揣着东西。', '揣着什么，它不肯跟我说。它说要跟跑得一样快的人说。'] },
-    terron: { give: 1, take: 5, title: '熄灯的次序',
-      g: ['我们挖出了怪事。遗迹里的石刻自己亮了，亮的是同一天的事。', '那天，七颗星的灯一盏一盏灭了。大家一直以为是出了灾祸，可石刻上写的是次序。', '一共四块：赭石营一块，回声峡谷两块，裂层遗迹一块。都读一遍，去遗迹里找石伯。', '峡谷南边那块被星灵占了窝，去的时候小心。'],
-      w: ['石刻一共四块：这里一块，回声峡谷两块，裂层遗迹一块。发蓝光的就是没读过的。'],
-      r: ['四块都读过了？来，这儿有座石台，七个槽，刚好七盏灯。', '按它们熄灯的先后放上去。石头记性好，错一个它都不认。'] },
-    aeris: { give: 1, take: 5, title: '没送到的信',
-      g: ['码头今天收到一封信。准确地说，是差一点收到。', '送信的是只信蛾，信封上的邮戳比这座码头还老。天顶那股长风停了那么多年，它现在才飞到，见人就躲。', '它飞一程要歇口气，歇的时候身上会亮。等它一落脚，马上追上去，别给它缓过来的工夫。', '它会一路往高处飞：码头、长廊、山顶。信纸一处能抢到一角。'],
-      w: ['它一惊就飞，落脚时发亮，那就是喘气的时候。趁那一下追到它身边。'],
-      r: ['让我看看……风的字迹。我年轻时替它念过信，还认得。', '「请再等一等。它快醒了。七盏灯都借给了它，等它醒来，我们会一盏一盏拿回去。不要来找，不要害怕。」', '收信人那一栏写的是：「萤火号」。', '……孩子，这封信晚到了这么多年。你去见见写信的那位吧。'] },
-    nebula: { give: 1, take: 5, title: '昨天的你',
-      g: ['巡航员，你又到渡口来了。昨天你也来过——我是说，昨天的你，现在还在这里。', '星云回廊的镜面星池不照今天的人了。有个影子坐在池边，长着你的脸。', '它挡住了去诞生之环的路。它没有恶意，只是不知道自己已经是昨天了。'],
-      w: ['它在星云回廊的镜面星池边。去和它说说话。'],
-      r: ['你见过自己了。难得，多数人见了要逃的。', '门上那盏灯，我不补了。布每天早上都在地上，叠得整整齐齐。', { s: '旁白', t: '你顺着灯罩背面漏出来的光看过去，那边什么都没有。' }, '有时候会有。', '最后一件事。主宰身后一直有样东西，它不许任何人看。这几天它用身子挡着，挡得越来越吃力。', '它在等你。它说，这一次不考你，它自己要一个答案。'] },
+    verda: { give: 2, take: 5, title: LL('一夜四十年', 'Forty Years in a Night'),
+      g: [LL('你可算回来了。看见我的降落坪没有？昨晚还是平的，今早苔藓就没过脚脖子。', 'You\'re back at last. Did you see my landing? Flat as a board last night, and this morning the moss is over your ankles.'), LL('木昙去数了古树的年轮：一夜长了四十圈。这些年它欠下的春天，一口气全补上了。', 'Hollis went to count the elder tree\'s rings: forty of them, grown in one night. All the springs it was owed, paid back in a single breath.'), LL('星灵也一样，吃光吃撑了，整夜睡不着，见谁冲谁。', 'The Lumens are no better. They\'ve gorged on light, they can\'t sleep, and they charge at whoever they see.'), LL('三片林子里一共六处。把它们打累了哄睡，别伤着。古树深处那一处是一整群，当心。', 'There are six spots across the three woods. Tire them out and settle them to sleep, and don\'t hurt them. The one in the Elder Tree Deep is a whole pack, so watch yourself.')],
+      w: [LL('脚下带转盘似的光圈的，就是睡不着的那些。每片林子两处，古树深处那边有一处是一群。', 'The ones that can\'t sleep have a ring of light turning under their feet like a dial. Two spots in each wood, and one of the two in the Elder Tree Deep is a pack.')],
+      r: [LL('都睡下了？好，好。我这把老骨头也能合眼了。', 'All asleep? Good, good. Then these old bones can shut their eyes too.'), LL('孩子，你带回来的光没有错。只是跟在它后面，还来了一些旧的光——多年前就上路，今天才走到。', 'Child, there was nothing wrong with the light you brought back. But something came along behind it: old light, that set out years ago and has only now arrived.'), LL('苔王也醒着。它说有句话压了很久，要先看看你站得稳不稳。', 'The Moss King is awake as well. It says there is something it has kept to itself for a long time, and first it wants to see how steady you stand.'), LL('它这回不会让着你，还叫上了两个老朋友。备好了就去吧。', 'It won\'t go easy on you this time, and it has called in two old friends. Go when you\'re ready.')] },
+    marea: { give: 1, take: 5, title: LL('倒着唱的海', 'The Sea That Sang Backward'),
+      g: [LL('嘘，你听。海在唱歌，可是从最后一句往第一句唱。', 'Shh. Listen. The sea is singing, but from the last line back to the first.'), LL('昨晚我在栈桥上立了四盏听潮灯，灯会跟着调子亮。我手慢，记不下来。', 'Last night I set four Tide-Listening Lamps on the pier. They light up along with the tune. My hands are too slow to get it all down.'), LL('你去敲一敲灯：看它怎么亮，你就怎么敲。三段都对上，海就知道有人在听了。', 'Go and strike the lamps. Whatever they do, do the same. Match all three parts, and the sea will know someone is listening.'), LL('唱到最后一段，记得倒过来。', 'And when you get to the last part, remember to turn it around.')],
+      w: [LL('四盏听潮灯就在栈桥这边。敲一下开始，看清楚次序再动手。最后一段要倒着敲。', 'The four Tide-Listening Lamps are right here on the pier. Strike one to begin, and watch the order before you start. The last part goes backward.')],
+      r: [LL('我在灯塔上听见了，三段都对。', 'I heard it from the lighthouse. All three parts, right.'), LL('那调子我年轻时听过。歌者从不对船唱它，只在没有船的夜里，对着天上很远的一个地方唱。', 'I knew that tune when I was young. The Singer never sang it to ships. Only on nights with no ships at all, to a place very far up in the sky.'), LL('它在海沟口等你。它说，唱给谁听的，赢了它才告诉你。', 'It\'s waiting for you at the mouth of the trench. Who the song was for, it will only tell you once you\'ve beaten it.')] },
+    pyra: { give: 1, take: 5, title: LL('炉边守夜', 'Night Watch by the Stove'),
+      g: [LL('来得正好，搭把手！', 'Just in time. Lend me a hand!'), LL('地底下的火一夜之间全回来了。河谷里的星灵热得发昏，看见哪儿有凉气就往哪儿挤。', 'All the fire under the ground came back in a single night. The Lumens in the vale are dizzy with heat and crowd in wherever there\'s a breath of cool air.'), LL('暖炉的修复舱是整个河谷唯一凉快的地方。她一个人顶着门，已经顶了大半天。', 'And Hearth\'s mending pod is the only cool place in the whole vale. She\'s been holding that door by herself for the better part of a day.'), LL('去熔岩河谷找她。今晚估计还有五波。', 'Go and find her in the Lava River Vale. I\'d say there are five more waves tonight.')],
+      w: [LL('暖炉在熔岩河谷，她不肯自己撤。去帮帮她吧。', 'Hearth is in the Lava River Vale, and she won\'t leave her post. Go and help her.')],
+      r: [LL('五波都守住了？我在山口数着火把，数到天亮。', 'You held off all five? I stood at the crater counting torches until it got light.'), LL('君主今早把半座炉子的火吐了出来，烫得我胡子都卷了。它说这一半火，早年借出去过，前几天才被人还回来。', 'This morning the Monarch coughed up half a furnace of fire and curled my beard for me. That half was lent out long ago, it says, and only came back the other day.'), LL('还它的人是你吧？它想见你。这回它不站在考官的位子上。', 'And you\'re the one who brought it, aren\'t you? It wants to see you. This time it won\'t be sitting in the examiner\'s chair.')] },
+    volta: { give: 1, take: 5, title: LL('最后一道旧闪电', 'The Last Old Lightning'),
+      g: [LL('别抬头！……好了，过去了。', 'Don\'t look up! ... All right, it\'s gone.'), LL('有三道闪电在港口上空转了好几天，落不下来。雷达说它们是很多年前的闪电，那时候这儿还没有港口。', 'Three bolts of lightning have been circling over the harbor for days and can\'t come down. The radar says they\'re from many years ago, before there was a harbor here.'), LL('我在地上立了引雷桩。你从亮着的那根接住电光，跑到下一根，一根一根传下去，它就能落地。', 'I\'ve set up lightning posts. Catch the spark at the one that\'s lit, run to the next, and pass it along post by post until it reaches the ground.'), LL('电光在手里留不住，别磨蹭。', 'It won\'t stay in your hand for long, so don\'t dawdle.')],
+      w: [LL('从金光亮着的那根桩开始，蓝光亮起来就往那儿跑。散了也不要紧，重新接就是。', 'Start from the post with the gold light, and run wherever the blue light comes on. If you lose the spark, never mind. Just catch it again.')],
+      r: [LL('三道都落了。塔顶这么多年，头一回听得见风声。', 'All three are down. In all my years up here, this is the first time I\'ve been able to hear the wind.'), LL('你知道那是什么闪电吗？是领主跑过的脚印。它有一夜从天这头跑到那头，来回七趟，怀里揣着东西。', 'Do you know what that lightning was? The Lord\'s footprints. One night it ran from one end of the sky to the other, seven trips there and back, with something held to its chest.'), LL('揣着什么，它不肯跟我说。它说要跟跑得一样快的人说。', 'What it was carrying, it won\'t tell me. It says it will only tell someone who runs as fast as it does.')] },
+    terron: { give: 1, take: 5, title: LL('熄灯的次序', 'The Order of the Lamps'),
+      g: [LL('我们挖出了怪事。遗迹里的石刻自己亮了，亮的是同一天的事。', 'We\'ve dug up something odd. The carvings in the ruins have lit up by themselves, and they all tell of the same day.'), LL('那天，七颗星的灯一盏一盏灭了。大家一直以为是出了灾祸，可石刻上写的是次序。', 'That day the lamps of the seven planets went out one by one. Everyone has always taken it for a disaster. But what the carvings give is an order.'), LL('一共四块：赭石营一块，回声峡谷两块，裂层遗迹一块。都读一遍，去遗迹里找石伯。', 'There are four of them: one at Ochre Camp, two in Echo Canyon, one in the Splitstone Ruins. Read them all, then find Stowe in the ruins.'), LL('峡谷南边那块被星灵占了窝，去的时候小心。', 'Some Lumens have made a nest of the one on the south side of the canyon. Be careful there.')],
+      w: [LL('石刻一共四块：这里一块，回声峡谷两块，裂层遗迹一块。发蓝光的就是没读过的。', 'Four carvings in all: one here, two in Echo Canyon, one in the Splitstone Ruins. The ones glowing blue are the ones you haven\'t read.')],
+      r: [LL('四块都读过了？来，这儿有座石台，七个槽，刚好七盏灯。', 'You\'ve read all four? Come here, then. This stone table has seven slots. Exactly seven lamps.'), LL('按它们熄灯的先后放上去。石头记性好，错一个它都不认。', 'Set them in the order they went out. Stone has a good memory. One mistake and it won\'t have any of it.')] },
+    aeris: { give: 1, take: 5, title: LL('没送到的信', 'The Undelivered Letter'),
+      g: [LL('码头今天收到一封信。准确地说，是差一点收到。', 'A letter came to the dock today. Or, to be exact, it nearly came.'), LL('送信的是只信蛾，信封上的邮戳比这座码头还老。天顶那股长风停了那么多年，它现在才飞到，见人就躲。', 'A Letter Moth brought it, and the postmark is older than this dock. The high wind was still for all those years, so it has only just got here, and it hides from everyone.'), LL('它飞一程要歇口气，歇的时候身上会亮。等它一落脚，马上追上去，别给它缓过来的工夫。', 'It has to catch its breath after each flight, and it glows while it rests. The moment it lands, go after it. Don\'t give it time to recover.'), LL('它会一路往高处飞：码头、长廊、山顶。信纸一处能抢到一角。', 'It will keep climbing: the dock, the walk, the peak. You should get one corner of the letter at each.')],
+      w: [LL('它一惊就飞，落脚时发亮，那就是喘气的时候。趁那一下追到它身边。', 'One fright and it\'s off. When it lands and glows, that\'s it catching its breath. Get to its side right then.')],
+      r: [LL('让我看看……风的字迹。我年轻时替它念过信，还认得。', 'Let me see... The wind\'s handwriting. I used to read its letters aloud when I was young. I still know it.'), LL('「请再等一等。它快醒了。七盏灯都借给了它，等它醒来，我们会一盏一盏拿回去。不要来找，不要害怕。」', '"Please wait a little longer. It will wake soon. All seven lamps have been lent to it. When it wakes, we will take them back, one by one. Do not come looking. Do not be afraid."'), LL('收信人那一栏写的是：「萤火号」。', 'And the line for the recipient says: the Firefly.'), LL('……孩子，这封信晚到了这么多年。你去见见写信的那位吧。', '... Child, this letter is so many years late. Go and see the one who wrote it.')] },
+    nebula: { give: 1, take: 5, title: LL('昨天的你', 'Yesterday\'s You'),
+      g: [LL('巡航员，你又到渡口来了。昨天你也来过——我是说，昨天的你，现在还在这里。', 'Wayfarer, you have come to the crossing again. You came yesterday too. I mean that yesterday\'s you is still here.'), LL('星云回廊的镜面星池不照今天的人了。有个影子坐在池边，长着你的脸。', 'The Mirror Star Pool in the Nebula Gallery no longer shows today\'s people. Someone is sitting beside it with your face.'), LL('它挡住了去诞生之环的路。它没有恶意，只是不知道自己已经是昨天了。', 'It blocks the way to the Ring of Birth. It means no harm. It just doesn\'t know that it is already yesterday.')],
+      w: [LL('它在星云回廊的镜面星池边。去和它说说话。', 'It\'s beside the Mirror Star Pool in the Nebula Gallery. Go and talk to it.')],
+      r: [LL('你见过自己了。难得，多数人见了要逃的。', 'You have met yourself. That\'s rare. Most people run.'), LL('门上那盏灯，我不补了。布每天早上都在地上，叠得整整齐齐。', 'The lamp on the Gate, I\'m done mending it. Every morning the cloth is on the ground, folded very neatly.'), { s: LL('旁白', 'Narrator'), t: LL('你顺着灯罩背面漏出来的光看过去，那边什么都没有。', 'You follow the light that leaks from the back of the lampshade. There is nothing over there.') }, LL('有时候会有。', 'Sometimes there is.'), LL('最后一件事。主宰身后一直有样东西，它不许任何人看。这几天它用身子挡着，挡得越来越吃力。', 'One last thing. There has always been something behind the Sovereign that it lets no one see. These past few days it has been shielding it with its own body, and that is getting harder.'), LL('它在等你。它说，这一次不考你，它自己要一个答案。', 'It is waiting for you. It says it won\'t test you this time. It wants an answer for itself.')] },
   };
   const npcId = (pid, n) => pid + '_n' + n;
   function residentLines(pid, id) {
@@ -420,7 +420,7 @@
     const r = RES[pid], s = P(pid).s;
     if (id === npcId(pid, r.give)) return s === 0 ? r.g : s === 1 ? r.w : null;
     if (id === npcId(pid, r.take) && s === 2) return r.r;
-    if (pid === 'pyra' && id === 'pyra_n3' && s === 1) return P('pyra').n ? ['哔。门还在，我也还在。', '先进舱，修复好了我们接着守。'] : ['哔……巡航员！别开门，热气会跑进来。', '我的护罩能挡住门，挡不住它们撞。你在外面，我在里面，好吗？', '先进舱修复。准备好了就告诉我，会来五波。我还有三块炉心，省着用。'];
+    if (pid === 'pyra' && id === 'pyra_n3' && s === 1) return P('pyra').n ? [LL('哔。门还在，我也还在。', 'Beep. The door is still here, and so am I.'), LL('先进舱，修复好了我们接着守。', 'Into the pod first. Once you\'re mended, we\'ll go on holding.')] : [LL('哔……巡航员！别开门，热气会跑进来。', 'Beep... Wayfarer! Don\'t open the door, you\'ll let the heat in.'), LL('我的护罩能挡住门，挡不住它们撞。你在外面，我在里面，好吗？', 'My shield can stop them at the door, but it can\'t stop them ramming it. You take the outside and I\'ll take the inside. All right?'), LL('先进舱修复。准备好了就告诉我，会来五波。我还有三块炉心，省着用。', 'Into the pod and get mended first. Tell me when you\'re ready. There will be five waves. I have three ember cores left, so let\'s use them carefully.')];
     return null;
   }
   ORDER.forEach((pid) => G.PLANETS[pid].areas.forEach((a) => a.npcs.forEach((n) => {
@@ -432,69 +432,69 @@
     for (const pid of ORDER) {
       if (id.indexOf(pid + '_n') !== 0 || !isOpen(pid)) continue;
       const r = RES[pid], p = P(pid);
-      if (p.s === 0 && id === npcId(pid, r.give)) { if (pid === 'pyra') p.coal = 3; step(pid, 1); sfx('open'); toast('第二章：' + r.title); return; }
+      if (p.s === 0 && id === npcId(pid, r.give)) { if (pid === 'pyra') p.coal = 3; step(pid, 1); sfx('open'); toast(LL('第二章：' + r.title, 'Chapter Two: ' + r.title)); return; }
       if (pid === 'pyra' && p.s === 1 && id === 'pyra_n3') { later(pyraRest0, 60); return; }
       if (p.s === 2 && id === npcId(pid, r.take)) { if (pid === 'terron') { later(orderPuzzle, 60); return; } step(pid, 3); return; }
     }
   });
-  const pyraRest0 = () => { if (P('pyra').n) pyraRest(); else G.ui.confirm('守夜开始后会连着来五波，每一波之间可以休整。现在开始吗？', pyraWave); };
+  const pyraRest0 = () => { if (P('pyra').n) pyraRest(); else G.ui.confirm(LL('守夜开始后会连着来五波，每一波之间可以休整。现在开始吗？', 'Once the night watch starts, five waves will come one after another, with a chance to rest between them. Begin now?'), pyraWave); };
 
   // ---------- guardian rematches ----------
   const RE = {
-    verda: { i: ['你把光带回来了。林子谢你，我也谢你。', '可有一句话，我不能说给站不稳的人听。', '上回我收着力气。这回不收。'], w: ['……好。你站住了。', '那年的天不是自己黑的。是我把灯拧小的。', '疼吗？不疼。只是整片林子都怕，我又没法跟它们解释。', '别家拧没拧？不知道。我只管自己这一片。'] },
-    marea: { i: ['（歌声停了。它第一次没有用唱的。）', '你学会了那首歌。那么，听听它完整的样子。'], w: ['那是一首摇篮曲。', '唱给一个还没有出生的孩子听。它很冷，我唱了很多年，它才翻了一次身。', '哄睡归我。它为什么冷，要拿什么去换，没有人告诉过我。'] },
-    pyra: { i: ['你把那一半火还给我了。你以为我会高兴。', '来，打一场。打完我才知道该不该生你的气。'], w: ['哈……气消了。', '当年我分了半炉火出去。给谁，我没问。它冷得话都说不出来，问不出口。', '你要是见到它，替我摸摸看，还冰不冰手。'] },
-    volta: { i: ['你接住了我的脚印。', '上次我只用了一半的速度。现在，跟上。'], w: ['……你跟上了。', '七个里头我跑得最快，所以由我去送。七份光，一夜，来回七趟。', '头一趟跑得太急，丢了一缕在路上，回头没找着。', '最后一趟，它抓住了我的角，不肯松手。它那时候，只有你的手掌那么大。'] },
-    terron: { i: ['次序，你摆对了。', '石头只记事，不评理。评理的事，用力气来问。'], w: ['我先熄灯。理由很简单：我最重，最不怕黑。', '那是四十年前的事。不对，四十年零三天。', '从我门前经过的，我都刻了。门外的事，我一步也没有走过去看。', '石头的背面还刻着那夜第一道光的样子。你抄一份回去，给会看的人看。'] },
-    aeris: { i: ['先报名字。……好。你读了我的信。', '风停了，信掉在半路。我每天都以为，明天就会有回音。', '陪我飞一场吧，把那些年补上。'], w: ['风又起来了。', { s: '旁白', t: '你问它：那封信，是写给我的吗？' }, '不是呀。是写给这艘船的。那时候，我还不知道你叫什么呢。', '船没收到信，所以来找光。这不是谁的错。可我该问一声的：信到了没有？'] },
-    nebula: { i: ['你赢我的那一天，我把最后一盏灯还给了七颗星。', '我身后的它，过了几天就凉了下去。我没有怪你。没有人告诉过你。', '光怎么借、借给谁，只有我从头到尾都知道。它要冷多久，我也知道。我没有跟它们说。', '现在你知道了。那么回答我：你准备怎么办？'], w: ['……这就是你的回答。很重，也很暖。', '七位守护者都认你了。它们愿意再借一次，这回不熄灯，每人只借一点点。', '缺一个提灯的人。', '（它挪开了一步。诞生之环的正中，有一粒暗淡的星。）'] },
+    verda: { i: [LL('你把光带回来了。林子谢你，我也谢你。', 'You brought the light back. The woods thank you, and so do I.'), LL('可有一句话，我不能说给站不稳的人听。', 'But there is something I can\'t say to anyone who isn\'t steady on their feet.'), LL('上回我收着力气。这回不收。', 'Last time I held back. This time I won\'t.')], w: [LL('……好。你站住了。', '... Good. You stayed standing.'), LL('那年的天不是自己黑的。是我把灯拧小的。', 'The sky didn\'t go dark by itself that year. I was the one who turned the lamp down.'), LL('疼吗？不疼。只是整片林子都怕，我又没法跟它们解释。', 'Did it hurt? No. But the whole forest was afraid, and I had no way to explain it to them.'), LL('别家拧没拧？不知道。我只管自己这一片。', 'Did the others turn theirs down? I don\'t know. I only look after my own patch.')] },
+    marea: { i: [LL('（歌声停了。它第一次没有用唱的。）', '(The singing stops. For the first time, it speaks without a tune.)'), LL('你学会了那首歌。那么，听听它完整的样子。', 'You have learned the song. Then listen to all of it.')], w: [LL('那是一首摇篮曲。', 'It is a lullaby.'), LL('唱给一个还没有出生的孩子听。它很冷，我唱了很多年，它才翻了一次身。', 'It was for a child not yet born. It was very cold. I sang for many years before it turned over once.'), LL('哄睡归我。它为什么冷，要拿什么去换，没有人告诉过我。', 'Getting it to sleep was my part. Why it was cold, and what would have to be given for it, no one ever told me.')] },
+    pyra: { i: [LL('你把那一半火还给我了。你以为我会高兴。', 'You gave me back that half of the fire. You thought I\'d be pleased.'), LL('来，打一场。打完我才知道该不该生你的气。', 'Come on, one bout. When it\'s over I\'ll know whether to be angry with you.')], w: [LL('哈……气消了。', 'Hah... That\'s that out of my system.'), LL('当年我分了半炉火出去。给谁，我没问。它冷得话都说不出来，问不出口。', 'I gave away half a furnace of fire that year. I didn\'t ask who it was for. It was too cold to speak, and I couldn\'t bring myself to ask.'), LL('你要是见到它，替我摸摸看，还冰不冰手。', 'If you see it, touch it for me. See if it\'s still cold to the hand.')] },
+    volta: { i: [LL('你接住了我的脚印。', 'You caught my footprints.'), LL('上次我只用了一半的速度。现在，跟上。', 'Last time I used half my speed. Now keep up.')], w: [LL('……你跟上了。', '... You kept up.'), LL('七个里头我跑得最快，所以由我去送。七份光，一夜，来回七趟。', 'I\'m the fastest of the seven, so I did the carrying. Seven shares of light, one night, seven trips.'), LL('头一趟跑得太急，丢了一缕在路上，回头没找着。', 'I ran the first one too fast and dropped a strand on the way. I went back and couldn\'t find it.'), LL('最后一趟，它抓住了我的角，不肯松手。它那时候，只有你的手掌那么大。', 'On the last trip it took hold of my horn and wouldn\'t let go. It was only as big as your palm then.')] },
+    terron: { i: [LL('次序，你摆对了。', 'The order. You set it right.'), LL('石头只记事，不评理。评理的事，用力气来问。', 'Stone records. It does not judge. For judging, ask with strength.')], w: [LL('我先熄灯。理由很简单：我最重，最不怕黑。', 'I put my lamp out first. The reason is simple: I am the heaviest, and the least afraid of the dark.'), LL('那是四十年前的事。不对，四十年零三天。', 'That was forty years ago. No. Forty years and three days.'), LL('从我门前经过的，我都刻了。门外的事，我一步也没有走过去看。', 'Whatever passed my door, I carved. What was beyond the door, I never took one step to see.'), LL('石头的背面还刻着那夜第一道光的样子。你抄一份回去，给会看的人看。', 'On the back of the stone is carved the shape of that night\'s first light. Take a copy with you, for someone who knows how to read it.')] },
+    aeris: { i: [LL('先报名字。……好。你读了我的信。', 'Your name first. ... Good. You read my letter.'), LL('风停了，信掉在半路。我每天都以为，明天就会有回音。', 'The wind stopped, and the letter fell halfway. Every day I thought an answer would come tomorrow.'), LL('陪我飞一场吧，把那些年补上。', 'Fly with me once, and make up for those years.')], w: [LL('风又起来了。', 'The wind is up again.'), { s: LL('旁白', 'Narrator'), t: LL('你问它：那封信，是写给我的吗？', 'You ask it: that letter, was it written to me?') }, LL('不是呀。是写给这艘船的。那时候，我还不知道你叫什么呢。', 'Oh, no. It was written to this ship. I didn\'t know what you were called yet.'), LL('船没收到信，所以来找光。这不是谁的错。可我该问一声的：信到了没有？', 'The letter never reached the ship, so the ship came looking for the light. That is no one\'s fault. But I should have asked: did the letter arrive?')] },
+    nebula: { i: [LL('你赢我的那一天，我把最后一盏灯还给了七颗星。', 'The day you beat me, I gave the last lamp back to the seven planets.'), LL('我身后的它，过了几天就凉了下去。我没有怪你。没有人告诉过你。', 'A few days later, the one behind me began to go cold. I did not blame you. No one had told you.'), LL('光怎么借、借给谁，只有我从头到尾都知道。它要冷多久，我也知道。我没有跟它们说。', 'How the light was lent, and to whom: only I knew it from beginning to end. How long it would be cold, I knew too. I did not tell them.'), LL('现在你知道了。那么回答我：你准备怎么办？', 'Now you know. So answer me: what will you do?')], w: [LL('……这就是你的回答。很重，也很暖。', '... So that is your answer. It is heavy, and it is warm.'), LL('七位守护者都认你了。它们愿意再借一次，这回不熄灯，每人只借一点点。', 'All seven guardians have accepted you. They are willing to lend once more. No lamps put out this time, only a little from each.'), LL('缺一个提灯的人。', 'What is missing is someone to carry the lamp.'), LL('（它挪开了一步。诞生之环的正中，有一粒暗淡的星。）', '(It moves one step aside. In the very center of the Ring of Birth is a small, dim star.)')] },
   };
   function rematch(pid) {
     const b = guardOf(pid), first = P(pid).s === 3;
     const go = () => battle({ kind: 'boss', bossHp: REMATCH_HP, foes: rematchFoes(pid), name: b.name }, () => {
-      if (!first) { toast('切磋获胜！获得 ' + give(1800)); G.save(); return; }
+      if (!first) { toast(LL('切磋获胜！获得 ' + give(1800), 'You won the bout! Received ' + give(1800))); G.save(); return; }
       const i = ORDER.indexOf(pid), txt = give(3000 + i * 500, { potion3: 2, capsule3: 2 });
       say(RE[pid].w, b.name, () => {
-        step(pid, 4); toast('获得 ' + txt, 3600);
-        if (pid === 'nebula') later(() => say(['七粒微光从你的队伍里浮起来，绕着那颗暗星慢慢转。', '它很小，很冷，正在做一个很长的梦。', '你把耳朵贴过去。一下，很久，又一下。', { s: '测量员 季临（通讯）', t: '外环我问完了。腐沼说，重的东西分着咽。锈环说，只照走廊，别照屋子。砺锋出人，一段路换一个。' }, { s: '测量员 季临（通讯）', t: '幽幕提醒别给太亮，会伤着它。鸣砂说，光到了就应一声，它们听得见。' }, { s: '守眠人 白蔺（通讯）', t: '凛霜这里刚刚够用。这次，分不出来。' }, { s: '测量员 季临（通讯）', t: '记下了，凛霜不出。你们怎么算“刚刚够用”，教教我，别家也按这条线留。' }, { s: '漏勺号 温吞（通讯）', t: '打断一下。你们借了四十年的光，连张收据都没写？' }, { s: '测量员 季临（通讯）', t: '这次写了。每家一份，写着什么时候停。' }], '旁白'), 500);
-        else if (waveDone(waveOf(pid))) later(() => say([`${G.S.name}，三位守护者都说了话。先回船上，我们把线索拼一拼。`], CAP + '（通讯）'), 900);
+        step(pid, 4); toast(LL('获得 ' + txt, 'Received ' + txt), 3600);
+        if (pid === 'nebula') later(() => say([LL('七粒微光从你的队伍里浮起来，绕着那颗暗星慢慢转。', 'Seven glimmers rise from your team and begin to circle the dim star, slowly.'), LL('它很小，很冷，正在做一个很长的梦。', 'It is very small and very cold, and it is having a very long dream.'), LL('你把耳朵贴过去。一下，很久，又一下。', 'You put your ear to it. One beat. A long while. Another beat.'), { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('外环我问完了。腐沼说，重的东西分着咽。锈环说，只照走廊，别照屋子。砺锋出人，一段路换一个。', 'I\'ve asked everyone on the Outer Ring. Mire says to swallow heavy things in small bites. Rust Ring says to light the corridors and leave the rooms alone. Agon will send people, a new one for each stretch.') }, { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('幽幕提醒别给太亮，会伤着它。鸣砂说，光到了就应一声，它们听得见。', 'Umbra warns us not to make it too bright, or we\'ll hurt it. Sonara says to call out once when the light arrives. They\'ll hear.') }, { s: LL('守眠人 白蔺（通讯）', 'Sleepwarden Bryony (Comms)'), t: LL('凛霜这里刚刚够用。这次，分不出来。', 'Gelida has just enough. This time we have none to share.') }, { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('记下了，凛霜不出。你们怎么算“刚刚够用”，教教我，别家也按这条线留。', 'Got it. Gelida stays out. Would you teach me how you work out "just enough"? I want the others to keep back that much too.') }, { s: LL('漏勺号 温吞（通讯）', 'Lukewarm of the Leaky Ladle (Comms)'), t: LL('打断一下。你们借了四十年的光，连张收据都没写？', 'Sorry to cut in. You borrowed light for forty years and never wrote so much as a receipt?') }, { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('这次写了。每家一份，写着什么时候停。', 'We\'ve written them this time. One for each, and it says when it stops.') }], LL('旁白', 'Narrator')), 500);
+        else if (waveDone(waveOf(pid))) later(() => say([LL(`${G.S.name}，三位守护者都说了话。先回船上，我们把线索拼一拼。`, `${G.S.name}, all three guardians have spoken. Come back to the ship first, and we'll put the pieces together.`)], LL(CAP + '（通讯）', CAP + ' (Comms)')), 900);
       });
-    }, () => toast(`${b.name}收了力。没有时限，养好伤再来。`, 4200));
-    if (first) say(RE[pid].i, b.name, () => G.ui.confirm(`${b.name}会带着同伴全力应战（共 ${TEAMS[pid].length + 1} 只，推荐等级 ${rematchLv(pid)} 上下）。现在开始吗？`, go));
-    else G.ui.confirm(`和${b.name}再比一场？它会拿出全力。`, go);
+    }, () => toast(LL(`${b.name}收了力。没有时限，养好伤再来。`, `${b.name} eases off. There's no time limit. Rest up and come back.`), 4200));
+    if (first) say(RE[pid].i, b.name, () => G.ui.confirm(LL(`${b.name}会带着同伴全力应战（共 ${TEAMS[pid].length + 1} 只，推荐等级 ${rematchLv(pid)} 上下）。现在开始吗？`, `${b.name} will fight at full strength, with companions (${TEAMS[pid].length + 1} in all, recommended level around ${rematchLv(pid)}). Begin now?`), go));
+    else G.ui.confirm(LL(`和${b.name}再比一场？它会拿出全力。`, `Another bout with ${b.name}? It will give everything it has.`), go);
   }
 
   // ---------- the final event ----------
   function finalTalk() {
     const c = C(); if (P('nebula').s < 4 || done()) return;
     if (c.won) { G.go('c2_ending'); return; }
-    if (c.phase) { say(['它还在做梦。你走开的时候，梦停在原来的地方等你。'], '旁白', () => aidPick(c.phase)); return; }
+    if (c.phase) { say([LL('它还在做梦。你走开的时候，梦停在原来的地方等你。', 'It is still dreaming. While you were away, the dream stopped where you left it and waited.')], LL('旁白', 'Narrator'), () => aidPick(c.phase)); return; }
     say([
-      '你伸手靠近它。指尖先是冰的，然后，它抓住了你。', { s: '？？？', t: '……又是黑的吗？' }, { s: G.S.name, t: '不是。这次有人提着灯。' }, '它的心跳很慢。一下，很久，又一下。',
-      { s: '星渊主宰', t: '它要醒了，可它不会醒。它攒了那么多年的光，每一缕里都是别人的一天。它在梦里分不清哪一天是自己的。' }, { s: '星渊主宰', t: '走进去，把它领出来。梦有三层。每往里走一层，可以请一位守护者帮你一把，每位只能出手一次。' },
-    ], '旁白', () => G.ui.confirm('梦有三层，会连续战斗。倒下也没关系，梦会停在你走到的那一层。现在进去吗？', () => { c.aid = {}; fightDream(0, ''); }));
+      LL('你伸手靠近它。指尖先是冰的，然后，它抓住了你。', 'You reach out to it. At first your fingertips meet only ice. Then it takes hold of you.'), { s: LL('？？？', '???'), t: LL('……又是黑的吗？', '... Is it dark again?') }, { s: G.S.name, t: LL('不是。这次有人提着灯。', 'No. This time someone\'s carrying a lamp.') }, LL('它的心跳很慢。一下，很久，又一下。', 'Its heartbeat is very slow. One beat. A long while. Another beat.'),
+      { s: LL('星渊主宰', 'Abyss Sovereign'), t: LL('它要醒了，可它不会醒。它攒了那么多年的光，每一缕里都是别人的一天。它在梦里分不清哪一天是自己的。', 'It is about to wake, but it doesn\'t know how. In all the light it has saved up over the years, every strand is someone else\'s day. In its dream it can\'t tell which day is its own.') }, { s: LL('星渊主宰', 'Abyss Sovereign'), t: LL('走进去，把它领出来。梦有三层。每往里走一层，可以请一位守护者帮你一把，每位只能出手一次。', 'Go in and lead it out. The dream has three layers. For each layer you enter, you may ask one guardian to help, and each can help only once.') },
+    ], LL('旁白', 'Narrator'), () => G.ui.confirm(LL('梦有三层，会连续战斗。倒下也没关系，梦会停在你走到的那一层。现在进去吗？', 'The dream has three layers, and the battles come one after another. If you fall, don\'t worry. The dream will stop at the layer you reached. Go in now?'), () => { c.aid = {}; fightDream(0, ''); }));
   }
   const DREAM = [
-    ['第一层是七色的。各种各样的星灵从你身边跑过，都是它从远处看见的日子。'],
-    ['第二层很高。三位守护者站在那里，比真正的它们更大——这是它小时候抬头看见的样子。'],
-    ['最里面一层什么也没有。只有一只小小的星斑幼虫，蜷成一团。它听见脚步声，害怕地亮了起来。', { s: '没有名字的灯', t: '不要拿走！……这个，是我自己的！' }],
+    [LL('第一层是七色的。各种各样的星灵从你身边跑过，都是它从远处看见的日子。', 'The first layer is in seven colors. Lumens of every kind run past you. These are the days it watched from far away.')],
+    [LL('第二层很高。三位守护者站在那里，比真正的它们更大——这是它小时候抬头看见的样子。', 'The second layer is very high. Three guardians stand there, larger than the real ones. This is how they looked when it was small and gazed up at them.')],
+    [LL('最里面一层什么也没有。只有一只小小的星斑幼虫，蜷成一团。它听见脚步声，害怕地亮了起来。', 'In the innermost layer there is nothing at all. Only a small star-speckled larva, curled into a ball. It hears footsteps and, frightened, begins to glow.'), { s: LL('没有名字的灯', 'Nameless Lamp'), t: LL('不要拿走！……这个，是我自己的！', 'Don\'t take it away! ... This one is mine!') }],
   ];
   function fightDream(ph, aid) {
-    say(DREAM[ph], '旁白', () => battle(finalFoes(ph, aid), () => {
+    say(DREAM[ph], LL('旁白', 'Narrator'), () => battle(finalFoes(ph, aid), () => {
       const c = C(); c.phase = ph + 1;
       if (ph < 2) { commit(); aidPick(ph + 1); return; }
       c.won = 1; commit();
-      say([{ s: '没有名字的灯', t: '……你没有拿走。' }, { s: G.S.name, t: '那是你自己的光。我只是来告诉你，天亮了。' }], '', () => G.go('c2_ending'));
-    }, () => toast('你从梦里跌了出来。它还在那一层等你。', 4600)));
+      say([{ s: LL('没有名字的灯', 'Nameless Lamp'), t: LL('……你没有拿走。', '... You didn\'t take it.') }, { s: G.S.name, t: LL('那是你自己的光。我只是来告诉你，天亮了。', 'That light is your own. I only came to tell you it\'s morning.') }], '', () => G.go('c2_ending'));
+    }, () => toast(LL('你从梦里跌了出来。它还在那一层等你。', 'You tumble out of the dream. It is still in that layer, waiting for you.'), 4600)));
   }
   function aidPick(ph) {
     const c = C(); let m = null;
     if (ORDER.every((p) => c.aid[p])) c.aid = {}; // everyone has helped once: all of them may again
     const list = G.ui.el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, ORDER.map((pid) => {
-      const b = G.ui.el('button', { class: 'card', style: `text-align:left;padding:9px 12px;cursor:pointer;border-left:4px solid ${G.PLANETS[pid].color};${c.aid[pid] ? 'opacity:.4' : ''}`, onclick: () => { c.aid[pid] = 1; applyAid(pid); sfx('buff'); commit(); m.close(); later(() => fightDream(ph, pid), 60); } }, [G.ui.el('div', { class: 'title', text: AID[pid][0] }), G.ui.el('div', { class: 'muted', text: c.aid[pid] ? '已经出过手了' : AID[pid][1] })]);
+      const b = G.ui.el('button', { class: 'card', style: `text-align:left;padding:9px 12px;cursor:pointer;border-left:4px solid ${G.PLANETS[pid].color};${c.aid[pid] ? 'opacity:.4' : ''}`, onclick: () => { c.aid[pid] = 1; applyAid(pid); sfx('buff'); commit(); m.close(); later(() => fightDream(ph, pid), 60); } }, [G.ui.el('div', { class: 'title', text: AID[pid][0] }), G.ui.el('div', { class: 'muted', text: c.aid[pid] ? LL('已经出过手了', 'Has already helped') : AID[pid][1] })]);
       b.disabled = !!c.aid[pid]; return b;
     }));
-    m = G.ui.modal({ title: `梦的第 ${ph + 1} 层 · 请哪位守护者帮忙？`, wide: true, body: list, buttons: [{ label: '先出去休整', onClick: () => { m.close(); toast('梦停在这一层，随时可以回来。'); } }] });
+    m = G.ui.modal({ title: LL(`梦的第 ${ph + 1} 层 · 请哪位守护者帮忙？`, `Dream Layer ${ph + 1} · Which guardian will you ask?`), wide: true, body: list, buttons: [{ label: LL('先出去休整', 'Rest First'), onClick: () => { m.close(); toast(LL('梦停在这一层，随时可以回来。', 'The dream has stopped at this layer. You can come back anytime.')); } }] });
   }
 
   // ---------- what stands in the areas ----------
@@ -508,7 +508,7 @@
     if (open && p.s === 1) {
       if (aid === 'verda_1' || aid === 'verda_2' || aid === 'verda_3') {
         const k = aid + '+', a = !(p.hunt || {})[k] && awakeAt(k, pid);
-        if (a) out.push(beast(k, a, HUNT[aid], aid, pid, aid === 'verda_3' ? '失眠的一群' : null));
+        if (a) out.push(beast(k, a, HUNT[aid], aid, pid, aid === 'verda_3' ? LL('失眠的一群', 'A Sleepless Pack') : null));
       }
       if (aid === 'marea_1') {
         BELLS.forEach((q, i) => out.push({ id: 'c2_bell' + i, x: q[0], y: q[1], hw: 22, h: 72, mark: song.mode === 'idle' ? '♪' : null, markColor: '#8fe8c8', draw: (ctx, t, hov) => drawBell(ctx, q[0], q[1], i, song.lit === i && t < song.litTo, t, hov), onClick: () => tapBell(i) })); busy = true;
@@ -518,53 +518,53 @@
         const run = RUNS[Math.min(2, p.n)], next = relay.on ? run[relay.i] : -1; busy = true;
         RODS.forEach((q, k) => { const s = relay.on ? (k === next ? 1 : run.indexOf(k) >= 0 && run.indexOf(k) < relay.i ? 2 : 0) : k === run[0] ? 2 : 0; out.push({ id: 'c2_rod' + k, x: q[0], y: q[1], hw: 20, h: 80, mark: s === 1 || (!relay.on && s === 2) ? '!' : null, markColor: s === 1 ? '#8fe0ff' : '#fff3a0', draw: (ctx, t) => drawRod(ctx, q[0], q[1], s, s === 1 ? G.clamp((relay.until - t) / relay.span, 0, 1) : null, t), onClick: () => tapRod(k) }); });
       }
-      if (aid === mothArea() && moth.area === aid) { busy = true; out.push({ id: 'c2_moth', x: moth.x, y: moth.y, hw: 26, h: 78, mark: moth.mode === 'rest' ? '!' : null, label: moth.mode === 'fly' ? null : '信蛾', draw: (ctx, t) => drawMoth(ctx, moth.x, moth.y, t), onClick: catchMoth }); }
-      if (aid === 'nebula_2') out.push({ id: 'c2_mirror', x: 335, y: 436, hw: 26, h: 78, label: '昨天的' + G.S.name, mark: '!', markColor: '#cdb0ff', draw: (ctx, t) => { dial(ctx, 335, 436, 38, t, '#cdb0ff'); ctx.save(); ctx.globalAlpha = 0.62 + 0.12 * Math.sin(t * 2); G.drawPlayer(ctx, 335, 436, { dir: me().x > 335 ? 1 : -1, moving: false, t }); ctx.restore(); glow(ctx, 335, 398, 46, '#b9a8ff', 0.35); }, onClick: mirrorTalk }); // east side of the pool; 汀 (js/x_tales_c.js) is at 250
+      if (aid === mothArea() && moth.area === aid) { busy = true; out.push({ id: 'c2_moth', x: moth.x, y: moth.y, hw: 26, h: 78, mark: moth.mode === 'rest' ? '!' : null, label: moth.mode === 'fly' ? null : LL('信蛾', 'Letter Moth'), draw: (ctx, t) => drawMoth(ctx, moth.x, moth.y, t), onClick: catchMoth }); }
+      if (aid === 'nebula_2') out.push({ id: 'c2_mirror', x: 335, y: 436, hw: 26, h: 78, label: LL('昨天的' + G.S.name, 'Yesterday\'s ' + G.S.name), mark: '!', markColor: '#cdb0ff', draw: (ctx, t) => { dial(ctx, 335, 436, 38, t, '#cdb0ff'); ctx.save(); ctx.globalAlpha = 0.62 + 0.12 * Math.sin(t * 2); G.drawPlayer(ctx, 335, 436, { dir: me().x > 335 ? 1 : -1, moving: false, t }); ctx.restore(); glow(ctx, 335, 398, 46, '#b9a8ff', 0.35); }, onClick: mirrorTalk }); // east side of the pool; 汀 (js/x_tales_c.js) is at 250
     }
-    if (open && p.s >= 1 && pid === 'terron') STELES.forEach((q, i) => { if (q.a === aid) { const rd = !!(p.read || {})[i]; out.push({ id: 'c2_stele' + i, x: q.at[0], y: q.at[1], hw: 24, h: 70, label: '石刻', mark: rd ? null : '?', markColor: '#9fdcff', draw: (ctx, t, hov) => drawStele(ctx, q.at[0], q.at[1], rd, t, hov), onClick: () => readStele(i) }); } });
+    if (open && p.s >= 1 && pid === 'terron') STELES.forEach((q, i) => { if (q.a === aid) { const rd = !!(p.read || {})[i]; out.push({ id: 'c2_stele' + i, x: q.at[0], y: q.at[1], hw: 24, h: 70, label: LL('石刻', 'Stone Carving'), mark: rd ? null : '?', markColor: '#9fdcff', draw: (ctx, t, hov) => drawStele(ctx, q.at[0], q.at[1], rd, t, hov), onClick: () => readStele(i) }); } });
     if (area.boss && (p.s === 3 || p.s >= 4)) {
       const b = area.boss; // sits one pixel in front of the guardian and takes its clicks
       if (p.s === 3 || done()) out.push({ id: 'c2_boss', x: b.x, y: b.y + 1, hw: 46, h: 92 * ((G.SPECIES[b.sp].look || {}).scale || 1) + 18, mark: p.s === 3 ? '★' : null, markColor: '#ffd23f', draw: (ctx, t) => { if (p.s === 3) dial(ctx, b.x, b.y + 2, 74, t, G.PLANETS[pid].color); }, onClick: () => rematch(pid) });
     }
-    if (aid === 'nebula_3' && p.s >= 4) out.push({ id: 'c2_eighth', x: 510, y: 428, hw: 34, h: 88, label: done() ? c.name : c.won ? '第八盏灯' : '暗淡的星', mark: done() ? null : '★', markColor: '#ffd23f', draw: (ctx, t) => drawEighth(ctx, 510, 428, t, done() ? 1 : 0.15 + 0.2 * c.phase, done()),
-      onClick: () => (done() ? say([G.pick([`「${c.name}」晃了晃，像是在打招呼。`, '它学会眨眼了。每眨一次，七颗星上就有人抬一次头。', '（它的光照在手背上。不冰了。）'])], c.name) : finalTalk()) });
+    if (aid === 'nebula_3' && p.s >= 4) out.push({ id: 'c2_eighth', x: 510, y: 428, hw: 34, h: 88, label: done() ? c.name : c.won ? LL('第八盏灯', 'The Eighth Lamp') : LL('暗淡的星', 'Dim Star'), mark: done() ? null : '★', markColor: '#ffd23f', draw: (ctx, t) => drawEighth(ctx, 510, 428, t, done() ? 1 : 0.15 + 0.2 * c.phase, done()),
+      onClick: () => (done() ? say([G.pick([LL(`「${c.name}」晃了晃，像是在打招呼。`, `${c.name} sways a little, as if to say hello.`), LL('它学会眨眼了。每眨一次，七颗星上就有人抬一次头。', 'It has learned to blink. Each time it does, someone on the seven planets looks up.'), LL('（它的光照在手背上。不冰了。）', '(Its light falls on the back of your hand. It isn\'t cold anymore.)')])], c.name) : finalTalk()) });
     if (!busy) { const a = awakeAt(aid, pid), hunted = pid === 'verda' && p.s === 1 && (p.hunt || {})[aid]; if (a && !hunted) out.push(beast(aid, a, SPOT[aid], aid, pid)); }
     return out;
   });
   function beast(key, a, at, aid, pid, label) {
     const pos = at;
-    return { id: 'c2_aw_' + key, x: pos[0], y: pos[1], hw: 34, h: 78, label: label || `${a.lum ? '辉光·' : ''}醒光 Lv.${a.lv}`, draw: (ctx, t, hov) => drawAwake(ctx, a, pos[0], pos[1], t, hov), onClick: () => fightAwake(key, aid, pid) };
+    return { id: 'c2_aw_' + key, x: pos[0], y: pos[1], hw: 34, h: 78, label: label || LL(`${a.lum ? '辉光·' : ''}醒光 Lv.${a.lv}`, `${a.lum ? 'Radiant ' : ''}Awakened Lv.${a.lv}`), draw: (ctx, t, hov) => drawAwake(ctx, a, pos[0], pos[1], t, hov), onClick: () => fightAwake(key, aid, pid) };
   }
 
   // ---------- calls on the ship ----------
   const CALLS = [
     () => [
-      { s: CAP, t: `${G.S.name}，先别卸行李。星光回来了，这是好消息。` }, { s: CAP, t: '坏消息是，回来的不止星光。七颗星同时发来了求助。' },
-      { s: DOC, t: '我量了三遍。新的星光后面跟着一批旧的光，年纪和萤火号差不多大。像是在哪儿堵了很久，这几天才通。' }, { s: DOC, t: '旧光落在哪里，哪里就会把当年那一天再过一遍。我暂时叫它「迟到的光」。' },
-      { s: MEC, t: '就是说……昨天会从天上掉下来？那我昨天弄丢的扳手能掉回来吗？' },
-      { s: CAP, t: '先去近的三颗：翠原、澜海、炽岩。找带紫色星标的人问问情况。守护者们也醒着，它们好像有话要说。' }, { s: CAP, t: '这回别急着动手，先听它们说完。干粮在你包里，两份。' },
+      { s: CAP, t: LL(`${G.S.name}，先别卸行李。星光回来了，这是好消息。`, `${G.S.name}, don't unpack just yet. The starlight is back, and that's the good news.`) }, { s: CAP, t: LL('坏消息是，回来的不止星光。七颗星同时发来了求助。', 'The bad news is that starlight isn\'t all that came back. All seven planets have called for help at once.') },
+      { s: DOC, t: LL('我量了三遍。新的星光后面跟着一批旧的光，年纪和萤火号差不多大。像是在哪儿堵了很久，这几天才通。', 'I measured it three times. Behind the new starlight comes a batch of old light, about as old as the Firefly. As if it had been stuck somewhere for a long time, and the way has only just cleared.') }, { s: DOC, t: LL('旧光落在哪里，哪里就会把当年那一天再过一遍。我暂时叫它「迟到的光」。', 'Wherever the old light lands, that place lives through the day it came from all over again. For now I\'m calling it Late Light.') },
+      { s: MEC, t: LL('就是说……昨天会从天上掉下来？那我昨天弄丢的扳手能掉回来吗？', 'So... yesterday is going to fall out of the sky? Then will I get back the wrench I lost yesterday?') },
+      { s: CAP, t: LL('先去近的三颗：翠原、澜海、炽岩。找带紫色星标的人问问情况。守护者们也醒着，它们好像有话要说。', 'Start with the three nearest: Verda, Marea, Ignea. Look for people with a purple star over their heads and ask what\'s going on. The guardians are awake too. They seem to have something to say.') }, { s: CAP, t: LL('这回别急着动手，先听它们说完。干粮在你包里，两份。', 'This time don\'t be quick to fight. Hear them out first. There are rations in your bag. Two of them.') },
     ],
     () => [
-      { s: DOC, t: '苔王拧小了灯，熔炉君主分出半炉火，歌者在唱摇篮曲。它们三位，谁也不知道另外两位做过什么。' }, { s: DOC, t: '研究室有本旧笔记，断在一句「七处的星光是连着的」。连起来读就通了。当年的星光不是消失了，是借出去了。' },
-      { s: SHOP, t: '做买卖的都懂，借出去就有个去处。借给谁了？' }, { s: DOC, t: '不知道。七颗星的正中间有一个点，冷得不正常。以前那里不冷，是这几天才冷下来的。' },
-      { s: CAP, t: '这几天……也就是我们把光还回去之后。' }, { s: CAP, t: `${G.S.name}，去霆云、嶙峋、穹风。我要知道那一天到底发生了什么。` },
+      { s: DOC, t: LL('苔王拧小了灯，熔炉君主分出半炉火，歌者在唱摇篮曲。它们三位，谁也不知道另外两位做过什么。', 'The Moss King turned down its lamp, the Furnace Monarch gave away half its fire, the Singer has been singing a lullaby. And not one of the three knew what the other two had done.') }, { s: DOC, t: LL('研究室有本旧笔记，断在一句「七处的星光是连着的」。连起来读就通了。当年的星光不是消失了，是借出去了。', 'There\'s an old notebook in the lab that breaks off at "the starlight in the seven places is connected". Read on from there and it makes sense. The starlight didn\'t vanish that year. It was lent.') },
+      { s: SHOP, t: LL('做买卖的都懂，借出去就有个去处。借给谁了？', 'Anyone in trade can tell you: if it was lent, it went somewhere. Who to?') }, { s: DOC, t: LL('不知道。七颗星的正中间有一个点，冷得不正常。以前那里不冷，是这几天才冷下来的。', 'I don\'t know. Right in the middle of the seven planets there\'s a point that is colder than it should be. It didn\'t used to be. It has only gone cold in the last few days.') },
+      { s: CAP, t: LL('这几天……也就是我们把光还回去之后。', 'The last few days... That is, since we gave the light back.') }, { s: CAP, t: LL(`${G.S.name}，去霆云、嶙峋、穹风。我要知道那一天到底发生了什么。`, `${G.S.name}, go to Volta, Terron and Aeria. I want to know exactly what happened that day.`) },
     ],
     () => [
-      { s: CAP, t: '那封信，我念了三遍。收信人是萤火号。' }, { s: CAP, t: '写信那年，开这艘船的还不是我。船没等到信，就自己去找光了。这一回的出航令，是我签的。' },
-      { s: DOC, t: '那个冷点我查清了，是一颗还没出生的星。守护者们借光给它取暖。前些天门里亮了三下，它们以为它自己会亮了，才放心把光还给我们。' },
-      { s: DOC, t: '可那三下不是它。巨像抄来的第一道光，也是三下，第三下短一点。两张图叠在一起，一模一样。' },
-      { s: '雷霆领主（通讯）', t: '最后那一下……是我。头一趟跑得急，我在门口绊了一——' }, { s: '旁白', t: '通讯断了。它大概已经跑起来了。' },
-      { s: DOC, t: '那缕光在门缝里卡了四十年，今年才照出来。机库那道缝，也是它绊的。' }, { s: MEC, t: '所以它根本没醒……光还被我们收走了。' },
-      { s: CAP, t: '是我们。所以得由我们去。这次不取什么，去送灯。' },
+      { s: CAP, t: LL('那封信，我念了三遍。收信人是萤火号。', 'I\'ve read that letter three times. It is addressed to the Firefly.') }, { s: CAP, t: LL('写信那年，开这艘船的还不是我。船没等到信，就自己去找光了。这一回的出航令，是我签的。', 'I wasn\'t yet flying this ship the year it was written. The ship never got the letter, so it went to look for the light itself. The orders for this voyage were signed by me.') },
+      { s: DOC, t: LL('那个冷点我查清了，是一颗还没出生的星。守护者们借光给它取暖。前些天门里亮了三下，它们以为它自己会亮了，才放心把光还给我们。', 'I know what the cold point is now. It\'s a star that hasn\'t been born yet. The guardians lent it their light to keep it warm. The other day the Gate flashed three times. They thought it had learned to shine by itself, so they felt safe giving the light back to us.') },
+      { s: DOC, t: LL('可那三下不是它。巨像抄来的第一道光，也是三下，第三下短一点。两张图叠在一起，一模一样。', 'But those three flashes weren\'t the star. The first light the Colossus copied down was three flashes too, the third a little shorter. Lay one chart over the other and they\'re identical.') },
+      { s: LL('雷霆领主（通讯）', 'Thunder Lord (Comms)'), t: LL('最后那一下……是我。头一趟跑得急，我在门口绊了一——', 'That last flash... was me. I ran the first trip too fast, and at the door I tripped over my own—') }, { s: LL('旁白', 'Narrator'), t: LL('通讯断了。它大概已经跑起来了。', 'The line goes dead. It has probably started running already.') },
+      { s: DOC, t: LL('那缕光在门缝里卡了四十年，今年才照出来。机库那道缝，也是它绊的。', 'That strand of light was stuck in the crack of the Gate for forty years and only shone out this year. That split in the hangar is where it tripped, too.') }, { s: MEC, t: LL('所以它根本没醒……光还被我们收走了。', 'So it never woke up at all... and we took the light away.') },
+      { s: CAP, t: LL('是我们。所以得由我们去。这次不取什么，去送灯。', 'We did. So we are the ones who have to go. We\'re not fetching anything this time. We\'re bringing a lamp.') },
     ],
   ];
   // the second half of the third call: 季临 calls when the pilot first sets foot in 星渊 after it (state c.shore: 1 = still to come, 2 = heard)
   const SHORE = () => [
-      { s: '？？？（通讯）', t: '等一下。我是来得及号的测量员，季临。这次，你们数过有多少盏灯了吗？' }, { s: DOC, t: '七盏。' }, { s: '测量员 季临（通讯）', t: '四十年前，他们也是这么说的。' },
-      { s: '测量员 季临（通讯）', t: '上游用剩的光，会流到最末一站，叫尾灯站。那夜连剩的也借走了。站里靠存的撑了二十九年，十一年前黑的。我是最后一班船上最小的那个。' },
-      { s: '测量员 季临（通讯）', t: '他们没有算错，是少写了一行。外环还有六处，我一家一家去问：留多少，借多少，什么时候停。谁都可以说不。' },
-      { s: DOC, t: '灯也不能隔着天照。上回整条光溪拐过去，大半洒在了路上。而且它在动，我们也在动，机器总差四分之一度。' }, { s: '测量员 季临（通讯）', t: '那就装进灯里，找个人提着，边走边看。到了再放。' },
-      { s: CAP, t: `${G.S.name}，星渊，诞生之环。多带一件。那边冷。` },
+      { s: LL('？？？（通讯）', '??? (Comms)'), t: LL('等一下。我是来得及号的测量员，季临。这次，你们数过有多少盏灯了吗？', 'Hold on. I\'m Tamsin, surveyor of the Time Enough. Have you counted how many lamps there are this time?') }, { s: DOC, t: LL('七盏。', 'Seven.') }, { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('四十年前，他们也是这么说的。', 'That\'s what they said forty years ago, too.') },
+      { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('上游用剩的光，会流到最末一站，叫尾灯站。那夜连剩的也借走了。站里靠存的撑了二十九年，十一年前黑的。我是最后一班船上最小的那个。', 'The light left over upstream flows down to the very last stop. It\'s called Taillight Station. That night even the leftovers were borrowed. The station ran on what it had stored for twenty-nine years, and went dark eleven years ago. I was the youngest on the last ship out.') },
+      { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('他们没有算错，是少写了一行。外环还有六处，我一家一家去问：留多少，借多少，什么时候停。谁都可以说不。', 'They didn\'t get the sum wrong. They left out a line. There are six more places on the Outer Ring, and I\'ll go to them one by one and ask: how much to keep, how much to lend, when to stop. Anyone can say no.') },
+      { s: DOC, t: LL('灯也不能隔着天照。上回整条光溪拐过去，大半洒在了路上。而且它在动，我们也在动，机器总差四分之一度。', 'And we can\'t shine the light across the sky. Last time the whole Light Stream was bent over there, and most of it spilled on the way. It moves, and so do we. The machine is always a quarter of a degree off.') }, { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('那就装进灯里，找个人提着，边走边看。到了再放。', 'Then put it in a lamp and find someone to carry it, watching the way as they go. Don\'t let it out until they\'re there.') },
+      { s: CAP, t: LL(`${G.S.name}，星渊，诞生之环。多带一件。那边冷。`, `${G.S.name}. The Star Abyss, the Ring of Birth. Take an extra layer. It's cold there.`) },
   ];
   const shoreDue = () => { const c = G.S.c2_state; return !!(c && c.shore === 1 && !done()); };
   function callReady() { const c = G.S.c2_state; if (!G.S.flags || !G.S.flags.boss_nebula || done()) return -1; if (!c || !c.open) return 0; if (c.call < 1 && waveDone(0)) return 1; if (c.call < 2 && waveDone(1)) return 2; return -1; }
@@ -572,7 +572,7 @@
     say(CALLS[i](), CAP, () => {
       const c = C(); if (i === 0) c.open = 1; else c.call = i; if (i === 2) c.shore = 1;
       if (i === 0) G.setFlag('c2_open'); commit(); sfx('win');
-      toast(['第二章「迟到的光」开始了', '霆云星、嶙峋星、穹风星 有了新的消息', '前往星渊'][i], 4200);
+      toast([LL('第二章「迟到的光」开始了', 'Chapter Two, "Late Light", begins'), LL('霆云星、嶙峋星、穹风星 有了新的消息', 'There is news from Volta, Terron and Aeria'), LL('前往星渊', 'Set course for the Star Abyss')][i], 4200);
     });
   }
   let shipAt = 0, bossAt = -99;
@@ -590,21 +590,21 @@
     const a = here();
     if (a === 'marea_1' && song.mode === 'play' && G.t >= song.at && !blocking()) {
       const k = Math.floor((G.t - song.at) / 0.7);
-      if (k >= song.seq.length) { song.mode = 'input'; song.pos = 0; toast(P('marea').n === 2 ? '轮到你了：倒着敲。' : '轮到你了。', 1800); } else if (k !== song.shown) { song.shown = k; ring(song.seq[k]); }
+      if (k >= song.seq.length) { song.mode = 'input'; song.pos = 0; toast(P('marea').n === 2 ? LL('轮到你了：倒着敲。', 'Your turn: strike them backward.') : LL('轮到你了。', 'Your turn.'), 1800); } else if (k !== song.shown) { song.shown = k; ring(song.seq[k]); }
     }
-    if (relay.on && G.t > relay.until) { relay.on = false; snd('zap'); toast('电光散回了云里。回到亮着的那根桩，再来一次。'); }
+    if (relay.on && G.t > relay.until) { relay.on = false; snd('zap'); toast(LL('电光散回了云里。回到亮着的那根桩，再来一次。', 'The spark has gone back to the clouds. Return to the post that\'s lit and try again.')); }
     if (P('aeris').s === 1 && isOpen('aeris') && !blocking()) mothTick();
   }
 
   // crew small talk: the ship scene hands over the very array it is about to show
   const CREW = {
     ship_captain: () => {
-      if (done()) return [`${G.S.name}……不，现在该叫你「提灯人」了。`, `「${C().name}」今晚也亮着。我把当年那封信裱起来，挂在舰桥上了。`, '想去哪里都行，这回真的是自由航行。'];
-      const g = goal(); return g ? ['现在要紧的是：' + g.title.replace('第二章 · ', '') + '。', g.desc] : null;
+      if (done()) return [LL(`${G.S.name}……不，现在该叫你「提灯人」了。`, `${G.S.name}... no, I should call you Lampbearer now.`), LL(`「${C().name}」今晚也亮着。我把当年那封信裱起来，挂在舰桥上了。`, `${C().name} is shining tonight too. I had that old letter framed. It's hanging on the bridge.`), LL('想去哪里都行，这回真的是自由航行。', 'Go wherever you like. This time it really is free sailing.')];
+      const g = goal(); return g ? [LL('现在要紧的是：' + g.title.replace('第二章 · ', '') + '。', 'What matters now: ' + g.title.replace('Chapter Two · ', '') + '.'), g.desc] : null;
     },
-    ship_doctor: () => (done() ? ['第八颗星的光谱我量了，和谁的都不一样。', '它是它自己。写论文的时候，这句话我改了七遍，最后还是这么写。'] : ['醒光星灵身上带着旧日的光，辉光体出现的机会比平常高得多。', '我想集一份「醒光图录」：二十一片区域，每一片安抚或收容一只。顺路的话帮我留意。']),
-    ship_mechanic: () => (done() ? ['舰桥那盏新灯是我挂的！线走得很漂亮吧？', '扳手也找到了。原来一直在我口袋里。'] : ['迟到的光里要是有我小时候，替我告诉他，机库以后归他管。']),
-    ship_merchant: () => (done() ? null : ['守护者这次可不留手。修复剂多备几瓶，亏本的买卖我不做，你输了我就亏本。']),
+    ship_doctor: () => (done() ? [LL('第八颗星的光谱我量了，和谁的都不一样。', 'I\'ve measured the eighth star\'s spectrum. It isn\'t like any of the others.'), LL('它是它自己。写论文的时候，这句话我改了七遍，最后还是这么写。', 'It is itself. I rewrote that sentence seven times for the paper, and in the end I left it just like that.')] : [LL('醒光星灵身上带着旧日的光，辉光体出现的机会比平常高得多。', 'Awakened Lumens carry the light of old days, so Radiant Forms turn up among them far more often than usual.'), LL('我想集一份「醒光图录」：二十一片区域，每一片安抚或收容一只。顺路的话帮我留意。', 'I\'d like to put together an Awakened Light Catalog: twenty-one areas, one Lumen soothed or befriended in each. If you\'re passing that way, keep an eye out for me.')]),
+    ship_mechanic: () => (done() ? [LL('舰桥那盏新灯是我挂的！线走得很漂亮吧？', 'I\'m the one who hung the new lamp on the bridge! Nice clean wiring, isn\'t it?'), LL('扳手也找到了。原来一直在我口袋里。', 'I found my wrench, too. It was in my pocket the whole time.')] : [LL('迟到的光里要是有我小时候，替我告诉他，机库以后归他管。', 'If there\'s a little me somewhere in that Late Light, tell him the hangar\'s going to be his one day.')]),
+    ship_merchant: () => (done() ? null : [LL('守护者这次可不留手。修复剂多备几瓶，亏本的买卖我不做，你输了我就亏本。', 'The guardians won\'t be holding back this time. Take a few extra bottles of Mending Spray. I don\'t do business at a loss, and if you lose, it\'s my loss.')]),
   };
   G.on('talk', (d) => {
     const n = d.npc; if (!active() || !n || !n.id || !CREW[n.id] || !Array.isArray(n.dialog)) return;
@@ -614,43 +614,43 @@
   // ---------- quest log ----------
   const nm = (id) => areaOf(id).name, who = (pid, n) => G.PLANETS[pid].areas.flatMap((a) => a.npcs).find((x) => x.id === npcId(pid, n)).name;
   const EVENT_DESC = {
-    verda: (p) => `在翠原星的三片林子里哄睡失眠的醒光星灵（${p.n} / 6）。它们脚下有倒转的光圈，每片林子两处。`,
-    marea: (p) => `在「${nm('marea_1')}」敲响听潮灯，照着亮灯的次序敲对三段（${p.n} / 3）。第三段要倒着敲。`,
-    pyra: (p) => `到「${nm('pyra_2')}」找护理机暖炉，守住修复舱（${p.n} / 5 波）。`,
-    volta: (p) => `在「${nm('volta_1')}」把旧闪电从一根引雷桩传到下一根，送三道落地（${p.n} / 3）。`,
-    terron: (p) => `读完四块发蓝光的石刻（${p.n} / 4）：${nm('terron_1')}一块、${nm('terron_2')}两块、${nm('terron_3')}一块。`,
-    aeris: (p) => `去「${nm('aeris_' + (Math.min(2, p.n) + 1))}」追信蛾（信纸 ${p.n} / 3）。它落脚发亮的时候在喘气，趁那时追到它身边。`,
-    nebula: () => `在「${nm('nebula_2')}」的镜面星池边，和昨天的自己说说话。`,
+    verda: (p) => LL(`在翠原星的三片林子里哄睡失眠的醒光星灵（${p.n} / 6）。它们脚下有倒转的光圈，每片林子两处。`, `Settle the sleepless Awakened Lumens in Verda's three woods (${p.n} / 6). A ring of light turns backward under their feet. Two spots in each wood.`),
+    marea: (p) => LL(`在「${nm('marea_1')}」敲响听潮灯，照着亮灯的次序敲对三段（${p.n} / 3）。第三段要倒着敲。`, `Strike the Tide-Listening Lamps at ${nm('marea_1')} and match three parts in the order they light up (${p.n} / 3). The third goes backward.`),
+    pyra: (p) => LL(`到「${nm('pyra_2')}」找护理机暖炉，守住修复舱（${p.n} / 5 波）。`, `Find Medbot Hearth in ${nm('pyra_2')} and defend the mending pod (${p.n} / 5 waves).`),
+    volta: (p) => LL(`在「${nm('volta_1')}」把旧闪电从一根引雷桩传到下一根，送三道落地（${p.n} / 3）。`, `At ${nm('volta_1')}, pass the old lightning from one lightning post to the next and bring three bolts to ground (${p.n} / 3).`),
+    terron: (p) => LL(`读完四块发蓝光的石刻（${p.n} / 4）：${nm('terron_1')}一块、${nm('terron_2')}两块、${nm('terron_3')}一块。`, `Read the four carvings that glow blue (${p.n} / 4): one at ${nm('terron_1')}, two in ${nm('terron_2')}, one in ${nm('terron_3')}.`),
+    aeris: (p) => LL(`去「${nm('aeris_' + (Math.min(2, p.n) + 1))}」追信蛾（信纸 ${p.n} / 3）。它落脚发亮的时候在喘气，趁那时追到它身边。`, `Chase the Letter Moth at ${nm('aeris_' + (Math.min(2, p.n) + 1))} (letter ${p.n} / 3). When it lands and glows, it is catching its breath. Reach it then.`),
+    nebula: () => LL(`在「${nm('nebula_2')}」的镜面星池边，和昨天的自己说说话。`, `Talk to yesterday's you beside the Mirror Star Pool in ${nm('nebula_2')}.`),
   };
   const GOALS = { verda: 6, marea: 3, pyra: 5, volta: 3, terron: 4, aeris: 3, nebula: 1 };
   function chainDesc(pid) {
     const r = RES[pid], p = G.S.c2_state ? P(pid) : { s: 0, n: 0 }, pl = G.PLANETS[pid].name;
-    if (p.s === 0) return `${pl}发来求助。到「${nm(pid + '_1')}」找${who(pid, r.give)}问问情况。`;
+    if (p.s === 0) return LL(`${pl}发来求助。到「${nm(pid + '_1')}」找${who(pid, r.give)}问问情况。`, `${pl} has called for help. Go to ${nm(pid + '_1')} and ask ${who(pid, r.give)} what has happened.`);
     if (p.s === 1) return EVENT_DESC[pid](p);
-    return `去「${nm(pid + '_3')}」把结果告诉${who(pid, r.take)}。`;
+    return LL(`去「${nm(pid + '_3')}」把结果告诉${who(pid, r.take)}。`, `Go to ${nm(pid + '_3')} and tell ${who(pid, r.take)} how it went.`);
   }
-  const quest = (q) => { if (G.quests.add) G.quests.add(Object.assign({ tag: '第二章' }, q)); };
+  const quest = (q) => { if (G.quests.add) G.quests.add(Object.assign({ tag: LL('第二章', 'Chapter Two') }, q)); };
   const st = (pid) => (G.S.c2_state && G.S.c2_state.p && G.S.c2_state.p[pid]) || { s: 0, n: 0 };
-  quest({ id: 'c2_open', title: '迟到的光', desc: '星光回来了，可七颗星同时发来求助。回到萤火号，听听舰长怎么说。', goal: 1, req: ['m_boss_nebula'], value: () => (G.S.flags.c2_open ? 1 : 0), reward: { coins: 1500, items: { potion3: 3 } } });
+  quest({ id: 'c2_open', title: LL('迟到的光', 'Late Light'), desc: LL('星光回来了，可七颗星同时发来求助。回到萤火号，听听舰长怎么说。', 'The starlight is back, but all seven planets have called for help at once. Return to the Firefly and hear what the captain has to say.'), goal: 1, req: ['m_boss_nebula'], value: () => (G.S.flags.c2_open ? 1 : 0), reward: { coins: 1500, items: { potion3: 3 } } });
   WAVES.forEach((w, wi) => {
     const gate = wi ? 'c2_call' + wi : 'c2_open';
-    if (wi) quest({ id: gate, title: wi === 1 ? '拼起来的线索' : '收信人', desc: '回到萤火号，和船员们把守护者说的话拼一拼。', goal: 1, req: WAVES[wi - 1].map((x) => 'c2_re_' + x), value: () => (G.S.c2_state && G.S.c2_state.call >= wi ? 1 : 0), reward: { coins: 2000, items: { battery: 2, revive: 2 } } });
+    if (wi) quest({ id: gate, title: wi === 1 ? LL('拼起来的线索', 'Pieces Put Together') : LL('收信人', 'The Recipient'), desc: LL('回到萤火号，和船员们把守护者说的话拼一拼。', 'Return to the Firefly and piece together with the crew what the guardians have said.'), goal: 1, req: WAVES[wi - 1].map((x) => 'c2_re_' + x), value: () => (G.S.c2_state && G.S.c2_state.call >= wi ? 1 : 0), reward: { coins: 2000, items: { battery: 2, revive: 2 } } });
     w.forEach((pid) => {
-      const i = ORDER.indexOf(pid), q = { id: 'c2_ev_' + pid, title: RES[pid].title, goal: GOALS[pid] + 2, req: [gate], tag: '第二章', reward: { coins: 1200 + 300 * i, items: i % 2 ? { revive: 2, battery: 1 } : { potion3: 2, notes: 2 } },
+      const i = ORDER.indexOf(pid), q = { id: 'c2_ev_' + pid, title: RES[pid].title, goal: GOALS[pid] + 2, req: [gate], tag: LL('第二章', 'Chapter Two'), reward: { coins: 1200 + 300 * i, items: i % 2 ? { revive: 2, battery: 1 } : { potion3: 2, notes: 2 } },
         value: () => { const p = st(pid); return p.s >= 3 ? GOALS[pid] + 2 : p.s === 2 ? GOALS[pid] + 1 : p.s === 1 ? 1 + Math.min(p.n, GOALS[pid]) : 0; } };
       Object.defineProperty(q, 'desc', { enumerable: true, get: () => chainDesc(pid) });
       quest2(q);
-      quest({ id: 'c2_re_' + pid, title: '重逢 · ' + guardOf(pid).name, desc: `${guardOf(pid).name}在「${nm(pid + '_3')}」等你。它会带着同伴全力应战，赢了才肯说出当年的事。`, goal: 1, req: ['c2_ev_' + pid], value: () => (st(pid).s >= 4 ? 1 : 0), reward: { coins: 1500 + 400 * i, items: { capsule3: 1 } } });
+      quest({ id: 'c2_re_' + pid, title: LL('重逢 · ' + guardOf(pid).name, 'Reunion · ' + guardOf(pid).name), desc: LL(`${guardOf(pid).name}在「${nm(pid + '_3')}」等你。它会带着同伴全力应战，赢了才肯说出当年的事。`, `${guardOf(pid).name} is waiting for you at ${nm(pid + '_3')}. It will fight at full strength, with companions, and only tell you about that year if you win.`), goal: 1, req: ['c2_ev_' + pid], value: () => (st(pid).s >= 4 ? 1 : 0), reward: { coins: 1500 + 400 * i, items: { capsule3: 1 } } });
     });
   });
   function quest2(q) { if (G.quests.add) G.quests.add(q); } // keeps the live description getter
-  quest({ id: 'c2_final', title: '第八盏灯', desc: `在「${nm('nebula_3')}」的正中，走进那颗暗星的梦，把它领出来。梦有三层，走到哪层就停在哪层。`, goal: 3, req: ['c2_re_nebula'], value: () => (done() ? 3 : G.S.c2_state ? Math.min(2, G.S.c2_state.phase || 0) : 0), reward: { coins: 12000, items: { capsule3: 5, potion3: 5 } } });
-  quest({ id: 'c2_atlas', title: '醒光图录', desc: '替苏萤博士在全部二十一片区域里各安抚（击败）或收容一只醒光星灵。它们脚下有倒转的光圈。', goal: 21, req: ['c2_open'], value: () => (G.S.c2_state ? Object.keys(G.S.c2_state.atlas || {}).length : 0), reward: { coins: 8000, items: { remint: 3, capsule3: 5 } } });
+  quest({ id: 'c2_final', title: LL('第八盏灯', 'The Eighth Lamp'), desc: LL(`在「${nm('nebula_3')}」的正中，走进那颗暗星的梦，把它领出来。梦有三层，走到哪层就停在哪层。`, `In the center of ${nm('nebula_3')}, enter the dim star's dream and lead it out. The dream has three layers and stops wherever you leave it.`), goal: 3, req: ['c2_re_nebula'], value: () => (done() ? 3 : G.S.c2_state ? Math.min(2, G.S.c2_state.phase || 0) : 0), reward: { coins: 12000, items: { capsule3: 5, potion3: 5 } } });
+  quest({ id: 'c2_atlas', title: LL('醒光图录', 'Awakened Light Catalog'), desc: LL('替苏萤博士在全部二十一片区域里各安抚（击败）或收容一只醒光星灵。它们脚下有倒转的光圈。', 'For Dr. Lucerne, soothe (defeat) or befriend one Awakened Lumen in each of the twenty-one areas. A ring of light turns backward under their feet.'), goal: 21, req: ['c2_open'], value: () => (G.S.c2_state ? Object.keys(G.S.c2_state.atlas || {}).length : 0), reward: { coins: 8000, items: { remint: 3, capsule3: 5 } } });
 
   // the goal shown in the HUD: the planet the player is on first, then the first open chain
   function goal() {
     if (!G.S || !G.S.flags || !G.S.flags.boss_nebula || done()) return null;
-    const mkq = (id) => { const q = G.quests.get && G.quests.get(id); return q ? { id, title: '第二章 · ' + q.title, desc: q.desc, p: q.value(), goal: q.goal, c2: 1 } : null; };
+    const mkq = (id) => { const q = G.quests.get && G.quests.get(id); return q ? { id, title: LL('第二章 · ' + q.title, 'Chapter Two · ' + q.title), desc: q.desc, p: q.value(), goal: q.goal, c2: 1 } : null; };
     if (!active()) return mkq('c2_open');
     const c = C(), at = G.sceneName === 'world' && G.sceneParams ? G.sceneParams.planet : null;
     const list = WAVES[c.call].filter((id) => P(id).s < 4), pid = list.includes(at) ? at : list[0];
@@ -667,31 +667,31 @@
     run(tk) {
       const next = (fn, ms) => later(() => { if (tk === this.token) fn(); }, ms || 300);
       say([
-        '梦散了。七位守护者各自分出一缕光，不多，刚好暖手。', '你提着灯，走完了最后那一小段路。外环有五盏灯，远远地亮了一下。', { s: '测量员 季临（通讯）', t: '十二盏，一盏没少。……它自己暖得住了。停。' }, { s: '千年苔王', t: '林子还亮着。' }, { s: '深海歌者', t: '不用唱摇篮曲了。换一首吧。' }, { s: '熔炉君主', t: '……不冰手了。' },
-        { s: DOC, t: `${G.S.name}，它在看你。七颗星都有名字，它还没有。` },
-      ], '旁白', () => next(() => this.ask(tk, next)));
+        LL('梦散了。七位守护者各自分出一缕光，不多，刚好暖手。', 'The dream is over. Each of the seven guardians gives a strand of light, not much, just enough to warm your hands.'), LL('你提着灯，走完了最后那一小段路。外环有五盏灯，远远地亮了一下。', 'You carry the lamp the last short stretch of the way. Far off, on the Outer Ring, five lamps flash once.'), { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('十二盏，一盏没少。……它自己暖得住了。停。', 'Twelve lamps, and not one missing. ... It can keep itself warm now. Stop.') }, { s: LL('千年苔王', 'Elder Moss King'), t: LL('林子还亮着。', 'The woods are still lit.') }, { s: LL('深海歌者', 'Singer of the Deep'), t: LL('不用唱摇篮曲了。换一首吧。', 'No more lullabies. Let\'s have a different song.') }, { s: LL('熔炉君主', 'Furnace Monarch'), t: LL('……不冰手了。', '... It isn\'t cold to the hand anymore.') },
+        { s: DOC, t: LL(`${G.S.name}，它在看你。七颗星都有名字，它还没有。`, `${G.S.name}, it's looking at you. All seven planets have names. It doesn't have one yet.`) },
+      ], LL('旁白', 'Narrator'), () => next(() => this.ask(tk, next)));
       this.k = 1;
     },
     ask(tk, next) {
-      const inp = G.ui.el('input', { type: 'text', maxlength: '6', autocomplete: 'off', id: 'c2-name', style: 'width:100%;font-size:20px;padding:8px 12px;border-radius:10px;text-align:center;box-sizing:border-box' }); inp.value = '晚灯';
-      const ok = () => { const v = Array.from(inp.value.trim()).slice(0, 6).join('') || '晚灯'; m.close(); this.name = C().name = v; this.k = 2; this.nameAt = G.t; sfx('win'); snd('chime'); G.save(); next(() => this.close2(tk, next), 3400); };
+      const inp = G.ui.el('input', { type: 'text', maxlength: LL('6', '12'), autocomplete: 'off', id: 'c2-name', style: 'width:100%;font-size:20px;padding:8px 12px;border-radius:10px;text-align:center;box-sizing:border-box' }); inp.value = LL('晚灯', 'Evenlamp');
+      const ok = () => { const v = Array.from(inp.value.trim()).slice(0, LL(6, 12)).join('') || LL('晚灯', 'Evenlamp'); m.close(); this.name = C().name = v; this.k = 2; this.nameAt = G.t; sfx('win'); snd('chime'); G.save(); next(() => this.close2(tk, next), 3400); };
       ['keydown', 'keyup', 'keypress'].forEach((ev) => inp.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Enter' && !e.isComposing) ok(); }));
-      const m = G.ui.modal({ title: '给第八颗星起个名字', closable: false, body: [G.ui.el('p', { class: 'muted', text: '最多六个字。以后的星图上都会这么写。' }), inp], buttons: [{ label: '就叫这个', primary: true, onClick: ok }] });
+      const m = G.ui.modal({ title: LL('给第八颗星起个名字', 'Name the Eighth Star'), closable: false, body: [G.ui.el('p', { class: 'muted', text: LL('最多六个字。以后的星图上都会这么写。', 'Up to twelve letters. Every star map from now on will show it.') }), inp], buttons: [{ label: LL('就叫这个', 'That\'s the One'), primary: true, onClick: ok }] });
     },
     close2(tk, next) {
       const n = this.name;
       say([
-        { s: n, t: `${n}……${n}。这个，也是我自己的？` }, { s: G.S.name, t: '是你自己的。' }, { s: MEC, t: '星图上多了一个点！我去给它接根线！' }, { s: SHOP, t: '借出去七份光，收回来一颗星。这笔账，我算了半天，没算亏。' },
-        { s: CAP, t: '我欠那封信一个回音。写好了，就一句：「收到。我们会等。」' }, { s: CAP, t: `至于你，${G.S.name}。船员名册上得给你添个头衔。提灯人，怎么样？` }, { s: '测量员 季临（通讯）', t: '回程的灯油我也算进去了。回来的那份，我替你留好了。' }, '门边，一只小小的星灵踮着脚，把一盏灯挂到比自己高一点的地方。另一只在底下托着它。',
-        `「${n}」从光里分出小小的一团，落进你手心。那是它梦里的自己。它想跟你去看看别人的一天。`,
-      ], '旁白', () => next(() => this.finish(tk), 200));
+        { s: n, t: LL(`${n}……${n}。这个，也是我自己的？`, `${n}... ${n}. Is this one mine too?`) }, { s: G.S.name, t: LL('是你自己的。', 'It\'s all yours.') }, { s: MEC, t: LL('星图上多了一个点！我去给它接根线！', 'There\'s a new dot on the star map! I\'ll go and wire it up!') }, { s: SHOP, t: LL('借出去七份光，收回来一颗星。这笔账，我算了半天，没算亏。', 'Seven shares of light lent out, one star returned. I\'ve been over that account a good while now, and I can\'t call it a loss.') },
+        { s: CAP, t: LL('我欠那封信一个回音。写好了，就一句：「收到。我们会等。」', 'I owe that letter an answer. It\'s written, and it\'s one line: "Received. We will wait."') }, { s: CAP, t: LL(`至于你，${G.S.name}。船员名册上得给你添个头衔。提灯人，怎么样？`, `As for you, ${G.S.name}, the crew list needs a title beside your name. Lampbearer. How does that sound?`) }, { s: LL('测量员 季临（通讯）', 'Surveyor Tamsin (Comms)'), t: LL('回程的灯油我也算进去了。回来的那份，我替你留好了。', 'I counted in the lamp oil for the way home, too. I\'ve set your share aside.') }, LL('门边，一只小小的星灵踮着脚，把一盏灯挂到比自己高一点的地方。另一只在底下托着它。', 'By the Gate, a small Lumen stands on tiptoe to hang a lamp a little higher than it can reach. Another one holds it up from below.'),
+        LL(`「${n}」从光里分出小小的一团，落进你手心。那是它梦里的自己。它想跟你去看看别人的一天。`, `A small ball of light separates from ${n} and settles in your palm. It is the self it had in its dream. It would like to go with you and see other people's days.`),
+      ], LL('旁白', 'Narrator'), () => next(() => this.finish(tk), 200));
     },
     finish() {
       if (!done()) {
         G.S.flags.c2_title = 1; G.S.flags.c2_lamp = 1;
         const m = G.makeMon('star_4a', 60); m.lum = 1; m.iv = 31; m.nick = this.name; m.hp = G.statsOf(m).hp;
         const w = G.addMon(m); G.setFlag('c2_done'); commit();
-        later(() => toast(`「${this.name}」（辉光体 Lv.60）${w === 'box' ? '在研究室等你' : '加入了队伍'}！头衔：提灯人`, 5200), 900);
+        later(() => toast(LL(`「${this.name}」（辉光体 Lv.60）${w === 'box' ? '在研究室等你' : '加入了队伍'}！头衔：提灯人`, `${this.name} (Radiant Form, Lv.60) ${w === 'box' ? 'is waiting for you in the Lab' : 'has joined your team'}! Title: Lampbearer`), 5200), 900);
       }
       G.go('ship', { room: 'bridge' });
     },
@@ -711,7 +711,7 @@
       for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + t * 0.1, L = r * (2.2 + (i % 2) * 1.2) * w; const e = r + L * 1.3, g2 = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, e + 1); g2.addColorStop(0, 'rgba(255,226,160,.55)'); g2.addColorStop(1, 'rgba(255,180,110,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a - 0.2) * r * 0.9, cy + Math.sin(a - 0.2) * r * 0.9); ctx.lineTo(cx + Math.cos(a) * e, cy + Math.sin(a) * e); ctx.lineTo(cx + Math.cos(a + 0.2) * r * 0.9, cy + Math.sin(a + 0.2) * r * 0.9); ctx.fill(); } ctx.restore();
       const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 1, cx, cy, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, w > 0.4 ? '#ffe9a8' : '#a79fe6'); g.addColorStop(1, w > 0.4 ? '#ff9f6e' : '#3a3478'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
       ringP.filter((q) => q.d >= 0).forEach(orb);
-      if (this.k === 2) { const a = G.clamp((G.t - this.nameAt) / 1.2, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.fillStyle = '#fff4cf'; ctx.shadowColor = '#ff9f6e'; ctx.shadowBlur = 18; ctx.font = '700 40px "ZCOOL KuaiLe","Noto Sans SC",sans-serif'; ctx.fillText(this.name, cx, 74); ctx.shadowBlur = 0; ctx.font = '15px "Noto Sans SC",sans-serif'; ctx.fillStyle = '#d8d2ff'; ctx.fillText('第八盏灯', cx, 102); ctx.restore(); }
+      if (this.k === 2) { const a = G.clamp((G.t - this.nameAt) / 1.2, 0, 1); ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.fillStyle = '#fff4cf'; ctx.shadowColor = '#ff9f6e'; ctx.shadowBlur = 18; ctx.font = '700 40px "ZCOOL KuaiLe","Noto Sans SC",sans-serif'; ctx.fillText(this.name, cx, 74); ctx.shadowBlur = 0; ctx.font = '15px "Noto Sans SC",sans-serif'; ctx.fillStyle = '#d8d2ff'; ctx.fillText(LL('第八盏灯', 'The Eighth Lamp'), cx, 102); ctx.restore(); }
       if (t < 1.2) { ctx.fillStyle = `rgba(255,248,225,${1 - t / 1.2})`; ctx.fillRect(0, 0, G.W, G.H); }
     },
   };

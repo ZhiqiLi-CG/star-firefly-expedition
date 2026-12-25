@@ -27,7 +27,7 @@
 
   // a log entry whose text always names the next thing to do
   function log(id, title, texts, reward, req) {
-    const q = { id: 'pl_' + id, title, goal: texts.length - 1, value: () => step(id), reward, req, tag: '支线' };
+    const q = { id: 'pl_' + id, title, goal: texts.length - 1, value: () => step(id), reward, req, tag: LL('支线', 'Side') };
     Object.defineProperty(q, 'desc', { enumerable: true, get: () => texts[Math.min(step(id), texts.length - 1)] });
     G.quests.add(q);
   }
@@ -36,12 +36,12 @@
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   const left = (id) => (peek(id).day === today() ? Math.max(0, DAILY - (peek(id).n || 0)) : DAILY);
   function pay(id, tier, tab) {
-    const r = state(id), g = tab[tier]; if (!g) return '这一回没有谢礼，再试一次吧。';
+    const r = state(id), g = tab[tier]; if (!g) return LL('这一回没有谢礼，再试一次吧。', 'No thanks to collect this time. Give it another try.');
     if (r.day !== today()) { r.day = today(); r.n = 0; }
-    if (r.n >= DAILY) return '今天的谢礼已经领过三回，再玩就是图个高兴。';
+    if (r.n >= DAILY) return LL('今天的谢礼已经领过三回，再玩就是图个高兴。', 'You have had today\'s three gifts of thanks. From here it is just for fun.');
     r.n++; G.S.coins += g.coins || 0; if (g.item) G.addItem(g.item, g.n || 1);
     G.save(); G.hud.refresh(); sfx('coin');
-    return `得到 ${g.coins} 星币${g.item ? `、${G.ITEMS[g.item].name}×${g.n || 1}` : ''}（今天还有 ${DAILY - r.n} 回谢礼）`;
+    return LL(`得到 ${g.coins} 星币${g.item ? `、${G.ITEMS[g.item].name}×${g.n || 1}` : ''}（今天还有 ${DAILY - r.n} 回谢礼）`, `Got ${g.coins} Star Coins${g.item ? ` and ${G.ITEMS[g.item].name} ×${g.n || 1}` : ''} (gifts left today: ${DAILY - r.n})`);
   }
 
   // ---------- drawing ----------
@@ -96,7 +96,7 @@
   function board(o) {
     const el = G.ui.el, cv = el('canvas', { width: W * 2, height: H * 2, 'aria-label': o.title, style: `width:${W}px;height:${H}px;display:block;margin:0 auto;border-radius:12px;touch-action:none;cursor:pointer` }), c = cv.getContext('2d');
     const info = el('div', { style: 'flex:1;min-height:40px;line-height:20px;font-size:14px;display:flex;align-items:center', text: o.how });
-    const play = el('button', { class: 'btn primary small', text: '开始', onclick: () => begin() });
+    const play = el('button', { class: 'btn primary small', text: LL('开始', 'Start'), onclick: () => begin() });
     const extra = (o.buttons || []).map(([label, fn]) => el('button', { class: 'btn small', text: label, disabled: true, onclick: () => { if (run && !run.over) fn(run); } }));
     let run = null, open = true, passed = false, last = performance.now();
     const demo = o.start();
@@ -108,7 +108,7 @@
         const r = state(o.id); if (tier > (r.best || 0)) r.best = tier;
         run.msg = msg; run.got = pay(o.id, tier, o.prize); if (tier) sfx('win'); else sfx('fail');
         if (o.onPass && tier >= (o.pass || 1)) passed = true;
-        G.save(); play.textContent = '再来一次'; info.textContent = passed ? '关上面板，接着说正事。' : o.how; busy();
+        G.save(); play.textContent = LL('再来一次', 'Again'); info.textContent = passed ? LL('关上面板，接着说正事。', 'Close the panel and get back to business.') : o.how; busy();
       };
       api.run = run; busy();
     }
@@ -128,7 +128,7 @@
       c.setTransform(2, 0, 0, 2, 0, 0); c.lineCap = c.lineJoin = 'round'; c.save(); o.draw(c, run || demo, now / 1000); c.restore();
       if (!run || run.over) {
         c.fillStyle = 'rgba(8,12,34,0.62)'; c.fillRect(0, 0, W, H);
-        if (run) { text(c, run.msg, W / 2, H / 2 - 16, { size: 21, b: 1, col: '#ffe9a8' }); text(c, run.got, W / 2, H / 2 + 20, { size: 15 }); } else text(c, '点「开始」', W / 2, H / 2, { size: 21, b: 1, col: '#ffe9a8' });
+        if (run) { text(c, run.msg, W / 2, H / 2 - 16, { size: 21, b: 1, col: '#ffe9a8' }); text(c, run.got, W / 2, H / 2 + 20, { size: 15 }); } else text(c, LL('点「开始」', 'Press "Start"'), W / 2, H / 2, { size: 21, b: 1, col: '#ffe9a8' });
       }
       requestAnimationFrame(loop);
     };

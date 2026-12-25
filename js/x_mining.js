@@ -103,11 +103,11 @@
     const energyTxt = el('span', { class: 'num', text: '' });
     const remTxt = el('span', { class: 'muted', text: '' });
     const lootTxt = el('div', { class: 'mining-loot', text: '' });
-    const hintTxt = el('span', { class: 'mining-hint', text: '数字 = 周围 8 格内的矿石数量；深色硬岩要敲 2 下。' });
+    const hintTxt = el('span', { class: 'mining-hint', text: LL('数字 = 周围 8 格内的矿石数量；深色硬岩要敲 2 下。', 'Numbers = ore in the 8 cells around; dark hard rock takes 2 hits.') });
     const wrap = el('div', { class: 'mining-wrap' }, [cv]);
-    const againBtn = el('button', { class: 'btn primary', text: '开始钻探' });
-    const endBtn = el('button', { class: 'btn small', text: '提前结算' });
-    const top = el('div', { class: 'mining-top' }, [el('span', { text: '钻头能量' }), el('div', { class: 'bar' }, [energyFill]), energyTxt, remTxt, endBtn, againBtn]);
+    const againBtn = el('button', { class: 'btn primary', text: LL('开始钻探', 'Start Drilling') });
+    const endBtn = el('button', { class: 'btn small', text: LL('提前结算', 'Cash Out') });
+    const top = el('div', { class: 'mining-top' }, [el('span', { text: LL('钻头能量', 'Drill Power') }), el('div', { class: 'bar' }, [energyFill]), energyTxt, remTxt, endBtn, againBtn]);
     const bot = el('div', { class: 'mining-bot' }, [hintTxt, lootTxt]); // the buttons sit above the field, so nothing has to be scrolled to
     const body = el('div', {}, [top, wrap, bot]);
 
@@ -118,14 +118,14 @@
     function refreshInfo() {
       energyFill.style.width = (energy / ENERGY * 100) + '%';
       energyTxt.textContent = energy + ' / ' + ENERGY;
-      remTxt.textContent = '今日剩余 ' + remaining() + ' / ' + DAILY + ' 局';
+      remTxt.textContent = LL('今日剩余 ' + remaining() + ' / ' + DAILY + ' 局', remaining() + ' / ' + DAILY + ' rounds left today');
       const bits = [];
       if (loot.coins) bits.push('🪙 ' + loot.coins);
       Object.keys(loot.items).forEach((id) => bits.push((G.ITEMS[id] ? G.ITEMS[id].name : id) + '×' + loot.items[id]));
-      lootTxt.textContent = active || ended ? '战利品：' + (bits.length ? bits.join('  ') : '暂无') : '';
+      lootTxt.textContent = active || ended ? LL('战利品：' + (bits.length ? bits.join('  ') : '暂无'), 'Loot: ' + (bits.length ? bits.join('  ') : 'none yet')) : '';
       endBtn.disabled = !active; endBtn.style.visibility = active ? '' : 'hidden'; // nothing to settle outside a round
       againBtn.disabled = remaining() <= 0 || active;
-      againBtn.textContent = remaining() <= 0 ? '今日已用完' : (started ? '再来一局' : '开始钻探');
+      againBtn.textContent = remaining() <= 0 ? LL('今日已用完', 'Done for today') : (started ? LL('再来一局', 'Play Again') : LL('开始钻探', 'Start Drilling'));
     }
 
     function startRound() {
@@ -150,13 +150,13 @@
       G.save();
       if (!closed) {
         sfx(oreN || loot.coins ? 'coin' : 'error');
-        const card = el('div', { class: 'mining-card' }, [el('h3', { text: oreN ? '挖矿完成！' : '本局结束' })]);
+        const card = el('div', { class: 'mining-card' }, [el('h3', { text: oreN ? LL('挖矿完成！', 'All dug out!') : LL('本局结束', 'Round over') })]);
         const lines = [];
         Object.keys(loot.items).forEach((id) => lines.push((G.ITEMS[id] ? G.ITEMS[id].name : id) + ' × ' + loot.items[id]));
-        if (loot.coins) lines.push('星币 + ' + loot.coins);
-        if (!lines.length) lines.push('什么也没挖到，下次再接再厉！');
+        if (loot.coins) lines.push(LL('星币 + ' + loot.coins, 'Star Coins + ' + loot.coins));
+        if (!lines.length) lines.push(LL('什么也没挖到，下次再接再厉！', 'Nothing but rock this time. Better luck next round!'));
         lines.forEach((t) => card.appendChild(el('div', { class: 'mining-line', text: t })));
-        card.appendChild(el('div', { class: 'mining-hint', style: 'margin-top:8px', text: '今日还可挖 ' + remaining() + ' 局' }));
+        card.appendChild(el('div', { class: 'mining-hint', style: 'margin-top:8px', text: LL('今日还可挖 ' + remaining() + ' 局', 'Rounds left today: ' + remaining()) }));
         const sum = el('div', { class: 'mining-sum' }, [card]);
         sum.addEventListener('click', () => sum.remove());
         wrap.appendChild(sum);
@@ -181,7 +181,7 @@
       cell.t = 0;
       if (cell.hard && !cell.crack) {
         cell.crack = 1; sfx('hit'); burst(cx, cy, '#9aa3c0', 6);
-        floatText(cx, cy - 10, '硬岩！', '#cfd6f5');
+        floatText(cx, cy - 10, LL('硬岩！', 'Hard rock!'), '#cfd6f5');
       } else {
         cell.dug = true; cell.crack = 2;
         sfx('hit');
@@ -192,7 +192,7 @@
           floatText(cx, cy - 10, '+' + G.ITEMS[cell.item].name, G.ELS[cell.el].color);
         } else if (cell.type === 'coin') {
           loot.coins += cell.coins; sfx('coin'); burst(cx, cy, '#ffd54a', 14);
-          floatText(cx, cy - 10, '+' + cell.coins + ' 星币', '#ffd54a');
+          floatText(cx, cy - 10, LL('+' + cell.coins + ' 星币', '+' + cell.coins + ' Star Coins'), '#ffd54a');
         } else if (cell.type === 'cap') {
           loot.items[cell.item] = (loot.items[cell.item] || 0) + 1;
           sfx('ore'); burst(cx, cy, '#7ff0e0', 18);
@@ -299,7 +299,7 @@
         ctx.fillStyle = 'rgba(255,240,170,' + tw * 0.8 + ')'; ctx.fillRect(sx, sy, 2, 2);
       }
       ctx.fillStyle = '#cfc3f2'; ctx.font = '13px "Noto Sans SC",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('小行星剖面 · 点击挖掘', OX, 13);
+      ctx.fillText(LL('小行星剖面 · 点击挖掘', 'Asteroid cross-section · tap to dig'), OX, 13);
       // rock slab backing
       ctx.fillStyle = '#3a2f55'; blob(OX - 6, OY - 5, COLS * CW + 12, ROWS * CH + 10, 3, 14); ctx.fill();
 
@@ -326,7 +326,7 @@
           if (cell.hard) {
             ctx.strokeStyle = 'rgba(15,18,40,.5)'; ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.moveTo(x + 8, y + h - 10); ctx.lineTo(x + 18, y + h - 18); ctx.moveTo(x + w - 10, y + 10); ctx.lineTo(x + w - 20, y + 18); ctx.stroke();
-            if (!cell.crack) { ctx.fillStyle = '#cfd6f5'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('硬', cx, cy); }
+            if (!cell.crack) { ctx.fillStyle = '#cfd6f5'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(LL('硬', 'HARD'), cx, cy); }
           }
           if (cell.crack === 1) drawCracks(x, y, w, h, cell.seed, 0.7 + 0.3 * Math.min(1, cell.t * 6));
           ctx.restore();
@@ -380,7 +380,7 @@
       if (!active && !ended) {
         ctx.fillStyle = 'rgba(14,10,28,.7)'; ctx.fillRect(0, 0, CVW, CVH);
         ctx.fillStyle = '#ffd54a'; ctx.font = '26px "ZCOOL KuaiLe","Noto Sans SC",sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(remaining() > 0 ? '点击「开始钻探」，敲开岩层' : '今天的采矿次数用完啦，明天再来吧', CVW / 2, CVH / 2);
+        ctx.fillText(remaining() > 0 ? LL('点击「开始钻探」，敲开岩层', 'Press "Start Drilling" to break ground') : LL('今天的采矿次数用完啦，明天再来吧', 'No mining rounds left today. Come back tomorrow!'), CVW / 2, CVH / 2);
       }
     }
 
@@ -392,8 +392,8 @@
     }
 
     G.ui.modal({
-      title: '采矿 · 小行星钻探', body, wide: true,
-      buttons: [{ label: '关闭', onClick: (close) => close() }],
+      title: LL('采矿 · 小行星钻探', 'Mining · Asteroid Drill'), body, wide: true,
+      buttons: [{ label: LL('关闭', 'Close'), onClick: (close) => close() }],
       onClose: () => { closed = true; cancelAnimationFrame(raf); if (active) finish(); },
     });
 
@@ -401,5 +401,5 @@
     raf = requestAnimationFrame(loop);
   }
 
-  G.addExtra({ id: 'mining', label: '采矿', open });
+  G.addExtra({ id: 'mining', label: LL('采矿', 'Mining'), open });
 })();

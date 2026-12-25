@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'ut
 const models = fs.readdirSync(new URL('../model3d/', import.meta.url))
   .filter(file => /^m_\w+_\d[abcx]\.js$/.test(file)).map(file => file.slice(2, -3));
 assert(models.length > 0);
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ window: {} }); ctx.LL = (zh) => zh; ctx.SF_LANG = 'zh';
 vm.runInContext(read('model3d/client.js'), ctx);
 const phases = ctx.window.CLIP_PHASES;
 const { sin, cos } = Math;

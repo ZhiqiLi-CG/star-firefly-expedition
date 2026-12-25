@@ -7,11 +7,11 @@
   const XP_AT = [3, 8, 15, 25, 40];       // accumulated interactions needed for lv 1..5
   const DECAY_PER_MIN = 0.12;             // mood lost per real minute
   const GIFTS = [
-    { coins: 50, msg: '把今天捡到的小亮片送给你，谢谢你照顾我！' },
-    { items: { potion: 2 }, coins: 0, msg: '我藏了点修复喷雾，给你备着~' },
-    { coins: 150, msg: '这是我攒的零花，你拿去买胶囊吧！' },
-    { items: { capsule2: 2 }, coins: 0, msg: '和你在一起最安心了，这个送你！' },
-    { coins: 300, items: { potion3: 2 }, msg: '你是我最重要的伙伴！这是我全部的宝贝~' },
+    { coins: 50, msg: LL('把今天捡到的小亮片送给你，谢谢你照顾我！', "I found something shiny today. It's yours, for looking after me!") },
+    { items: { potion: 2 }, coins: 0, msg: LL('我藏了点修复喷雾，给你备着~', 'I hid some Mending Spray away, just in case you need it~') },
+    { coins: 150, msg: LL('这是我攒的零花，你拿去买胶囊吧！', 'These are my savings. Go buy yourself some capsules!') },
+    { items: { capsule2: 2 }, coins: 0, msg: LL('和你在一起最安心了，这个送你！', "I feel safest when I'm with you. Here, have this!") },
+    { coins: 300, items: { potion3: 2 }, msg: LL('你是我最重要的伙伴！这是我全部的宝贝~', 'You matter more to me than anyone! These are all my treasures~') },
   ];
 
   if (!document.getElementById('cabin-style')) {
@@ -57,7 +57,7 @@
     store();
     const cv = G.ui.el('canvas', { class: 'cabin-cv', width: CW, height: CH });
     const ctx = cv.getContext('2d');
-    const info = G.ui.el('div', { class: 'cabin-info muted', text: '点击一只星灵选中它' });
+    const info = G.ui.el('div', { class: 'cabin-info muted', text: LL('点击一只星灵选中它', 'Click a Lumen to select it') });
     const wrap = G.ui.el('div', { class: 'cabin-wrap' });
     let running = true, raf = 0, last = performance.now(), T = 0;
     let sel = null, ball = null, snack = null;
@@ -99,9 +99,9 @@
           if (g.coins) G.S.coins += g.coins;
           if (g.items) Object.keys(g.items).forEach((k) => G.addItem(k, g.items[k]));
           const parts2 = [];
-          if (g.coins) parts2.push(g.coins + ' 星币');
+          if (g.coins) parts2.push(g.coins + LL(' 星币', ' Star Coins'));
           if (g.items) Object.keys(g.items).forEach((k) => parts2.push((G.ITEMS[k] ? G.ITEMS[k].name : k) + '×' + g.items[k]));
-          G.ui.toast(G.monName(sp.mon) + '：「' + g.msg + '」（好感 Lv' + b.lv + '，获得 ' + parts2.join('、') + '）', 4200);
+          G.ui.toast(LL(G.monName(sp.mon) + '：「' + g.msg + '」（好感 Lv' + b.lv + '，获得 ' + parts2.join('、') + '）', G.monName(sp.mon) + ': "' + g.msg + '" (Bond Lv' + b.lv + ', received ' + parts2.join(', ') + ')'), 4200);
           sfx('coin'); burstHearts(sp.x, sp.y - 40, 14, '#ffd84a');
           G.hud.refresh();
         }
@@ -127,26 +127,26 @@
     }
     function refreshInfo() {
       info.innerHTML = '';
-      if (!G.S.team.length) { info.textContent = '队伍里还没有星灵。'; return; }
-      if (!sel) { info.className = 'cabin-info muted'; info.textContent = '点击一只星灵选中它'; return; }
+      if (!G.S.team.length) { info.textContent = LL('队伍里还没有星灵。', 'No Lumens on your team yet.'); return; }
+      if (!sel) { info.className = 'cabin-info muted'; info.textContent = LL('点击一只星灵选中它', 'Click a Lumen to select it'); return; }
       const b = getBond(sel.mon.uid);
       info.className = 'cabin-info';
       info.appendChild(G.ui.el('div', { html: '<b>' + G.monName(sel.mon) + '</b> Lv' + sel.mon.lv + '　<span style="color:#ffd84a">' + stars(b) + '</span>　<span style="color:#ff6f91">' + hearts(b) + '</span>' }));
-      const next = b.lv < 5 ? '再互动 ' + (XP_AT[b.lv] - b.xp) + ' 次升到好感 Lv' + (b.lv + 1) : '好感已满';
-      info.appendChild(G.ui.el('div', { class: 'muted', style: 'font-size:12px', text: '心情 ' + Math.round(b.mood) + '/100 · ' + next }));
+      const next = b.lv < 5 ? LL('再互动 ' + (XP_AT[b.lv] - b.xp) + ' 次升到好感 Lv' + (b.lv + 1), (XP_AT[b.lv] - b.xp) + ' more to reach Bond Lv' + (b.lv + 1)) : LL('好感已满', 'Bond is full');
+      info.appendChild(G.ui.el('div', { class: 'muted', style: 'font-size:12px', text: LL('心情 ', 'Mood ') + Math.round(b.mood) + '/100 · ' + next }));
     }
 
     // ---- actions ----
     function needSel() {
-      if (!G.S.team.length) { G.ui.toast('队伍里没有星灵。'); return false; }
-      if (!sel) { G.ui.toast('先点击选中一只星灵。'); sfx('error'); return false; }
+      if (!G.S.team.length) { G.ui.toast(LL('队伍里没有星灵。', 'There are no Lumens on your team.')); return false; }
+      if (!sel) { G.ui.toast(LL('先点击选中一只星灵。', 'Click a Lumen to select it first.')); sfx('error'); return false; }
       return true;
     }
     // a snack or a ball under way is finished first; nothing replaces it and nothing is paid twice
     function busy() {
       const k = sel.task && sel.task.type;
       if (k !== 'snack' && k !== 'eat' && k !== 'ball') return false;
-      G.ui.toast(G.monName(sel.mon) + (k === 'ball' ? '正追着球跑，等它玩完。' : '正惦记着零食，等它吃完。'));
+      G.ui.toast(G.monName(sel.mon) + (k === 'ball' ? LL('正追着球跑，等它玩完。', ' is chasing the ball. Let it finish.') : LL('正惦记着零食，等它吃完。', ' has its mind on the snack. Let it finish.')));
       return true;
     }
     function doPet() {
@@ -158,8 +158,8 @@
     }
     function doFeed() {
       if (!needSel() || busy()) return;
-      if (snack) { G.ui.toast('零食还没吃完呢。'); return; }
-      if (G.S.coins < 20) { G.ui.toast('星币不够（需要 20）。'); sfx('error'); return; }
+      if (snack) { G.ui.toast(LL('零食还没吃完呢。', "The snack isn't finished yet.")); return; }
+      if (G.S.coins < 20) { G.ui.toast(LL('星币不够（需要 20）。', 'Not enough Star Coins (20 needed).')); sfx('error'); return; }
       G.S.coins -= 20; G.hud.refresh(); sfx('coin');
       snack = { x: G.rand(AREA.x0 + 40, AREA.x1 - 40), y: G.rand(AREA.y0 + 10, AREA.y1), h: -160, who: sel };
       sel.task = { type: 'snack' };
@@ -167,7 +167,7 @@
     }
     function doPlay() {
       if (!needSel() || busy()) return;
-      if (ball) { G.ui.toast('球还在滚呢。'); return; }
+      if (ball) { G.ui.toast(LL('球还在滚呢。', 'The ball is still rolling.')); return; }
       sfx('click');
       throwBall(sel, 3);
     }
@@ -181,7 +181,7 @@
       return btns[key];
     }
     const bar = G.ui.el('div', { class: 'cabin-bar' }, [
-      mkBtn('pet', '抚摸', doPet), mkBtn('feed', '喂食（20星币）', doFeed), mkBtn('play', '玩耍', doPlay), info,
+      mkBtn('pet', LL('抚摸', 'Pet'), doPet), mkBtn('feed', LL('喂食（20星币）', 'Feed (20 Coins)'), doFeed), mkBtn('play', LL('玩耍', 'Play'), doPlay), info,
     ]);
     wrap.appendChild(cv); wrap.appendChild(bar);
     refreshInfo();
@@ -233,7 +233,7 @@
             const m = s.mon, mx = G.statsOf(m).hp;
             if (m.hp > 0) m.hp = Math.min(mx, m.hp + Math.ceil(mx * 0.15));
             sfx('heal'); burstHearts(s.x, s.y - 50, 12);
-            parts.push({ txt: m.hp > 0 ? '好吃！体力+15%' : '好吃！', x: s.x, y: s.y - 95, vx: 0, vy: -12, life: 1.5, age: 0 });
+            parts.push({ txt: m.hp > 0 ? LL('好吃！体力+15%', 'Yum! HP +15%') : LL('好吃！', 'Yum!'), x: s.x, y: s.y - 95, vx: 0, vy: -12, life: 1.5, age: 0 });
             interact(s, 'feed', 14);
           }
           return;
@@ -246,7 +246,7 @@
             s.hop = 1; sfx('click');
             const rounds = ball.rounds - 1;
             burstHearts(s.x, s.y - 40, 3, '#ffd84a');
-            if (rounds <= 0) { ball = null; s.task = null; parts.push({ txt: '好玩！', x: s.x, y: s.y - 90, vx: 0, vy: -12, life: 1.2, age: 0 }); interact(s, 'play', 12); }
+            if (rounds <= 0) { ball = null; s.task = null; parts.push({ txt: LL('好玩！', 'Fun!'), x: s.x, y: s.y - 90, vx: 0, vy: -12, life: 1.2, age: 0 }); interact(s, 'play', 12); }
             else throwBall(s, rounds);
           }
           return;
@@ -426,7 +426,7 @@
       if (!G.S.team.length) {
         c.fillStyle = 'rgba(10,18,40,0.7)'; c.fillRect(220, 160, 320, 60);
         c.fillStyle = '#fff'; c.font = 'bold 16px "Noto Sans SC",sans-serif'; c.textAlign = 'center';
-        c.fillText('队伍里还没有星灵，小屋空荡荡的~', 380, 196);
+        c.fillText(LL('队伍里还没有星灵，小屋空荡荡的~', 'No Lumens yet. The cabin is empty~'), 380, 196);
       }
     }
 
@@ -438,12 +438,12 @@
     }
 
     G.ui.modal({
-      title: '星灵小屋', body: wrap, wide: true,
-      buttons: [{ label: '离开', onClick: (close) => close() }],
+      title: LL('星灵小屋', 'Lumen Cabin'), body: wrap, wide: true,
+      buttons: [{ label: LL('离开', 'Leave'), onClick: (close) => close() }],
       onClose: () => { running = false; cancelAnimationFrame(raf); G.save(); },
     });
     raf = requestAnimationFrame(frame);
   }
 
-  G.addExtra({ id: 'cabin', label: '小屋', open });
+  G.addExtra({ id: 'cabin', label: LL('小屋', 'Cabin'), open });
 })();

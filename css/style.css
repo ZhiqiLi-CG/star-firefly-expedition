@@ -711,3 +711,8 @@ button.card:active { transform: translateY(1px); box-shadow: var(--edge); }
 #ui .bt-mv .meta { height: 17px; line-height: 17px; opacity: 1; }
 #ui .bt-mv .meta .chip { height: 16px; min-width: 22px; padding: 0 5px; font-size: 11px; }
 #ui .bt-mv .meta .num { margin-left: 2px; }
+
+/* English: break a line between words; a word is split only when it cannot fit at all */
+html.lang-en #ui, html.lang-en #ui * { overflow-wrap: break-word !important; word-break: normal !important; }
+html.lang-en #ui .tt-btn { letter-spacing: 2px; }
+html.lang-en #ui .train-stat { grid-template-columns: 62px 1fr 1fr 1fr; }

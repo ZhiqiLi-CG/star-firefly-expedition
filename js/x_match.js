@@ -2,9 +2,9 @@
 (function () {
   const ID = 'match';
   const DIFFS = [
-    { id: 'easy', label: '轻松 4×3', cols: 4, rows: 3, base: 40 },
-    { id: 'mid', label: '标准 4×4', cols: 4, rows: 4, base: 70 },
-    { id: 'hard', label: '挑战 6×4', cols: 6, rows: 4, base: 110 },
+    { id: 'easy', label: LL('轻松 4×3', 'Easy 4×3'), cols: 4, rows: 3, base: 40 },
+    { id: 'mid', label: LL('标准 4×4', 'Standard 4×4'), cols: 4, rows: 4, base: 70 },
+    { id: 'hard', label: LL('挑战 6×4', 'Hard 6×4'), cols: 6, rows: 4, base: 110 },
   ];
   const DAILY_CAP = 6;
   const STAR_MULT = { 1: 0.6, 2: 0.8, 3: 1 };
@@ -120,7 +120,7 @@
     let closed = false;
     const body = G.ui.el('div', { class: 'x_match-wrap' });
     const m = G.ui.modal({
-      title: '星灵翻翻乐', body, wide: true, buttons: [],
+      title: LL('星灵翻翻乐', 'Lumen Match-Up'), body, wide: true, buttons: [],
       onClose() { closed = true; clearInterval(timers.tick); clearTimeout(timers.flip); },
     });
 
@@ -129,10 +129,10 @@
       const st = store();
       const left = Math.max(0, DAILY_CAP - st.played);
       body.innerHTML = '';
-      body.appendChild(G.ui.el('div', { class: 'muted', text: '翻开两张相同的星灵牌即可配对，步数越少星级越高。' }));
+      body.appendChild(G.ui.el('div', { class: 'muted', text: LL('翻开两张相同的星灵牌即可配对，步数越少星级越高。', 'Turn over two matching Lumen cards to make a pair. Fewer moves, more stars.') }));
       body.appendChild(G.ui.el('div', {
         class: 'muted',
-        text: left > 0 ? `今日奖励次数：还剩 ${left} / ${DAILY_CAP}` : `今日 ${DAILY_CAP} 次奖励已领完，仍可继续游玩，但不再获得星币。`,
+        text: left > 0 ? LL(`今日奖励次数：还剩 ${left} / ${DAILY_CAP}`, `Rewards left today: ${left} / ${DAILY_CAP}`) : LL(`今日 ${DAILY_CAP} 次奖励已领完，仍可继续游玩，但不再获得星币。`, `You've claimed all ${DAILY_CAP} rewards for today. You can keep playing, but you won't earn Star Coins.`),
       }));
       const box = G.ui.el('div', { class: 'x_match-menu' });
       DIFFS.forEach((d) => {
@@ -142,7 +142,7 @@
           onclick: () => { sfx('click'); start(d); },
         }, [
           G.ui.el('span', { text: d.label }),
-          G.ui.el('span', { class: 'muted', text: b ? `最佳 ${b.moves} 步 · ${fmt(b.time)}` : '暂无记录' }),
+          G.ui.el('span', { class: 'muted', text: b ? LL(`最佳 ${b.moves} 步 · ${fmt(b.time)}`, `Best: ${b.moves} moves · ${fmt(b.time)}`) : LL('暂无记录', 'No record yet') }),
         ]));
       });
       body.appendChild(box);
@@ -163,9 +163,9 @@
       const pairEl = G.ui.el('b', { text: `0/${n}` });
       body.innerHTML = '';
       body.appendChild(G.ui.el('div', { class: 'x_match-bar' }, [
-        G.ui.el('span', {}, ['步数 ', movesEl]), G.ui.el('span', {}, ['用时 ', timeEl]),
-        G.ui.el('span', {}, ['连击 ', comboEl]), G.ui.el('span', {}, ['配对 ', pairEl]),
-        G.ui.el('button', { class: 'btn small', text: '返回', onclick: () => { sfx('click'); menu(); } }),
+        G.ui.el('span', {}, [LL('步数 ', 'Moves '), movesEl]), G.ui.el('span', {}, [LL('用时 ', 'Time '), timeEl]),
+        G.ui.el('span', {}, [LL('连击 ', 'Combo '), comboEl]), G.ui.el('span', {}, [LL('配对 ', 'Pairs '), pairEl]),
+        G.ui.el('button', { class: 'btn small', text: LL('返回', 'Back'), onclick: () => { sfx('click'); menu(); } }),
       ]));
       const grid = G.ui.el('div', { class: 'x_match-grid', style: `grid-template-columns:repeat(${d.cols},76px)` });
       body.appendChild(grid);
@@ -175,7 +175,7 @@
         const front = document.createElement('canvas'); front.width = 76; front.height = 84;
         drawBack(back); drawFace(front, c.sp);
         const sp = G.SPECIES[c.sp];
-        const btn = G.ui.el('button', { class: 'x_match-card', type: 'button', 'aria-label': '卡牌' }, [
+        const btn = G.ui.el('button', { class: 'x_match-card', type: 'button', 'aria-label': LL('卡牌', 'Card') }, [
           G.ui.el('div', { class: 'x_match-inner' }, [
             G.ui.el('div', { class: 'x_match-face back' }, [back]),
             G.ui.el('div', { class: 'x_match-face front', title: sp ? sp.name : '' }, [front]),
@@ -236,17 +236,17 @@
         setTimeout(() => {
           if (closed) return;
           body.innerHTML = '';
-          body.appendChild(G.ui.el('div', { class: 'title', text: '全部配对成功！' }));
+          body.appendChild(G.ui.el('div', { class: 'title', text: LL('全部配对成功！', 'All pairs matched!') }));
           body.appendChild(G.ui.el('div', { class: 'x_match-stars' },
             [1, 2, 3].map((k) => G.ui.el('span', { class: k <= stars ? '' : 'off', text: '★' }))));
-          body.appendChild(G.ui.el('div', { text: `${d.label} · ${run.moves} 步 · 用时 ${fmt(secs)} · 连击奖励 ${Math.min(30, run.bonus)}` }));
+          body.appendChild(G.ui.el('div', { text: LL(`${d.label} · ${run.moves} 步 · 用时 ${fmt(secs)} · 连击奖励 ${Math.min(30, run.bonus)}`, `${d.label} · ${run.moves} moves · Time ${fmt(secs)} · Combo bonus ${Math.min(30, run.bonus)}`) }));
           body.appendChild(G.ui.el('div', rewarded
-            ? { class: 'big', html: `获得星币 <b style="color:#ffd95a">+${coins}</b>（今日第 ${st.played}/${DAILY_CAP} 次奖励）` }
-            : { class: 'muted', text: `今日 ${DAILY_CAP} 次奖励已领完，本局仅供娱乐，不再获得星币。` }));
-          if (record) body.appendChild(G.ui.el('div', { class: 'badge', text: '新纪录！' }));
+            ? { class: 'big', html: LL(`获得星币 <b style="color:#ffd95a">+${coins}</b>（今日第 ${st.played}/${DAILY_CAP} 次奖励）`, `Earned <b style="color:#ffd95a">+${coins}</b> Star Coins (reward ${st.played}/${DAILY_CAP} today)`) }
+            : { class: 'muted', text: LL(`今日 ${DAILY_CAP} 次奖励已领完，本局仅供娱乐，不再获得星币。`, `You've claimed all ${DAILY_CAP} rewards for today. This round was just for fun, with no Star Coins.`) }));
+          if (record) body.appendChild(G.ui.el('div', { class: 'badge', text: LL('新纪录！', 'New Record!') }));
           body.appendChild(G.ui.el('div', { class: 'row' }, [
-            G.ui.el('button', { class: 'btn primary', text: '再玩一次', onclick: () => { sfx('click'); start(d); } }),
-            G.ui.el('button', { class: 'btn', text: '选择难度', onclick: () => { sfx('click'); menu(); } }),
+            G.ui.el('button', { class: 'btn primary', text: LL('再玩一次', 'Play Again'), onclick: () => { sfx('click'); start(d); } }),
+            G.ui.el('button', { class: 'btn', text: LL('选择难度', 'Difficulty'), onclick: () => { sfx('click'); menu(); } }),
           ]));
         }, 700);
       }
@@ -255,5 +255,5 @@
     menu();
   }
 
-  G.addExtra({ id: ID, label: '翻牌', open });
+  G.addExtra({ id: ID, label: LL('翻牌', 'Card Flip'), open });
 })();

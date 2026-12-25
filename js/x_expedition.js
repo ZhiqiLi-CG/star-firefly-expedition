@@ -1,11 +1,11 @@
 // Extra: 星灵派遣 (expedition) — send storage-box mons on real-time timed missions.
 (function () {
   const ID = 'expedition';
-  const FULL = '三个派遣槽位都已占用';
+  const FULL = LL('三个派遣槽位都已占用', 'All three dispatch slots are in use');
   const DURS = [
-    { ms: 3 * 60 * 1000, label: '3 分钟', coin: 1, ore: 1, cap: 0.15, pot: 0.2, exp: 1 },
-    { ms: 15 * 60 * 1000, label: '15 分钟', coin: 5, ore: 3, cap: 0.4, pot: 0.5, exp: 5 },
-    { ms: 60 * 60 * 1000, label: '60 分钟', coin: 22, ore: 8, cap: 0.8, pot: 0.9, exp: 22 },
+    { ms: 3 * 60 * 1000, label: LL('3 分钟', '3 min'), coin: 1, ore: 1, cap: 0.15, pot: 0.2, exp: 1 },
+    { ms: 15 * 60 * 1000, label: LL('15 分钟', '15 min'), coin: 5, ore: 3, cap: 0.4, pot: 0.5, exp: 5 },
+    { ms: 60 * 60 * 1000, label: LL('60 分钟', '60 min'), coin: 22, ore: 8, cap: 0.8, pot: 0.9, exp: 22 },
   ];
   const BONUS = 1.5;
 
@@ -76,7 +76,7 @@
       const sl = S.slots[i];
       if (!sl) {
         return E('div', { class: 'card dim expedition-slot' }, [
-          E('div', { class: 'info muted', text: '空闲槽位 ' + (i + 1) + ' — 在右侧任务板选择任务派遣星灵' }),
+          E('div', { class: 'info muted', text: LL('空闲槽位 ' + (i + 1) + ' — 在右侧任务板选择任务派遣星灵', 'Free slot ' + (i + 1) + ' — choose a job on the board to send a Lumen') }),
         ]);
       }
       const pl = G.PLANETS[sl.planet], sp = G.SPECIES[sl.mon.sp];
@@ -88,14 +88,14 @@
       return E('div', { class: 'card expedition-slot' }, [
         G.ui.monIcon(sl.mon.sp, 46, look(sl.mon)),
         E('div', { class: 'info' }, [
-          E('div', {}, [E('b', { text: G.monName(sl.mon) }), ' Lv' + sl.mon.lv + ' → ' + pl.name, E('span', { style: 'white-space:nowrap', text: '（' + d.label + '）' })]),
-          m ? E('span', { class: 'expedition-match', text: '属性契合 +50% 收获' }) : E('span', { class: 'muted', text: sp ? '' : '' }),
+          E('div', {}, [E('b', { text: G.monName(sl.mon) }), ' Lv' + sl.mon.lv + ' → ' + pl.name, E('span', { style: 'white-space:nowrap', text: LL('（', ' (') + d.label + LL('）', ')') })]),
+          m ? E('span', { class: 'expedition-match', text: LL('属性契合 +50% 收获', 'Type match: +50% rewards') }) : E('span', { class: 'muted', text: sp ? '' : '' }),
           text,
           E('div', { class: 'bar' }, [fill]),
         ]),
         E('div', { class: 'col', style: 'gap:4px' }, [
-          E('button', { class: 'btn small primary', text: '领取', onclick: () => claim(i) }),
-          E('button', { class: 'btn small danger', text: '召回', onclick: () => recall(i) }),
+          E('button', { class: 'btn small primary', text: LL('领取', 'Claim'), onclick: () => claim(i) }),
+          E('button', { class: 'btn small danger', text: LL('召回', 'Recall'), onclick: () => recall(i) }),
         ]),
       ]);
     }
@@ -107,7 +107,7 @@
         if (!sl) continue;
         const d = DURS[sl.dur], el = Date.now() - sl.start;
         const done = el >= d.ms;
-        t.text.textContent = done ? '任务完成，可领取！' : '剩余 ' + fmt(d.ms - el);
+        t.text.textContent = done ? LL('任务完成，可领取！', 'Done! Ready to claim.') : LL('剩余 ', 'Time left ') + fmt(d.ms - el);
         t.fill.style.width = Math.min(100, (el / d.ms) * 100) + '%';
         if (done && !t.wasDone && t.wasDone !== undefined) needRender = true;
         t.wasDone = done;
@@ -126,7 +126,7 @@
     function recall(i) {
       const sl = S.slots[i];
       if (!sl) return;
-      G.ui.confirm('召回 ' + G.monName(sl.mon) + '？任务将取消且没有任何奖励。', () => {
+      G.ui.confirm(LL('召回 ' + G.monName(sl.mon) + '？任务将取消且没有任何奖励。', 'Recall ' + G.monName(sl.mon) + '? The job will be canceled with no reward.'), () => {
         const cur = S.slots[i];
         if (!cur) return;
         G.S.box.push(cur.mon);
@@ -145,7 +145,7 @@
       const coins = Math.round(b.coins * bonus * G.rand(0.9, 1.1));
       const oreN = Math.max(1, Math.round(b.ore * bonus * G.rand(0.8, 1.2)));
       const oreId = 'ore_' + pl.el;
-      const parts = ['+' + coins + ' 星币'];
+      const parts = ['+' + coins + LL(' 星币', ' Star Coins')];
       G.S.coins += coins;
       if (G.ITEMS[oreId]) { G.addItem(oreId, oreN); parts.push(G.ITEMS[oreId].name + '×' + oreN); }
       if (Math.random() < Math.min(1, b.cap * bonus)) {
@@ -159,13 +159,13 @@
       const mon = sl.mon, name0 = G.monName(mon);
       const expN = Math.round(b.exp * G.rand(0.9, 1.1));
       const evs = G.gainExp(mon, expN);
-      parts.push(name0 + ' 获得 ' + expN + ' 经验');
+      parts.push(name0 + LL(' 获得 ' + expN + ' 经验', ' gained ' + expN + ' EXP'));
       const notes = [];
       for (const ev of evs) {
-        if (ev.t === 'lv') notes.push('升到 Lv' + ev.lv);
-        else if (ev.t === 'learn') notes.push('学会了 ' + (G.MOVES[ev.move] ? G.MOVES[ev.move].name : ev.move));
-        else if (ev.t === 'pend') notes.push('想学 ' + (G.MOVES[ev.move] ? G.MOVES[ev.move].name : ev.move));
-        else if (ev.t === 'evolve') notes.push('进化：' + G.SPECIES[ev.from].name + ' → ' + G.SPECIES[ev.to].name + '！');
+        if (ev.t === 'lv') notes.push(LL('升到 Lv', 'rose to Lv') + ev.lv);
+        else if (ev.t === 'learn') notes.push(LL('学会了 ', 'learned ') + (G.MOVES[ev.move] ? G.MOVES[ev.move].name : ev.move));
+        else if (ev.t === 'pend') notes.push(LL('想学 ', 'wants to learn ') + (G.MOVES[ev.move] ? G.MOVES[ev.move].name : ev.move));
+        else if (ev.t === 'evolve') notes.push(LL('进化：' + G.SPECIES[ev.from].name + ' → ' + G.SPECIES[ev.to].name + '！', 'evolved: ' + G.SPECIES[ev.from].name + ' → ' + G.SPECIES[ev.to].name + '!'));
       }
       G.S.box.push(mon);
       S.slots[i] = null;
@@ -173,14 +173,14 @@
       if (evs.some((e) => e.t === 'evolve')) G.audio.sfx('evolve');
       else if (evs.some((e) => e.t === 'lv')) G.audio.sfx('levelup');
       G.hud.refresh(); G.save();
-      G.ui.toast('派遣完成！' + parts.join('，') + (notes.length ? '。' + name0 + ' ' + notes.join('，') : ''), 4500);
+      G.ui.toast(LL('派遣完成！', 'Dispatch complete! ') + parts.join(LL('，', ', ')) + (notes.length ? LL('。' + name0 + ' ' + notes.join('，'), '. ' + name0 + ' ' + notes.join(', ')) : ''), 4500);
       if (!closed) render();
       if (mon.pend && G.learn) G.learn.run();
     }
 
     function start(mon, planetId, di) {
       const idx = S.slots.findIndex((s) => !s);
-      if (idx < 0) { G.ui.toast(FULL + '。'); return; }
+      if (idx < 0) { G.ui.toast(FULL + LL('。', '.')); return; }
       const bi = G.S.box.indexOf(mon);
       if (bi < 0) return;
       G.S.box.splice(bi, 1);
@@ -198,17 +198,17 @@
         const pl = G.PLANETS[pid], pi = pIndex(pid);
         const unlocked = G.planetUnlocked(pl);
         const card = E('div', { class: 'card expedition-planet' + (unlocked ? '' : ' dim') }, [
-          E('div', {}, [E('b', { text: pl.name + ' ' }), G.ui.elChip(pl.el), unlocked ? '' : E('span', { class: 'muted', text: '  未解锁（击败上一颗星球的首领）' })]),
+          E('div', {}, [E('b', { text: pl.name + ' ' }), G.ui.elChip(pl.el), unlocked ? '' : E('span', { class: 'muted', text: LL('  未解锁（击败上一颗星球的首领）', '  Locked (defeat the previous planet\'s Boss)') })]),
         ]);
         if (unlocked) {
           const row = E('div', { class: 'expedition-row' });
           DURS.forEach((d, di) => {
             const b = base(pi, di);
-            const oreName = (G.ITEMS['ore_' + pl.el] || { name: '矿物' }).name;
+            const oreName = (G.ITEMS['ore_' + pl.el] || { name: LL('矿物', 'Minerals') }).name;
             row.appendChild(E('button', {
               class: 'btn', disabled: !freeSlot || G.S.box.length === 0 ? true : null,
-              title: !freeSlot ? FULL : G.S.box.length === 0 ? '仓库里没有可派遣的星灵' : null,
-              html: '<span class="expedition-job"><b>' + d.label + '</b><br>' + b.coins + ' 星币<br>' + oreName + '×' + b.ore + '<br>经验 ' + b.exp + '<br>或有胶囊、喷雾</span>',
+              title: !freeSlot ? FULL : G.S.box.length === 0 ? LL('仓库里没有可派遣的星灵', 'No Lumens in storage to send') : null,
+              html: '<span class="expedition-job"><b>' + d.label + '</b><br>' + b.coins + LL(' 星币<br>' + oreName + '×' + b.ore + '<br>经验 ' + b.exp + '<br>或有胶囊、喷雾</span>', ' Coins<br>' + oreName + '×' + b.ore + '<br>EXP ' + b.exp + '<br>Maybe Capsules, Sprays</span>'),
               onclick: () => { picking = { planet: pid, dur: di }; render(); },
             }));
           });
@@ -229,17 +229,17 @@
           G.ui.monIcon(m.sp, 40, look(m)),
           E('div', {}, [
             E('div', { text: G.monName(m) + ' Lv' + m.lv }),
-            mt ? E('div', { class: 'expedition-match', text: '契合 +50%' }) : E('div', { class: 'muted', text: '无加成' }),
+            mt ? E('div', { class: 'expedition-match', text: LL('契合 +50%', 'Match +50%') }) : E('div', { class: 'muted', text: LL('无加成', 'No bonus') }),
           ]),
         ]));
       });
       return E('div', {}, [
         E('div', { style: 'margin-bottom:8px' }, [
-          E('b', { text: '选择派遣的星灵：' + pl.name + ' · ' + d.label }),
-          E('div', { class: 'muted', text: '星灵属性与星球属性（' + G.ELS[pl.el].name + '）一致时，收获 +50%。' }),
+          E('b', { text: LL('选择派遣的星灵：', 'Choose a Lumen to send: ') + pl.name + ' · ' + d.label }),
+          E('div', { class: 'muted', text: LL('星灵属性与星球属性（' + G.ELS[pl.el].name + '）一致时，收获 +50%。', 'A Lumen of the planet\'s own type (' + G.ELS[pl.el].name + ') brings back +50%.') }),
         ]),
         E('div', { class: 'scroll' }, [grid]),
-        E('div', { style: 'margin-top:8px' }, [E('button', { class: 'btn small', text: '返回任务板', onclick: () => { picking = null; render(); } })]),
+        E('div', { style: 'margin-top:8px' }, [E('button', { class: 'btn small', text: LL('返回任务板', 'Back to Board'), onclick: () => { picking = null; render(); } })]),
       ]);
     }
 
@@ -249,7 +249,7 @@
       wrap.innerHTML = '';
       const doneN = S.slots.filter((s) => s && isDone(s)).length;
       const left = E('div', { class: 'expedition-col', style: 'flex:0 0 330px' }, [
-        E('div', { style: 'margin-bottom:6px' }, [E('b', { text: '派遣槽位 ' }), doneN ? E('span', { class: 'badge', text: doneN + ' 个已完成' }) : '']),
+        E('div', { style: 'margin-bottom:6px' }, [E('b', { text: LL('派遣槽位 ', 'Dispatch Slots ') }), doneN ? E('span', { class: 'badge', text: doneN + LL(' 个已完成', ' done') }) : '']),
       ]);
       for (let i = 0; i < 3; i++) {
         const n = slotNode(i);
@@ -260,16 +260,16 @@
       if (picking) {
         right = E('div', { class: 'expedition-col expedition-board' }, [pickNode()]);
       } else {
-        right = E('div', { class: 'expedition-col expedition-board' }, [E('div', { style: 'margin-bottom:6px' }, [E('b', { text: '任务板' })])]);
+        right = E('div', { class: 'expedition-col expedition-board' }, [E('div', { style: 'margin-bottom:6px' }, [E('b', { text: LL('任务板', 'Mission Board') })])]);
         if (G.S.box.length === 0 && !S.slots.some((s) => s)) {
           right.appendChild(E('div', { class: 'card expedition-empty' }, [
-            E('div', { text: '仓库里还没有可派遣的星灵。' }),
-            E('div', { class: 'muted', text: '队伍满 6 只之后，多收容的星灵会自动送入仓库；也可以在飞船研究室的“仓库”里把队伍中的星灵移到仓库。' }),
+            E('div', { text: LL('仓库里还没有可派遣的星灵。', 'No Lumens in storage to send yet.') }),
+            E('div', { class: 'muted', text: LL('队伍满 6 只之后，多收容的星灵会自动送入仓库；也可以在飞船研究室的“仓库”里把队伍中的星灵移到仓库。', 'Once your team has 6 Lumens, any more you befriend go to storage. You can also move team members there from "Storage" in the ship\'s lab.') }),
           ]));
         } else if (G.S.box.length === 0) {
-          right.appendChild(E('div', { class: 'muted', text: '仓库已空：没有更多可派遣的星灵。' }));
+          right.appendChild(E('div', { class: 'muted', text: LL('仓库已空：没有更多可派遣的星灵。', 'Storage is empty: no more Lumens to send.') }));
         }
-        if (S.slots.every((s) => s)) right.appendChild(E('div', { class: 'expedition-full', text: FULL + '。等一队回来，或者召回一队，再派新的。' }));
+        if (S.slots.every((s) => s)) right.appendChild(E('div', { class: 'expedition-full', text: FULL + LL('。等一队回来，或者召回一队，再派新的。', '. Wait for one to come back, or recall one, before sending another.') }));
         right.appendChild(boardNode());
       }
       wrap.appendChild(left); wrap.appendChild(right);
@@ -277,15 +277,15 @@
     }
 
     G.ui.modal({
-      title: '星灵派遣', body: wrap, wide: true,
-      buttons: [{ label: '关闭', onClick: (close) => close() }],
+      title: LL('星灵派遣', 'Lumen Dispatch'), body: wrap, wide: true,
+      buttons: [{ label: LL('关闭', 'Close'), onClick: (close) => close() }],
       onClose: () => { closed = true; if (timer) clearInterval(timer); timer = null; },
     });
     render();
     timer = setInterval(() => { if (closed) { clearInterval(timer); return; } updateTicks(); }, 1000);
     const nDone = S.slots.filter((s) => s && isDone(s)).length;
-    if (nDone) G.ui.toast('有 ' + nDone + ' 个派遣任务已完成，快去领取奖励！');
+    if (nDone) G.ui.toast(LL('有 ' + nDone + ' 个派遣任务已完成，快去领取奖励！', 'Dispatch jobs finished: ' + nDone + '. Come and claim the rewards!'));
   }
 
-  G.addExtra({ id: ID, label: '派遣', open });
+  G.addExtra({ id: ID, label: LL('派遣', 'Dispatch'), open });
 })();

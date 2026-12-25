@@ -5,7 +5,7 @@
 //   G.notes = { open(spId), progress(), title(), addWhere(spId, text), addFact(spId, goalKind, text), addLineNote(line, text) }
 (function () {
   const G = window.G;
-  const DOC = '苏萤博士';
+  const DOC = LL('苏萤博士', 'Dr. Lucerne');
   const clamp = G.clamp, el = (...a) => G.ui.el(...a);
   const sfx = (n) => { try { G.audio.sfx(n); } catch (e) { /* optional */ } };
   const SP = (id) => G.SPECIES[id];
@@ -30,79 +30,79 @@
     { at: 1, reward: { coins: 3000, items: { capsule3: 5, remint: 2 } } },
   ];
   const EL_TITLE = {
-    moss: '听苔人', tide: '记潮人', flame: '守烬人', bolt: '数雷人', rock: '叩岩人', gale: '逐风人', star: '牧星人', frost: '问雪人',
-    brawl: '观武人', shade: '伴影人', gear: '解齿人', venom: '辨毒人', chime: '采音人', plain: '寻常知己',
+    moss: LL('听苔人', 'Moss Listener'), tide: LL('记潮人', 'Tide Recorder'), flame: LL('守烬人', 'Ember Keeper'), bolt: LL('数雷人', 'Thunder Counter'), rock: LL('叩岩人', 'Rock Knocker'), gale: LL('逐风人', 'Wind Follower'), star: LL('牧星人', 'Star Shepherd'), frost: LL('问雪人', 'Snow Asker'),
+    brawl: LL('观武人', 'Bout Watcher'), shade: LL('伴影人', 'Shadow Companion'), gear: LL('解齿人', 'Gear Solver'), venom: LL('辨毒人', 'Venom Taster'), chime: LL('采音人', 'Note Gatherer'), plain: LL('寻常知己', 'Everyday Friend'),
   };
   const RANKS = [ // titles by finished lines / pages
-    ['r1', '见习观测员', '写满 1 页', (p) => p.pages >= 1], ['r2', '随船观测员', '写下 100 条观测', (p) => p.done >= 100],
-    ['r3', '执笔观测员', '写满 15 页', (p) => p.pages >= 15], ['r4', '首席观测员', '写下 400 条观测', (p) => p.done >= 400],
-    ['r5', '萤火号博物志作者', '写满手记的每一页', (p) => p.species > 0 && p.pages >= p.species],
+    ['r1', LL('见习观测员', 'Trainee Observer'), LL('写满 1 页', 'Complete 1 page'), (p) => p.pages >= 1], ['r2', LL('随船观测员', 'Ship\'s Observer'), LL('写下 100 条观测', 'Write 100 entries'), (p) => p.done >= 100],
+    ['r3', LL('执笔观测员', 'Observer of Record'), LL('写满 15 页', 'Complete 15 pages'), (p) => p.pages >= 15], ['r4', LL('首席观测员', 'Chief Observer'), LL('写下 400 条观测', 'Write 400 entries'), (p) => p.done >= 400],
+    ['r5', LL('萤火号博物志作者', 'Author of the Firefly\'s Natural History'), LL('写满手记的每一页', 'Complete every page of the Field Notes'), (p) => p.species > 0 && p.pages >= p.species],
   ];
   const itemName = (id) => (G.ITEMS[id] ? G.ITEMS[id].name : id);
-  const rewardText = (r) => [r.coins ? r.coins + ' 星币' : ''].concat(Object.keys(r.items || {}).map((k) => itemName(k) + '×' + r.items[k])).filter(Boolean).join('、');
+  const rewardText = (r) => [r.coins ? r.coins + LL(' 星币', ' Star Coins') : ''].concat(Object.keys(r.items || {}).map((k) => itemName(k) + '×' + r.items[k])).filter(Boolean).join(LL('、', ', '));
 
   // =====================================================================
   // 苏萤's remarks, one per evolution line, shown on the page once the whole line is written
   // =====================================================================
   const LINE_NOTE = {
-    moss_1: '我量过，芽尖摇晃的幅度和它当天晒到的太阳成正比。阴天请多陪陪它。',
-    moss_2: '别在它的伞下写记录。我试过三次，三次都是第二天早上才醒。',
-    moss_3: '它的镰爪从不碰幼苗。落叶风暴过后，断的全是枯枝。',
-    moss_4: '古树的年轮里有一圈特别窄。那一年，翠原星整年没有开花。',
-    tide_1: '帆鳍的颜色我画了四十二格对照表，最后发现它只是在学我的外套。',
-    tide_2: '它追闪光的东西，不是想吃。我丢了的那枚纽扣，它擦亮了还给我。',
-    tide_3: '晨雾里两盏灯靠得很近的时候，是大的在教小的怎么提灯。',
-    tide_4: '它松开过一次月亮，为了接住一只掉队的幼崽。那晚的潮水迟到了一刻钟。',
-    flame_1: '尾火的温度会随心情变。最烫的时候是等人，不是生气。',
-    flame_2: '壳上的灰别替它擦。那是它给自己盖的被子。',
-    flame_3: '余烬落地后还会亮十一秒。它每次都回头，看着最后一粒熄掉才走。',
-    flame_4: '听诊器贴上去就化了。隔着三十步我数到了心跳，一分钟四下。',
-    bolt_1: '落雷前它会先把针尾压低。跟着它蹲下，准没错。',
-    bolt_2: '首尾相衔的时候别去打扰。那不是迎战，是在睡觉。',
-    bolt_3: '船上少了的扳手、勺子和一枚勋章，都在它的角间找到了。',
-    bolt_4: '鹿角每年落一次。落下的地方，会连着打七天的旱雷。',
-    rock_1: '它抬起的那只前蹄永远指着水源。地图错了，信它。',
-    rock_2: '缩成卵石时别翻过来看。它会记仇，记到下一块石头风化。',
-    rock_3: '隧道的弯都是绕开树根的。它自己从来不提。',
-    rock_4: '手里那颗星辰并不属于天上。它是从很深的井底捞上来的。',
-    gale_1: '云团一共三朵。少一朵的时候，它是分给了更小的那只。',
-    gale_2: '第一次俯冲前，它在风口站了九天。第十天没有起风，它自己跳了下去。',
-    gale_3: '它对着云海呼气，云就睡着了。对着我呼气，我也是。',
-    gale_4: '它一生只落地两次。第二次，是把雏鸟交给你的那天。',
-    star_1: '舱壁上那些金色的脚印擦不掉。夜里关了灯看，是一张星图。',
-    star_2: '身侧的金星连成什么图案，要看它小时候追的是哪一颗流星。',
-    star_3: '兜帽底下是空的。我问它在想什么，它把灯调暗了一点。',
-    star_4: '眼斑一次只睁开一枚。它看着你的时候，星渊别处就是夜。',
-    frost_1: '背棘的声音每一只都不同。雪太大的时候，它们靠这个点名。',
-    frost_2: '它给人点灯，从不说路通向哪里。问了几次以后，我不再问了。',
-    frost_3: '冰堡里的房客我登记了二十六位。它们都说房租是一句晚安。',
-    frost_4: '柱子没有少。它数完以后又数了一遍，大概是想多醒一会儿。',
-    brawl_1: '一天一千下，我替它数过。第一千零一下是敲给我听的。',
-    brawl_2: '它在尾尖系的那根草，十年没有换过。',
-    brawl_3: '骨盔上的裂纹不是撞出来的。是它低头太久，太阳晒的。',
-    brawl_4: '鼓声停下以后，它总要等对手先站起来，才肯转身。',
-    shade_1: '走在它前面时不必回头。它只是怕你一个人走夜路。',
-    shade_2: '石板上那行字我抄回来读了半年，写的是「今天也没有下雨」。',
-    shade_3: '灯火往它身上靠，不是被吃掉，是想看清楚它的样子。',
-    shade_4: '我站在它的翼下抬过一次头。里面不黑，只是很远。',
-    gear_1: '弹簧每一千下会慢半拍。它自己知道，所以会多弹一下补上。',
-    gear_2: '走丢的那节铁环，我在坞底找到了。它抱着看了一整晚，没有接回去。',
-    gear_3: '它每晚发的报文只有一句：「灯还亮着。」',
-    gear_4: '一千把钥匙里有一把是新的。守库者说，那是留给你的。',
-    venom_1: '解药在左边那只囊里。它自己也常记混，所以我在左肩画了一个圈。',
-    venom_2: '三顶伞盖争论的时候，请站在中间那顶这边。',
-    venom_3: '它停过的叶子会先抖一下。第二年，长得最高的也是那一片。',
-    venom_4: '第三只瓶子我终于看见了。里面是一朵没见过光的花。',
-    chime_1: '它改掉的那个音，我每年都记下来。连起来是另一首曲子。',
-    chime_2: '号声翻过第七道沙梁时，会有另一支号答它。它一直等到听见为止。',
-    chime_3: '铃声一乱就停步。这条规矩，在鸣砂星救过我两回。',
-    chime_4: '小的那只练到第三个音，大的就在地底陪着它，重复第三个音。',
-    plain_1: '哪颗星球都有它。我问过为什么，它把耳朵转向了我们的船。',
-    plain_2: '船舱里那段没人教过的口哨，现在全船都会吹了。',
-    legend_bell: '钟声停下以后，请再等一会儿。它在听有没有人答。',
-    legend_ray: '第七盏灯照着星渊里面的一颗星，星图上没有它。我没有把它划掉。',
-    legend_mantis: '它低下头的那一刻，环里的火全灭了。这一页我写了很久。',
-    legend_tort: '塔里的花今年换了颜色。它走慢了一些，好让花不掉下来。',
+    moss_1: LL('我量过，芽尖摇晃的幅度和它当天晒到的太阳成正比。阴天请多陪陪它。', 'I\'ve measured it. How far the sprout sways is directly proportional to the sun it had that day. On cloudy days, please keep it company.'),
+    moss_2: LL('别在它的伞下写记录。我试过三次，三次都是第二天早上才醒。', 'Don\'t take notes under its cap. I tried three times, and all three times I woke up the next morning.'),
+    moss_3: LL('它的镰爪从不碰幼苗。落叶风暴过后，断的全是枯枝。', 'Its sickle claws never touch a seedling. After a leaf storm, the only things cut are dead branches.'),
+    moss_4: LL('古树的年轮里有一圈特别窄。那一年，翠原星整年没有开花。', 'One ring in the old tree is unusually narrow. That was the year nothing on Verda bloomed.'),
+    tide_1: LL('帆鳍的颜色我画了四十二格对照表，最后发现它只是在学我的外套。', 'I made a chart of forty-two shades to match the color of its sail. In the end I realized it was only copying my coat.'),
+    tide_2: LL('它追闪光的东西，不是想吃。我丢了的那枚纽扣，它擦亮了还给我。', 'It doesn\'t chase shiny things to eat them. The button I lost, it polished and gave back to me.'),
+    tide_3: LL('晨雾里两盏灯靠得很近的时候，是大的在教小的怎么提灯。', 'When two lamps drift close together in the morning mist, the big one is teaching the little one how to carry its light.'),
+    tide_4: LL('它松开过一次月亮，为了接住一只掉队的幼崽。那晚的潮水迟到了一刻钟。', 'It let go of the moon once, to catch a little one that had fallen behind. That night the tide came in fifteen minutes late.'),
+    flame_1: LL('尾火的温度会随心情变。最烫的时候是等人，不是生气。', 'The heat of its tail flame changes with its mood. It burns hottest when it\'s waiting for someone, not when it\'s angry.'),
+    flame_2: LL('壳上的灰别替它擦。那是它给自己盖的被子。', 'Don\'t wipe the ash off its shell. That\'s the blanket it made for itself.'),
+    flame_3: LL('余烬落地后还会亮十一秒。它每次都回头，看着最后一粒熄掉才走。', 'An ember glows for eleven seconds after it lands. Every time, it looks back and waits for the last one to go out before it leaves.'),
+    flame_4: LL('听诊器贴上去就化了。隔着三十步我数到了心跳，一分钟四下。', 'My stethoscope melted the moment it touched. From thirty paces off I counted the heartbeat instead. Four to the minute.'),
+    bolt_1: LL('落雷前它会先把针尾压低。跟着它蹲下，准没错。', 'It lowers its tail needle just before lightning strikes. When it crouches, crouch. You can\'t go wrong.'),
+    bolt_2: LL('首尾相衔的时候别去打扰。那不是迎战，是在睡觉。', 'Don\'t disturb it when it\'s curled head to tail. That isn\'t a fighting stance. It\'s asleep.'),
+    bolt_3: LL('船上少了的扳手、勺子和一枚勋章，都在它的角间找到了。', 'A wrench, some spoons and one medal had gone missing from the ship. I found them all between its horns.'),
+    bolt_4: LL('鹿角每年落一次。落下的地方，会连着打七天的旱雷。', 'It sheds its antlers once a year. Where they fall, there is thunder without rain for seven days.'),
+    rock_1: LL('它抬起的那只前蹄永远指着水源。地图错了，信它。', 'That raised front hoof always points to water. If the map says otherwise, trust the hoof.'),
+    rock_2: LL('缩成卵石时别翻过来看。它会记仇，记到下一块石头风化。', 'When it\'s curled up like a pebble, don\'t turn it over to look. It holds a grudge until the next stone weathers away.'),
+    rock_3: LL('隧道的弯都是绕开树根的。它自己从来不提。', 'Every bend in its tunnels goes around a tree root. It never brings this up.'),
+    rock_4: LL('手里那颗星辰并不属于天上。它是从很深的井底捞上来的。', 'The star in its hand never belonged to the sky. It was fished up from the bottom of a very deep well.'),
+    gale_1: LL('云团一共三朵。少一朵的时候，它是分给了更小的那只。', 'It has three little clouds. When there\'s one missing, it has given it to someone smaller.'),
+    gale_2: LL('第一次俯冲前，它在风口站了九天。第十天没有起风，它自己跳了下去。', 'Before its first stoop, it stood at the wind gap for nine days. On the tenth there was no wind. It jumped anyway.'),
+    gale_3: LL('它对着云海呼气，云就睡着了。对着我呼气，我也是。', 'It breathes on the sea of clouds, and the clouds fall asleep. It breathed on me. So did I.'),
+    gale_4: LL('它一生只落地两次。第二次，是把雏鸟交给你的那天。', 'It lands only twice in its life. The second time is the day it hands you its chick.'),
+    star_1: LL('舱壁上那些金色的脚印擦不掉。夜里关了灯看，是一张星图。', 'Those golden footprints on the cabin wall won\'t wash off. Look at them at night with the lights out, and they\'re a star map.'),
+    star_2: LL('身侧的金星连成什么图案，要看它小时候追的是哪一颗流星。', 'What picture the gold stars on its side make depends on which shooting star it chased when it was small.'),
+    star_3: LL('兜帽底下是空的。我问它在想什么，它把灯调暗了一点。', 'There\'s nothing under the hood. I asked what it was thinking, and it turned its lamp down a little.'),
+    star_4: LL('眼斑一次只睁开一枚。它看着你的时候，星渊别处就是夜。', 'It opens only one of its eyespots at a time. While it\'s looking at you, it is night everywhere else in the Star Abyss.'),
+    frost_1: LL('背棘的声音每一只都不同。雪太大的时候，它们靠这个点名。', 'No two have spines that sound the same. When the snow gets too heavy, that\'s how they call the roll.'),
+    frost_2: LL('它给人点灯，从不说路通向哪里。问了几次以后，我不再问了。', 'It lights the way for people and never says where the way leads. I asked a few times. Then I stopped asking.'),
+    frost_3: LL('冰堡里的房客我登记了二十六位。它们都说房租是一句晚安。', 'I\'ve registered twenty-six lodgers in the ice fort. They all say the rent is one "good night."'),
+    frost_4: LL('柱子没有少。它数完以后又数了一遍，大概是想多醒一会儿。', 'No pillars are missing. It finished counting, then counted them all again. I think it wanted to stay awake a little longer.'),
+    brawl_1: LL('一天一千下，我替它数过。第一千零一下是敲给我听的。', 'A thousand punches a day. I\'ve kept count for it. The thousand and first was for me.'),
+    brawl_2: LL('它在尾尖系的那根草，十年没有换过。', 'It hasn\'t changed that blade of grass tied to the tip of its tail in ten years.'),
+    brawl_3: LL('骨盔上的裂纹不是撞出来的。是它低头太久，太阳晒的。', 'The cracks in its bone helmet didn\'t come from ramming. It kept its head bowed too long, and the sun did that.'),
+    brawl_4: LL('鼓声停下以后，它总要等对手先站起来，才肯转身。', 'When the drum stops, it always waits for its opponent to stand up first. Only then will it turn away.'),
+    shade_1: LL('走在它前面时不必回头。它只是怕你一个人走夜路。', 'There\'s no need to look back when it\'s walking behind you. It just doesn\'t like you out alone in the dark.'),
+    shade_2: LL('石板上那行字我抄回来读了半年，写的是「今天也没有下雨」。', 'I copied that line off the stone tablet and studied it for half a year. It says, "No rain again today."'),
+    shade_3: LL('灯火往它身上靠，不是被吃掉，是想看清楚它的样子。', 'When lamplight leans toward it, the light isn\'t being eaten. It only wants a better look.'),
+    shade_4: LL('我站在它的翼下抬过一次头。里面不黑，只是很远。', 'I stood under its wing once and looked up. It isn\'t dark in there. It\'s just very far away.'),
+    gear_1: LL('弹簧每一千下会慢半拍。它自己知道，所以会多弹一下补上。', 'The spring runs half a beat slow every thousandth bounce. It knows, so it bounces one extra to make up for it.'),
+    gear_2: LL('走丢的那节铁环，我在坞底找到了。它抱着看了一整晚，没有接回去。', 'I found the link that had gone astray, down at the bottom of the dock. It held it and looked at it all night. It never put it back on.'),
+    gear_3: LL('它每晚发的报文只有一句：「灯还亮着。」', 'Every night it sends the same message, one line long: "The lamp is still lit."'),
+    gear_4: LL('一千把钥匙里有一把是新的。守库者说，那是留给你的。', 'One of the thousand keys is new. The Keywarden says it\'s being kept for you.'),
+    venom_1: LL('解药在左边那只囊里。它自己也常记混，所以我在左肩画了一个圈。', 'The antidote is in the left pouch. It forgets that itself, so I drew a circle on its left shoulder.'),
+    venom_2: LL('三顶伞盖争论的时候，请站在中间那顶这边。', 'When the three caps start arguing, take the side of the middle one.'),
+    venom_3: LL('它停过的叶子会先抖一下。第二年，长得最高的也是那一片。', 'A leaf it has rested on gives a little shiver first. The next year, that same leaf grows the tallest.'),
+    venom_4: LL('第三只瓶子我终于看见了。里面是一朵没见过光的花。', 'I finally got to see the third bottle. Inside is a flower that has never seen light.'),
+    chime_1: LL('它改掉的那个音，我每年都记下来。连起来是另一首曲子。', 'I write down the one note it changes every year. Put together, they make another tune.'),
+    chime_2: LL('号声翻过第七道沙梁时，会有另一支号答它。它一直等到听见为止。', 'When its horn call crosses the seventh dune, another horn answers. It always waits until it hears it.'),
+    chime_3: LL('铃声一乱就停步。这条规矩，在鸣砂星救过我两回。', 'If the bells fall out of step, stop walking. That rule has saved me twice on Sonara.'),
+    chime_4: LL('小的那只练到第三个音，大的就在地底陪着它，重复第三个音。', 'When the little one gets as far as the third note, the big one stays with it from underground, repeating the third note.'),
+    plain_1: LL('哪颗星球都有它。我问过为什么，它把耳朵转向了我们的船。', 'You find it on every planet. I asked it why, and it turned its ears toward our ship.'),
+    plain_2: LL('船舱里那段没人教过的口哨，现在全船都会吹了。', 'There\'s a tune going around the cabins that no one ever taught. By now the whole crew can whistle it.'),
+    legend_bell: LL('钟声停下以后，请再等一会儿。它在听有没有人答。', 'When the bell stops ringing, wait a little longer, please. It\'s listening for an answer.'),
+    legend_ray: LL('第七盏灯照着星渊里面的一颗星，星图上没有它。我没有把它划掉。', 'The seventh lamp shines on a star inside the Star Abyss that isn\'t on our map. I haven\'t crossed it out.'),
+    legend_mantis: LL('它低下头的那一刻，环里的火全灭了。这一页我写了很久。', 'The moment it bowed its head, all the fire in the ring went out. This page took me a long time to write.'),
+    legend_tort: LL('塔里的花今年换了颜色。它走慢了一些，好让花不掉下来。', 'The flowers in the tower changed color this year. It has been walking a little slower, so they won\'t fall.'),
   };
   const FACT = {}, WHERE = {}; // additions from other files
 
@@ -201,37 +201,37 @@
   const sum = (ids, k) => ids.reduce((a, q) => a + (peek(q)[k] || 0), 0);
   const top = (ids, k) => ids.reduce((a, q) => Math.max(a, peek(q)[k] || 0), 0);
   const MAKE = {
-    seen: (id) => ({ n: 1, v: () => (isSeen(id) ? 1 : 0), t: '亲眼见到它' }),
-    own: (id, K) => ({ n: 1, v: () => (G.S.caught[id] ? 1 : 0), t: K === 'grown' || K === 'boss' ? `把${nameOf(index().prev[id])}养大，等它长成` : K === 'young' ? '从守护者那里接过它' : K === 'gift' ? '让它成为同伴' : index().prev[id] ? '收容一只，或者养成一只' : '收容一只' }),
-    kin: (id) => ({ n: 1, v: () => (later(id).some((q) => G.S.caught[q]) ? 1 : 0), t: `收容它长大后的样子（${later(id).slice(1).map(nameOf).join('或')}）` }),
+    seen: (id) => ({ n: 1, v: () => (isSeen(id) ? 1 : 0), t: LL('亲眼见到它', 'See it with your own eyes') }),
+    own: (id, K) => ({ n: 1, v: () => (G.S.caught[id] ? 1 : 0), t: K === 'grown' || K === 'boss' ? LL(`把${nameOf(index().prev[id])}养大，等它长成`, `Raise ${nameOf(index().prev[id])} until it grows into this form`) : K === 'young' ? LL('从守护者那里接过它', 'Receive it from the Guardian') : K === 'gift' ? LL('让它成为同伴', 'Make it your companion') : index().prev[id] ? LL('收容一只，或者养成一只', 'Befriend one, or raise one') : LL('收容一只', 'Befriend one') }),
+    kin: (id) => ({ n: 1, v: () => (later(id).some((q) => G.S.caught[q]) ? 1 : 0), t: LL(`收容它长大后的样子（${later(id).slice(1).map(nameOf).join('或')}）`, `Befriend what it grows into (${later(id).slice(1).map(nameOf).join(' or ')})`) }),
     def: (id, K) => {
-      if (K === 'trace') return { n: 5, v: () => sum(later(id), 'd'), t: '击倒它或它的长辈' };
-      return { n: K === 'boss' ? 1 : tierOf(id) > 1 ? 3 : 5, v: () => peek(id).d || 0, t: K === 'boss' ? '在战斗中胜过这位守护者' : '在对战中击倒它' };
+      if (K === 'trace') return { n: 5, v: () => sum(later(id), 'd'), t: LL('击倒它或它的长辈', 'Defeat it or one of its grown forms') };
+      return { n: K === 'boss' ? 1 : tierOf(id) > 1 ? 3 : 5, v: () => peek(id).d || 0, t: K === 'boss' ? LL('在战斗中胜过这位守护者', 'Defeat this Guardian in battle') : LL('在对战中击倒它', 'Defeat it in battle') };
     },
-    weak: (id) => ({ n: 2, v: () => peek(id).wk || 0, t: '用克制它的招式击中它' }),
-    hab: (id) => { const w = index().wild[id] || []; return { n: Math.min(3, w.length), v: () => w.filter((q) => (peek(id).hb || {})[q.area]).length, t: '在不同的栖息地与它交手' }; },
-    full: (id) => ({ n: 1, v: () => peek(id).fu || 0, t: '不伤它分毫，满体力时收容它' }),
+    weak: (id) => ({ n: 2, v: () => peek(id).wk || 0, t: LL('用克制它的招式击中它', 'Hit it with a move it\'s weak to') }),
+    hab: (id) => { const w = index().wild[id] || []; return { n: Math.min(3, w.length), v: () => w.filter((q) => (peek(id).hb || {})[q.area]).length, t: LL('在不同的栖息地与它交手', 'Battle it in different habitats') }; },
+    full: (id) => ({ n: 1, v: () => peek(id).fu || 0, t: LL('不伤它分毫，满体力时收容它', 'Befriend it at full HP, without a scratch') }),
     win: (id, K) => {
       const n = K === 'wild' && tierOf(id) < 1 ? 3 : 5;
-      if (K === 'trace') return { n, v: () => sum(later(id), 'w'), t: '让它的长辈出场并获胜' };
-      return K === 'young' || K === 'gift' ? { n, v: () => sum(later(id), 'w'), t: '让它出场并获胜（长大后也算）' } : { n, v: () => peek(id).w || 0, t: '让它出场并获胜' };
+      if (K === 'trace') return { n, v: () => sum(later(id), 'w'), t: LL('让它的长辈出场并获胜', 'Win battles with one of its grown forms') };
+      return K === 'young' || K === 'gift' ? { n, v: () => sum(later(id), 'w'), t: LL('让它出场并获胜（长大后也算）', 'Win battles with it (grown forms count)') } : { n, v: () => peek(id).w || 0, t: LL('让它出场并获胜', 'Win battles with it') };
     },
     mv: (id, K) => {
       const m = signature(id), any = K === 'young' || K === 'gift', from = any ? later(id) : [id];
-      const nm = m.map((q) => `「${G.MOVES[q].name}」`);
-      return { n: any ? 1 : m.length, v: () => m.filter((q) => from.some((f) => (peek(f).mv || {})[q])).length, t: any && m.length > 1 ? `让它使出${nm.join('或')}` : `让它使出${nm.join('和')}`, moves: m };
+      const nm = m.map((q) => LL(`「${G.MOVES[q].name}」`, G.MOVES[q].name));
+      return { n: any ? 1 : m.length, v: () => m.filter((q) => from.some((f) => (peek(f).mv || {})[q])).length, t: any && m.length > 1 ? LL(`让它使出${nm.join('或')}`, `Have it use ${nm.join(' or ')}`) : LL(`让它使出${nm.join('和')}`, `Have it use ${nm.join(' and ')}`), moves: m };
     },
-    evo: (id) => ({ n: 1, v: () => (peek(id).ev ? 1 : 0), t: `看着它长成${isSeen(SP(id).evo.to) ? nameOf(SP(id).evo.to) : '下一个样子'}（Lv.${SP(id).evo.lv}）` }),
-    lv: (id) => { const n = lvGoal(id); return { n, v: () => peek(id).lv || 0, t: `陪它练到 Lv.${n}` }; },
+    evo: (id) => ({ n: 1, v: () => (peek(id).ev ? 1 : 0), t: LL(`看着它长成${isSeen(SP(id).evo.to) ? nameOf(SP(id).evo.to) : '下一个样子'}（Lv.${SP(id).evo.lv}）`, `Watch it grow into ${isSeen(SP(id).evo.to) ? nameOf(SP(id).evo.to) : 'its next form'} (Lv.${SP(id).evo.lv})`) }),
+    lv: (id) => { const n = lvGoal(id); return { n, v: () => peek(id).lv || 0, t: LL(`陪它练到 Lv.${n}`, `Train with it to Lv.${n}`) }; },
     bond: (id, K) => {
       const n = K === 'legend' || (K === 'grown' && !SP(id).evo) ? 3 : 2, ids = K === 'young' || K === 'gift' || K === 'trace' ? later(id) : [id];
-      return { n, v: () => top(ids, 'bo'), t: (K === 'trace' ? '在星灵小屋与它的长辈' : '在星灵小屋与它') + `达到好感 Lv.${n}` };
+      return { n, v: () => top(ids, 'bo'), t: LL((K === 'trace' ? '在星灵小屋与它的长辈' : '在星灵小屋与它') + `达到好感 Lv.${n}`, `Reach Bond Lv.${n} with ${K === 'trace' ? 'one of its grown forms' : 'it'} in the Lumen Cabin`) };
     },
-    strike: (id, K) => ({ n: 3, v: () => (K === 'young' || K === 'gift' ? sum(later(id), 'sk') : peek(id).sk || 0), t: '让它用克制的招式击中对手' }),
-    watch: (id) => ({ n: 2, v: () => Object.keys(peek(id).ob || {}).length, t: '看清它的不同招式' }),
-    lum: (id) => ({ n: 1, v: () => (peek(id).lu ? 1 : 0), t: '得到它的辉光体', extra: true }),
+    strike: (id, K) => ({ n: 3, v: () => (K === 'young' || K === 'gift' ? sum(later(id), 'sk') : peek(id).sk || 0), t: LL('让它用克制的招式击中对手', 'Have it land moves the opponent is weak to') }),
+    watch: (id) => ({ n: 2, v: () => Object.keys(peek(id).ob || {}).length, t: LL('看清它的不同招式', 'Observe its different moves') }),
+    lum: (id) => ({ n: 1, v: () => (peek(id).lu ? 1 : 0), t: LL('得到它的辉光体', 'Obtain its Radiant Form'), extra: true }),
   };
-  function nameOf(id) { return SP(id) ? (known(id) ? SP(id).name : '？？？') : '？？？'; }
+  function nameOf(id) { return SP(id) ? (known(id) ? SP(id).name : LL('？？？', '???')) : LL('？？？', '???'); }
   function goalKinds(id, K) {
     const s = SP(id), next = s.evo && SP(s.evo.to), grow = next ? 'evo' : 'lv', T = tierOf(id), wide = (index().wild[id] || []).length > 1, weak = weakTo(id).length ? 'weak' : 'def';
     let l;
@@ -355,7 +355,7 @@
     G.S.coins += got.coins; for (const k in got.items) G.addItem(k, got.items[k]);
     unclaimed = pending().length;
     G.save(); G.hud.refresh(); sfx('coin');
-    G.ui.toast('手记奖励：' + rewardText(got), 3400);
+    G.ui.toast(LL('手记奖励：', 'Field Notes rewards: ') + rewardText(got), 3400);
     return got;
   }
 
@@ -370,10 +370,10 @@
     const q = queue; queue = []; if (!q.length) return;
     const pages = q.filter((a) => a.page), goals = q.filter((a) => a.k), sps = goals.map((a) => a.sp).filter((s, i, l) => l.indexOf(s) === i);
     const extra = q.find((a) => a.el) || null, rank = q.filter((a) => a.rank).pop(), T = [];
-    if (pages.length) T.push(pages.length === 1 ? `手记：${SP(pages[0].sp).name}的一页写满了` : `手记：写满了 ${pages.length} 页`);
-    else if (goals.length) T.push(sps.length === 1 ? `手记：${nameOf(sps[0])} · 新写下 ${goals.length} 条观测` : `手记：新写下 ${goals.length} 条观测`);
-    if (extra) T.push(`手记：${ELN(extra.el)}之章 ${['三分之一', '三分之二', '全章'][extra.i]}完成`);
-    if (rank) T.push('获得称号：' + titleName(rank.rank));
+    if (pages.length) T.push(pages.length === 1 ? LL(`手记：${SP(pages[0].sp).name}的一页写满了`, `Field Notes: ${SP(pages[0].sp).name}'s page is complete`) : LL(`手记：写满了 ${pages.length} 页`, `Field Notes: ${pages.length} pages completed`));
+    else if (goals.length) T.push(sps.length === 1 ? LL(`手记：${nameOf(sps[0])} · 新写下 ${goals.length} 条观测`, `Field Notes: ${nameOf(sps[0])} · ${goals.length} new ${goals.length > 1 ? 'entries' : 'entry'}`) : LL(`手记：新写下 ${goals.length} 条观测`, `Field Notes: ${goals.length} new entries`));
+    if (extra) T.push(LL(`手记：${ELN(extra.el)}之章 ${['三分之一', '三分之二', '全章'][extra.i]}完成`, `Field Notes: ${ELN(extra.el)} Chapter ${['one-third', 'two-thirds', 'fully'][extra.i]} complete`));
+    if (rank) T.push(LL('获得称号：', 'Title earned: ') + titleName(rank.rank));
     T.slice(0, 2).forEach((t) => G.ui.toast(t, 2800));
   }
 
@@ -389,7 +389,7 @@
     if (d.name === 'title' || d.name === 'intro') return;
     evaluate(); badge(d.name);
     const x = st();
-    if (d.name === 'ship' && !x.met && !x.told && Object.keys(G.S.caught).length > 1) { x.told = 1; setTimeout(() => { if (G.sceneName === 'ship') G.ui.toast('苏萤博士在研究室的书架旁摆了一本手记，去看看吧。', 3800); }, 1500); }
+    if (d.name === 'ship' && !x.met && !x.told && Object.keys(G.S.caught).length > 1) { x.told = 1; setTimeout(() => { if (G.sceneName === 'ship') G.ui.toast(LL('苏萤博士在研究室的书架旁摆了一本手记，去看看吧。', 'Dr. Lucerne has put out a set of Field Notes by the bookshelf in the Lab. Go and have a look.'), 3800); }, 1500); }
   });
   on('defeat', (d) => bump(d.sp, 'd'));
   on('caught', (d) => { if (d.mon) { if (d.mon.lum) bump(d.mon.sp, 'lu'); touch(d.mon.sp); } });
@@ -436,9 +436,9 @@
   // texts: one sentence per finished line, taken from what the game really does
   // =====================================================================
   const STAT = G.STAT_NAMES;
-  const els = (l) => l.map(ELN).join('、');
+  const els = (l) => l.map(ELN).join(LL('、', ', '));
   const pick = (id, k, arr) => arr[hash(id + k) % arr.length];
-  const sentences = (id) => (SP(id).desc || '').match(/[^。！？]+[。！？]?/g) || [''];
+  const sentences = (id) => (SP(id).desc || '').match(LL(/[^。！？]+[。！？]?/g, /.+?(?:(?<!\bDr)[.!?…]+[")]?(?=\s|$)|$)\s*/g)) || [''];
   function fact(id, k) {
     if (FACT[id] && FACT[id][k]) return FACT[id][k];
     const s = SP(id), b = s.base, keys = Object.keys(STAT).filter((q) => b[q]), hi = keys.reduce((a, q) => (b[q] > b[a] ? q : a), keys[0]), lo = keys.reduce((a, q) => (b[q] < b[a] ? q : a), keys[0]);
@@ -447,39 +447,39 @@
       case 'seen': return d[0];
       case 'own': return goalKinds(id, kindOf(id)).includes('seen') ? d.slice(1).join('') || d[0] : d.join('');
       case 'kin': return d.slice(1).join('') || d[0];
-      case 'def': if (I.boss[id]) return `认输之前，它先低了低头。破绽在${STAT[lo]}，它没有遮掩。`; return pick(id, k, [`破绽在${STAT[lo]}。只要抓得住，它撑不了太久。`, `它的${STAT[lo]}一直没练起来，自己似乎也知道。`, `交手几次后看明白了：它最怕被人试探${STAT[lo]}。`]);
-      case 'weak': { const r = resists(id); return pick(id, k, [`${els(weakTo(id))}属性的招式最让它难受。`, `碰上${els(weakTo(id))}属性，它会先退半步。`]) + (r.length ? `${els(r)}属性的招式落在它身上，力道要减去一半。` : ''); }
-      case 'hab': return `它不止一处落脚：${(I.wild[id] || []).slice(0, 4).map((w) => (G.planetUnlocked(w.planet) ? w.name + (w.hab ? '的' + w.hab.replace('（稀有）', '') : '') : '某颗更远的星球')).filter((t, i, l) => l.indexOf(t) === i).join('、')}。`;
-      case 'full': return (s.rate || 120) >= 150 ? '胶囊落地时它没有躲，还凑上去闻了闻。这一种向来不怕生。' : (s.rate || 120) >= 90 ? '它盯着胶囊看了很久，最后是自己走进去的。' : '它让我等了很久。没有受伤的那一只，眼神是不一样的。';
-      case 'win': return pick(id, k, [`它最倚仗的是${STAT[hi]}，越到后面越看得出来。`, `并肩几场之后确认了：论${STAT[hi]}，它很少输给同等级的对手。`, `它把胜负押在${STAT[hi]}上，而且很少押错。`]);
-      case 'mv': return m.map((q) => `「${q.name}」：${q.desc || ELN(q.el) + '属性的招式。'}`).join('');
-      case 'evo': return pick(id, k, [`Lv.${s.evo.lv} 前后，光会先从胸口亮起来。再睁开眼时，它已经是${nameOf(s.evo.to)}了。`, `长成${nameOf(s.evo.to)}的那一刻很短。它先看了看自己，再回头看你。`, `到了 Lv.${s.evo.lv}，它忽然安静下来。光散去后，站在那里的是${nameOf(s.evo.to)}。`]);
-      case 'lv': return pick(id, k, [`Lv.${lvGoal(id)}。它身上已经看不出当初的样子，只有叫它名字时的反应没变。`, `练到 Lv.${lvGoal(id)} 的那天，它没有庆祝，照常走在你前面半步。`, `Lv.${lvGoal(id)} 了。旧的训练记录装了半个抽屉，它每一页都踩过一脚。`]);
-      case 'bond': { const a = G.abilityOf && G.abilityOf({ sp: id }); return a ? `熟了以后，它肯让我看它的特性【${a.name}】：${a.desc}` : pick(id, k, ['它睡着时会朝着有人的那一边翻身。', '摸到第三下，它才肯把眼睛闭上。之后就不许停了。', '它记得脚步声。你还没进门，它已经坐好了。']); }
-      case 'strike': { const v = [...new Set((s.learn || []).filter(([, q]) => G.MOVES[q] && G.MOVES[q].pow > 0 && s.el.includes(G.MOVES[q].el)).flatMap(([, q]) => strongVs(G.MOVES[q].el)))]; return v.length ? `面对${els(v)}属性的对手，它会主动上前一步。` : '挑对了招式，它自己也会愣一下，然后很得意。'; }
-      case 'watch': { const r = G.BOSS_RULES && G.BOSS_RULES[id]; return r ? `守护者的本领叫【${r.name}】。${r.desc}` : '它的招式没有多余的动作，像是练过很多很多年。'; }
-      case 'lum': return pick(id, k, ['换了一身颜色，脾气没有变。灯关掉以后，它自己就是灯。', '四十只里才有一只。同伴们并不觉得它特别，这一点我很喜欢。', '辉光来自鳞与羽的最外一层。天生的，学不来，也藏不住。']);
+      case 'def': if (I.boss[id]) return LL(`认输之前，它先低了低头。破绽在${STAT[lo]}，它没有遮掩。`, `Before it gave in, it lowered its head. Its weak point is ${STAT[lo]}, and it made no effort to hide it.`); return pick(id, k, [LL(`破绽在${STAT[lo]}。只要抓得住，它撑不了太久。`, `Its weak point is ${STAT[lo]}. Get hold of that, and it won't last long.`), LL(`它的${STAT[lo]}一直没练起来，自己似乎也知道。`, `Its ${STAT[lo]} never did come along. It seems to know that itself.`), LL(`交手几次后看明白了：它最怕被人试探${STAT[lo]}。`, `It took a few battles to see it: what it dreads most is having its ${STAT[lo]} tested.`)]);
+      case 'weak': { const r = resists(id); return pick(id, k, [LL(`${els(weakTo(id))}属性的招式最让它难受。`, `Hates being hit by these types most: ${els(weakTo(id))}.`), LL(`碰上${els(weakTo(id))}属性，它会先退半步。`, `Faced with these types, it backs up half a step first: ${els(weakTo(id))}.`)]) + (r.length ? LL(`${els(r)}属性的招式落在它身上，力道要减去一半。`, ` These lose half their force against it: ${els(r)}.`) : ''); }
+      case 'hab': return LL(`它不止一处落脚：${(I.wild[id] || []).slice(0, 4).map((w) => (G.planetUnlocked(w.planet) ? w.name + (w.hab ? '的' + w.hab.replace('（稀有）', '') : '') : '某颗更远的星球')).filter((t, i, l) => l.indexOf(t) === i).join('、')}。`, `It keeps more than one home: ${(I.wild[id] || []).slice(0, 4).map((w) => (G.planetUnlocked(w.planet) ? w.name + (w.hab ? ` (${w.hab.replace(' (Rare)', '')})` : '') : 'a planet farther out')).filter((t, i, l) => l.indexOf(t) === i).join(', ')}.`);
+      case 'full': return (s.rate || 120) >= 150 ? LL('胶囊落地时它没有躲，还凑上去闻了闻。这一种向来不怕生。', 'It didn\'t dodge when the capsule landed. It came up and sniffed it. This kind has never been shy.') : (s.rate || 120) >= 90 ? LL('它盯着胶囊看了很久，最后是自己走进去的。', 'It stared at the capsule for a long time. In the end it walked in on its own.') : LL('它让我等了很久。没有受伤的那一只，眼神是不一样的。', 'It kept me waiting a long time. The one that was never hurt has a different look in its eyes.');
+      case 'win': return pick(id, k, [LL(`它最倚仗的是${STAT[hi]}，越到后面越看得出来。`, `What it leans on most is its ${STAT[hi]}, and the longer you know it, the more it shows.`), LL(`并肩几场之后确认了：论${STAT[hi]}，它很少输给同等级的对手。`, `A few battles side by side have confirmed it: in ${STAT[hi]}, it rarely loses to anyone of its level.`), LL(`它把胜负押在${STAT[hi]}上，而且很少押错。`, `It stakes everything on its ${STAT[hi]}, and it rarely bets wrong.`)]);
+      case 'mv': return m.map((q) => LL(`「${q.name}」：${q.desc || ELN(q.el) + '属性的招式。'}`, `${q.name}: ${q.desc || ELN(q.el) + ' type move.'}`)).join(LL('', ' '));
+      case 'evo': return pick(id, k, [LL(`Lv.${s.evo.lv} 前后，光会先从胸口亮起来。再睁开眼时，它已经是${nameOf(s.evo.to)}了。`, `Around Lv.${s.evo.lv}, the light starts in its chest. When it opens its eyes again, it is ${nameOf(s.evo.to)}.`), LL(`长成${nameOf(s.evo.to)}的那一刻很短。它先看了看自己，再回头看你。`, `The moment it became ${nameOf(s.evo.to)} was a short one. It looked at itself first, and then back at you.`), LL(`到了 Lv.${s.evo.lv}，它忽然安静下来。光散去后，站在那里的是${nameOf(s.evo.to)}。`, `At Lv.${s.evo.lv} it suddenly went quiet. When the light cleared, the one standing there was ${nameOf(s.evo.to)}.`)]);
+      case 'lv': return pick(id, k, [LL(`Lv.${lvGoal(id)}。它身上已经看不出当初的样子，只有叫它名字时的反应没变。`, `Lv.${lvGoal(id)}. There's nothing left of how it looked back then. Only the way it answers to its name hasn't changed.`), LL(`练到 Lv.${lvGoal(id)} 的那天，它没有庆祝，照常走在你前面半步。`, `The day it reached Lv.${lvGoal(id)}, it didn't celebrate. It walked half a step ahead of you, same as always.`), LL(`Lv.${lvGoal(id)} 了。旧的训练记录装了半个抽屉，它每一页都踩过一脚。`, `Lv.${lvGoal(id)} now. The old training records fill half a drawer, and it has stepped on every page.`)]);
+      case 'bond': { const a = G.abilityOf && G.abilityOf({ sp: id }); return a ? LL(`熟了以后，它肯让我看它的特性【${a.name}】：${a.desc}`, `Once we knew each other better, it let me see its Trait, ${a.name}: ${a.desc}`) : pick(id, k, [LL('它睡着时会朝着有人的那一边翻身。', 'In its sleep, it rolls over toward whichever side has someone there.'), LL('摸到第三下，它才肯把眼睛闭上。之后就不许停了。', 'It won\'t close its eyes until the third pat. After that, you\'re not allowed to stop.'), LL('它记得脚步声。你还没进门，它已经坐好了。', 'It remembers footsteps. Before you\'re through the door, it\'s already sitting up straight.')]); }
+      case 'strike': { const v = [...new Set((s.learn || []).filter(([, q]) => G.MOVES[q] && G.MOVES[q].pow > 0 && s.el.includes(G.MOVES[q].el)).flatMap(([, q]) => strongVs(G.MOVES[q].el)))]; return v.length ? LL(`面对${els(v)}属性的对手，它会主动上前一步。`, `Against these types, it steps forward on its own: ${els(v)}.`) : LL('挑对了招式，它自己也会愣一下，然后很得意。', 'When you pick just the right move, even it looks startled for a second. Then very pleased with itself.'); }
+      case 'watch': { const r = G.BOSS_RULES && G.BOSS_RULES[id]; return r ? LL(`守护者的本领叫【${r.name}】。${r.desc}`, `The Guardian's gift is called ${r.name}. ${r.desc}`) : LL('它的招式没有多余的动作，像是练过很多很多年。', 'There\'s no wasted motion in its moves. It looks like many, many years of practice.'); }
+      case 'lum': return pick(id, k, [LL('换了一身颜色，脾气没有变。灯关掉以后，它自己就是灯。', 'New colors, same temper. When the lights go out, it is the light.'), LL('四十只里才有一只。同伴们并不觉得它特别，这一点我很喜欢。', 'Only one in forty has it. The others don\'t think it\'s anything special, and I like that very much.'), LL('辉光来自鳞与羽的最外一层。天生的，学不来，也藏不住。', 'The radiance comes from the outermost layer of scale and feather. It\'s born with it. It can\'t be learned, and it can\'t be hidden.')]);
       default: return '';
     }
   }
   function whereText(id) {
     const I = index(), s = SP(id), K = kindOf(id), out = [];
     if (WHERE[id] || s.where) return WHERE[id] || s.where;
-    if (I.boss[id]) { const q = I.boss[id]; return (G.planetUnlocked(q.planet) ? `${q.planet.name} · ${q.name}的守护者` : '一颗还没有抵达的星球的守护者') + (I.prev[id] ? '。收容不了，只能把它托付的幼体养大' : ''); }
-    if (K === 'young') { const e = Object.keys(I.boss).find((q) => lineOf(q) === lineOf(id)), q = e && I.boss[e]; return q && G.planetUnlocked(q.planet) ? `战胜${q.planet.name}的守护者之后，它会被托付给你` : '一颗还没有抵达的星球，守护者的孩子'; }
-    if (K === 'legend') return '传说星灵。它的线索写在任务日志里';
-    for (const w of I.wild[id] || []) out.push(G.planetUnlocked(w.planet) ? `${w.planet.name}·${w.name}${w.hab ? '（' + w.hab.replace('（稀有）', '，稀有') + '）' : ''}` : '');
+    if (I.boss[id]) { const q = I.boss[id]; return (G.planetUnlocked(q.planet) ? LL(`${q.planet.name} · ${q.name}的守护者`, `Guardian of ${q.name}, ${q.planet.name}`) : LL('一颗还没有抵达的星球的守护者', 'Guardian of a planet you have yet to reach')) + (I.prev[id] ? LL('。收容不了，只能把它托付的幼体养大', '. It can\'t be befriended; raise the young one entrusted to you instead') : ''); }
+    if (K === 'young') { const e = Object.keys(I.boss).find((q) => lineOf(q) === lineOf(id)), q = e && I.boss[e]; return q && G.planetUnlocked(q.planet) ? LL(`战胜${q.planet.name}的守护者之后，它会被托付给你`, `Entrusted to you once you defeat the Guardian of ${q.planet.name}`) : LL('一颗还没有抵达的星球，守护者的孩子', 'The child of a Guardian, on a planet you have yet to reach'); }
+    if (K === 'legend') return LL('传说星灵。它的线索写在任务日志里', 'A Legendary Lumen. The clues are in your Quest Log');
+    for (const w of I.wild[id] || []) out.push(G.planetUnlocked(w.planet) ? LL(`${w.planet.name}·${w.name}${w.hab ? '（' + w.hab.replace('（稀有）', '，稀有') + '）' : ''}`, `${w.planet.name} · ${w.name}${w.hab ? ' (' + w.hab.replace(' (Rare)', ', Rare') + ')' : ''}`) : '');
     const open = out.filter(Boolean), shut = out.length - open.length;
-    if (out.length && I.prev[id]) { open.push(`也可以由${nameOf(I.prev[id])}在 Lv.${SP(I.prev[id]).evo.lv} 长成`); if (open.length === 1) return '野生的住在更远的星球；' + open[0]; }
-    if (out.length) return open.join('；') + (shut ? (open.length ? '；' : '') + (open.length ? '还有更远的星球' : '一颗还没有抵达的星球') : '');
-    if (K === 'grown') return `由${nameOf(I.prev[id])}在 Lv.${SP(I.prev[id]).evo.lv} 长成`;
-    if (K === 'trace') return '野外没有人见过它。试炼之塔和竞技场里，偶尔有人带着';
-    return s.evo ? '不在野外出没。旅途中的某个人，会把它交给你' : '不在野外出没，留意旅途中的故事';
+    if (out.length && I.prev[id]) { open.push(LL(`也可以由${nameOf(I.prev[id])}在 Lv.${SP(I.prev[id]).evo.lv} 长成`, `${nameOf(I.prev[id])} also grows into it at Lv.${SP(I.prev[id]).evo.lv}`)); if (open.length === 1) return LL('野生的住在更远的星球；', 'Wild ones live on planets farther out; ') + open[0]; }
+    if (out.length) return open.join(LL('；', '; ')) + (shut ? (open.length ? LL('；', '; ') : '') + (open.length ? LL('还有更远的星球', 'and planets farther out') : LL('一颗还没有抵达的星球', 'A planet you have yet to reach')) : '');
+    if (K === 'grown') return LL(`由${nameOf(I.prev[id])}在 Lv.${SP(I.prev[id]).evo.lv} 长成`, `${nameOf(I.prev[id])} grows into it at Lv.${SP(I.prev[id]).evo.lv}`);
+    if (K === 'trace') return LL('野外没有人见过它。试炼之塔和竞技场里，偶尔有人带着', 'No one has ever seen it in the wild. Now and then, someone in the Trial Tower or the Arena has one along');
+    return s.evo ? LL('不在野外出没。旅途中的某个人，会把它交给你', 'Not found in the wild. Someone you meet on your journey will give it to you') : LL('不在野外出没，留意旅途中的故事', 'Not found in the wild. Keep an eye out for stories along the way');
   }
   const TIP = {
-    seen: '走近野生的它，或在对战里遇上它。', hab: '在星球上与野生的它交手，每个区域算一处。', full: '别出手，一开场就投胶囊。聚光胶囊更有把握。',
-    mv: '忘了的招式可以在「更多玩法 · 特训」里换回来。', bond: '「更多玩法 · 小屋」：把它放进队伍，抚摸、喂食、玩耍。', weak: '出招前看技能按钮上的克制提示。',
-    strike: '挑一个被它克制的对手，用伤害招式。', win: '战斗中它至少出场一次，并且最后获胜。', lum: '约四十只里有一只，稀有栖息点更容易遇到。这一条是附页，不影响写满。', watch: '多撑几个回合，它会换招。',
+    seen: LL('走近野生的它，或在对战里遇上它。', 'Walk up to a wild one, or run into one in a battle.'), hab: LL('在星球上与野生的它交手，每个区域算一处。', 'Battle wild ones on the planets. Each area counts as one habitat.'), full: LL('别出手，一开场就投胶囊。聚光胶囊更有把握。', 'Don\'t attack. Throw a capsule right at the start. A Beam Capsule gives better odds.'),
+    mv: LL('忘了的招式可以在「更多玩法 · 特训」里换回来。', 'Forgotten moves can be brought back under More to Do · Training.'), bond: LL('「更多玩法 · 小屋」：把它放进队伍，抚摸、喂食、玩耍。', 'More to Do · Cabin: put it on your team, then pet it, feed it and play with it.'), weak: LL('出招前看技能按钮上的克制提示。', 'Check the matchup hint on the move button before you choose.'),
+    strike: LL('挑一个被它克制的对手，用伤害招式。', 'Pick an opponent it\'s strong against, and use a damaging move.'), win: LL('战斗中它至少出场一次，并且最后获胜。', 'It has to come out at least once in the battle, and you have to win.'), lum: LL('约四十只里有一只，稀有栖息点更容易遇到。这一条是附页，不影响写满。', 'About one in forty. Easier to find at rare habitats. This entry is an extra and isn\'t needed for a complete page.'), watch: LL('多撑几个回合，它会换招。', 'Hold out a few more turns, and it will switch moves.'),
   };
 
   // species whose page is closest to full among those the player has met
@@ -503,16 +503,16 @@
     if (!G.ui.layer) return;
     G.ui.removeLayer('nt_title');
     if ((scene || G.sceneName) !== 'ship' || !title()) return;
-    css(); G.ui.layer('nt_title').appendChild(el('div', { class: 'nt-badge', text: title(), title: '观测手记的称号' }));
+    css(); G.ui.layer('nt_title').appendChild(el('div', { class: 'nt-badge', text: title(), title: LL('观测手记的称号', 'Field Notes Titles') }));
   }
   function pickTitle(done) {
     const x = st(), body = el('div', { class: 'nt-titles' });
     let m;
     const opt = (k, name, how, have) => el('button', { class: 'card nt-topt' + ((x.title || '') === k ? ' sel' : '') + (have ? '' : ' dim'), disabled: have ? null : true, onclick: () => { x.title = k; G.save(); sfx('click'); m.close(); badge(); done(); } }, [el('b', { text: name }), el('span', { class: 'muted', text: how })]);
-    body.appendChild(opt('', '不佩戴称号', '只用自己的名字', true));
+    body.appendChild(opt('', LL('不佩戴称号', 'No Title'), LL('只用自己的名字', 'Just your own name'), true));
     RANKS.forEach((r) => body.appendChild(opt(r[0], r[1], r[2], !!x.t[r[0]])));
-    index().order.forEach((e) => { if (EL_TITLE[e]) body.appendChild(opt(e, EL_TITLE[e], `写完「${ELN(e)}」之章`, !!x.t[e])); });
-    m = G.ui.modal({ title: '称号', body });
+    index().order.forEach((e) => { if (EL_TITLE[e]) body.appendChild(opt(e, EL_TITLE[e], LL(`写完「${ELN(e)}」之章`, `Finish the ${ELN(e)} Chapter`), !!x.t[e])); });
+    m = G.ui.modal({ title: LL('称号', 'Title'), body });
   }
 
   // =====================================================================
@@ -595,9 +595,9 @@
     return show();
   }
   function hello(x) {
-    const l = ['图鉴只记得它们长什么样。我想知道的是另外一些事。', '这本手记里，每一种星灵都有一页。见过它、和它并肩过、看着它长大，每一件都能换来一行字。'];
-    if (x.old) l.push(`你以前做过的那些，我照着航行记录补上了：${prog.done} 条。该给的稿费一分不少，记得收。`);
-    l.push('不用急着写满。一页一页来，{name}。');
+    const l = [LL('图鉴只记得它们长什么样。我想知道的是另外一些事。', 'The Codex only remembers what they look like. What I want to know is everything else.'), LL('这本手记里，每一种星灵都有一页。见过它、和它并肩过、看着它长大，每一件都能换来一行字。', 'In these Field Notes, every kind of Lumen has a page. Seeing it, fighting beside it, watching it grow up. Each of those earns you a line of writing.')];
+    if (x.old) l.push(LL(`你以前做过的那些，我照着航行记录补上了：${prog.done} 条。该给的稿费一分不少，记得收。`, `I went through the flight log and filled in the things you'd already done: ${prog.done} entries. You'll be paid the full writer's fee for every one, so don't forget to collect.`));
+    l.push(LL('不用急着写满。一页一页来，{name}。', 'There\'s no rush to fill it. One page at a time, {name}.'));
     return l;
   }
 
@@ -613,17 +613,17 @@
     function head() {
       const n = pending().length;
       topBox.replaceChildren(
-        el('span', null, ['已写 ', el('b', { class: 'num', text: prog.done }), ` / ${prog.goals} 条`]),
+        el('span', null, [LL('已写 ', 'Entries '), el('b', { class: 'num', text: prog.done }), LL(` / ${prog.goals} 条`, ` / ${prog.goals}`)]),
         el('div', { class: 'bar' }, [el('div', { class: 'fill', style: { width: pct(prog.done, prog.goals) } })]),
-        el('span', null, ['满页 ', el('b', { class: 'num', text: prog.pages }), ` / ${prog.species}`]),
-        el('button', { class: 'btn small', text: title() ? '称号：' + title() : '称号', onclick: () => pickTitle(head) }),
-        el('button', { class: 'btn small primary', text: n ? `收下全部稿费（${n}）` : '稿费已收齐', disabled: n ? null : true, onclick: () => { claim(); render(); } }),
+        el('span', null, [LL('满页 ', 'Pages '), el('b', { class: 'num', text: prog.pages }), ` / ${prog.species}`]),
+        el('button', { class: 'btn small', text: title() ? LL('称号：', 'Title: ') + title() : LL('称号', 'Title'), onclick: () => pickTitle(head) }),
+        el('button', { class: 'btn small primary', text: n ? LL(`收下全部稿费（${n}）`, `Collect All Fees (${n})`) : LL('稿费已收齐', 'All Fees Collected'), disabled: n ? null : true, onclick: () => { claim(); render(); } }),
       );
       const wait = {};
       for (const id in G.SPECIES) if (!wait[SP(id).el[0]] && dotFor(id)) wait[SP(id).el[0]] = 1;
       for (const k in st().e) if (st().e[k] === 1) wait[k.split(':')[0]] = 1;
-      const tab = (key, label, c, p) => el('button', { class: 'nt-tab' + (cur.tab === key ? ' on' : ''), style: `--c:${c};--p:${p}`, title: key === 'all' ? '总览' : ELN(key) + '之章 ' + p, onclick: () => { if (cur.tab !== key) go(key); } }, [label, el('i'), wait[key] ? el('b') : null]);
-      tabs.replaceChildren(tab('all', '总览', '#3fe3cf', pct(prog.done, prog.goals)), ...I.order.map((e) => tab(e, ELN(e), col(e), pct(prog.els[e].done, prog.els[e].goals))));
+      const tab = (key, label, c, p) => el('button', { class: 'nt-tab' + (cur.tab === key ? ' on' : ''), style: `--c:${c};--p:${p}`, title: key === 'all' ? LL('总览', 'Overview') : ELN(key) + LL('之章 ', ' Chapter ') + p, onclick: () => { if (cur.tab !== key) go(key); } }, [label, el('i'), wait[key] ? el('b') : null]);
+      tabs.replaceChildren(tab('all', LL('总览', 'All'), '#3fe3cf', pct(prog.done, prog.goals)), ...I.order.map((e) => tab(e, ELN(e), col(e), pct(prog.els[e].done, prog.els[e].goals))));
     }
     const pips = (id) => el('div', { class: 'nt-pips' }, goalsOf(id).map((q) => el('i', { class: (q.done || (st().p[id] && !q.extra) ? 'y' : '') + (q.extra ? ' x' : '') })));
 
@@ -632,15 +632,15 @@
       box.appendChild(el('div', { class: 'nt-chs' }, I.order.map((e) => {
         const c = prog.els[e];
         return el('button', { class: 'nt-ch', style: '--c:' + col(e), onclick: () => go(e) }, [
-          el('div', { class: 'hd' }, [el('strong', { text: ELN(e) }), el('span', { class: st().e[e + ':2'] ? 'nt-full' : '', text: st().e[e + ':2'] ? '全章完成' : `满页 ${c.pages} / ${c.species}` })]),
-          el('div', { class: 'muted', text: `已写 ${c.done} / ${c.goals} 条` }),
+          el('div', { class: 'hd' }, [el('strong', { text: ELN(e) }), el('span', { class: st().e[e + ':2'] ? 'nt-full' : '', text: st().e[e + ':2'] ? LL('全章完成', 'Complete') : LL(`满页 ${c.pages} / ${c.species}`, `Pages ${c.pages}/${c.species}`) })]),
+          el('div', { class: 'muted', text: LL(`已写 ${c.done} / ${c.goals} 条`, `Entries ${c.done} / ${c.goals}`) }),
           el('div', { class: 'bar' }, [el('div', { class: 'fill', style: { width: pct(c.done, c.goals) } })]),
         ]);
       })));
       const near = nearest(6);
-      box.appendChild(el('div', { class: 'nt-sec', text: near.length ? '快要写满的几页' : '还没有遇见过星灵，先去星球上走走吧' }));
+      box.appendChild(el('div', { class: 'nt-sec', text: near.length ? LL('快要写满的几页', 'Pages Almost Complete') : LL('还没有遇见过星灵，先去星球上走走吧', 'You haven\'t met any Lumens yet. Go for a walk on a planet first') }));
       box.appendChild(el('div', { class: 'nt-near' }, near.map((q) => el('button', { class: 'nt-row', onclick: () => go(SP(q.id).el[0], q.id) }, [
-        icon(q.id, 40), el('div', { class: 'nm' }, [el('b', { text: SP(q.id).name }), el('span', { class: 'muted', text: '还差：' + q.miss.slice(0, 2).map((g) => g.t + (g.n > 1 ? ` ${g.now}/${g.n}` : '')).join('；') + (q.miss.length > 2 ? ` 等 ${q.miss.length} 条` : '') })]),
+        icon(q.id, 40), el('div', { class: 'nm' }, [el('b', { text: SP(q.id).name }), el('span', { class: 'muted', text: LL('还差：', 'To do: ') + q.miss.slice(0, 2).map((g) => g.t + (g.n > 1 ? ` ${g.now}/${g.n}` : '')).join(LL('；', '; ')) + (q.miss.length > 2 ? LL(` 等 ${q.miss.length} 条`, ` and ${q.miss.length - 2} more`) : '') })]),
       ]))));
       main.replaceChildren(box);
     }
@@ -650,16 +650,16 @@
       if (!cur.sp || !ids.includes(cur.sp)) cur.sp = ids.find((id) => dotFor(id)) || ids.find((id) => isSeen(id) && !x.p[id]) || ids[0];
       const next = CHAPTER.findIndex((h, i) => !x.e[e + ':' + i]), bound = c.species >= EL_MIN;
       const chap = el('div', { class: 'nt-chap', style: '--c:' + col(e) }, [
-        el('div', null, [el('b', { text: ELN(e) + '之章' }), ` ${c.done} / ${c.goals} 条 · 满 ${c.pages} / ${c.species} 页`]),
+        el('div', null, [el('b', { text: ELN(e) + LL('之章', ' Chapter') }), LL(` ${c.done} / ${c.goals} 条 · 满 ${c.pages} / ${c.species} 页`, ` ${c.done} / ${c.goals} entries · ${c.pages} / ${c.species} pages`)]),
         el('div', { class: 'bar' }, [el('div', { class: 'fill', style: { width: pct(c.done, c.goals) } }), el('u', { style: 'left:33.3%' }), el('u', { style: 'left:66.6%' })]),
-        el('div', { class: 'muted', text: !bound ? '这一章还在装订，暂时没有整章奖励。' : next < 0 ? '全章写完。称号「' + (EL_TITLE[e] || '') + '」归你。' : `写到 ${Math.ceil(c.goals * CHAPTER[next].at)} 条：${rewardText(CHAPTER[next].reward)}${next === 2 && EL_TITLE[e] ? '、称号「' + EL_TITLE[e] + '」' : ''}` }),
+        el('div', { class: 'muted', text: !bound ? LL('这一章还在装订，暂时没有整章奖励。', 'This chapter is still being bound. No chapter rewards for now.') : next < 0 ? LL('全章写完。称号「', 'The whole chapter is written. The title "') + (EL_TITLE[e] || '') + LL('」归你。', '" is yours.') : LL(`写到 ${Math.ceil(c.goals * CHAPTER[next].at)} 条：${rewardText(CHAPTER[next].reward)}${next === 2 && EL_TITLE[e] ? '、称号「' + EL_TITLE[e] + '」' : ''}`, `At ${Math.ceil(c.goals * CHAPTER[next].at)} entries: ${rewardText(CHAPTER[next].reward)}${next === 2 && EL_TITLE[e] ? ', and the title "' + EL_TITLE[e] + '"' : ''}`) }),
       ]);
       const list = el('div', { class: 'nt-list' });
       const rows = {};
       ids.forEach((id) => {
         rows[id] = el('button', { class: 'nt-row' + (id === cur.sp ? ' on' : ''), onclick: () => { if (cur.sp === id) return; rows[cur.sp].classList.remove('on'); cur.sp = id; rows[id].classList.add('on'); sfx('click'); page.replaceChildren(...sheet(id)); page.scrollTop = 0; } }, [
           icon(id, 40), el('div', { class: 'nm' }, [el('span', { text: nameOf(id) }), pips(id)]),
-          x.p[id] ? el('span', { class: 'nt-full', text: '满页' }) : null, dotFor(id) ? el('b', { class: 'dot' }) : null,
+          x.p[id] ? el('span', { class: 'nt-full', text: LL('满页', 'Full') }) : null, dotFor(id) ? el('b', { class: 'dot' }) : null,
         ]);
         list.appendChild(rows[id]);
       });
@@ -675,31 +675,31 @@
         el('div', { class: 'nt-pic' }, [icon(id, 84)]),
         el('div', { style: 'flex:1;min-width:0' }, [
           el('h3', { class: 'nt-name', text: nameOf(id) }), el('div', null, s.el.map((e) => G.ui.elChip(e))),
-          el('div', { class: 'nt-where' }, [el('b', { text: '去哪里找  ' }), whereText(id) + '。']),
+          el('div', { class: 'nt-where' }, [el('b', { text: LL('去哪里找  ', 'Where: ') }), whereText(id) + LL('。', '.')]),
         ]),
-        full ? el('div', { class: 'nt-stamp', text: '满页' }) : null,
+        full ? el('div', { class: 'nt-stamp', text: LL('满页', 'Complete') }) : null,
       ])];
       out.push(el('div', { style: 'height:8px' }));
       goals.forEach((q) => {
         const done = q.done || (full && !q.extra);
         out.push(el('div', { class: 'nt-g' + (done ? ' y' : '') + (q.extra ? ' x' : '') }, [
           el('div', { class: 'ck', text: done ? '✓' : '' }),
-          el('div', { class: 'tx' }, [el('span', { text: (q.extra ? '附页 · ' : '') + q.t }), done ? el('em', { text: fact(id, q.k) }) : TIP[q.k] ? el('small', { text: TIP[q.k] }) : null]),
-          el('div', { class: 'rt' }, [done ? el('span', { text: q.done === 1 ? '可收 ' + rewardText(goalReward(id, q.k)).split('、')[0] : '已记下' }) : [el('div', { text: q.n > 1 ? `${q.now} / ${q.n}` : '未完成' }), el('div', { class: 'mb', style: '--p:' + pct(q.now, q.n) }), el('div', { text: rewardText(goalReward(id, q.k)).split('、')[0] })]]),
+          el('div', { class: 'tx' }, [el('span', { text: (q.extra ? LL('附页 · ', 'Extra · ') : '') + q.t }), done ? el('em', { text: fact(id, q.k) }) : TIP[q.k] ? el('small', { text: TIP[q.k] }) : null]),
+          el('div', { class: 'rt' }, [done ? el('span', { text: q.done === 1 ? LL('可收 ', 'Claim ') + rewardText(goalReward(id, q.k)).split(LL('、', ', '))[0] : LL('已记下', 'Noted') }) : [el('div', { text: q.n > 1 ? `${q.now} / ${q.n}` : LL('未完成', 'Not yet') }), el('div', { class: 'mb', style: '--p:' + pct(q.now, q.n) }), el('div', { text: rewardText(goalReward(id, q.k)).split(LL('、', ', '))[0] })]]),
         ]));
       });
-      if (x.l[root]) out.push(el('div', { class: 'nt-doc' }, [el('span', { text: DOC + '的批注' }), el('div', { text: LINE_NOTE[line.length > 1 ? root.replace(/[a-z]$/, '') : root] || LINE_NOTE[root] || '这一家的几页都写满了。放在一起读，能看出它们在互相照看。' })]));
-      else if (full && line.length === 1 && LINE_NOTE[root]) out.push(el('div', { class: 'nt-doc' }, [el('span', { text: DOC + '的批注' }), el('div', { text: LINE_NOTE[root] })]));
-      const lineTxt = line.length > 1 ? `　同族 ${line.filter((q) => x.p[q]).length} / ${line.length} 页，全部写满：${rewardText(LINE)}，以及${DOC}的批注` : '';
+      if (x.l[root]) out.push(el('div', { class: 'nt-doc' }, [el('span', { text: DOC + LL('的批注', '\'s note') }), el('div', { text: LINE_NOTE[line.length > 1 ? root.replace(/[a-z]$/, '') : root] || LINE_NOTE[root] || LL('这一家的几页都写满了。放在一起读，能看出它们在互相照看。', 'Every page of this family is complete. Read them side by side, and you can see them looking after one another.') })]));
+      else if (full && line.length === 1 && LINE_NOTE[root]) out.push(el('div', { class: 'nt-doc' }, [el('span', { text: DOC + LL('的批注', '\'s note') }), el('div', { text: LINE_NOTE[root] })]));
+      const lineTxt = line.length > 1 ? LL(`　同族 ${line.filter((q) => x.p[q]).length} / ${line.length} 页，全部写满：${rewardText(LINE)}，以及${DOC}的批注`, ` · Family pages ${line.filter((q) => x.p[q]).length} / ${line.length}, complete them all for ${rewardText(LINE)} and a note from ${DOC}`) : '';
       out.push(el('div', { class: 'nt-pr' }, [
-        el('span', { text: `写满这一页（${core.filter((q) => q.done || full).length} / ${core.length}）：${rewardText(PAGE[tierOf(id)])}${lineTxt}` }),
-        n ? el('button', { class: 'btn small primary', text: `收下稿费（${n}）`, onclick: () => { claim(id); render(); } }) : null,
+        el('span', { text: LL(`写满这一页（${core.filter((q) => q.done || full).length} / ${core.length}）：${rewardText(PAGE[tierOf(id)])}${lineTxt}`, `Complete this page (${core.filter((q) => q.done || full).length} / ${core.length}): ${rewardText(PAGE[tierOf(id)])}${lineTxt}`) }),
+        n ? el('button', { class: 'btn small primary', text: LL(`收下稿费（${n}）`, `Collect Fees (${n})`), onclick: () => { claim(id); render(); } }) : null,
       ]));
       return out;
     }
     function render() { prog = progress(); head(); if (cur.tab === 'all') overview(); else chapter(); }
     render();
-    const m = G.ui.modal({ title: '观测手记', body: wrap, wide: true });
+    const m = G.ui.modal({ title: LL('观测手记', 'Field Notes'), body: wrap, wide: true });
     G.notes.openMs = performance.now() - t0;
     return m;
   }
@@ -733,25 +733,25 @@
   G.shipExt.push((room) => {
     if (room !== 'lab' || !G.S.started) return null;
     const met = G.S.nt_notes && G.S.nt_notes.met;
-    return [{ id: 'nt_stand', x: 212, y: 452, hw: 30, h: 74, label: '观测手记', mark: !met ? '!' : unclaimed ? '稿费 ' + unclaimed : null, draw: drawStand, onClick: () => open() }];
+    return [{ id: 'nt_stand', x: 212, y: 452, hw: 30, h: 74, label: LL('观测手记', 'Field Notes'), mark: !met ? '!' : unclaimed ? LL('稿费 ', 'Fees ') + unclaimed : null, draw: drawStand, onClick: () => open() }];
   });
-  G.addExtra({ id: 'notes', label: '手记', open: () => open() });
+  G.addExtra({ id: 'notes', label: LL('手记', 'Notes'), open: () => open() });
   // js/panels.js may call every entry with the species shown (or nothing for the codex itself): {label, open(spId)}
   G.codexExt = G.codexExt || [];
-  G.codexExt.push({ id: 'notes', label: '观测手记', open: (spId) => open(spId) });
+  G.codexExt.push({ id: 'notes', label: LL('观测手记', 'Field Notes'), open: (spId) => open(spId) });
 
   const P = () => (prog && G.S.nt_notes ? prog : (prog = progress()));
-  const Q = (id, t, goal, value, reward, req, desc) => { const q = { id: 'nt_' + id, tag: '手记', title: t, goal, value, reward, req }; Object.defineProperty(q, 'desc', { enumerable: true, get: typeof desc === 'function' ? desc : () => desc }); G.quests.add(q); };
-  const hint = () => { const q = nearest(1)[0]; return q ? `离写满最近的一页是「${SP(q.id).name}」，还差：${q.miss.map((g) => g.t).slice(0, 2).join('；')}${q.miss.length > 2 ? '等' : ''}。` : '先去星球上，多认识几种星灵吧。'; };
-  Q('open', '空白的手记', 1, () => (G.S.nt_notes && G.S.nt_notes.met ? 1 : 0), { coins: 200, items: { capsule: 3 } }, ['m_firstcatch'], '苏萤博士在研究室的书架旁摆了一本手记，每一种星灵都有一页。去翻开它。');
-  Q('g20', '最初的二十行', 20, () => P().done, { coins: 400, items: { capsule2: 2 } }, ['nt_open'], () => '在观测手记里写下 20 条观测。' + hint());
-  Q('page', '写满一页', 1, () => P().pages, { coins: 500, items: { notes: 1 } }, ['nt_open'], () => '把任意一种星灵的手记写满。' + hint());
-  Q('g100', '一百行', 100, () => P().done, { coins: 1200, items: { notes: 2, capsule2: 3 } }, ['nt_g20'], () => '在观测手记里写下 100 条观测。' + hint());
-  Q('p10', '十页手记', 10, () => P().pages, { coins: 1500, items: { capsule3: 2 } }, ['nt_page'], () => '写满 10 种星灵的手记。' + hint());
-  Q('chap', '第一章', 1, () => Object.keys(st().e).filter((k) => /:2$/.test(k)).length, { coins: 3000, items: { remint: 2, capsule3: 3 } }, ['nt_p10'], '写完任意一种属性的整章观测，换一个独有的称号。');
-  Q('g400', '四百行', 400, () => P().done, { coins: 3000, items: { capsule3: 4 } }, ['nt_g100'], () => '在观测手记里写下 400 条观测。' + hint());
-  Q('p50', '半部博物志', 50, () => P().pages, { coins: 5000, items: { capsule3: 5, notes: 5 } }, ['nt_p10'], () => '写满 50 种星灵的手记。' + hint());
-  Q('all', '萤火号博物志', 1, () => { const p = P(); return p.species && p.pages >= p.species ? 1 : 0; }, { coins: 20000, items: { capsule3: 10, remint: 5 } }, ['nt_p50'], () => `写满手记的每一页（现在 ${P().pages} / ${P().species}）。最后一页，博士想和你一起写。`);
+  const Q = (id, t, goal, value, reward, req, desc) => { const q = { id: 'nt_' + id, tag: LL('手记', 'Notes'), title: t, goal, value, reward, req }; Object.defineProperty(q, 'desc', { enumerable: true, get: typeof desc === 'function' ? desc : () => desc }); G.quests.add(q); };
+  const hint = () => { const q = nearest(1)[0]; return q ? LL(`离写满最近的一页是「${SP(q.id).name}」，还差：${q.miss.map((g) => g.t).slice(0, 2).join('；')}${q.miss.length > 2 ? '等' : ''}。`, `The page closest to completion is ${SP(q.id).name}. Still to do: ${q.miss.map((g) => g.t).slice(0, 2).join('; ')}${q.miss.length > 2 ? '; and more' : ''}.`) : LL('先去星球上，多认识几种星灵吧。', 'Go out to the planets and get to know a few more kinds of Lumen first.'); };
+  Q('open', LL('空白的手记', 'The Blank Notes'), 1, () => (G.S.nt_notes && G.S.nt_notes.met ? 1 : 0), { coins: 200, items: { capsule: 3 } }, ['m_firstcatch'], LL('苏萤博士在研究室的书架旁摆了一本手记，每一种星灵都有一页。去翻开它。', 'Dr. Lucerne has put out a set of Field Notes by the bookshelf in the Lab, with a page for every kind of Lumen. Go and open it.'));
+  Q('g20', LL('最初的二十行', 'The First Twenty Lines'), 20, () => P().done, { coins: 400, items: { capsule2: 2 } }, ['nt_open'], () => LL('在观测手记里写下 20 条观测。', 'Write 20 entries in the Field Notes. ') + hint());
+  Q('page', LL('写满一页', 'One Full Page'), 1, () => P().pages, { coins: 500, items: { notes: 1 } }, ['nt_open'], () => LL('把任意一种星灵的手记写满。', 'Complete the page of any one kind of Lumen. ') + hint());
+  Q('g100', LL('一百行', 'A Hundred Lines'), 100, () => P().done, { coins: 1200, items: { notes: 2, capsule2: 3 } }, ['nt_g20'], () => LL('在观测手记里写下 100 条观测。', 'Write 100 entries in the Field Notes. ') + hint());
+  Q('p10', LL('十页手记', 'Ten Pages'), 10, () => P().pages, { coins: 1500, items: { capsule3: 2 } }, ['nt_page'], () => LL('写满 10 种星灵的手记。', 'Complete the pages of 10 kinds of Lumen. ') + hint());
+  Q('chap', LL('第一章', 'Chapter One'), 1, () => Object.keys(st().e).filter((k) => /:2$/.test(k)).length, { coins: 3000, items: { remint: 2, capsule3: 3 } }, ['nt_p10'], LL('写完任意一种属性的整章观测，换一个独有的称号。', 'Write every entry in the chapter of any one element and earn a title of its own.'));
+  Q('g400', LL('四百行', 'Four Hundred Lines'), 400, () => P().done, { coins: 3000, items: { capsule3: 4 } }, ['nt_g100'], () => LL('在观测手记里写下 400 条观测。', 'Write 400 entries in the Field Notes. ') + hint());
+  Q('p50', LL('半部博物志', 'Half a Natural History'), 50, () => P().pages, { coins: 5000, items: { capsule3: 5, notes: 5 } }, ['nt_p10'], () => LL('写满 50 种星灵的手记。', 'Complete the pages of 50 kinds of Lumen. ') + hint());
+  Q('all', LL('萤火号博物志', 'The Firefly\'s Natural History'), 1, () => { const p = P(); return p.species && p.pages >= p.species ? 1 : 0; }, { coins: 20000, items: { capsule3: 10, remint: 5 } }, ['nt_p50'], () => LL(`写满手记的每一页（现在 ${P().pages} / ${P().species}）。最后一页，博士想和你一起写。`, `Complete every page of the Field Notes (now ${P().pages} / ${P().species}). The Doctor would like to write the last page with you.`));
 
   G.notes = {
     open, title, goalsOf, whereText, fact, evaluate, claim, nearest, progress: () => progress(), pending: () => pending().length,

@@ -5,7 +5,7 @@
 //   G.learn.run()                           ask everything that is still open in the team and the box (after training, a dispatch, a reload)
 (function () {
   const G = window.G, el = (...a) => G.ui.el(...a);
-  const CAT = { phys: '物理', spec: '特殊', stat: '变化' };
+  const CAT = { phys: LL('物理', 'Physical'), spec: LL('特殊', 'Spirit'), stat: LL('变化', 'Support') };
   const name = (id) => (G.MOVES[id] ? G.MOVES[id].name : id);
   const setAside = (mon, id) => { mon.kn = (mon.kn || []).filter((v) => v !== id).concat(id); };
 
@@ -14,10 +14,10 @@
     const who = G.monName(mon);
     if (!G.MOVES[id] || mon.moves.some((m) => m.id === id)) return '';
     const entry = { id, pp: G.MOVES[id].pp }, i = mon.moves.findIndex((m) => m.id === forgetId);
-    if (mon.moves.length < 4) { mon.moves.push(entry); return `${who} 学会了新技能「${name(id)}」！`; }
-    if (i < 0) { setAside(mon, id); return `${who} 没有学「${name(id)}」，四招都留着。`; }
+    if (mon.moves.length < 4) { mon.moves.push(entry); return LL(`${who} 学会了新技能「${name(id)}」！`, `${who} learned ${name(id)}!`); }
+    if (i < 0) { setAside(mon, id); return LL(`${who} 没有学「${name(id)}」，四招都留着。`, `${who} passed on ${name(id)} and kept all four moves.`); }
     mon.moves.splice(i, 1, entry); setAside(mon, forgetId);
-    return `${who} 忘记了「${name(forgetId)}」，学会了新技能「${name(id)}」！`;
+    return LL(`${who} 忘记了「${name(forgetId)}」，学会了新技能「${name(id)}」！`, `${who} forgot ${name(forgetId)} and learned ${name(id)}!`);
   }
 
   function injectStyle() {
@@ -34,7 +34,7 @@
     const M = G.MOVES[id];
     return el(tag, Object.assign({ class: 'card ln-mv', style: `--c:${G.ELS[M.el] ? G.ELS[M.el].color : '#fff'}`, 'data-move': id }, props), [
       el('div', { class: 'ln-top' }, [G.ui.elChip(M.el), el('b', { text: M.name })]),
-      el('div', { class: 'ln-num', text: `${CAT[M.cat] || ''}　威力 ${M.pow || '—'}　命中 ${M.acc || '必中'}　PP ${pp == null ? '' : pp + '/'}${M.pp}` }),
+      el('div', { class: 'ln-num', text: LL(`${CAT[M.cat] || ''}　威力 ${M.pow || '—'}　命中 ${M.acc || '必中'}　PP ${pp == null ? '' : pp + '/'}${M.pp}`, `${CAT[M.cat] || ''}  Power ${M.pow || '—'}  ${M.acc ? 'Acc ' + M.acc : 'Never misses'}  PP ${pp == null ? '' : pp + '/'}${M.pp}`) }),
       el('div', { class: 'ln-desc', text: M.desc || '' }),
     ]);
   }
@@ -53,18 +53,18 @@
       const cards = mon.moves.map((m) => card(m.id, m.pp, 'button', { onclick: () => {
         pick = m.id; cards.forEach((c) => c.classList.toggle('sel', c.dataset.move === pick));
         try { G.audio.sfx('click'); } catch (e) { /* no audio */ }
-        const ok = win.buttons[1]; ok.disabled = false; ok.removeAttribute('disabled'); ok.textContent = `忘记「${name(pick)}」，学会它`;
+        const ok = win.buttons[1]; ok.disabled = false; ok.removeAttribute('disabled'); ok.textContent = LL(`忘记「${name(pick)}」，学会它`, `Forget ${name(pick)}`);
       } }));
       win = G.ui.modal({
-        title: `${G.monName(mon)} 想学会新技能`, wide: true, closable: false, cls: 'ln-win',
+        title: LL(`${G.monName(mon)} 想学会新技能`, `${G.monName(mon)} wants to learn a new move`), wide: true, closable: false, cls: 'ln-win',
         body: [
           el('div', { class: 'ln-new' }, [G.ui.monIcon(mon.sp, 64, { lum: !!mon.lum, mark: G.markOf ? G.markOf(mon) : null }), card(id, null, 'div')]),
-          el('div', { class: 'ln-sub', text: '它已经记住四招了。选一招忘掉，或者四招都留着。没留下的那一招，以后可以在特训舱重新学。' }),
+          el('div', { class: 'ln-sub', text: LL('它已经记住四招了。选一招忘掉，或者四招都留着。没留下的那一招，以后可以在特训舱重新学。', 'It already knows four moves. Choose one to forget, or keep all four. Whichever move is left out can be learned again later in the Training Pod.') }),
           el('div', { class: 'ln-four' }, cards),
         ],
         buttons: [
-          { label: '不学', onClick: () => done(null) },
-          { label: '选一招忘掉', primary: true, disabled: true, onClick: () => { if (pick) done(pick); } },
+          { label: LL('不学', 'Don\'t Learn'), onClick: () => done(null) },
+          { label: LL('选一招忘掉', 'Choose a Move to Forget'), primary: true, disabled: true, onClick: () => { if (pick) done(pick); } },
         ],
       });
     });

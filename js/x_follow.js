@@ -30,20 +30,20 @@
   // field skills, one per element
   // =====================================================================
   const SKILL = {
-    moss: { n: '催芽', c: '#7fd25c', d: '把睡着的藤叫醒，一口气开出花来。', w: '它用鼻尖碰了碰地上的枯藤，回头看你。' },
-    tide: { n: '引泉', c: '#55c3f2', d: '唤起地下的水，让干掉的水盘重新喷涌。', w: '它把耳朵贴在石盘上，好像听见了底下的水。' },
-    flame: { n: '点灯', c: '#ff9446', d: '吐出一小团火，把冷掉的灯一盏一盏点亮。', w: '它盯着没点亮的灯，嘴角冒出一粒火星。' },
-    bolt: { n: '唤电', c: '#ffdc4a', d: '把电送进沉睡的机器，看它还记得什么。', w: '它身上的毛竖了起来，那台机器也跟着嗡了一声。' },
-    rock: { n: '掘藏', c: '#d0a468', d: '往下挖。土里总有东西在等人。', w: '它在土包旁边刨了两下，停下来等你点头。' },
-    gale: { n: '拨雾', c: '#a5ecdb', d: '一阵长风，把挡路的雾吹到天边去。', w: '它朝着雾深深吸了一口气，又憋住了。' },
-    star: { n: '连星', c: '#c5a2ff', d: '把地上的星钉一颗颗送回天上，连成图。', w: '它一动不动地看着地上的钉子，眼睛里也有七个亮点。' },
-    frost: { n: '凝桥', c: '#a9e6ff', d: '让水面结成冰，走到水中央去。', w: '它在水边呵了一口气，水面立刻长出一小片霜。' },
-    brawl: { n: '震果', c: '#f07a5c', d: '三记稳稳的撞击，树上的果子自己下来。', w: '它绕着树走了一圈，在树干前摆好了架势。' },
-    shade: { n: '潜影', c: '#9a88dc', d: '融进影子，从窄缝里钻过去再回来。', w: '它的影子先伸进了石缝，自己还站在原地。' },
-    gear: { n: '上弦', c: '#b7c8d6', d: '给停住的机关上好发条，让它把曲子奏完。', w: '它把脑袋歪过来，听了听机关里卡住的那一格。' },
-    venom: { n: '化棘', c: '#cf6fc0', d: '用一点毒化开纠缠的刺，露出里面的东西。', w: '它舔了舔那根最粗的刺，露出很满意的表情。' },
-    chime: { n: '安歌', c: '#ffb0cc', d: '哼一支很软的曲子，让怕生的星灵安下心来。', w: '它听见草窝里有很快的心跳，于是把声音放得很轻。' },
-    plain: { n: '寻踪', c: '#ecd49c', d: '循着气味走完一串脚印，看看尽头是什么。', w: '它低下头，鼻子贴着地面，尾巴一下子绷直了。' },
+    moss: { n: LL('催芽', 'Coax Sprouts'), c: '#7fd25c', d: LL('把睡着的藤叫醒，一口气开出花来。', 'Wakes a sleeping vine and gets it to flower all in one breath.'), w: LL('它用鼻尖碰了碰地上的枯藤，回头看你。', 'It touches the withered vine with the tip of its nose, then looks back at you.') },
+    tide: { n: LL('引泉', 'Call Spring'), c: '#55c3f2', d: LL('唤起地下的水，让干掉的水盘重新喷涌。', 'Calls up water from underground, so a dry basin fills and flows again.'), w: LL('它把耳朵贴在石盘上，好像听见了底下的水。', 'It lays an ear on the stone basin, as if it can hear water underneath.') },
+    flame: { n: LL('点灯', 'Light Lamps'), c: '#ff9446', d: LL('吐出一小团火，把冷掉的灯一盏一盏点亮。', 'Breathes out a small flame and relights cold lamps, one by one.'), w: LL('它盯着没点亮的灯，嘴角冒出一粒火星。', 'It stares at the unlit lamps. A spark slips from the corner of its mouth.') },
+    bolt: { n: LL('唤电', 'Wake Current'), c: '#ffdc4a', d: LL('把电送进沉睡的机器，看它还记得什么。', 'Sends current into a sleeping machine, to see what it still remembers.'), w: LL('它身上的毛竖了起来，那台机器也跟着嗡了一声。', 'Its fur stands on end, and the machine gives a hum in return.') },
+    rock: { n: LL('掘藏', 'Dig Up'), c: '#d0a468', d: LL('往下挖。土里总有东西在等人。', 'Digs down. There is always something in the soil, waiting for someone.'), w: LL('它在土包旁边刨了两下，停下来等你点头。', 'It scratches twice beside the mound, then stops and waits for your nod.') },
+    gale: { n: LL('拨雾', 'Part Mist'), c: '#a5ecdb', d: LL('一阵长风，把挡路的雾吹到天边去。', 'One long gust blows the mist that\'s in the way clear over the horizon.'), w: LL('它朝着雾深深吸了一口气，又憋住了。', 'It takes a deep, deep breath, facing the mist, and holds it.') },
+    star: { n: LL('连星', 'Link Stars'), c: '#c5a2ff', d: LL('把地上的星钉一颗颗送回天上，连成图。', 'Sends the star pegs on the ground back to the sky one at a time, and joins them into a picture.'), w: LL('它一动不动地看着地上的钉子，眼睛里也有七个亮点。', 'It gazes at the pegs in the ground without moving. There are seven bright points in its eyes, too.') },
+    frost: { n: LL('凝桥', 'Ice Bridge'), c: '#a9e6ff', d: LL('让水面结成冰，走到水中央去。', 'Freezes the surface of the water, so you can walk out to the middle.'), w: LL('它在水边呵了一口气，水面立刻长出一小片霜。', 'It breathes on the water\'s edge, and a small patch of frost appears at once.') },
+    brawl: { n: LL('震果', 'Shake Fruit'), c: '#f07a5c', d: LL('三记稳稳的撞击，树上的果子自己下来。', 'Three good solid bumps, and the fruit comes down by itself.'), w: LL('它绕着树走了一圈，在树干前摆好了架势。', 'It walks once around the tree, then squares up in front of the trunk.') },
+    shade: { n: LL('潜影', 'Shadow Slip'), c: '#9a88dc', d: LL('融进影子，从窄缝里钻过去再回来。', 'Melts into the shadows, slips through a narrow crack, and comes back.'), w: LL('它的影子先伸进了石缝，自己还站在原地。', 'Its shadow has reached into the crack already. The rest of it is still standing here.') },
+    gear: { n: LL('上弦', 'Wind Up'), c: '#b7c8d6', d: LL('给停住的机关上好发条，让它把曲子奏完。', 'Winds up a stopped mechanism so it can finish its tune.'), w: LL('它把脑袋歪过来，听了听机关里卡住的那一格。', 'It tilts its head and listens to the notch where the mechanism is stuck.') },
+    venom: { n: LL('化棘', 'Melt Thorns'), c: '#cf6fc0', d: LL('用一点毒化开纠缠的刺，露出里面的东西。', 'A little poison dissolves the tangled thorns and shows what\'s inside.'), w: LL('它舔了舔那根最粗的刺，露出很满意的表情。', 'It licks the thickest thorn and looks very satisfied.') },
+    chime: { n: LL('安歌', 'Soothing Song'), c: '#ffb0cc', d: LL('哼一支很软的曲子，让怕生的星灵安下心来。', 'Hums a very soft tune, to put a shy Lumen at ease.'), w: LL('它听见草窝里有很快的心跳，于是把声音放得很轻。', 'It hears a quick heartbeat in the grass, and makes its voice very small.') },
+    plain: { n: LL('寻踪', 'Follow Trail'), c: '#ecd49c', d: LL('循着气味走完一串脚印，看看尽头是什么。', 'Follows a trail of prints by scent, to see what\'s at the end.'), w: LL('它低下头，鼻子贴着地面，尾巴一下子绷直了。', 'It puts its nose to the ground, and its tail goes straight as a rod.') },
   };
   const ELS = Object.keys(SKILL);
   const skillsOf = (sp) => { const e = (G.SPECIES[sp] || {}).el; return [].concat(e || []).filter((x) => SKILL[x]); };
@@ -53,200 +53,200 @@
   // =====================================================================
   const RAW = {
     verda_1: [
-      [880, 552, 'moss', '睡过头的藤拱', '花开的一瞬，一只蜜蜂才想起来自己是来上班的。'],
-      [770, 446, 'tide', '空水盘', '水回来得很轻，先绕着盘沿走了一圈，像在认路。'],
-      [226, 504, 'flame', '三盏降落灯', '从前飞船靠它们认方向。现在，它们靠你认出自己。'],
-      [328, 510, 'plain', '走失的脚印', '脚印的主人绕了三个弯，只为了埋一颗它最喜欢的石子。'],
+      [880, 552, 'moss', LL('睡过头的藤拱', 'The Vine Arch That Overslept'), LL('花开的一瞬，一只蜜蜂才想起来自己是来上班的。', 'The moment the flowers opened, a bee remembered it was supposed to be at work.')],
+      [770, 446, 'tide', LL('空水盘', 'The Empty Basin'), LL('水回来得很轻，先绕着盘沿走了一圈，像在认路。', 'The water comes back softly, and first goes once around the rim, as if finding its way.')],
+      [226, 504, 'flame', LL('三盏降落灯', 'Three Landing Lamps'), LL('从前飞船靠它们认方向。现在，它们靠你认出自己。', 'Ships used to find their way by them. Now they have found themselves again by you.')],
+      [328, 510, 'plain', LL('走失的脚印', 'The Stray Prints'), LL('脚印的主人绕了三个弯，只为了埋一颗它最喜欢的石子。', 'Whoever left these prints took three detours, all to bury a favorite pebble.')],
     ],
     verda_2: [
-      [425, 508, 'frost', '泉心小岛', '岛上只有一丛草。它从来没有被谁拜访过。', 0, 'p'],
-      [322, 408, 'brawl', '不肯松手的果树', '果子落了一地。树轻了，悄悄把腰直了起来。'],
-      [166, 552, 'tide>moss', '渴了很久的种子', '先给它一口水，再给它一点耐心。'],
+      [425, 508, 'frost', LL('泉心小岛', 'The Islet in the Spring'), LL('岛上只有一丛草。它从来没有被谁拜访过。', 'There is nothing on the island but a tuft of grass. No one has ever visited it before.'), 0, 'p'],
+      [322, 408, 'brawl', LL('不肯松手的果树', 'The Tree That Won\'t Let Go'), LL('果子落了一地。树轻了，悄悄把腰直了起来。', 'Fruit all over the ground. The tree feels lighter, and quietly straightens its back.')],
+      [166, 552, 'tide>moss', LL('渴了很久的种子', 'The Very Thirsty Seed'), LL('先给它一口水，再给它一点耐心。', 'First a drink of water. Then a little patience.')],
     ],
     verda_3: [
-      [310, 498, 'rock', '土里的笑脸', '它在底下笑了很多年，终于有人看见。'],
-      [772, 552, 'gale', '迷路的雾', '雾散以后才发现，风车一直在原地等风。'],
-      [418, 396, 'plain>moss', '古树的侧门', '气味停在一堵藤墙前。藤墙的后面，有风。', 1],
+      [310, 498, 'rock', LL('土里的笑脸', 'The Smile in the Soil'), LL('它在底下笑了很多年，终于有人看见。', 'It has been smiling down there for years. Finally, someone has seen it.')],
+      [772, 552, 'gale', LL('迷路的雾', 'The Mist That Lost Its Way'), LL('雾散以后才发现，风车一直在原地等风。', 'Once the mist was gone, there was the windmill, still waiting there for the wind.')],
+      [418, 396, 'plain>moss', LL('古树的侧门', 'The Elder Tree\'s Side Door'), LL('气味停在一堵藤墙前。藤墙的后面，有风。', 'The scent stops at a wall of vines. Behind the vines, there is a breeze.'), 1],
     ],
     marea_1: [
-      [166, 498, 'tide', '栈桥边的旧喷泉', '水柱里夹着一枚贝壳，又被轻轻放回了原处。'],
-      [844, 492, 'gale', '晾不干的雾', '雾一走，整座栈桥都亮堂了一点。'],
-      [532, 492, 'plain', '螃蟹的横脚印', '一路横着走，走得理直气壮。'],
+      [166, 498, 'tide', LL('栈桥边的旧喷泉', 'The Old Fountain by the Pier'), LL('水柱里夹着一枚贝壳，又被轻轻放回了原处。', 'There was a seashell in the jet of water. It has been put gently back where it was.')],
+      [844, 492, 'gale', LL('晾不干的雾', 'The Mist That Never Dries'), LL('雾一走，整座栈桥都亮堂了一点。', 'With the mist gone, the whole pier is a little brighter.')],
+      [532, 492, 'plain', LL('螃蟹的横脚印', 'Sideways Crab Prints'), LL('一路横着走，走得理直气壮。', 'Sideways all the way, and entirely sure of itself.')],
     ],
     marea_2: [
-      [420, 522, 'frost', '泻湖中央', '冰面下，一群小鱼停下来，抬头看你的鞋底。', 0, 'b'],
-      [160, 552, 'chime', '怕生的过客', '歌只唱了半段，它已经挪到了你的影子里。'],
-      [196, 424, 'rock>tide', '沙埋的水钟', '挖出来是哑的，灌满水，它才开口报时。'],
+      [420, 522, 'frost', LL('泻湖中央', 'The Middle of the Lagoon'), LL('冰面下，一群小鱼停下来，抬头看你的鞋底。', 'Under the ice, a school of small fish stops and looks up at the soles of your shoes.'), 0, 'b'],
+      [160, 552, 'chime', LL('怕生的过客', 'The Shy Passerby'), LL('歌只唱了半段，它已经挪到了你的影子里。', 'The song is only half sung, and it has already moved into your shadow.')],
+      [196, 424, 'rock>tide', LL('沙埋的水钟', 'The Water Clock in the Sand'), LL('挖出来是哑的，灌满水，它才开口报时。', 'Dug up, it said nothing. Filled with water, it told the time.')],
     ],
     marea_3: [
-      [538, 432, 'flame', '夜滩三灯', '灯亮以后，海也往前挪了一小步，想看清楚些。'],
-      [124, 546, 'venom', '缠住沉锚的刺', '刺化开了。锚叹了口气，它本来就没打算走。'],
-      [892, 444, 'moss>tide', '礁石后面的响声', '海藤让开一道缝，缝里全是潮声。', 1],
+      [538, 432, 'flame', LL('夜滩三灯', 'Three Lamps on the Night Shore'), LL('灯亮以后，海也往前挪了一小步，想看清楚些。', 'With the lamps lit, the sea takes a small step forward for a better look.')],
+      [124, 546, 'venom', LL('缠住沉锚的刺', 'Thorns Around the Sunken Anchor'), LL('刺化开了。锚叹了口气，它本来就没打算走。', 'The thorns dissolve. The anchor sighs. It never meant to leave anyway.')],
+      [892, 444, 'moss>tide', LL('礁石后面的响声', 'The Sound Behind the Reef'), LL('海藤让开一道缝，缝里全是潮声。', 'The sea vines open a crack, and the crack is full of the sound of the tide.'), 1],
     ],
     pyra_1: [
-      [268, 546, 'flame', '营地的冷灶', '火一着，整个营地都闻到了三年前那顿饭。'],
-      [142, 528, 'rock', '灰堆底下', '灰是热的，石像是凉的。它说这样正好。'],
-      [682, 420, 'brawl', '烤焦的果树', '皮焦里甜。落地的那几颗，已经自己熟了。'],
+      [268, 546, 'flame', LL('营地的冷灶', 'The Camp\'s Cold Stove'), LL('火一着，整个营地都闻到了三年前那顿饭。', 'The fire catches, and the whole camp smells a dinner from three years ago.')],
+      [142, 528, 'rock', LL('灰堆底下', 'Under the Ash Heap'), LL('灰是热的，石像是凉的。它说这样正好。', 'The ash is hot and the statue is cool. It says that suits it nicely.')],
+      [682, 420, 'brawl', LL('烤焦的果树', 'The Scorched Fruit Tree'), LL('皮焦里甜。落地的那几颗，已经自己熟了。', 'Charred outside, sweet inside. The ones on the ground have cooked themselves.')],
     ],
     pyra_2: [
-      [316, 500, 'moss', '岩缝里的绿', '火山边上的第一抹绿，开得有点得意。'],
-      [532, 414, 'gear', '停住的报信鸟', '发条一紧，它把六十年前的早安补上了。'],
-      [220, 558, 'gale>flame', '被烟藏起来的灯', '烟散了，灯才想起来自己原本是干什么的。'],
+      [316, 500, 'moss', LL('岩缝里的绿', 'Green in the Rock Crack'), LL('火山边上的第一抹绿，开得有点得意。', 'The first bit of green at the volcano\'s edge. It has flowered a little smugly.')],
+      [532, 414, 'gear', LL('停住的报信鸟', 'The Stopped Herald Bird'), LL('发条一紧，它把六十年前的早安补上了。', 'A few turns of the spring, and it delivers a good morning sixty years late.')],
+      [220, 558, 'gale>flame', LL('被烟藏起来的灯', 'The Lamps Hidden in Smoke'), LL('烟散了，灯才想起来自己原本是干什么的。', 'When the smoke cleared, the lamps remembered what they were for.')],
     ],
     pyra_3: [
-      [82, 486, 'chime', '蜷在热石上的', '它不是凶，是没听过这么软的声音。'],
-      [202, 552, 'venom', '封住火口的荆棘', '越烫的地方，刺长得越密。化开它，只要一点毒。'],
-      [874, 390, 'flame>tide', '一冷一热的石门', '先烧红，再浇凉。石头也会吓一跳。', 1],
+      [82, 486, 'chime', LL('蜷在热石上的', 'Curled Up on the Hot Stone'), LL('它不是凶，是没听过这么软的声音。', 'It wasn\'t being fierce. It had just never heard so soft a sound.')],
+      [202, 552, 'venom', LL('封住火口的荆棘', 'Thorns Across the Fire Vent'), LL('越烫的地方，刺长得越密。化开它，只要一点毒。', 'The hotter the place, the thicker the thorns. A little poison is all it takes.')],
+      [874, 390, 'flame>tide', LL('一冷一热的石门', 'The Hot-and-Cold Stone Door'), LL('先烧红，再浇凉。石头也会吓一跳。', 'Heat it red, then pour on the cold. Even a stone can be startled.'), 1],
     ],
     volta_1: [
-      [418, 492, 'bolt', '港口的旧投影', '雪花点闪了两下，港口第一次看见了自己。'],
-      [748, 498, 'star', '领航员的星钉', '七颗钉子，刚好是回家的方向。'],
-      [326, 500, 'plain', '绕着铜塔的脚印', '每打一次雷，脚印就往左跳一步。'],
+      [418, 492, 'bolt', LL('港口的旧投影', 'The Harbor\'s Old Projector'), LL('雪花点闪了两下，港口第一次看见了自己。', 'Two flickers of static, and the harbor sees itself for the first time.')],
+      [748, 498, 'star', LL('领航员的星钉', 'The Navigator\'s Star Pegs'), LL('七颗钉子，刚好是回家的方向。', 'Seven pegs. They point exactly the way home.')],
+      [326, 500, 'plain', LL('绕着铜塔的脚印', 'Prints Around the Copper Tower'), LL('每打一次雷，脚印就往左跳一步。', 'With every clap of thunder, the prints hop one step to the left.')],
     ],
     volta_2: [
-      [850, 534, 'gear', '云里的八音匣', '曲子缺了两个音，雷声正好补上。'],
-      [322, 510, 'gale', '赖着不走的云', '吹它三次，它才肯起身，还回头看了一眼。'],
-      [454, 462, 'gale>bolt', '云遮住的信标', '云一开，信标就急着把攒了很久的话全说完。'],
+      [850, 534, 'gear', LL('云里的八音匣', 'The Music Box in the Clouds'), LL('曲子缺了两个音，雷声正好补上。', 'The tune was missing two notes. The thunder filled them in.')],
+      [322, 510, 'gale', LL('赖着不走的云', 'The Cloud That Wouldn\'t Leave'), LL('吹它三次，它才肯起身，还回头看了一眼。', 'It took three puffs to get it up, and even then it looked back.')],
+      [454, 462, 'gale>bolt', LL('云遮住的信标', 'The Beacon Behind the Cloud'), LL('云一开，信标就急着把攒了很久的话全说完。', 'The moment the cloud parts, the beacon hurries to say everything it has been saving up.')],
     ],
     volta_3: [
-      [424, 438, 'flame', '塔顶的守夜灯', '雷亮一瞬，灯亮一夜。'],
-      [154, 504, 'tide', '接雨的石盘', '天上掉下来的水，也能重新往天上走一回。'],
-      [328, 498, 'bolt>tide', '避雷塔的暗格', '电走在前面，水跟在后面，锁自己松了口。', 1],
+      [424, 438, 'flame', LL('塔顶的守夜灯', 'Watch Lamps on the Spire'), LL('雷亮一瞬，灯亮一夜。', 'Lightning shines for a moment. A lamp shines all night.')],
+      [154, 504, 'tide', LL('接雨的石盘', 'The Rain-Catching Basin'), LL('天上掉下来的水，也能重新往天上走一回。', 'Water that has fallen from the sky can also make the trip back up.')],
+      [328, 498, 'bolt>tide', LL('避雷塔的暗格', 'The Lightning Tower\'s Secret Box'), LL('电走在前面，水跟在后面，锁自己松了口。', 'The current went first and the water followed. The lock let go by itself.'), 1],
     ],
     terron_1: [
-      [796, 504, 'rock', '营地底下的邻居', '它在帐篷底下听了一整季的呼噜。'],
-      [400, 546, 'brawl', '崖边的倔果树', '它不是不给，是要你先开口。'],
-      [316, 546, 'moss', '干了一百年的藤', '一百年没喝水的藤，开花只用了三秒。'],
+      [796, 504, 'rock', LL('营地底下的邻居', 'The Neighbor Under the Camp'), LL('它在帐篷底下听了一整季的呼噜。', 'It has spent a whole season under the tent, listening to the snoring.')],
+      [400, 546, 'brawl', LL('崖边的倔果树', 'The Stubborn Tree on the Cliff'), LL('它不是不给，是要你先开口。', 'It isn\'t refusing. It just wants you to ask first.')],
+      [316, 546, 'moss', LL('干了一百年的藤', 'The Hundred-Year-Dry Vine'), LL('一百年没喝水的藤，开花只用了三秒。', 'A hundred years without water, and it took three seconds to flower.')],
     ],
     terron_2: [
-      [298, 492, 'chime', '回声吓坏的小家伙', '它怕的是自己的回声。现在回声也唱起歌来了。'],
-      [388, 480, 'shade', '峭壁的窄缝', '缝里比夜还黑，倒是收拾得很干净。'],
-      [256, 414, 'rock>bolt', '矿工的广播柱', '第一句话是：开饭了。'],
+      [298, 492, 'chime', LL('回声吓坏的小家伙', 'The One Scared by an Echo'), LL('它怕的是自己的回声。现在回声也唱起歌来了。', 'What scared it was its own echo. Now the echo is singing, too.')],
+      [388, 480, 'shade', LL('峭壁的窄缝', 'The Narrow Crack in the Cliff'), LL('缝里比夜还黑，倒是收拾得很干净。', 'It is darker than night in there, but kept very tidy.')],
+      [256, 414, 'rock>bolt', LL('矿工的广播柱', 'The Miners\' Loudspeaker'), LL('第一句话是：开饭了。', 'The first words out of it: Dinner\'s ready.')],
     ],
     terron_3: [
-      [466, 498, 'plain', '石阶上的尘印', '它每天来这里坐一会儿，再原路回去。'],
-      [892, 444, 'star', '守望者的星盘', '千百年前的人，抬头看的也是这几颗。'],
-      [550, 402, 'rock>flame', '壁画后的暗室', '灯一亮，画上的人像是都转过头来。', 1],
+      [466, 498, 'plain', LL('石阶上的尘印', 'Dust Prints on the Stone Steps'), LL('它每天来这里坐一会儿，再原路回去。', 'It comes here every day, sits for a while, and goes back the same way.')],
+      [892, 444, 'star', LL('守望者的星盘', 'The Watchman\'s Star Dial'), LL('千百年前的人，抬头看的也是这几颗。', 'A thousand years ago, people looked up at these same few stars.')],
+      [550, 402, 'rock>flame', LL('壁画后的暗室', 'The Room Behind the Mural'), LL('灯一亮，画上的人像是都转过头来。', 'When the lamp comes on, the people in the painting all seem to turn their heads.'), 1],
     ],
     aeris_1: [
-      [190, 522, 'gale', '码头的懒云', '云被吹走的时候，伸了一个很长的懒腰。'],
-      [148, 366, 'tide', '悬空的水盘', '水往下落，风又把它托了回来。'],
-      [652, 552, 'bolt', '旧航标', '航标醒来第一件事，是向每一艘不在的船问好。'],
+      [190, 522, 'gale', LL('码头的懒云', 'The Dock\'s Lazy Cloud'), LL('云被吹走的时候，伸了一个很长的懒腰。', 'As it was blown away, the cloud gave a long, long stretch.')],
+      [148, 366, 'tide', LL('悬空的水盘', 'The Floating Basin'), LL('水往下落，风又把它托了回来。', 'The water falls, and the wind lifts it back up again.')],
+      [652, 552, 'bolt', LL('旧航标', 'The Old Buoy'), LL('航标醒来第一件事，是向每一艘不在的船问好。', 'The first thing the buoy does on waking is greet every ship that isn\'t there.')],
     ],
     aeris_2: [
-      [628, 462, 'moss', '挂在崖边的枯藤', '花朝着云海开，像在给谁招手。'],
-      [208, 558, 'rock', '浮岛的压舱石', '岛没有飞走，多亏了它。'],
-      [298, 462, 'gale>moss', '云后面的花门', '风来开窗，藤来开门。'],
+      [628, 462, 'moss', LL('挂在崖边的枯藤', 'The Dry Vine on the Cliff Edge'), LL('花朝着云海开，像在给谁招手。', 'The flowers open toward the sea of clouds, as if waving to someone.')],
+      [208, 558, 'rock', LL('浮岛的压舱石', 'The Skyisle\'s Ballast Stone'), LL('岛没有飞走，多亏了它。', 'If the island hasn\'t flown away, this is the one to thank.')],
+      [298, 462, 'gale>moss', LL('云后面的花门', 'The Flower Door Behind the Cloud'), LL('风来开窗，藤来开门。', 'The wind opens the window. The vine opens the door.')],
     ],
     aeris_3: [
-      [844, 384, 'chime', '风里发抖的一团', '它把头埋在翅膀底下，直到听见有人哼歌。'],
-      [310, 540, 'frost', '天上的一汪水', '离地三千丈，结了一层冰，照着更高的云。'],
-      [202, 552, 'gale>bolt', '高天的铁匣', '风吹开盖子，电点亮里面那一小片天。', 1],
+      [844, 384, 'chime', LL('风里发抖的一团', 'The Bundle Shivering in the Wind'), LL('它把头埋在翅膀底下，直到听见有人哼歌。', 'It kept its head under its wing until it heard someone humming.')],
+      [310, 540, 'frost', LL('天上的一汪水', 'A Pool in the Sky'), LL('离地三千丈，结了一层冰，照着更高的云。', 'Six miles up, it freezes over, and mirrors the clouds that are higher still.')],
+      [202, 552, 'gale>bolt', LL('高天的铁匣', 'The Iron Casket on High'), LL('风吹开盖子，电点亮里面那一小片天。', 'The wind blows off the lid, and the current lights up the bit of sky inside.'), 1],
     ],
     nebula_1: [
-      [292, 546, 'star', '渡口的七颗钉', '钉子连成一艘船。渡口从此有船了。'],
-      [470, 382, 'frost', '浅湾里的孤岩', '星光冻住的时候，会发出很细的一声。', 0, 's'],
-      [670, 552, 'flame', '引渡人的灯', '他们一直没有点，因为没有人问过。'],
+      [292, 546, 'star', LL('渡口的七颗钉', 'Seven Pegs at the Crossing'), LL('钉子连成一艘船。渡口从此有船了。', 'The pegs join up into a boat. The crossing finally has one.')],
+      [470, 382, 'frost', LL('浅湾里的孤岩', 'The Lone Rock in the Shallows'), LL('星光冻住的时候，会发出很细的一声。', 'When starlight freezes, it makes one very thin sound.'), 0, 's'],
+      [670, 552, 'flame', LL('引渡人的灯', 'The Ferryman\'s Lamps'), LL('他们一直没有点，因为没有人问过。', 'They were never lit, because nobody ever asked.')],
     ],
     nebula_2: [
-      [154, 546, 'shade', '镜子的背面', '镜子的背面，也有一只伙伴在看你。'],
-      [784, 444, 'gear', '数星星的机器', '它数到一半停了。现在接着数：三万零七。'],
-      [238, 552, 'star>flame', '星光点不着的灯', '星星递来了火种，火把它捧住了。'],
+      [154, 546, 'shade', LL('镜子的背面', 'The Back of the Mirror'), LL('镜子的背面，也有一只伙伴在看你。', 'On the back of the mirror, there is a partner looking at you, too.')],
+      [784, 444, 'gear', LL('数星星的机器', 'The Star-Counting Machine'), LL('它数到一半停了。现在接着数：三万零七。', 'It stopped halfway through the count. Now it goes on: thirty thousand and seven.')],
+      [238, 552, 'star>flame', LL('星光点不着的灯', 'The Lamp Starlight Can\'t Light'), LL('星星递来了火种，火把它捧住了。', 'The stars passed down a spark, and the fire cupped it in both hands.')],
     ],
     nebula_3: [
-      [460, 540, 'plain', '环上的脚印', '走了整整一圈，最后停在你站的地方。'],
-      [94, 552, 'venom', '缠着陨石的刺', '刺上开过花。化开以后，只剩下香味。'],
-      [226, 402, 'star>gale', '诞生之环的缺口', '连上最后一颗星，风从缺口里吹了出来。', 1],
+      [460, 540, 'plain', LL('环上的脚印', 'Prints on the Ring'), LL('走了整整一圈，最后停在你站的地方。', 'They go all the way around and stop right where you are standing.')],
+      [94, 552, 'venom', LL('缠着陨石的刺', 'Thorns on the Meteorite'), LL('刺上开过花。化开以后，只剩下香味。', 'The thorns once flowered. When they dissolve, only the scent is left.')],
+      [226, 402, 'star>gale', LL('诞生之环的缺口', 'The Gap in the Ring of Birth'), LL('连上最后一颗星，风从缺口里吹了出来。', 'As the last star joins, a wind comes blowing out of the gap.'), 1],
     ],
     mire_1: [
-      [274, 552, 'venom', '桩脚的老刺藤', '水寨的人绕了它二十年，都忘了可以不绕。'],
-      [658, 468, 'plain', '泥里的小圆印', '一只脚深，三只脚浅。它抱着什么东西。'],
-      [172, 492, 'gale', '贴着水面的瘴雾', '雾底下原来有路。路也吓了一跳。'],
+      [274, 552, 'venom', LL('桩脚的老刺藤', 'The Old Thorns on the Piling'), LL('水寨的人绕了它二十年，都忘了可以不绕。', 'The villagers have walked around it for twenty years and forgotten they didn\'t have to.')],
+      [658, 468, 'plain', LL('泥里的小圆印', 'Small Round Prints in the Mud'), LL('一只脚深，三只脚浅。它抱着什么东西。', 'One foot deep, three feet shallow. It was carrying something.')],
+      [172, 492, 'gale', LL('贴着水面的瘴雾', 'The Vapor on the Water'), LL('雾底下原来有路。路也吓了一跳。', 'There was a path under the fog all along. The path was surprised as well.')],
     ],
     mire_2: [
-      [754, 552, 'moss', '菌林里的枯拱', '蘑菇们往旁边让了让，给花腾地方。'],
-      [250, 504, 'flame', '三只湿灯笼', '灯芯是潮的，火试了三回，一次也没有生气。'],
-      [160, 498, 'venom>moss', '烂泥里的花苞', '旧的烂掉，新的才有地方长。'],
+      [754, 552, 'moss', LL('菌林里的枯拱', 'The Dry Arch in the Grove'), LL('蘑菇们往旁边让了让，给花腾地方。', 'The mushrooms shuffle aside to make room for the flowers.')],
+      [250, 504, 'flame', LL('三只湿灯笼', 'Three Damp Lanterns'), LL('灯芯是潮的，火试了三回，一次也没有生气。', 'The wicks were wet. The fire tried three times, and never once lost its temper.')],
+      [160, 498, 'venom>moss', LL('烂泥里的花苞', 'The Bud in the Mire'), LL('旧的烂掉，新的才有地方长。', 'The old has to rot away before the new has anywhere to grow.')],
     ],
     mire_3: [
-      [374, 528, 'frost', '陨池里的铁疙瘩', '天上掉下来的东西，也会怕冷。', 0, 'p'],
-      [232, 546, 'brawl', '歪脖子浆果树', '摇它一下，它把攒了整个雨季的果子都给你了。'],
-      [478, 438, 'venom>tide', '沉园的水闸', '锈化掉了，水醒了，园子慢慢浮上来一角。', 1],
+      [374, 528, 'frost', LL('陨池里的铁疙瘩', 'The Iron Lump in the Meteor Pool'), LL('天上掉下来的东西，也会怕冷。', 'Even things that fall from the sky can feel the cold.'), 0, 'p'],
+      [232, 546, 'brawl', LL('歪脖子浆果树', 'The Crooked Berry Tree'), LL('摇它一下，它把攒了整个雨季的果子都给你了。', 'One shake, and it gives you everything it saved up over the rainy season.')],
+      [478, 438, 'venom>tide', LL('沉园的水闸', 'The Sluice of the Sunken Garden'), LL('锈化掉了，水醒了，园子慢慢浮上来一角。', 'The rust dissolves, the water wakes, and one corner of the garden slowly rises.'), 1],
     ],
     ferra_1: [
-      [304, 480, 'gear', '站台的检票鸟', '它给你的伙伴也打了一张票，座位是你的肩膀。'],
-      [418, 504, 'bolt', '熄掉的告示牌', '告示牌亮了：欢迎回家。下面那行小字：晚点六十年。'],
-      [292, 558, 'rock', '货堆底下的石头', '一座全是铁的站，只有它是从地上来的。'],
+      [304, 480, 'gear', LL('站台的检票鸟', 'The Ticket Bird on the Platform'), LL('它给你的伙伴也打了一张票，座位是你的肩膀。', 'It punches a ticket for your partner, too. Seat: your shoulder.')],
+      [418, 504, 'bolt', LL('熄掉的告示牌', 'The Dark Notice Board'), LL('告示牌亮了：欢迎回家。下面那行小字：晚点六十年。', 'The board lights up: Welcome home. In small print below: running sixty years late.')],
+      [292, 558, 'rock', LL('货堆底下的石头', 'The Stone Under the Cargo'), LL('一座全是铁的站，只有它是从地上来的。', 'In a station made entirely of iron, it is the only one that came from the ground.')],
     ],
     ferra_2: [
-      [550, 510, 'flame', '三座小炉灯', '炉子记得每一双来烤过的手。'],
-      [250, 546, 'venom', '咬死的锈藤', '锈也是一种睡着的样子。现在它醒了。'],
-      [742, 504, 'bolt>gear', '没有电的闹钟', '先给电，再上弦。它响了，隔着六十年。'],
+      [550, 510, 'flame', LL('三座小炉灯', 'Three Little Stove Lamps'), LL('炉子记得每一双来烤过的手。', 'A stove remembers every pair of hands that ever warmed at it.')],
+      [250, 546, 'venom', LL('咬死的锈藤', 'The Rust Vine\'s Tight Grip'), LL('锈也是一种睡着的样子。现在它醒了。', 'Rust is only another way of being asleep. Now it\'s awake.')],
+      [742, 504, 'bolt>gear', LL('没有电的闹钟', 'The Alarm Clock with No Power'), LL('先给电，再上弦。它响了，隔着六十年。', 'Power first, then wind the spring. It rings, from sixty years away.')],
     ],
     ferra_3: [
-      [154, 486, 'shade', '库门的影子', '门开不了。影子不归门管。'],
-      [514, 426, 'chime', '躲在箱子里的', '它以为自己也是一件货。现在它知道不是。'],
-      [268, 546, 'gear>flame', '千钥的第一把锁', '转三圈，烤一烤。守库的人冬天就是这么开门的。', 1],
+      [154, 486, 'shade', LL('库门的影子', 'The Shadow of the Vault Door'), LL('门开不了。影子不归门管。', 'The door won\'t open. Shadows don\'t answer to doors.')],
+      [514, 426, 'chime', LL('躲在箱子里的', 'The One Hiding in a Crate'), LL('它以为自己也是一件货。现在它知道不是。', 'It thought it was cargo as well. Now it knows it isn\'t.')],
+      [268, 546, 'gear>flame', LL('千钥的第一把锁', 'The First Lock of a Thousand'), LL('转三圈，烤一烤。守库的人冬天就是这么开门的。', 'Three turns, then warm it up. That was how the vault keeper opened the door in winter.'), 1],
     ],
     glacia_1: [
-      [874, 468, 'flame', '泊场的冻灯', '火苗站在冰上，两边都很客气。'],
-      [694, 504, 'star', '冰面上的星钉', '白昼太长，星星只好先住在石头里。'],
-      [376, 552, 'gale', '站着不动的雪雾', '雪雾里有三架风车，一直以为自己是雪。'],
+      [874, 468, 'flame', LL('泊场的冻灯', 'The Berth\'s Frozen Lamps'), LL('火苗站在冰上，两边都很客气。', 'The flames stand on the ice, and both sides are very polite about it.')],
+      [694, 504, 'star', LL('冰面上的星钉', 'Star Pegs in the Ice'), LL('白昼太长，星星只好先住在石头里。', 'The days are too long, so for now the stars are living in the stone.')],
+      [376, 552, 'gale', LL('站着不动的雪雾', 'The Snow Mist That Stands Still'), LL('雪雾里有三架风车，一直以为自己是雪。', 'There were three windmills in the snow mist. They thought they were snow.')],
     ],
     glacia_2: [
-      [238, 534, 'frost', '不结冰的温眼', '整片冰原只有它不冻。今天破例，为你们。'],
-      [556, 498, 'brawl', '挂满冰壳的树', '冰壳碎了一地，果子还是去年夏天的味道。'],
-      [346, 450, 'flame>tide', '冻住的泉眼', '化开第一口，剩下的水自己就会走路。'],
+      [238, 534, 'frost', LL('不结冰的温眼', 'The Warm Eye That Won\'t Freeze'), LL('整片冰原只有它不冻。今天破例，为你们。', 'In all this ice field, it alone never freezes. Today it makes an exception, for you two.')],
+      [556, 498, 'brawl', LL('挂满冰壳的树', 'The Tree in a Shell of Ice'), LL('冰壳碎了一地，果子还是去年夏天的味道。', 'Broken ice everywhere. The fruit still tastes of last summer.')],
+      [346, 450, 'flame>tide', LL('冻住的泉眼', 'The Frozen Spring'), LL('化开第一口，剩下的水自己就会走路。', 'Thaw the first mouthful, and the rest of the water can walk on its own.')],
     ],
     glacia_3: [
-      [262, 558, 'moss', '冰堂里的藤', '冰底下压着春天，它只是没有听见有人叫。'],
-      [196, 510, 'gear', '冻僵的报时鸟', '它报的是夏天的时辰。'],
-      [502, 396, 'frost>star', '冰堂最里面的那面墙', '霜花先开，星星照着霜花的样子排好。', 1],
+      [262, 558, 'moss', LL('冰堂里的藤', 'The Vine in the Ice Hall'), LL('冰底下压着春天，它只是没有听见有人叫。', 'Spring lay under the ice. It simply hadn\'t heard anyone call.')],
+      [196, 510, 'gear', LL('冻僵的报时鸟', 'The Frozen Clock Bird'), LL('它报的是夏天的时辰。', 'It is telling summer time.')],
+      [502, 396, 'frost>star', LL('冰堂最里面的那面墙', 'The Farthest Wall of the Ice Hall'), LL('霜花先开，星星照着霜花的样子排好。', 'The frost flowers opened first, and the stars lined up to match them.'), 1],
     ],
     umbra_1: [
-      [286, 558, 'shade', '不属于任何人的影子', '它跟着你的伙伴走了两步，又乖乖回去了。'],
-      [388, 498, 'moss', '永远傍晚的藤', '它以为天快黑了，所以一直没有开。'],
-      [694, 462, 'bolt', '镇口的旧幻灯', '放出来的是正午。整条街的影子都短了一截。'],
+      [286, 558, 'shade', LL('不属于任何人的影子', 'The Shadow That Is No One\'s'), LL('它跟着你的伙伴走了两步，又乖乖回去了。', 'It followed your partner for two steps, then went back like a good shadow.')],
+      [388, 498, 'moss', LL('永远傍晚的藤', 'The Vine of Endless Dusk'), LL('它以为天快黑了，所以一直没有开。', 'It thought night was about to fall, so it never opened.')],
+      [694, 462, 'bolt', LL('镇口的旧幻灯', 'The Town\'s Old Slide Projector'), LL('放出来的是正午。整条街的影子都短了一截。', 'It shows noon. Every shadow on the street gets a little shorter.')],
     ],
     umbra_2: [
-      [376, 456, 'star', '玻璃林的星盘', '黑玻璃里也有星星，只是方向是反的。'],
-      [340, 552, 'tide', '没有倒影的水盘', '水满的时候，倒影也回来了。先是你，然后是它。'],
-      [796, 558, 'shade>flame', '影子守着的灯', '影子让开了。它守的，原来就是这点光。'],
+      [376, 456, 'star', LL('玻璃林的星盘', 'The Glass Grove\'s Star Dial'), LL('黑玻璃里也有星星，只是方向是反的。', 'There are stars in black glass, too, only the other way around.')],
+      [340, 552, 'tide', LL('没有倒影的水盘', 'The Basin with No Reflection'), LL('水满的时候，倒影也回来了。先是你，然后是它。', 'When it fills, the reflections come back. You first, then your partner.')],
+      [796, 558, 'shade>flame', LL('影子守着的灯', 'The Lamp a Shadow Guards'), LL('影子让开了。它守的，原来就是这点光。', 'The shadow steps aside. This bit of light is what it was guarding all along.')],
     ],
     umbra_3: [
-      [238, 552, 'chime', '怕光也怕黑的', '它在两边都待不住，于是待在了歌里。'],
-      [310, 474, 'rock', '坑底的石像', '石像背对着黑日，它是唯一不看的那个。'],
-      [160, 474, 'shade>bolt', '黑日底下的门', '影子去里面，把电闸推了上去。', 1],
+      [238, 552, 'chime', LL('怕光也怕黑的', 'Afraid of Light and of Dark'), LL('它在两边都待不住，于是待在了歌里。', 'It couldn\'t settle in either one, so it settled in the song.')],
+      [310, 474, 'rock', LL('坑底的石像', 'The Statue in the Pit'), LL('石像背对着黑日，它是唯一不看的那个。', 'It stands with its back to the black sun, the only one not looking.')],
+      [160, 474, 'shade>bolt', LL('黑日底下的门', 'The Door Under the Black Sun'), LL('影子去里面，把电闸推了上去。', 'The shadow went inside and pushed up the switch.'), 1],
     ],
     agon_1: [
-      [160, 396, 'brawl', '第一棵沙包树', '练武的人都从它开始。它从来没有还过手。'],
-      [280, 462, 'plain', '三百年的踏步印', '左三步，右三步，停。你的伙伴跟着走了一遍。'],
-      [180, 522, 'tide', '洗伤口的水盘', '它见过的拳头，比谁都多。'],
+      [160, 396, 'brawl', LL('第一棵沙包树', 'The First Punching Tree'), LL('练武的人都从它开始。它从来没有还过手。', 'Everyone who trains here starts with it. It has never once hit back.')],
+      [280, 462, 'plain', LL('三百年的踏步印', 'Three Hundred Years of Steps'), LL('左三步，右三步，停。你的伙伴跟着走了一遍。', 'Three to the left, three to the right, stop. Your partner walks it through as well.')],
+      [180, 522, 'tide', LL('洗伤口的水盘', 'The Basin for Washing Wounds'), LL('它见过的拳头，比谁都多。', 'It has seen more fists than anyone.')],
     ],
     agon_2: [
-      [166, 522, 'rock', '垫擂台的石头', '它撑着擂台，从来没有上过场。'],
-      [720, 520, 'bolt', '计分的老灯柱', '灯柱亮了。比分停在三百年前：平手。'],
-      [292, 558, 'brawl>moss', '打不断的藤', '越打越结实。花是笑着开的。'],
+      [166, 522, 'rock', LL('垫擂台的石头', 'The Stone Under the Arena'), LL('它撑着擂台，从来没有上过场。', 'It holds the arena up, and has never once been in the ring.')],
+      [720, 520, 'bolt', LL('计分的老灯柱', 'The Old Scoreboard Lamp'), LL('灯柱亮了。比分停在三百年前：平手。', 'The lamp lights up. The score stands where it did three hundred years ago: a draw.')],
+      [292, 558, 'brawl>moss', LL('打不断的藤', 'The Vine No Blow Can Break'), LL('越打越结实。花是笑着开的。', 'The more it is hit, the tougher it gets. It flowers with a laugh.')],
     ],
     agon_3: [
-      [352, 414, 'gale', '鼓声扬起的尘', '尘土落定，风车还在替鼓声转圈。'],
-      [336, 556, 'gear', '敲钟的小铁人', '它敲完最后一声，向空空的看台鞠了一躬。'],
-      [244, 540, 'brawl>rock', '看台底下的空墙', '三拳之后，墙那边有人也敲了三下。', 1],
+      [352, 414, 'gale', LL('鼓声扬起的尘', 'Dust Raised by the Drums'), LL('尘土落定，风车还在替鼓声转圈。', 'The dust settles. The windmills are still turning for the drums.')],
+      [336, 556, 'gear', LL('敲钟的小铁人', 'The Little Iron Bell-Ringer'), LL('它敲完最后一声，向空空的看台鞠了一躬。', 'After the last stroke, it bows to the empty stands.')],
+      [244, 540, 'brawl>rock', LL('看台底下的空墙', 'The Hollow Wall Under the Stands'), LL('三拳之后，墙那边有人也敲了三下。', 'Three punches. Then, from the far side of the wall, three knocks back.'), 1],
     ],
     sona_1: [
-      [502, 450, 'chime', '跟着跑调的', '你们一起跑调，刚好就不算跑调。'],
-      [778, 492, 'rock', '沙丘的骨头', '沙丘唱歌的时候，它在底下打拍子。'],
-      [334, 546, 'shade', '桅杆石的影子', '影子是凉的。沙漠里最抢手的一块地方。'],
+      [502, 450, 'chime', LL('跟着跑调的', 'The One That Sings Off-Key'), LL('你们一起跑调，刚好就不算跑调。', 'Go off-key together, and it doesn\'t count as off-key.')],
+      [778, 492, 'rock', LL('沙丘的骨头', 'The Bones of the Dune'), LL('沙丘唱歌的时候，它在底下打拍子。', 'When the dune sings, this is what keeps the beat underneath.')],
+      [334, 546, 'shade', LL('桅杆石的影子', 'The Mast Rock\'s Shadow'), LL('影子是凉的。沙漠里最抢手的一块地方。', 'The shade is cool. It is the most wanted spot in the desert.')],
     ],
     sona_2: [
-      [160, 522, 'tide', '听得见的水盘', '水声一出来，整条峡谷都安静了，在学。'],
-      [724, 516, 'venom', '堵住风管的刺', '刺化了，风管打了个嗝，终于唱准了那个音。'],
-      [268, 540, 'gale>chime', '风沙里的歌手', '沙子停了，它才敢把剩下的半句唱完。'],
+      [160, 522, 'tide', LL('听得见的水盘', 'The Basin You Can Hear'), LL('水声一出来，整条峡谷都安静了，在学。', 'At the sound of water, the whole canyon goes quiet. It is learning.')],
+      [724, 516, 'venom', LL('堵住风管的刺', 'Thorns in the Wind Pipe'), LL('刺化了，风管打了个嗝，终于唱准了那个音。', 'The thorns dissolve, the pipe hiccups, and at last it gets that note right.')],
+      [268, 540, 'gale>chime', LL('风沙里的歌手', 'The Singer in the Sandstorm'), LL('沙子停了，它才敢把剩下的半句唱完。', 'Not until the sand stopped did it dare to sing the other half.')],
     ],
     sona_3: [
-      [280, 534, 'star', '玻璃坑的星钉', '星星连好了，坑底的玻璃里还有一份。'],
-      [154, 480, 'frost', '会响的水洼', '冻住的时候，它把最后一个音也冻在了里面。'],
-      [310, 456, 'chime>star', '沙海的耳朵', '先唱给它听，它才肯给你看它记下的星星。', 1],
+      [280, 534, 'star', LL('玻璃坑的星钉', 'Star Pegs in the Glass Pit'), LL('星星连好了，坑底的玻璃里还有一份。', 'The stars are joined, and there is a second set in the glass at the bottom.')],
+      [154, 480, 'frost', LL('会响的水洼', 'The Puddle That Rings'), LL('冻住的时候，它把最后一个音也冻在了里面。', 'When it froze, it froze its last note inside, too.')],
+      [310, 456, 'chime>star', LL('沙海的耳朵', 'The Ear of the Sand Sea'), LL('先唱给它听，它才肯给你看它记下的星星。', 'Sing to it first. Then it will show you the stars it has written down.'), 1],
     ],
   };
   const HW = { moss: 42, tide: 36, flame: 56, bolt: 42, rock: 38, gale: 62, star: 42, brawl: 40, shade: 34, gear: 32, venom: 46, chime: 38, plain: 58, frost: 72 };
@@ -272,12 +272,12 @@
 
   // keepsakes: one per hidden corner; the one worn leaves a trail behind the companion
   const KEEP = {
-    verda: ['会发芽的鞋带', '系上它的人，走过的地方会长出两片叶子，又很快缩回去。', '嫩叶'], marea: ['装着潮声的纽扣', '贴近耳朵，能听见某一天傍晚退潮的声音。', '气泡'],
-    pyra: ['不烫手的火种', '火山送给客人的火，只负责好看。', '火星'], volta: ['打了结的闪电', '有人把一道闪电打了个结，它就再也没有劈下来。', '电花'],
-    terron: ['指甲大的山', '一座真正的山，只是还小。底下压着一粒更小的帐篷。', '细沙'], aeris: ['没落地的羽毛', '松开手，它会停在原来的高度，等你。', '羽毛'],
-    nebula: ['掉队的小星', '它跑得慢，就干脆不追了，换了一个愿意等它的人。', '星点'], mire: ['蘑菇的邮票', '贴在哪里，哪里过几天就会收到一朵蘑菇。', '孢子'],
-    ferra: ['最后一颗螺丝', '全站拧完以后多出来的那一颗。没有它也不会散，可它还是一直在找位置。', '小齿轮'], glacia: ['去年的第一片雪', '一直没有化，因为一直有人记得。', '雪花'],
-    agon: ['系歪的红绳', '前代擂主第一次上场时系的，紧张得打错了结。', '红绸'], umbra: ['借来的影子', '借条上没有写归还日期。', '影丝'], sona: ['半句歌', '剩下的半句，要边走边想。', '音符'],
+    verda: [LL('会发芽的鞋带', 'Sprouting Shoelace'), LL('系上它的人，走过的地方会长出两片叶子，又很快缩回去。', 'Wherever its wearer walks, two leaves come up, then quickly pull back in.'), LL('嫩叶', 'young leaves')], marea: [LL('装着潮声的纽扣', 'Button of Tide-Song'), LL('贴近耳朵，能听见某一天傍晚退潮的声音。', 'Hold it to your ear, and you hear the tide going out on a certain evening.'), LL('气泡', 'bubbles')],
+    pyra: [LL('不烫手的火种', 'Cool-Handed Ember'), LL('火山送给客人的火，只负责好看。', 'A volcano\'s gift to its guests. This fire is only here to look nice.'), LL('火星', 'sparks')], volta: [LL('打了结的闪电', 'Knotted Lightning'), LL('有人把一道闪电打了个结，它就再也没有劈下来。', 'Someone tied a knot in a bolt of lightning, and it never came down again.'), LL('电花', 'crackles')],
+    terron: [LL('指甲大的山', 'Fingernail Mountain'), LL('一座真正的山，只是还小。底下压着一粒更小的帐篷。', 'A real mountain, just a young one. Under it there is an even smaller tent.'), LL('细沙', 'fine sand')], aeris: [LL('没落地的羽毛', 'Never-Landed Feather'), LL('松开手，它会停在原来的高度，等你。', 'Let go of it, and it stays at the same height, waiting for you.'), LL('羽毛', 'feathers')],
+    nebula: [LL('掉队的小星', 'Straggler Star'), LL('它跑得慢，就干脆不追了，换了一个愿意等它的人。', 'It was slow, so it gave up the chase and found someone willing to wait for it.'), LL('星点', 'points of starlight')], mire: [LL('蘑菇的邮票', 'Mushroom Stamp'), LL('贴在哪里，哪里过几天就会收到一朵蘑菇。', 'Stick it anywhere, and in a few days a mushroom will be delivered there.'), LL('孢子', 'spores')],
+    ferra: [LL('最后一颗螺丝', 'The Last Screw'), LL('全站拧完以后多出来的那一颗。没有它也不会散，可它还是一直在找位置。', 'The one left over when the whole station was finished. Nothing needs it, but it is still looking for its place.'), LL('小齿轮', 'little gears')], glacia: [LL('去年的第一片雪', 'Last Year\'s First Snow'), LL('一直没有化，因为一直有人记得。', 'It has never melted, because someone has always remembered it.'), LL('雪花', 'snowflakes')],
+    agon: [LL('系歪的红绳', 'Crooked Red Cord'), LL('前代擂主第一次上场时系的，紧张得打错了结。', 'A former champion tied it on for a first bout, and was too nervous to get the knot right.'), LL('红绸', 'red silk')], umbra: [LL('借来的影子', 'Borrowed Shadow'), LL('借条上没有写归还日期。', 'There is no return date on the slip.'), LL('影丝', 'threads of shadow')], sona: [LL('半句歌', 'Half a Song'), LL('剩下的半句，要边走边想。', 'The other half you will have to think up as you walk.'), LL('音符', 'music notes')],
   };
   const LEAF = ['#4f9f3f', '#74c04c', '#a8dc6a'];
 
@@ -593,7 +593,7 @@
   // a floating line that stays on the screen as a whole, also while it pops in at one and a half times its size
   const say = (x, y, str, col) => { const c = G.ctx; let w = str.length * 24; if (c) { c.save(); c.font = 'bold 24px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif'; w = c.measureText(str).width; c.restore(); } const h = Math.min(470, w * 0.75 + 10); G.fx.text(clamp(x, h, G.W - h), y, str, col); };
   const emote = (ch, s, el) => { if (R && R.pal) R.pal.em = { ch, el, t: G.t, s: s || 1.8 }; };
-  const talk = (text, s) => { if (R && R.pal) R.pal.talk = { text, t: G.t, s: s || 2.2 + text.length * 0.09 }; };
+  const talk = (text, s) => { if (R && R.pal) R.pal.talk = { text, t: G.t, s: s || 2.2 + text.length * LL(0.09, 0.04) }; };
   const puff = (x, y, col, n) => { if (!R) return; for (let i = 0; i < (n || 8); i++) { const a = Math.random() * TAU, v = 20 + Math.random() * 40; R.parts.push({ k: 'puff', x, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.4 - 12, r: 3 + Math.random() * 5, t: 0, s: 0.5 + Math.random() * 0.3, c: col || '#e8e0d0' }); } };
   const sparks = (x, y, col, n) => { if (!R) return; for (let i = 0; i < (n || 12); i++) { const a = Math.random() * TAU, v = 50 + Math.random() * 110; R.parts.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, r: 3 + Math.random() * 4, t: 0, s: 0.6 + Math.random() * 0.5, c: col || '#ffe9a0', g: 90 }); } };
 
@@ -701,13 +701,13 @@
   const today = () => { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, s = S(); if (s.day.d !== k) s.day = { d: k, gift: 0, eat: {}, pat: {} }; return s.day; };
   function makeGift(st, p, u) {
     if (today().gift >= 6) { R.giftAt = G.t + 9999; return; }
-    for (let i = 0; i < 12; i++) { const q = { x: u.x + (Math.random() - 0.5) * 220, y: u.y + (Math.random() - 0.5) * 90 }; if (Math.hypot(q.x - u.x, q.y - u.y) < 50 || q.y < 340 || q.y > 575 || !st.T.nav.free(q.x, q.y) || (p.kind !== 'fly' && !st.T.nav.los(p, q))) continue; p.goal = { x: q.x, y: q.y, done: () => { R.gift = { t: G.t }; p.hop = 1; emote('!', 3); talk('它叼着什么，等你过去看。', 5); snd('leaf'); } }; break; }
+    for (let i = 0; i < 12; i++) { const q = { x: u.x + (Math.random() - 0.5) * 220, y: u.y + (Math.random() - 0.5) * 90 }; if (Math.hypot(q.x - u.x, q.y - u.y) < 50 || q.y < 340 || q.y > 575 || !st.T.nav.free(q.x, q.y) || (p.kind !== 'fly' && !st.T.nav.los(p, q))) continue; p.goal = { x: q.x, y: q.y, done: () => { R.gift = { t: G.t }; p.hop = 1; emote('!', 3); talk(LL('它叼着什么，等你过去看。', 'It has something in its mouth, and is waiting for you to come and see.'), 5); snd('leaf'); } }; break; }
     R.giftAt = G.t + 100 + Math.random() * 60 - hearts(p.uid) * 6;
   }
   function stepGift(st) { if (G.t - R.gift.t > 25) { R.gift = null; R.pal.trail = []; } }
   function takeGift(st) {
     const p = R.pal, d = today(), r = Math.random(), rank = G.planetRank(st.planet.id); R.gift = null; d.gift++; addBond(p.uid, 1); p.hop = 1; sparks(p.x, p.y - 30, '#ffe9a0', 10);
-    if (r < 0.62) { const n = G.randInt(8, 16) + 3 * rank; G.S.coins += n; say(p.x, p.y - 70, `+${n} 星币`, '#ffd23f'); sfx('coin'); } else { const id = r < 0.86 ? 'ore_' + st.planet.el : r < 0.95 ? 'potion' : 'capsule'; G.addItem(id, 1); say(p.x, p.y - 70, '+1 ' + G.ITEMS[id].name, '#ffe27a'); sfx('ore'); } talk(G.pick(['给你。', '它把东西轻轻放在你脚边。', '它看着你收好，才肯走开。']), 2.6); commit();
+    if (r < 0.62) { const n = G.randInt(8, 16) + 3 * rank; G.S.coins += n; say(p.x, p.y - 70, LL(`+${n} 星币`, `+${n} Star Coins`), '#ffd23f'); sfx('coin'); } else { const id = r < 0.86 ? 'ore_' + st.planet.el : r < 0.95 ? 'potion' : 'capsule'; G.addItem(id, 1); say(p.x, p.y - 70, '+1 ' + G.ITEMS[id].name, '#ffe27a'); sfx('ore'); } talk(G.pick([LL('给你。', 'For you.'), LL('它把东西轻轻放在你脚边。', 'It sets the thing down gently at your feet.'), LL('它看着你收好，才肯走开。', 'It won\'t leave until it has seen you put it away.')]), 2.6); commit();
   }
 
   // =====================================================================
@@ -760,9 +760,9 @@
     if (a.el === 'frost') { iceArea[s.id] = 1; nav(st, true); }
     if (!demo.on) { const v = S(); v.used[a.el] = (v.used[a.el] || 0) + 1; if (sy) { v.sync++; addBond(p.uid, 1); } }
     if (a.el === 'chime' && last) letOut(s, e);
-    if (!last) { if (demo.on) demo.step = stageOf(s) + 1; else S().half[s.id] = stageOf(s) + 1; const nx = s.k[stageOf(s)]; R.vis['e' + s.id] = G.t; delete R.told[s.id + nx + p.uid]; snd('open'); if (!skillsOf(p.sp).includes(nx)) talk(`后面还有东西。这回要的是「${SKILL[nx].n}」。`, 4.5); if (!demo.on) commit(); return; }
+    if (!last) { if (demo.on) demo.step = stageOf(s) + 1; else S().half[s.id] = stageOf(s) + 1; const nx = s.k[stageOf(s)]; R.vis['e' + s.id] = G.t; delete R.told[s.id + nx + p.uid]; snd('open'); if (!skillsOf(p.sp).includes(nx)) talk(LL(`后面还有东西。这回要的是「${SKILL[nx].n}」。`, `There\'s more behind it. This time it needs ${SKILL[nx].n}.`), 4.5); if (!demo.on) commit(); return; }
     if (was) { if (!demo.on) commit(); return; }
-    R.stamp = { s, t: G.t, sy, x: s.x, y: s.y - (a.el === 'frost' || a.el === 'plain' ? 26 : Math.min(74, TALL[a.el])), wait: a.el === 'frost' || a.el === 'gale', el: a.el }; if (R.stamp.wait && demo.on && demo.fetch) demo.fetch(s); if (R.stamp.wait) talk(a.el === 'frost' ? '桥好了，走上去看看。' : '路露出来了，过去看看。', 3.6);
+    R.stamp = { s, t: G.t, sy, x: s.x, y: s.y - (a.el === 'frost' || a.el === 'plain' ? 26 : Math.min(74, TALL[a.el])), wait: a.el === 'frost' || a.el === 'gale', el: a.el }; if (R.stamp.wait && demo.on && demo.fetch) demo.fetch(s); if (R.stamp.wait) talk(a.el === 'frost' ? LL('桥好了，走上去看看。', 'The bridge is ready. Walk out and see.') : LL('路露出来了，过去看看。', 'There\'s a way through. Go and have a look.'), 3.6);
     if (!R.stamp.wait) grant(s, sy); // on the books at once; the mark only flies
   }
   function stepStamp(st, dt) {
@@ -774,14 +774,14 @@
     if (demo.on) { demo.found[s.id] = 1; if (demo.onDone) demo.onDone(s); R.stamp && (R.stamp.after = () => showLine(s)); return; }
     const v = S(), rank = G.planetRank(s.pid), pair = s.k.length > 1, n = Math.round((20 + 12 * rank) * (pair && !s.nook ? 3 : 1) * (sy ? 1.5 : 1)); v.found[s.id] = 1; v.seen[s.id] = 1; delete v.half[s.id]; const it = s.nook ? null : pair ? ['capsule2', 1] : [[['ore_' + G.PLANETS[s.pid].el, 1], ['potion', 1], ['capsule', 1]][s.sd % 3][0], 1];
     G.S.coins += n; if (it) G.addItem(it[0], it[1]); addBond(R.pal && R.pal.uid, 1); const c = count(s.pid), first = nookOpen(s.pid) && c === NEED && !s.nook;
-    R.stamp.after = () => { showLine(s); say(R.st.player.x, R.st.player.y - 96, `+${n} 星币${it ? '　+1 ' + G.ITEMS[it[0]].name : ''}`, '#ffe27a'); if (first) later(2600, () => { const nk = placeSpots(s.pid).find((q) => q.nook), a = G.PLANETS[s.pid].areas.find((q) => q.id === nk.area); G.ui.toast(`${G.PLANETS[s.pid].name}的隐秘角落有了动静：去「${a.name}」找「${nk.n}」。`, 5200); snd('harp', 3); }); };
-    if (placeSpots(s.pid).every((q) => v.found[q.id]) && !v.full[s.pid]) { v.full[s.pid] = 1; G.addItem('capsule3', 1); later(3600, () => G.ui.toast(`${G.PLANETS[s.pid].name}的所有角落都有你们的脚印了！获得 ${G.ITEMS.capsule3.name} ×1`, 5000)); }
+    R.stamp.after = () => { showLine(s); say(R.st.player.x, R.st.player.y - 96, LL(`+${n} 星币${it ? '　+1 ' + G.ITEMS[it[0]].name : ''}`, `+${n} Star Coins${it ? '  +1 ' + G.ITEMS[it[0]].name : ''}`), '#ffe27a'); if (first) later(2600, () => { const nk = placeSpots(s.pid).find((q) => q.nook), a = G.PLANETS[s.pid].areas.find((q) => q.id === nk.area); G.ui.toast(LL(`${G.PLANETS[s.pid].name}的隐秘角落有了动静：去「${a.name}」找「${nk.n}」。`, `Something stirs in the Hidden Corner of ${G.PLANETS[s.pid].name}. Go to ${a.name} and look for ${nk.n}.`), 5200); snd('harp', 3); }); };
+    if (placeSpots(s.pid).every((q) => v.found[q.id]) && !v.full[s.pid]) { v.full[s.pid] = 1; G.addItem('capsule3', 1); later(3600, () => G.ui.toast(LL(`${G.PLANETS[s.pid].name}的所有角落都有你们的脚印了！获得 ${G.ITEMS.capsule3.name} ×1`, `You two have left your prints in every corner of ${G.PLANETS[s.pid].name}! Received ${G.ITEMS.capsule3.name} ×1`), 5000)); }
     commit();
   }
-  function showLine(s) { if (!R) return; R.card = { s, t: G.t }; if (s.nook) later(1400, () => { if (R && R.pal && !demo.on) talk('光从门后面漏出来。进去看看？', 4); }); }
+  function showLine(s) { if (!R) return; R.card = { s, t: G.t }; if (s.nook) later(1400, () => { if (R && R.pal && !demo.on) talk(LL('光从门后面漏出来。进去看看？', 'Light is leaking from behind the door. Go in and see?'), 4); }); }
   function letOut(s, e) { // the calmed creature stays nearby as an ordinary wild one, and does not run
     if (!e.beast) return; const st = R.st, q = st.T.nav.nearest(clamp(s.x - e.side * 30, 30, 930), s.y + 26, st.player), z = { x: q.x, y: q.y, rx: 26, ry: 8 }, def = st.area.spawns.find((v) => v.sp === e.beast) || {}, lo = Math.max(1, def.lvMin || 1), alt = TR.FLY[e.beast] || 0; R.vis['b' + s.id] = G.t;
-    st.c.wild.push({ id: 'fw' + G.t, sp: e.beast, lv: G.randInt(lo, Math.max(lo, def.lvMax || lo)), x: q.x, y: q.y, tx: q.x, ty: q.y, z, alt, swim: false, lum: demo.on ? false : G.rollLum(4), wait: 5, dir: 1, spd: 26, ph: Math.random() * 9, cool: 0, born: G.t, exp: G.t + 90 }); if (!demo.on) S().wild[s.id] = Date.now(); if (!demo.on) later(500, () => talk('它不跑了。想认识它的话，走过去就行。', 4.2));
+    st.c.wild.push({ id: 'fw' + G.t, sp: e.beast, lv: G.randInt(lo, Math.max(lo, def.lvMax || lo)), x: q.x, y: q.y, tx: q.x, ty: q.y, z, alt, swim: false, lum: demo.on ? false : G.rollLum(4), wait: 5, dir: 1, spd: 26, ph: Math.random() * 9, cool: 0, born: G.t, exp: G.t + 90 }); if (!demo.on) S().wild[s.id] = Date.now(); if (!demo.on) later(500, () => talk(LL('它不跑了。想认识它的话，走过去就行。', 'It has stopped running. If you\'d like to meet it, just walk over.'), 4.2));
   }
 
   // ---------- walking on ice: the pool counts as ground once it is frozen ----------
@@ -829,7 +829,7 @@
   }
   const topOf = (s) => (s.pool || kindNow(s) === 'frost' ? 36 : TALL[kindNow(s)] || 60);
 
-  function wrap(c, text, w) { const L = []; let s = ''; for (const ch of text) { if (c.measureText(s + ch).width > w && !'，。！？」…'.includes(ch)) { L.push(s); s = ch; } else s += ch; } if (s) L.push(s); return L; }
+  function wrap(c, text, w) { const L = []; let s = ''; for (const ch of LL(text, text.match(/\S+\s*/g) || [])) { if (c.measureText(s + ch).width > w && !'，。！？」…'.includes(ch)) { L.push(s); s = ch; } else s += ch; } if (s) L.push(s); return L; }
   function drawTalk(c, t) {
     const p = R.pal; if (!p) return; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; const air = p.kind === 'fly' ? p.alt + airOf(p.sp) * p.size / 100 + 4 : 0;
     if (p.em && G.t - p.em.t < p.em.s) { const a = G.t - p.em.t, z = pop(seg(a, 0, 0.22)) * (1 - seg(a, p.em.s - 0.2, p.em.s)), x = p.x + p.dir * -4, y = p.y - p.h - air - 20 - Math.abs(Math.sin(a * 6)) * 3 * (1 - seg(a, 0, 1)); if (!(p.talk && !p.em.el)) { c.save(); c.translate(x, y); c.scale(z, z); if (p.em.el) icon(c, p.em.el, 0, 0, 13); else { E(c, 0, 0, 12); ink(c, '#fffaf0', 2); P(c, [[-4, 10], [4, 10], [0, 16]]); flat(c, '#fffaf0'); if (p.em.ch === '♥') heart(c, 0, 1, 1.1, '#ff7f98', 1); else if (p.em.ch === '♪') note(c, -2, 5, 0.8, '#5aa8e8', 1); else { c.fillStyle = p.em.ch === '!' ? '#f0703c' : '#4a78d8'; c.font = `700 16px ${FT}`; c.fillText(p.em.ch, 0, 1); } } c.restore(); } } else p.em = null;
@@ -838,8 +838,8 @@
   }
   function drawRing(c, a) {
     if (a.ph !== 'do') return; const t = G.t - a.t, x = a.s.x, y = a.s.y - (a.el === 'plain' || a.el === 'frost' ? 14 : TALL[a.el] * 0.48), col = SKILL[a.el].c; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
-    if (!a.hit && t > 0.2) { const q = clamp(1 - (t - 0.2) / (a.beat - 0.2), -0.3, 1), r = 22 + 62 * q, al = Math.min(1, (t - 0.2) * 5); c.globalAlpha = al; E(c, x, y, 22); c.setLineDash([5, 4]); c.lineWidth = 3; c.strokeStyle = 'rgba(255,250,235,0.95)'; c.stroke(); c.setLineDash([]); if (r > 2) { E(c, x, y, r); c.lineWidth = 7; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = Math.abs(t - a.beat) < 0.18 ? '#ffe35a' : col; c.stroke(); } if (!demo.on && peek().sync < 3) { c.font = `700 13px ${FT}`; c.lineWidth = 4; c.strokeStyle = INK; c.strokeText('两圈合上时，点一下！', x, a.s.y + 36); c.fillStyle = '#fff3c4'; c.fillText('两圈合上时，点一下！', x, a.s.y + 36); } }
-    if (a.hit === 1) { const q = seg(G.t - a.hitT, 0, 0.7); if (q < 1) { c.globalAlpha = 1 - q; E(c, x, y, 22 + out(q) * 74); c.lineWidth = 9 * (1 - q) + 1; c.strokeStyle = '#ffe35a'; c.stroke(); E(c, x, y, 22 + out(q) * 44); c.lineWidth = 4 * (1 - q) + 0.5; c.strokeStyle = '#ffffff'; c.stroke(); } const z = seg(G.t - a.hitT, 0, 1.2); if (z < 1) { c.globalAlpha = 1 - z * z; c.font = `${24 * pop(seg(z, 0, 0.25)) + 1}px ${FD}`; c.lineWidth = 6; c.strokeStyle = INK; const ty = a.s.y - TALL[a.el] - 26 - z * 14; c.strokeText('合拍！', x, ty); c.fillStyle = '#ffe35a'; c.fillText('合拍！', x, ty); } }
+    if (!a.hit && t > 0.2) { const q = clamp(1 - (t - 0.2) / (a.beat - 0.2), -0.3, 1), r = 22 + 62 * q, al = Math.min(1, (t - 0.2) * 5); c.globalAlpha = al; E(c, x, y, 22); c.setLineDash([5, 4]); c.lineWidth = 3; c.strokeStyle = 'rgba(255,250,235,0.95)'; c.stroke(); c.setLineDash([]); if (r > 2) { E(c, x, y, r); c.lineWidth = 7; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = Math.abs(t - a.beat) < 0.18 ? '#ffe35a' : col; c.stroke(); } if (!demo.on && peek().sync < 3) { c.font = `700 13px ${FT}`; c.lineWidth = 4; c.strokeStyle = INK; c.strokeText(LL('两圈合上时，点一下！', 'Click when the two rings meet!'), x, a.s.y + 36); c.fillStyle = '#fff3c4'; c.fillText(LL('两圈合上时，点一下！', 'Click when the two rings meet!'), x, a.s.y + 36); } }
+    if (a.hit === 1) { const q = seg(G.t - a.hitT, 0, 0.7); if (q < 1) { c.globalAlpha = 1 - q; E(c, x, y, 22 + out(q) * 74); c.lineWidth = 9 * (1 - q) + 1; c.strokeStyle = '#ffe35a'; c.stroke(); E(c, x, y, 22 + out(q) * 44); c.lineWidth = 4 * (1 - q) + 0.5; c.strokeStyle = '#ffffff'; c.stroke(); } const z = seg(G.t - a.hitT, 0, 1.2); if (z < 1) { c.globalAlpha = 1 - z * z; c.font = `${24 * pop(seg(z, 0, 0.25)) + 1}px ${FD}`; c.lineWidth = 6; c.strokeStyle = INK; const ty = a.s.y - TALL[a.el] - 26 - z * 14; c.strokeText(LL('合拍！', 'In time!'), x, ty); c.fillStyle = '#ffe35a'; c.fillText(LL('合拍！', 'In time!'), x, ty); } }
     c.restore();
   }
   function drawFind(c) { // a strip of paper with the name of the find and its line
@@ -859,7 +859,7 @@
       if (s.nook && !nookOpen(pid) ) continue; const f = found(s.id), el = kindNow(s), flatK = el === 'frost' || el === 'plain', acting = R.act && R.act.s === s && R.cam > 0.02, e = envOf(s);
       if (el === 'chime' || s.k.includes('chime')) { const d = Math.hypot(st.player.x - s.x, st.player.y - s.y); e.peek += ((st.moving && d < 190 ? 0.12 : 0.62 + 0.2 * Math.sin(t * 0.9 + s.sd)) - e.peek) * 0.06; }
       const lab = near(s) || R.hov === s.id, nk = f && s.nook && !(R.stamp && R.stamp.s === s);
-      if (nk) { out_.push({ id: 'fw_' + s.id, x: s.x, y: s.y, hw: 34, h: 88, live: true, label: lab ? KEEP[pid][0] && (peek().keep[pid] ? '隐秘角落' : '里面有光') : null, mark: !demo.on && !peek().keep[pid] ? '!' : null, draw: (c, tt, h) => { c.save(); c.translate(s.x, s.y); drawDoor(c, tt, e.P, h); c.restore(); R.hov = h ? s.id : R.hov === s.id ? null : R.hov; }, onClick: () => enterNook(pid) }); continue; }
+      if (nk) { out_.push({ id: 'fw_' + s.id, x: s.x, y: s.y, hw: 34, h: 88, live: true, label: lab ? KEEP[pid][0] && (peek().keep[pid] ? LL('隐秘角落', 'Hidden Corner') : LL('里面有光', 'A light inside')) : null, mark: !demo.on && !peek().keep[pid] ? '!' : null, draw: (c, tt, h) => { c.save(); c.translate(s.x, s.y); drawDoor(c, tt, e.P, h); c.restore(); R.hov = h ? s.id : R.hov === s.id ? null : R.hov; }, onClick: () => enterNook(pid) }); continue; }
       if (flatK || (s.k[0] === 'frost' && (stageOf(s) || f))) out_.push({ id: 'fw_g' + s.id, x: s.x, y: s.y - s.ry - 3, hw: -1, h: 10, draw: (c, tt) => { if (flatK) drawSpot(c, s, tt); else { c.save(); c.translate(s.x, s.y); D.frost(c, 1, tt, e); c.restore(); } } });
       const iced = el === 'frost' && ice(s.id), quiet = f && !live(s); // a frozen pool is just ground
       out_.push({ id: 'fw_' + s.id, x: s.x, y: s.y, hw: iced || pend(s) || (quiet && flatK) ? -1 : s.pool || el === 'frost' ? 36 : HW[el] - 6, h: topOf(s), live: live(s), label: lab && !acting ? s.n : null, draw: (c, tt, h) => { if (!flatK) drawSpot(c, s, tt); badge(c, s, tt); R.hov = h ? s.id : R.hov === s.id ? null : R.hov; }, onClick: () => touch(s) });
@@ -919,44 +919,44 @@
     const K = SKILL[el], T = G.S.team.filter((m) => hasSkill(m, el) && m.hp > 0), home = PLACES.filter((p) => G.PLANETS[p].el === el), tired = G.S.team.some((m) => hasSkill(m, el) && m.hp <= 0);
     const modal = G.ui.modal({ title: s.n, compact: true, body: [
       el_('div', { style: 'display:flex;gap:12px;align-items:center;margin-bottom:12px' }, [iconEl(el, 46), el_('div', {}, [el_('div', { style: 'font:20px var(--font-display);color:var(--firefly)', text: K.n }), el_('div', { class: 'muted', style: 'font-size:14px', text: K.d })])]),
-      s.k.length > 1 ? el_('div', { style: 'display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:13px' }, [el_('span', { class: 'muted', text: '这里要接着用两手：' }), iconEl(s.k[0], 24, { off: stageOf(s) > 0 }), el_('span', { text: '→' }), iconEl(s.k[1], 24)]) : null,
-      T.length ? el_('div', { style: 'display:grid;gap:8px' }, [...T.slice(0, 3).map((m) => el_('div', { class: 'card', style: 'display:flex;align-items:center;gap:10px;padding:6px 10px' }, [G.ui.monIcon(m.sp, 46), el_('div', { style: 'flex:1', text: nameOf(m) }), el_('button', { class: 'btn small primary', text: '让它领路', onclick: () => leadAnd(m, s, modal) })])), el_('div', { class: 'muted', style: 'font-size:12.5px', text: '领路的伙伴排在队伍第一位，遇到战斗也会第一个上场。' })])
-        : el_('div', { style: 'font-size:14px;line-height:1.7', html: `${tired ? '会这一手的伙伴累倒了，先让它恢复一下。' : `队伍里还没有会这一手的伙伴。<b>${G.ELS[el].name}</b>属性的星灵都会` + (el === 'plain' ? '，每颗星球的着陆点附近都常见到它们。' : `，去「${home.map((p) => G.PLANETS[p].name).join('」「')}」能认识它们。`)}<br><span class="muted">不急。这里会一直等着。</span>` }),
-    ], buttons: [{ label: '先看看别处' }] });
+      s.k.length > 1 ? el_('div', { style: 'display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:13px' }, [el_('span', { class: 'muted', text: LL('这里要接着用两手：', 'This one takes two skills in a row:') }), iconEl(s.k[0], 24, { off: stageOf(s) > 0 }), el_('span', { text: '→' }), iconEl(s.k[1], 24)]) : null,
+      T.length ? el_('div', { style: 'display:grid;gap:8px' }, [...T.slice(0, 3).map((m) => el_('div', { class: 'card', style: 'display:flex;align-items:center;gap:10px;padding:6px 10px' }, [G.ui.monIcon(m.sp, 46), el_('div', { style: 'flex:1', text: nameOf(m) }), el_('button', { class: 'btn small primary', text: LL('让它领路', 'Let It Lead'), onclick: () => leadAnd(m, s, modal) })])), el_('div', { class: 'muted', style: 'font-size:12.5px', text: LL('领路的伙伴排在队伍第一位，遇到战斗也会第一个上场。', 'The partner in the lead stands first on your team, and is also the first into battle.') })])
+        : el_('div', { style: 'font-size:14px;line-height:1.7', html: LL(`${tired ? '会这一手的伙伴累倒了，先让它恢复一下。' : `队伍里还没有会这一手的伙伴。<b>${G.ELS[el].name}</b>属性的星灵都会` + (el === 'plain' ? '，每颗星球的着陆点附近都常见到它们。' : `，去「${home.map((p) => G.PLANETS[p].name).join('」「')}」能认识它们。`)}<br><span class="muted">不急。这里会一直等着。</span>`, `${tired ? 'Your partner with this skill is worn out. Let it recover first.' : `No one on your team has this skill yet. Any <b>${G.ELS[el].name}</b> Lumen does` + (el === 'plain' ? ', and they are often seen near the landing site of every planet.' : `. You can meet them on ${home.map((p) => G.PLANETS[p].name).join(' or ')}.`)}<br><span class="muted">No hurry. This will still be here.</span>`) }),
+    ], buttons: [{ label: LL('先看看别处', 'Look Elsewhere First') }] });
     if (R && R.pal) { emote('?', 1.6); }
   }
 
-  const SNACK = [['蜜芽饼', '#e8b45a', 'moss'], ['海盐冻', '#7fcff0', 'tide'], ['烤坚果', '#c88a4a', 'flame']], likes = (sp) => hash(sp) % 3;
+  const SNACK = [[LL('蜜芽饼', 'Honeybud Cake'), '#e8b45a', 'moss'], [LL('海盐冻', 'Sea-Salt Jelly'), '#7fcff0', 'tide'], [LL('烤坚果', 'Roasted Nuts'), '#c88a4a', 'flame']], likes = (sp) => hash(sp) % 3;
   const SAY = {
-    moss: ['它把脚趾埋进土里，歪着头等了一会儿，好像在问你要不要也试试。', '它闻了闻你的袖子，在上面找到一粒你不知道的草籽。', '它晒太阳的时候，会往旁边挪一点，给你留个位置。'], tide: ['它吐了个泡泡，泡泡里倒映着一个很小的你。', '它的尾巴在地上画了一道水痕，刚好是一个箭头，指着你。', '它听了听风里的潮气，说（大概是说）明天会下雨。'],
-    flame: ['它靠过来，你的手一下子就不冷了。', '它打了个嗝，冒出一颗火星，自己先吓了一跳。', '它盯着远处的光看了很久。火总是认得火。'], bolt: ['你伸手，它也伸手，啪的一下。它笑得很得意。', '它把耳朵贴在你的通讯器上，学里面的杂音。', '它跑了三圈停下来，看你有没有数清楚。'],
-    rock: ['它捡了一块石头放在你面前，又捡了一块放在自己面前。扯平了。', '它坐下来的时候，地面轻轻点了一下头。', '它什么也没说。和它待在一起，不说话也很好。'], gale: ['它张开翅膀挡在你前面，等一阵风过去，又若无其事地收起来。', '它把一片叶子吹到你头上，转过头假装在看别处。', '它停在你旁边，羽毛还在轻轻地抖，像刚从很高的地方回来。'],
-    star: ['它抬头看天，你也抬头看天。白天的星星，它也看得见。', '它眼睛里的光点动了动，排成一个你认不出来的图案。', '它靠着你的影子坐下。它说影子也是一种夜晚。'], frost: ['它呵了一口气，在空气里画了朵花，三秒钟就没了。它又画了一朵。', '它的脚印边上结着一圈霜，整整齐齐。', '它把额头贴在你的手背上，凉凉的，很认真。'],
-    brawl: ['它对着空气打了一套拳，最后一下停在你鼻尖前面，咧嘴一笑。', '它捏了捏你的胳膊，叹了口气，又拍了拍你的肩。', '它每赢一次，都要回头看你有没有看见。'], shade: ['你转过身，它不在。你转回来，它就在你影子里。', '它把一枚你昨天弄丢的扣子还给了你，没有解释。', '它不喜欢太亮的地方，可是你站在哪里，它就站在哪里。'],
-    gear: ['它身上有一个齿轮转得比别的快一点。你靠近的时候，它就转得更快一点。', '它给你播放了一段录音：是你昨天的笑声。', '它把一颗擦得很亮的螺母滚到你脚边，又滚回去。'], venom: ['它想摸摸你，又把手缩回去，在自己身上擦了三遍才伸过来。', '它很小心地绕开你碰过的花，怕它们不喜欢自己。', '它的皮肤变了一下颜色。那个颜色，好像是高兴。'],
-    chime: ['它哼了一小段，停下来等你。你接上了，虽然跑了调。', '它记得你每一种脚步声。今天的这种，它最喜欢。', '它把耳朵凑到你胸口听了一会儿，然后跟着打起了拍子。'], plain: ['它在你脚边打了个滚，露出肚子，又很快翻了回来。', '它把你闻了一遍，好像在确认今天的你还是昨天的你。', '它咬着你的鞋带走了两步，意思是：往这边。'],
+    moss: [LL('它把脚趾埋进土里，歪着头等了一会儿，好像在问你要不要也试试。', 'It buries its toes in the soil and waits a while with its head to one side, as if asking whether you\'d like to try.'), LL('它闻了闻你的袖子，在上面找到一粒你不知道的草籽。', 'It sniffs your sleeve and finds a grass seed there you didn\'t know about.'), LL('它晒太阳的时候，会往旁边挪一点，给你留个位置。', 'When it lies in the sun, it moves over a little to leave you room.')], tide: [LL('它吐了个泡泡，泡泡里倒映着一个很小的你。', 'It blows a bubble. In the bubble is a very small you, upside down.'), LL('它的尾巴在地上画了一道水痕，刚好是一个箭头，指着你。', 'Its tail draws a wet line on the ground. It happens to be an arrow, and it points at you.'), LL('它听了听风里的潮气，说（大概是说）明天会下雨。', 'It listens to the damp in the wind and says (probably) that it will rain tomorrow.')],
+    flame: [LL('它靠过来，你的手一下子就不冷了。', 'It leans in, and all at once your hands aren\'t cold.'), LL('它打了个嗝，冒出一颗火星，自己先吓了一跳。', 'It hiccups, a spark pops out, and it is the first to be startled.'), LL('它盯着远处的光看了很久。火总是认得火。', 'It looks at a far-off light for a long time. Fire always knows fire.')], bolt: [LL('你伸手，它也伸手，啪的一下。它笑得很得意。', 'You put out a hand, it puts out a paw, and there\'s a snap. It looks very pleased with itself.'), LL('它把耳朵贴在你的通讯器上，学里面的杂音。', 'It puts its ear to your communicator and practices the static.'), LL('它跑了三圈停下来，看你有没有数清楚。', 'It runs three laps and stops, to see if you were counting.')],
+    rock: [LL('它捡了一块石头放在你面前，又捡了一块放在自己面前。扯平了。', 'It puts a stone in front of you, then another in front of itself. Now you\'re even.'), LL('它坐下来的时候，地面轻轻点了一下头。', 'When it sits down, the ground gives a small nod.'), LL('它什么也没说。和它待在一起，不说话也很好。', 'It doesn\'t say anything. With this one, not talking is fine.')], gale: [LL('它张开翅膀挡在你前面，等一阵风过去，又若无其事地收起来。', 'It spreads its wings in front of you until the gust is past, then folds them as if nothing had happened.'), LL('它把一片叶子吹到你头上，转过头假装在看别处。', 'It blows a leaf onto your head, then turns away and pretends to look at something else.'), LL('它停在你旁边，羽毛还在轻轻地抖，像刚从很高的地方回来。', 'It lands beside you, feathers still trembling a little, as if back from somewhere very high.')],
+    star: [LL('它抬头看天，你也抬头看天。白天的星星，它也看得见。', 'It looks up at the sky, so you look up too. It can see the stars even by day.'), LL('它眼睛里的光点动了动，排成一个你认不出来的图案。', 'The points of light in its eyes shift, and settle into a pattern you don\'t recognize.'), LL('它靠着你的影子坐下。它说影子也是一种夜晚。', 'It sits down against your shadow. Shadows, it says, are a kind of night.')], frost: [LL('它呵了一口气，在空气里画了朵花，三秒钟就没了。它又画了一朵。', 'It breathes out and draws a flower in the air. Three seconds, and it\'s gone. It draws another.'), LL('它的脚印边上结着一圈霜，整整齐齐。', 'There is a rim of frost around each of its footprints, all very neat.'), LL('它把额头贴在你的手背上，凉凉的，很认真。', 'It presses its forehead to the back of your hand. Cool, and very serious.')],
+    brawl: [LL('它对着空气打了一套拳，最后一下停在你鼻尖前面，咧嘴一笑。', 'It shadowboxes a whole routine, stops the last punch just short of your nose, and grins.'), LL('它捏了捏你的胳膊，叹了口气，又拍了拍你的肩。', 'It squeezes your arm, sighs, and pats you on the shoulder.'), LL('它每赢一次，都要回头看你有没有看见。', 'Every time it wins, it looks back to see whether you saw.')], shade: [LL('你转过身，它不在。你转回来，它就在你影子里。', 'You turn around, and it\'s gone. You turn back, and there it is in your shadow.'), LL('它把一枚你昨天弄丢的扣子还给了你，没有解释。', 'It gives you back a button you lost yesterday. It offers no explanation.'), LL('它不喜欢太亮的地方，可是你站在哪里，它就站在哪里。', 'It doesn\'t like bright places. But wherever you stand, it stands there too.')],
+    gear: [LL('它身上有一个齿轮转得比别的快一点。你靠近的时候，它就转得更快一点。', 'One of its gears turns a little faster than the rest. When you come close, it turns faster still.'), LL('它给你播放了一段录音：是你昨天的笑声。', 'It plays you a recording: you, laughing, yesterday.'), LL('它把一颗擦得很亮的螺母滚到你脚边，又滚回去。', 'It rolls a well-polished nut to your feet, then rolls it back again.')], venom: [LL('它想摸摸你，又把手缩回去，在自己身上擦了三遍才伸过来。', 'It wants to touch you, pulls back, wipes its hand on itself three times, and tries again.'), LL('它很小心地绕开你碰过的花，怕它们不喜欢自己。', 'It walks carefully around the flowers you touched, in case they don\'t like it.'), LL('它的皮肤变了一下颜色。那个颜色，好像是高兴。', 'Its skin changes color for a moment. That color is probably happiness.')],
+    chime: [LL('它哼了一小段，停下来等你。你接上了，虽然跑了调。', 'It hums a few bars and waits for you. You pick up the tune, more or less in key.'), LL('它记得你每一种脚步声。今天的这种，它最喜欢。', 'It knows every kind of footstep you have. Today\'s is its favorite.'), LL('它把耳朵凑到你胸口听了一会儿，然后跟着打起了拍子。', 'It listens at your chest for a while, then starts tapping along.')], plain: [LL('它在你脚边打了个滚，露出肚子，又很快翻了回来。', 'It rolls over at your feet, shows its belly, and quickly rolls back.'), LL('它把你闻了一遍，好像在确认今天的你还是昨天的你。', 'It sniffs you all over, as if checking that you are the same you as yesterday.'), LL('它咬着你的鞋带走了两步，意思是：往这边。', 'It takes your shoelace in its teeth and walks two steps. Meaning: this way.')],
   };
   const AT = {
-    verda: ['草在风里往同一个方向倒，它也跟着歪了歪头。', '它在树洞前面停了很久，跟里面的谁打了个招呼。'], marea: ['它追着退下去的浪跑，浪回来的时候又尖叫着跑回来。', '它把贝壳翻过来又翻过去，确认里面没有人在家。'], pyra: ['地是热的，它走两步就换一只脚。', '它远远看着火山，火山也远远地冒了一口烟。'],
-    volta: ['每次打雷，它都抬头看你：不是我干的。', '它的影子被闪电印在墙上，比它自己大了好多倍。'], terron: ['它朝山谷喊了一声。山谷回答得比它响，它很不服气。', '它在岩壁上找到一道划痕，拿自己的爪子比了比，还差一点。'], aeris: ['它往下看了一眼云海，然后悄悄站到你的内侧来。', '风太大的时候，它咬着你的衣角。'],
-    nebula: ['它伸手去碰一颗星，碰到了，吓得赶紧放下。', '这里没有回声。它靠得比平时近了一点。'], mire: ['它踩进泥里，拔出来的时候响了一声。它又踩了一次。', '蘑菇在发光，它对着蘑菇做了个鬼脸。'], ferra: ['它敲敲墙，墙里有什么也敲了敲。', '旧广播沙沙响，它端正地坐好，等着下一班车。'],
-    glacia: ['它滑了一跤，站起来看看你，又故意滑了一跤。', '它的呼吸变成一小团云，它追着那团云跑。'], agon: ['它向空空的看台鞠了一躬，自己给自己鼓掌。', '鼓声一响，它的腰就挺直了。'], umbra: ['它数了数，你们有两个人，三个影子。', '天一直是傍晚，它就一直没有困。'], sona: ['它跺了跺脚，沙子唱了个「嗡」。它乐坏了。', '它把耳朵贴在沙丘上，示意你也来听。'],
+    verda: [LL('草在风里往同一个方向倒，它也跟着歪了歪头。', 'The grass all leans one way in the wind. It tilts its head to match.'), LL('它在树洞前面停了很久，跟里面的谁打了个招呼。', 'It stops at the tree hollow for a long time, and says hello to somebody inside.')], marea: [LL('它追着退下去的浪跑，浪回来的时候又尖叫着跑回来。', 'It chases the wave out, then comes shrieking back when the wave does.'), LL('它把贝壳翻过来又翻过去，确认里面没有人在家。', 'It turns the shell over, and over again, to make sure no one is home.')], pyra: [LL('地是热的，它走两步就换一只脚。', 'The ground is hot. Every two steps, it changes feet.'), LL('它远远看着火山，火山也远远地冒了一口烟。', 'It watches the volcano from far away. From far away, the volcano puffs back.')],
+    volta: [LL('每次打雷，它都抬头看你：不是我干的。', 'Every time it thunders, it looks up at you: That wasn\'t me.'), LL('它的影子被闪电印在墙上，比它自己大了好多倍。', 'The lightning prints its shadow on the wall, many times bigger than it is.')], terron: [LL('它朝山谷喊了一声。山谷回答得比它响，它很不服气。', 'It shouts at the valley. The valley answers louder. It is not happy about this.'), LL('它在岩壁上找到一道划痕，拿自己的爪子比了比，还差一点。', 'It finds a scratch on the cliff and holds its own claw up to it. Not quite there yet.')], aeris: [LL('它往下看了一眼云海，然后悄悄站到你的内侧来。', 'It takes one look down at the clouds, then quietly moves to the inner side of you.'), LL('风太大的时候，它咬着你的衣角。', 'When the wind gets too strong, it holds the hem of your coat in its teeth.')],
+    nebula: [LL('它伸手去碰一颗星，碰到了，吓得赶紧放下。', 'It reaches out to touch a star, touches it, and puts it down in a hurry.'), LL('这里没有回声。它靠得比平时近了一点。', 'There are no echoes here. It stays a little closer than usual.')], mire: [LL('它踩进泥里，拔出来的时候响了一声。它又踩了一次。', 'It steps in the mud, and there\'s a noise when it pulls its foot out. It does it again.'), LL('蘑菇在发光，它对着蘑菇做了个鬼脸。', 'The mushrooms are glowing. It makes a face at them.')], ferra: [LL('它敲敲墙，墙里有什么也敲了敲。', 'It knocks on the wall. Something in the wall knocks, too.'), LL('旧广播沙沙响，它端正地坐好，等着下一班车。', 'The old loudspeaker crackles. It sits up straight and waits for the next train.')],
+    glacia: [LL('它滑了一跤，站起来看看你，又故意滑了一跤。', 'It slips, gets up, looks at you, and slips again on purpose.'), LL('它的呼吸变成一小团云，它追着那团云跑。', 'Its breath turns into a little cloud, and it runs after the cloud.')], agon: [LL('它向空空的看台鞠了一躬，自己给自己鼓掌。', 'It bows to the empty stands and gives itself a round of applause.'), LL('鼓声一响，它的腰就挺直了。', 'At the sound of the drum, its back goes straight.')], umbra: [LL('它数了数，你们有两个人，三个影子。', 'It counts. There are two of you, and three shadows.'), LL('天一直是傍晚，它就一直没有困。', 'It has been dusk the whole time, so it hasn\'t been sleepy the whole time.')], sona: [LL('它跺了跺脚，沙子唱了个「嗡」。它乐坏了。', 'It stamps, and the sand goes "voom." It is overjoyed.'), LL('它把耳朵贴在沙丘上，示意你也来听。', 'It puts its ear to the dune, and waves you over to listen.')],
   };
-  const PAT = ['它眯起眼睛，往你手心里顶了顶。', '它装作没在意，身体却往这边靠了过来。', '它抖了抖，又把头伸回来：再一下。', '它安静下来，你能感觉到它的心跳。'], HURT = ['它有点累，但一看见你就站了起来。', '它把受伤的那一边藏到身后。先带它去歇一歇吧。'];
+  const PAT = [LL('它眯起眼睛，往你手心里顶了顶。', 'It narrows its eyes and pushes its head into your palm.'), LL('它装作没在意，身体却往这边靠了过来。', 'It acts as if it hasn\'t noticed, but the rest of it is leaning your way.'), LL('它抖了抖，又把头伸回来：再一下。', 'It shakes itself, then puts its head back: again.'), LL('它安静下来，你能感觉到它的心跳。', 'It goes quiet. You can feel its heartbeat.')], HURT = [LL('它有点累，但一看见你就站了起来。', 'It is a little tired, but it got up as soon as it saw you.'), LL('它把受伤的那一边藏到身后。先带它去歇一歇吧。', 'It keeps its hurt side turned away from you. Take it somewhere to rest first.')];
   const lastSay = {};
   function openCard() {
     if (!R || !R.pal || demo.on) return; closeCard(); const p = R.pal, m = lead(); if (!m) return; p.nap = 0; p.still = 0; sfx('open'); const pid = R.st.planet.id, lay = G.ui.layer('fw'); card = lay;
     const line = el_('div', { class: 'fw-line', style: 'font-size:14px;line-height:1.6;min-height:45px;margin:6px 0 9px' }), hs = el_('span', { style: 'letter-spacing:1px;color:#ff8fa4;font-size:14px' }), row = el_('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' });
     const upd = () => { const n = hearts(m.uid); hs.textContent = '♥'.repeat(n) + '♡'.repeat(5 - n); }, tell = (s) => { line.textContent = s; };
-    const main = () => { row.replaceChildren(...[['说话', say], ['摸摸', pat], ['点心', snack], ['领路', swap], ['小物', wear]].map(([l, f]) => el_('button', { class: 'btn small', text: l, onclick: f }))); };
-    const back = (kids) => row.replaceChildren(...kids, el_('button', { class: 'btn small', text: '返回', onclick: () => { main(); tell('它看着你。'); } }));
+    const main = () => { row.replaceChildren(...[[LL('说话', 'Talk'), say], [LL('摸摸', 'Pet'), pat], [LL('点心', 'Snack'), snack], [LL('领路', 'Lead the Way'), swap], [LL('小物', 'Keepsake'), wear]].map(([l, f]) => el_('button', { class: 'btn small', text: l, onclick: f }))); };
+    const back = (kids) => row.replaceChildren(...kids, el_('button', { class: 'btn small', text: LL('返回', 'Back'), onclick: () => { main(); tell(LL('它看着你。', 'It looks at you.')); } }));
     function say() { const hurt = m.hp < G.statsOf(m).hp * 0.35, L = hurt ? HURT : [...SAY[skillsOf(m.sp)[0] || 'plain'], ...AT[pid], ...(skillsOf(m.sp)[1] ? SAY[skillsOf(m.sp)[1]] : [])], w = L.filter((q) => q !== lastSay[m.uid]), s = G.pick(w); lastSay[m.uid] = s; tell(s); emote(hurt ? '?' : G.pick(['♪', '!', '♥']), 1.6); p.hop = 1; snd('note', hash(m.sp) % 5); }
     function pat() { const d = today(); d.pat = d.pat || {}; if (!d.pat[m.uid]) { d.pat[m.uid] = 1; addBond(m.uid, 1); commit(); } tell(G.pick(PAT)); for (let i = 0; i < 4; i++) later(i * 110, () => { if (R) sparks(p.x + (i - 1.5) * 9, p.y - p.h, '#ff9fb4', 2); }); emote('♥', 1.8); p.sq = 0.22; snd('puff'); upd(); }
-    function snack() { const d = today(), left = 3 - (d.eat[m.uid] || 0); tell(left > 0 ? `要给它哪一种？每样 20 星币。${bondN(m.uid) >= 9 ? `你记得它最喜欢${SNACK[likes(m.sp)][0]}。` : ''}` : '它拍了拍肚子，今天吃饱了。'); back(left > 0 ? SNACK.map(([n], i) => el_('button', { class: 'btn small', text: n, disabled: G.S.coins < 20, onclick: () => { if (G.S.coins < 20) return; G.S.coins -= 20; d.eat[m.uid] = (d.eat[m.uid] || 0) + 1; const fav = i === likes(m.sp); addBond(m.uid, fav ? 3 : 1); tell(fav ? `它两口就吃完了${n}，然后看着你的口袋。这是它最喜欢的！` : `它认真地吃完了${n}，把碎屑也舔干净了。`); emote(fav ? '♥' : '♪', 2); p.hop = 1; sfx(fav ? 'heal' : 'ore'); commit(); upd(); main(); } })) : []); }
-    function swap() { const o = G.S.team.filter((q) => q !== m && q.hp > 0); tell(o.length ? '换谁走在你身边？领路的也会第一个上场战斗。' : '现在只有它能陪你走。'); back(o.map((q) => { const b = el_('button', { class: 'btn small', title: nameOf(q), 'aria-label': nameOf(q), style: 'padding:3px 8px;display:flex;align-items:center;gap:3px', onclick: () => { setLead(q); closeCard(); later(200, () => { emote('!', 1.4); if (R && R.pal) R.pal.hop = 1; }); } }, [G.ui.monIcon(q.sp, 34), ...skillsOf(q.sp).map((x) => iconEl(x, 18))]); return b; })); }
-    function wear() { const v = S(), own = PLACES.filter((q) => v.keep[q]); tell(own.length ? '戴上一件，它走过的地方就会留下一点痕迹。' : '每颗星球都藏着一个隐秘角落，里面各有一件小物。先在那颗星球找到四处地方吧。'); back(own.map((q) => el_('button', { class: ['btn small', v.wear === q && 'primary'], text: KEEP[q][0], title: KEEP[q][1], onclick: () => { v.wear = v.wear === q ? '' : q; tell(v.wear ? `${KEEP[q][1]}（${KEEP[q][2]}）` : '它把小物收好了。'); commit(); wear2(); } }))); function wear2() { const t0 = line.textContent; wear(); tell(t0); } }
+    function snack() { const d = today(), left = 3 - (d.eat[m.uid] || 0); tell(left > 0 ? LL(`要给它哪一种？每样 20 星币。${bondN(m.uid) >= 9 ? `你记得它最喜欢${SNACK[likes(m.sp)][0]}。` : ''}`, `Which one? Each costs 20 Star Coins.${bondN(m.uid) >= 9 ? ` You remember that its favorite is ${SNACK[likes(m.sp)][0]}.` : ''}`) : LL('它拍了拍肚子，今天吃饱了。', 'It pats its belly. It has had enough for today.')); back(left > 0 ? SNACK.map(([n], i) => el_('button', { class: 'btn small', text: n, disabled: G.S.coins < 20, onclick: () => { if (G.S.coins < 20) return; G.S.coins -= 20; d.eat[m.uid] = (d.eat[m.uid] || 0) + 1; const fav = i === likes(m.sp); addBond(m.uid, fav ? 3 : 1); tell(fav ? LL(`它两口就吃完了${n}，然后看着你的口袋。这是它最喜欢的！`, `It finishes the ${n} in two bites, then looks at your pocket. This is its favorite!`) : LL(`它认真地吃完了${n}，把碎屑也舔干净了。`, `It eats up the ${n} with great care, and licks up the crumbs as well.`)); emote(fav ? '♥' : '♪', 2); p.hop = 1; sfx(fav ? 'heal' : 'ore'); commit(); upd(); main(); } })) : []); }
+    function swap() { const o = G.S.team.filter((q) => q !== m && q.hp > 0); tell(o.length ? LL('换谁走在你身边？领路的也会第一个上场战斗。', 'Who should walk beside you? Whoever leads is also first into battle.') : LL('现在只有它能陪你走。', 'It\'s the only one who can walk with you right now.')); back(o.map((q) => { const b = el_('button', { class: 'btn small', title: nameOf(q), 'aria-label': nameOf(q), style: 'padding:3px 8px;display:flex;align-items:center;gap:3px', onclick: () => { setLead(q); closeCard(); later(200, () => { emote('!', 1.4); if (R && R.pal) R.pal.hop = 1; }); } }, [G.ui.monIcon(q.sp, 34), ...skillsOf(q.sp).map((x) => iconEl(x, 18))]); return b; })); }
+    function wear() { const v = S(), own = PLACES.filter((q) => v.keep[q]); tell(own.length ? LL('戴上一件，它走过的地方就会留下一点痕迹。', 'Put one on, and it leaves a small trace wherever it walks.') : LL('每颗星球都藏着一个隐秘角落，里面各有一件小物。先在那颗星球找到四处地方吧。', 'Every planet hides a Hidden Corner with a keepsake inside. Find four places on that planet first.')); back(own.map((q) => el_('button', { class: ['btn small', v.wear === q && 'primary'], text: KEEP[q][0], title: KEEP[q][1], onclick: () => { v.wear = v.wear === q ? '' : q; tell(v.wear ? LL(`${KEEP[q][1]}（${KEEP[q][2]}）`, `${KEEP[q][1]} (Leaves ${KEEP[q][2]})`) : LL('它把小物收好了。', 'It has put the keepsake away.')); commit(); wear2(); } }))); function wear2() { const t0 = line.textContent; wear(); tell(t0); } }
     const w = 384, x = clamp(p.x + (p.x > 520 ? -w - 44 : 44), 12, 960 - w - 12), y = clamp(p.y - 150, 96, 600 - 190);
-    lay.replaceChildren(el_('div', { class: 'panel fw-card', style: `position:absolute;left:${x}px;top:${y}px;width:${w}px;padding:11px 14px 13px;box-sizing:border-box` }, [el_('div', { style: 'display:flex;align-items:center;gap:8px' }, [el_('b', { style: 'font:19px var(--font-display);color:var(--firefly)', text: nameOf(m) }), ...skillsOf(m.sp).map((q) => iconEl(q, 24)), el_('span', { class: 'muted', style: 'font-size:12px;flex:1', text: skillsOf(m.sp).map((q) => SKILL[q].n).join(' / ') }), hs, el_('button', { class: 'ui-x', style: 'position:static', 'aria-label': '关闭', text: '✕', onclick: closeCard })]), line, row])); upd(); main(); say();
+    lay.replaceChildren(el_('div', { class: 'panel fw-card', style: `position:absolute;left:${x}px;top:${y}px;width:${w}px;padding:11px 14px 13px;box-sizing:border-box` }, [el_('div', { style: 'display:flex;align-items:center;gap:8px' }, [el_('b', { style: 'font:19px var(--font-display);color:var(--firefly)', text: nameOf(m) }), ...skillsOf(m.sp).map((q) => iconEl(q, 24)), el_('span', { class: 'muted', style: 'font-size:12px;flex:1', text: skillsOf(m.sp).map((q) => SKILL[q].n).join(' / ') }), hs, el_('button', { class: 'ui-x', style: 'position:static', 'aria-label': LL('关闭', 'Close'), text: '✕', onclick: closeCard })]), line, row])); upd(); main(); say();
   }
 
   // =====================================================================
@@ -991,13 +991,13 @@
       const u = n.u; if (n.m) { const b = bodyOf(n.m.sp), px = u.x - 66, z = 1.35; c.save(); c.translate(px, u.y - 6); c.scale(z, z); G.drawCreature(c, n.m.sp, 0, b.kind === 'fly' ? -b.alt - 4 + Math.sin(t * 2.2) * 3 : -Math.abs(Math.sin(t * 7)) * (n.mv ? 4 : 0), b.size, { flip: true, t, lum: n.m.lum }); c.restore(); } c.save(); c.translate(u.x, u.y); c.scale(1.35, 1.35); G.drawPlayer(c, 0, 0, { dir: 1, moving: n.mv, t }); c.restore();
       for (let i = 0; i < 26; i++) { const f = (t * (0.05 + (i % 5) * 0.012) + i * 0.137) % 1, x = ((i * 137) % 960) + Math.sin(t * 0.6 + i) * 22; glow(c, x, 580 - f * 540, 7 + (i % 3) * 3, P0.spark, bell(f) * 0.8); }
       c.fillStyle = '#0e0a26'; for (const s of [0, 1]) { c.save(); if (s) { c.translate(960, 0); c.scale(-1, 1); } c.beginPath(); c.moveTo(0, 0); c.lineTo(250, 0); c.bezierCurveTo(140, 30, 120, 90, 84, 150); c.bezierCurveTo(50, 220, 92, 300, 58, 380); c.bezierCurveTo(40, 440, 84, 500, 110, 600); c.lineTo(0, 600); c.closePath(); c.fill(); for (let i = 0; i < 7; i++) { c.save(); c.translate(100 - i * 5, 40 + i * 78); c.rotate(0.5 + Math.sin(t * 0.8 + i) * 0.06); c.beginPath(); c.moveTo(-30, 0); c.quadraticCurveTo(20, -26, 66, 4); c.quadraticCurveTo(16, 20, -30, 0); c.fill(); c.restore(); } c.restore(); }
-      c.textAlign = 'center'; c.textBaseline = 'middle'; const al = out(seg(a, 0.3, 1)); c.globalAlpha = al; c.font = `28px ${FD}`; c.lineWidth = 6; c.strokeStyle = 'rgba(14,10,38,0.85)'; const ttl = `${G.PLANETS[n.pid].name} · 隐秘角落`; c.strokeText(ttl, 480, 64); c.fillStyle = '#fff3c4'; c.fillText(ttl, 480, 64); c.globalAlpha = 1;
-      c.font = `15px ${FT}`; if (n.took && (!n.tk || q >= 1)) { const K = KEEP[n.pid], w = c.measureText(K[1]).width + 60; rr(c, 480 - w / 2, 522, w, 58, 14); ink(c, '#fff6e0', 2.2); c.fillStyle = '#8a4a2a'; c.font = `19px ${FD}`; c.fillText(K[0], 480, 540); c.fillStyle = '#3a3150'; c.font = `15px ${FT}`; c.fillText(K[1], 480, 563); } else if (!n.took) { c.lineWidth = 5; c.strokeStyle = INK; const s = '点一下石台上的东西'; c.strokeText(s, 560, 496); c.fillStyle = '#fff'; c.fillText(s, 560, 496); }
-      if (!demo.on) { rr(c, 24, 548, 104, 34, 17); ink(c, '#243a66', 2); c.fillStyle = '#eaf3ff'; c.font = `16px ${FD}`; c.fillText('回到外面', 76, 566); } if (a < 0.6) { c.fillStyle = `rgba(255,250,225,${1 - a / 0.6})`; c.fillRect(0, 0, 960, 600); }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; const al = out(seg(a, 0.3, 1)); c.globalAlpha = al; c.font = `28px ${FD}`; c.lineWidth = 6; c.strokeStyle = 'rgba(14,10,38,0.85)'; const ttl = LL(`${G.PLANETS[n.pid].name} · 隐秘角落`, `${G.PLANETS[n.pid].name} · Hidden Corner`); c.strokeText(ttl, 480, 64); c.fillStyle = '#fff3c4'; c.fillText(ttl, 480, 64); c.globalAlpha = 1;
+      c.font = `15px ${FT}`; if (n.took && (!n.tk || q >= 1)) { const K = KEEP[n.pid], w = c.measureText(K[1]).width + 60; rr(c, 480 - w / 2, 522, w, 58, 14); ink(c, '#fff6e0', 2.2); c.fillStyle = '#8a4a2a'; c.font = `19px ${FD}`; c.fillText(K[0], 480, 540); c.fillStyle = '#3a3150'; c.font = `15px ${FT}`; c.fillText(K[1], 480, 563); } else if (!n.took) { c.lineWidth = 5; c.strokeStyle = INK; const s = LL('点一下石台上的东西', 'Click what\'s on the stone stand'); c.strokeText(s, 560, 496); c.fillStyle = '#fff'; c.fillText(s, 560, 496); }
+      if (!demo.on) { rr(c, 24, 548, 104, 34, 17); ink(c, '#243a66', 2); c.fillStyle = '#eaf3ff'; c.font = `16px ${FD}`; c.fillText(LL('回到外面', 'Go Back'), 76, 566); } if (a < 0.6) { c.fillStyle = `rgba(255,250,225,${1 - a / 0.6})`; c.fillRect(0, 0, 960, 600); }
     },
   };
   function takeKeep() {
-    const n = nk; if (!n || n.took) return; n.took = 1; n.tk = G.t; snd('sparkle'); snd('harp', 4); later(1300, () => sfx('levelup')); if (demo.on) return; const v = S(), c = 200 + 60 * G.planetRank(n.pid); if (v.keep[n.pid]) return; v.keep[n.pid] = 1; if (!v.wear) v.wear = n.pid; G.S.coins += c; commit(); later(1500, () => G.ui.toast(`得到了「${KEEP[n.pid][0]}」和 ${c} 星币。点一下同行的伙伴，在「小物」里可以换着戴。`, 4600));
+    const n = nk; if (!n || n.took) return; n.took = 1; n.tk = G.t; snd('sparkle'); snd('harp', 4); later(1300, () => sfx('levelup')); if (demo.on) return; const v = S(), c = 200 + 60 * G.planetRank(n.pid); if (v.keep[n.pid]) return; v.keep[n.pid] = 1; if (!v.wear) v.wear = n.pid; G.S.coins += c; commit(); later(1500, () => G.ui.toast(LL(`得到了「${KEEP[n.pid][0]}」和 ${c} 星币。点一下同行的伙伴，在「小物」里可以换着戴。`, `You got ${KEEP[n.pid][0]} and ${c} Star Coins. Click the partner walking with you to change what it wears, under Keepsake.`), 4600));
   }
 
   // =====================================================================
@@ -1010,37 +1010,37 @@
   function open(pid) {
     const v = S(); pid = pid || (R && world() && R.st.planet.id) || PLACES.find((p) => placeSpots(p).some((s) => v.seen[s.id] && !v.found[s.id])) || PLACES[0];
     const box = el_('div', { class: 'fw-book' }), tabs = el_('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px' }), page = el_('div');
-    const HIDDEN = '？？ 要等航线打开之后才能翻看';
+    const HIDDEN = LL('？？ 要等航线打开之后才能翻看', '?? Opens once you have the route there');
     const known = (p) => G.PLANETS[p].unlock == null || G.S.flags[G.PLANETS[p].unlock] || placeSpots(p).some((s) => v.seen[s.id]);
     const show = (p) => {
-      pid = p; tabs.replaceChildren(...PLACES.map((q) => { const n = placeSpots(q).filter((s) => v.found[s.id]).length, N = placeSpots(q).length; return el_('button', { class: ['tab', q === p && 'active'], disabled: !known(q), style: `padding:4px 9px;font-size:13px;${q === p ? 'color:var(--firefly);border-color:var(--firefly);' : ''}`, text: known(q) ? `${G.PLANETS[q].name.replace(/星$/, '')} ${n}/${N}` : '？？', title: known(q) ? null : HIDDEN, onclick: () => show(q) }); }), ...(PLACES.every(known) ? [] : [el_('span', { class: 'muted', style: 'align-self:center;font-size:12px', text: HIDDEN })]));
+      pid = p; tabs.replaceChildren(...PLACES.map((q) => { const n = placeSpots(q).filter((s) => v.found[s.id]).length, N = placeSpots(q).length; return el_('button', { class: ['tab', q === p && 'active'], disabled: !known(q), style: `padding:4px 9px;font-size:13px;${q === p ? 'color:var(--firefly);border-color:var(--firefly);' : ''}`, text: known(q) ? LL(`${G.PLANETS[q].name.replace(/星$/, '')} ${n}/${N}`, `${G.PLANETS[q].name.replace(/^the /i, '')} ${n}/${N}`) : LL('？？', '??'), title: known(q) ? null : HIDDEN, onclick: () => show(q) }); }), ...(PLACES.every(known) ? [] : [el_('span', { class: 'muted', style: 'align-self:center;font-size:12px', text: HIDDEN })]));
       const L = placeSpots(p), A = G.PLANETS[p].areas.slice(0, 3), cells = A.map((a) => {
         const cv = el_('canvas', { width: 480, height: 300, style: 'width:240px;height:150px;border-radius:10px;border:2px solid var(--line);display:block' }), c = cv.getContext('2d'); c.drawImage(mapOf(p, a), 0, 0); c.fillStyle = 'rgba(12,16,50,0.2)'; c.fillRect(0, 0, 480, 300); const ss = SPOTS[a.id] || [];
         for (const s of ss) { if (s.nook && !v.found[s.id] && count(p) < NEED) continue; const f = v.found[s.id], x = s.x / 2, y = s.y / 2 - 8; if (f || v.seen[s.id] || s.nook) { if (f) glow(c, x, y, 34, '#ffe9a0', 0.8); icon(c, s.k[0], x - (s.k[1] ? 9 : 0), y, 15, { off: !f }); if (s.k[1]) icon(c, s.k[1], x + 13, y + 5, 15, { off: !f }); } }
-        const un = ss.filter((s) => !v.seen[s.id] && !v.found[s.id] && !s.nook).length; return el_('div', {}, [cv, el_('div', { style: 'display:flex;justify-content:space-between;font-size:13px;margin-top:4px' }, [el_('b', { text: a.name }), el_('span', { class: 'muted', text: un ? `还有 ${un} 处没走到` : `${ss.filter((s) => v.found[s.id]).length}/${ss.filter((s) => !s.nook || v.found[s.id] || count(p) >= NEED).length}` })])]);
+        const un = ss.filter((s) => !v.seen[s.id] && !v.found[s.id] && !s.nook).length; return el_('div', {}, [cv, el_('div', { style: 'display:flex;justify-content:space-between;font-size:13px;margin-top:4px' }, [el_('b', { text: a.name }), el_('span', { class: 'muted', text: un ? LL(`还有 ${un} 处没走到`, `Places left: ${un}`) : `${ss.filter((s) => v.found[s.id]).length}/${ss.filter((s) => !s.nook || v.found[s.id] || count(p) >= NEED).length}` })])]);
       });
-      const rows = L.filter((s) => (v.found[s.id] || v.seen[s.id]) && !s.nook).map((s) => el_('div', { style: 'display:flex;gap:7px;align-items:center;font-size:13px;min-height:25px' }, [...s.k.map((k) => iconEl(k, 21, { off: !v.found[s.id] })), el_('b', { style: 'white-space:nowrap', text: s.n }), el_('span', { class: 'muted', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: s.line, text: v.found[s.id] ? s.line : `等一位会「${s.k.map((k) => SKILL[k].n).join('」「')}」的伙伴` })]));
-      const kc = el_('canvas', { width: 104, height: 104, style: 'width:52px;height:52px;flex:none' }), k2 = kc.getContext('2d'), own = v.keep[p]; E(k2, 52, 52, 49); k2.fillStyle = own ? '#fff3d0' : '#24365f'; k2.fill(); if (own) drawKeep(k2, p, 52, 52, 1.7, 1); else { k2.fillStyle = '#6f83b4'; k2.font = `52px ${FD}`; k2.textAlign = 'center'; k2.textBaseline = 'middle'; k2.fillText('？', 52, 56); }
-      const nook = L.find((s) => s.nook), n4 = count(p), kt = own ? `${KEEP[p][0]}：${KEEP[p][1]}` : v.found[nook.id] ? `「${nook.n}」已经打开了，里面有什么在发光。` : n4 >= NEED ? `隐秘角落有了动静：「${nook.n}」，要先「${SKILL[nook.k[0]].n}」再「${SKILL[nook.k[1]].n}」。` : `在这颗星球再找到 ${NEED - n4} 处，隐秘角落就会露出来。`;
-      page.replaceChildren(el_('div', { style: 'display:grid;grid-template-columns:repeat(3,240px);gap:14px;justify-content:center' }, cells), el_('div', { style: 'display:flex;gap:10px;align-items:center;margin:9px 0;font-size:13.5px' }, [kc, el_('span', { text: kt })]), el_('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:2px 16px' }, rows.length ? rows.map((r) => { r.style.minWidth = 0; return r; }) : [el_('span', { class: 'muted', text: '这里还没有走过。带着伙伴去看看吧。' })]));
+      const rows = L.filter((s) => (v.found[s.id] || v.seen[s.id]) && !s.nook).map((s) => el_('div', { style: 'display:flex;gap:7px;align-items:center;font-size:13px;min-height:25px' }, [...s.k.map((k) => iconEl(k, 21, { off: !v.found[s.id] })), el_('b', { style: 'white-space:nowrap', text: s.n }), el_('span', { class: 'muted', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: s.line, text: v.found[s.id] ? s.line : LL(`等一位会「${s.k.map((k) => SKILL[k].n).join('」「')}」的伙伴`, `Needs a partner with ${s.k.map((k) => SKILL[k].n).join(' and ')}`) })]));
+      const kc = el_('canvas', { width: 104, height: 104, style: 'width:52px;height:52px;flex:none' }), k2 = kc.getContext('2d'), own = v.keep[p]; E(k2, 52, 52, 49); k2.fillStyle = own ? '#fff3d0' : '#24365f'; k2.fill(); if (own) drawKeep(k2, p, 52, 52, 1.7, 1); else { k2.fillStyle = '#6f83b4'; k2.font = `52px ${FD}`; k2.textAlign = 'center'; k2.textBaseline = 'middle'; k2.fillText(LL('？', '?'), 52, 56); }
+      const nook = L.find((s) => s.nook), n4 = count(p), kt = own ? LL(`${KEEP[p][0]}：${KEEP[p][1]}`, `${KEEP[p][0]}: ${KEEP[p][1]}`) : v.found[nook.id] ? LL(`「${nook.n}」已经打开了，里面有什么在发光。`, `${nook.n} is open now. Something is glowing inside.`) : n4 >= NEED ? LL(`隐秘角落有了动静：「${nook.n}」，要先「${SKILL[nook.k[0]].n}」再「${SKILL[nook.k[1]].n}」。`, `Something stirs in the Hidden Corner: ${nook.n}. It takes ${SKILL[nook.k[0]].n} first, then ${SKILL[nook.k[1]].n}.`) : LL(`在这颗星球再找到 ${NEED - n4} 处，隐秘角落就会露出来。`, `Places still to find on this planet before its Hidden Corner appears: ${NEED - n4}.`);
+      page.replaceChildren(el_('div', { style: 'display:grid;grid-template-columns:repeat(3,240px);gap:14px;justify-content:center' }, cells), el_('div', { style: 'display:flex;gap:10px;align-items:center;margin:9px 0;font-size:13.5px' }, [kc, el_('span', { text: kt })]), el_('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:2px 16px' }, rows.length ? rows.map((r) => { r.style.minWidth = 0; return r; }) : [el_('span', { class: 'muted', text: LL('这里还没有走过。带着伙伴去看看吧。', 'You haven\'t walked here yet. Bring a partner and take a look.') })]));
     };
-    const off = el_('button', { class: 'btn small', text: v.off ? '让伙伴出来同行' : '让伙伴留在胶囊里', onclick: () => { v.off = v.off ? 0 : 1; off.textContent = v.off ? '让伙伴出来同行' : '让伙伴留在胶囊里'; commit(); } });
-    box.append(el_('div', { style: 'display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13.5px' }, [el_('span', { style: 'flex:1', text: `一起找到 ${total()} / ${Object.keys(BY).length} 处　用过 ${Object.keys(v.used).length} / ${ELS.length} 手　合拍 ${v.sync} 次　小物 ${Object.keys(v.keep).length} / ${PLACES.length}` }), off]), tabs, page); show(pid); return G.ui.modal({ title: '同行札记', wide: true, body: box });
+    const off = el_('button', { class: 'btn small', text: v.off ? LL('让伙伴出来同行', 'Let Partner Walk Along') : LL('让伙伴留在胶囊里', 'Keep Partner in Capsule'), onclick: () => { v.off = v.off ? 0 : 1; off.textContent = v.off ? LL('让伙伴出来同行', 'Let Partner Walk Along') : LL('让伙伴留在胶囊里', 'Keep Partner in Capsule'); commit(); } });
+    box.append(el_('div', { style: 'display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13.5px' }, [el_('span', { style: 'flex:1', text: LL(`一起找到 ${total()} / ${Object.keys(BY).length} 处　用过 ${Object.keys(v.used).length} / ${ELS.length} 手　合拍 ${v.sync} 次　小物 ${Object.keys(v.keep).length} / ${PLACES.length}`, `Found ${total()}/${Object.keys(BY).length} · Skills ${Object.keys(v.used).length}/${ELS.length} · In time ${v.sync} · Keepsakes ${Object.keys(v.keep).length}/${PLACES.length}`) }), off]), tabs, page); show(pid); return G.ui.modal({ title: LL('同行札记', 'Companion Journal'), wide: true, body: box });
   }
   G.shipExt = G.shipExt || [];
-  G.shipExt.push((room) => (room !== 'hangar' || !has() ? [] : [{ id: 'fw_book', x: 562, y: 512, hw: 26, h: 62, label: '同行札记', mark: null, onClick: () => open(), draw: (c, t, h) => {
+  G.shipExt.push((room) => (room !== 'hangar' || !has() ? [] : [{ id: 'fw_book', x: 562, y: 512, hw: 26, h: 62, label: LL('同行札记', 'Companion Journal'), mark: null, onClick: () => open(), draw: (c, t, h) => {
     c.save(); c.translate(562, 512); c.lineJoin = c.lineCap = 'round'; shade(c, 0, 2, 24, 6); rr(c, -4, -30, 8, 30, 2); ink(c, '#a9793a', 1.8); rr(c, -14, -5, 28, 6, 3); ink(c, '#8a5f2c', 1.8); c.translate(0, -36 - (h ? 2 : 0)); P(c, [[-25, 6], [-22, -14], [0, -9], [0, 11]]); ink(c, '#fff6e0', 1.8); P(c, [[25, 6], [22, -14], [0, -9], [0, 11]]); ink(c, '#fffaf0', 1.8); for (let i = 0; i < 3; i++) { ln(c, '#c8b48a', 1.4, [-18, -7 + i * 5], [-5, -4 + i * 5]); } c.save(); c.translate(11, 0); c.scale(0.8, 0.8); c.fillStyle = '#f0906a'; GLYPH.plain(c); c.restore(); ln(c, '#ff7f6a', 3, [2, -9], [2, 14 + Math.sin(t * 2) * 1.5]); const q = (t * 0.35) % 1; leaf(c, -12 + q * 22, -16 - bell(q) * 12, 0.7 * bell(q) + 0.01, q * 5, LEAF[1]); c.restore();
   } }]));
-  if (G.addExtra) G.addExtra({ id: 'follow', label: '札记', open: () => open() });
+  if (G.addExtra) G.addExtra({ id: 'follow', label: LL('札记', 'Journal'), open: () => open() });
 
   // ---------- quest entries ----------
   const nUsed = () => Object.keys(peek().used).length, nPair = () => Object.keys(peek().found).filter((k) => BY[k] && BY[k].k.length > 1 && !BY[k].nook).length, nKeep = () => Object.keys(peek().keep).length;
   if (G.quests && G.quests.add) [
-    ['fw_1', '它好像看见了什么', '队伍第一位的星灵会走在你身后。很多旧东西没有坏，只是很久没见过光。看到地上有闪光的地方，就让它露一手。', 1, () => total(), { coins: 120, items: { potion: 2 } }], ['fw_2', '各有各的一手', '不同属性的伙伴会不同的本事。用过 5 种。', 5, nUsed, { coins: 300, items: { capsule2: 2 } }],
-    ['fw_3', '两个人的主意', '有些地方要先后用两种本事。解开 1 处。', 1, nPair, { coins: 260, items: { capsule2: 1 } }], ['fw_4', '走走停停', '和伙伴一起找到 10 处地方。', 10, total, { coins: 400, items: { potion2: 2 } }], ['fw_5', '门后面的光', '找到一处隐秘角落，带回里面的小物。', 1, nKeep, { coins: 400, items: { cure: 2 } }],
-    ['fw_6', '正好是时候', '使用本事时和伙伴合拍 20 次。', 20, () => peek().sync, { coins: 500, items: { battery: 1 } }], ['fw_7', '十四手', '十四种本事全都用过一遍。', 14, nUsed, { coins: 900, items: { capsule3: 1 } }], ['fw_8', '走过四十处', '和伙伴一起找到 40 处地方。', 40, total, { coins: 1200, items: { potion3: 1 } }],
-    ['fw_9', '十三盏门灯', '找齐十三处隐秘角落里的小物。', 13, nKeep, { coins: 2600, items: { capsule3: 2 } }], ['fw_10', '哪里都有我们的脚印', `走遍十三颗星球的 ${Object.keys(BY).length} 处地方。`, Object.keys(BY).length, total, { coins: 5000, items: { capsule3: 3 } }],
-  ].forEach((q, i) => G.quests.add({ id: q[0], title: q[1], desc: q[2], goal: q[3], value: q[4], reward: q[5], req: i ? ['m_launch', 'fw_1'] : ['m_launch'], tag: '同行' }));
+    ['fw_1', LL('它好像看见了什么', 'It Seems to Have Seen Something'), LL('队伍第一位的星灵会走在你身后。很多旧东西没有坏，只是很久没见过光。看到地上有闪光的地方，就让它露一手。', 'The first Lumen on your team walks behind you. Many old things aren\'t broken. They just haven\'t seen light for a long time. Where you see a glint on the ground, let your partner show what it can do.'), 1, () => total(), { coins: 120, items: { potion: 2 } }], ['fw_2', LL('各有各的一手', 'To Each Its Own'), LL('不同属性的伙伴会不同的本事。用过 5 种。', 'Partners of different elements have different skills. Use 5 kinds.'), 5, nUsed, { coins: 300, items: { capsule2: 2 } }],
+    ['fw_3', LL('两个人的主意', 'Two Heads Together'), LL('有些地方要先后用两种本事。解开 1 处。', 'Some places need two skills, one after the other. Solve 1 of them.'), 1, nPair, { coins: 260, items: { capsule2: 1 } }], ['fw_4', LL('走走停停', 'Walk a Little, Stop a Little'), LL('和伙伴一起找到 10 处地方。', 'Find 10 places with your partners.'), 10, total, { coins: 400, items: { potion2: 2 } }], ['fw_5', LL('门后面的光', 'The Light Behind the Door'), LL('找到一处隐秘角落，带回里面的小物。', 'Find a Hidden Corner and bring back the keepsake inside.'), 1, nKeep, { coins: 400, items: { cure: 2 } }],
+    ['fw_6', LL('正好是时候', 'Right on Time'), LL('使用本事时和伙伴合拍 20 次。', 'Be in time with your partner 20 times when using a skill.'), 20, () => peek().sync, { coins: 500, items: { battery: 1 } }], ['fw_7', LL('十四手', 'All Fourteen'), LL('十四种本事全都用过一遍。', 'Use each of the fourteen skills at least once.'), 14, nUsed, { coins: 900, items: { capsule3: 1 } }], ['fw_8', LL('走过四十处', 'Forty Places Walked'), LL('和伙伴一起找到 40 处地方。', 'Find 40 places with your partners.'), 40, total, { coins: 1200, items: { potion3: 1 } }],
+    ['fw_9', LL('十三盏门灯', 'Thirteen Door Lamps'), LL('找齐十三处隐秘角落里的小物。', 'Collect the keepsakes from all thirteen Hidden Corners.'), 13, nKeep, { coins: 2600, items: { capsule3: 2 } }], ['fw_10', LL('哪里都有我们的脚印', 'Our Prints Are Everywhere'), LL(`走遍十三颗星球的 ${Object.keys(BY).length} 处地方。`, `Visit all ${Object.keys(BY).length} places on the thirteen planets.`), Object.keys(BY).length, total, { coins: 5000, items: { capsule3: 3 } }],
+  ].forEach((q, i) => G.quests.add({ id: q[0], title: q[1], desc: q[2], goal: q[3], value: q[4], reward: q[5], req: i ? ['m_launch', 'fw_1'] : ['m_launch'], tag: LL('同行', 'Walking Together') }));
 
   // =====================================================================
   // recording: nothing is written to the save

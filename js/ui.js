@@ -115,7 +115,7 @@
 
     const head = (o.title || closable) ? el('div', { class: 'ui-modal-head' }, [
       el('h2', { class: 'ui-modal-title', id: titleId, text: o.title || '' }),
-      closable ? el('button', { class: 'ui-x', 'aria-label': '关闭', title: '关闭（Esc）', text: '✕', onclick: () => close() }) : null,
+      closable ? el('button', { class: 'ui-x', 'aria-label': LL('关闭', 'Close'), title: LL('关闭（Esc）', 'Close (Esc)'), text: '✕', onclick: () => close() }) : null,
     ]) : null;
 
     const buttons = (o.buttons || []).filter(Boolean).map((b) => el('button', {
@@ -129,7 +129,7 @@
     const panel = el('div', {
       class: ['ui-modal', 'panel', o.wide && 'wide', o.compact && 'compact', o.cls],
       role: 'dialog', 'aria-modal': 'true',
-      'aria-labelledby': o.title ? titleId : null, 'aria-label': o.title ? null : '面板',
+      'aria-labelledby': o.title ? titleId : null, 'aria-label': o.title ? null : LL('面板', 'Panel'),
       tabindex: '-1',
     }, [head, body, foot]);
     const back = el('div', { class: 'ui-back' }, [panel]);
@@ -168,11 +168,11 @@
       safe(yes ? onYes : onNo);
     };
     return ui.modal({
-      title: '请确认', compact: true,
+      title: LL('请确认', 'Confirm'), compact: true,
       body: el('p', { class: 'ui-confirm-text', text: String(text == null ? '' : text) }),
       buttons: [
-        { label: '取消', onClick: (close) => decide(false, close) },
-        { label: '确定', primary: true, onClick: (close) => decide(true, close) },
+        { label: LL('取消', 'Cancel'), onClick: (close) => decide(false, close) },
+        { label: LL('确定', 'OK'), primary: true, onClick: (close) => decide(true, close) },
       ],
       onClose: () => decide(false, null),
     });
@@ -202,7 +202,7 @@
 
     const prev = document.activeElement;
     const prevByKeyboard = matches(prev, ':focus-visible');
-    const cps = opts.speed || 38;
+    const cps = (opts.speed || 38) * (window.SF_LANG === 'en' ? 2 : 1); // an English line has about twice the letters
     const instant = reducedMotion();
 
     const nameTab = el('div', { class: 'ui-dialog-name' });
@@ -241,7 +241,7 @@
       nameTab.textContent = speaker;
       nameTab.hidden = !speaker;
       box.classList.toggle('named', !!speaker);
-      box.setAttribute('aria-label', (speaker ? speaker + '：' : '') + text);
+      box.setAttribute('aria-label', (speaker ? speaker + LL('：', ': ') : '') + text);
       chars = Array.from(text);
       shown = 0;
       textNode.data = '';
@@ -372,7 +372,7 @@
     return el('span', {
       class: 'chip el-' + (e ? elId : 'none'),
       text: e ? e.name : '?',
-      title: e ? e.name + '属性' : '未知属性',
+      title: e ? e.name + LL('属性', ' type') : LL('未知属性', 'Unknown type'),
     });
   };
 
@@ -388,7 +388,7 @@
       bar.classList.toggle('low', r <= 0.2);
       bar.setAttribute('aria-valuemax', String(mx));
       bar.setAttribute('aria-valuenow', String(Math.ceil(cv)));
-      bar.title = '体力 ' + Math.ceil(cv) + ' / ' + mx;
+      bar.title = LL('体力 ', 'HP ') + Math.ceil(cv) + ' / ' + mx;
     };
     bar.set(cur, max);
     return bar;
@@ -442,7 +442,7 @@
     const sp = G.SPECIES && G.SPECIES[spId];
     const cv = el('canvas', {
       class: 'mon-icon', width: size * dpr, height: size * dpr,
-      role: 'img', 'aria-label': sp && !opts.silhouette ? sp.name : '未知星灵',
+      role: 'img', 'aria-label': sp && !opts.silhouette ? sp.name : LL('未知星灵', 'Unknown Lumen'),
       style: { width: size + 'px', height: size + 'px' },
     });
     const ctx = cv.getContext('2d');

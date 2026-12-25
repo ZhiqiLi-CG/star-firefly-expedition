@@ -1006,7 +1006,11 @@
   "联携（L）": "Link (L)",
   "已收容：": "Befriended:",
   "资质：": "Talent:",
-  "驾驶员": "Pilot"
+  "驾驶员": "Pilot",
+  "第二十户": "the Twentieth Household",
+  "羁绊": "Bond",
+  "回执": "Receipt",
+  "守夜": "Nightwatch"
  },
  "elements": {
   "苔": "Moss",
@@ -2119,7 +2123,10 @@
   "坑风旧巢": "Pit-Wind Old Nest",
   "坑沿软沙": "Pit-Edge Soft Sand",
   "流沙坡": "Quicksand Slope",
-  "滚石旧窝": "Old Boulder Burrow"
+  "滚石旧窝": "Old Boulder Burrow",
+  "暖崖": "Warmcliff",
+  "东寨": "East Camp",
+  "西寨": "West Camp"
  },
  "people": {
   "千年苔王": "Elder Moss King",
@@ -2444,6 +2451,11 @@
   "未知星灵": "Unknown Lumen",
   "尚未相识": "Not Yet Met",
   "岑曜舰长（通讯）": "Captain Cassian (Comms)",
-  "裴先生": "Mr. Pell"
+  "裴先生": "Mr. Pell",
+  "白筹": "Tallis",
+  "霍鸣": "Brenna",
+  "石满仓": "Garner",
+  "满仓": "Garner",
+  "姜渡": "Ferris"
  }
 }

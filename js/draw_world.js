@@ -1397,7 +1397,7 @@
       rrect(c, 712, 244, 66, 74, 6); c.fillStyle = SC.metal3; c.fill();
       c.fillStyle = SC.metal; c.fillRect(712, 278, 66, 3);
       c.fillStyle = '#ff8a8a'; c.fillRect(738, 254, 14, 4); c.fillRect(743, 249, 4, 14);
-      wallSign(c, 742, 68, '医疗舱');
+      wallSign(c, 742, 68, LL('医疗舱', 'Medbay'));
     },
     lab(c, R, E) {
       E.wins = [{ x: 750, y: 70, w: 160, h: 140, r: 18 }];
@@ -1419,7 +1419,7 @@
       }
       rrect(c, 748, 262, 164, 56, 6); c.fillStyle = SC.metal3; c.fill();
       c.fillStyle = rgba(SC.trim, 0.5); c.fillRect(760, 288, 140, 2);
-      wallSign(c, 830, 40 + 6, '研究室');
+      wallSign(c, 830, 40 + 6, LL('研究室', 'Lab'));
     },
     shop(c, R, E) {
       E.wins = [{ cx: 120, cy: 150, rad: 46 }, { cx: 840, cy: 150, rad: 46 }];
@@ -1447,7 +1447,7 @@
       c.fillStyle = SC.metal; c.fillRect(226, 78, 508, 8);
       // sign with marquee bulbs
       rrect(c, 380, 46, 200, 30, 8); c.fillStyle = '#122046'; c.fill(); c.strokeStyle = SC.accent; c.lineWidth = 2; c.stroke();
-      c.font = 'bold 17px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = SC.accent; c.fillText('补给站', 480, 62);
+      c.font = 'bold 17px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = SC.accent; c.fillText(LL('补给站', 'Supply Station'), 480, 62);
       E.bulbs = [];
       for (let i = 0; i < 10; i++) { E.bulbs.push([388 + i * 20.5, 46]); E.bulbs.push([388 + i * 20.5, 76]); }
       // counter
@@ -1496,7 +1496,7 @@
       c.setLineDash([]); c.strokeStyle = rgba(SC.accent, 0.3); c.lineWidth = 2; ell(c, 560, 470, 150, 38); c.stroke();
       c.restore();
       hazard(c, 470, FY, 340, 10);
-      wallSign(c, 160, 100, '机库');
+      wallSign(c, 160, 100, LL('机库', 'Hangar'));
     },
   };
   const roomCache = {};

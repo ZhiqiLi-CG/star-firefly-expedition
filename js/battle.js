@@ -14,16 +14,16 @@
 (function () {
   const G = window.G;
 
-  const STAT_NAMES = { atk: '攻击', def: '防御', spa: '特攻', spd: '特防', spe: '速度', acc: '命中' };
+  const STAT_NAMES = { atk: LL('攻击', 'Attack'), def: LL('防御', 'Defense'), spa: LL('特攻', 'Spirit'), spd: LL('特防', 'Ward'), spe: LL('速度', 'Speed'), acc: LL('命中', 'Accuracy') };
   const STATUS = {
-    burn: { name: '灼伤', color: '#f0703c', get: '被灼伤了！' },
-    poison: { name: '中毒', color: '#b36ee6', get: '中毒了！' },
-    para: { name: '麻痹', color: '#e8c22a', get: '麻痹了，可能会无法行动！' },
-    sleep: { name: '睡眠', color: '#7d8fb8', get: '睡着了！' },
+    burn: { name: LL('灼伤', 'Burn'), color: '#f0703c', get: LL('被灼伤了！', 'was burned!') },
+    poison: { name: LL('中毒', 'Poison'), color: '#b36ee6', get: LL('中毒了！', 'was poisoned!') },
+    para: { name: LL('麻痹', 'Paralysis'), color: '#e8c22a', get: LL('麻痹了，可能会无法行动！', 'is paralyzed and may be unable to act!') },
+    sleep: { name: LL('睡眠', 'Sleep'), color: '#7d8fb8', get: LL('睡着了！', 'fell asleep!') },
   };
   // an element that is immune to a status
   const IMMUNE = { burn: 'flame', para: 'bolt' };
-  const STRUGGLE = { id: '_struggle', name: '拼命挣扎', el: null, cat: 'phys', pow: 50, acc: 0, pp: 1, pri: 0, desc: '', fx: [] };
+  const STRUGGLE = { id: '_struggle', name: LL('拼命挣扎', 'Last Stand'), el: null, cat: 'phys', pow: 50, acc: 0, pp: 1, pri: 0, desc: '', fx: [] };
   const ACT_PRI = 7; // switch / item / run happen before any move
   const ITEM_KINDS = ['heal', 'cure', 'revive', 'pp', 'ball'];
   const BOSS_HP_MULT = (window.G && G.TUNE && G.TUNE.bossHp) || 1.3; // every foe of a kind 'boss' battle gets this much max HP (species data untouched)
@@ -73,7 +73,7 @@
   // Optional state(x) -> short text shown next to a rule badge.
   const elName = (el) => (G.ELS[el] ? G.ELS[el].name : '');
   const pinch = (el) => ({
-    tell: () => `${elName(el)}系招式的威力提升了！`,
+    tell: () => LL(`${elName(el)}系招式的威力提升了！`, `${elName(el)} moves hit harder now!`),
     outPower: (x, v, M) => (M.el === el && x.hpFrac() <= PINCH ? v * 1.3 : v),
   });
   const enterStage = (stat, n, onFoe) => ({
@@ -102,23 +102,23 @@
     bristle: enterStage('atk', -1, true),
     quicksand: enterStage('spe', -1, true),
     galestart: enterStage('spe', 1, false),
-    crystalguard: { enter(x) { x.announce(); x.shield(Math.max(1, Math.floor(x.maxHp() / 6)), '晶盾'); } },
+    crystalguard: { enter(x) { x.announce(); x.shield(Math.max(1, Math.floor(x.maxHp() / 6)), LL('晶盾', 'Crystal Ward')); } },
     sleepspore: contactStatus('sleep', 25),
     emberfeather: contactStatus('burn', 30),
     staticfur: contactStatus('para', 30),
     breathlight: regen(1 / 16),
     whalesong: { endTurn(x) { if (x.mon.status && Math.random() < 0.3) { x.announce(); x.cure(); } } },
-    magmashell: resist((M) => M.el === 'tide', 0.5, '潮系伤害减半了！'),
+    magmashell: resist((M) => M.el === 'tide', 0.5, LL('潮系伤害减半了！', 'Tide damage is halved!')),
     everlit: immune('sleep'),
     mistbody: immune('poison'),
-    sharpquill: { tell: '瞄准了要害！', critRate: (x, v) => Math.min(1, v * 2) },
-    hawkeye: { tell: '紧紧锁定了目标！', accuracy: (x, v) => v * 1.3 },
-    dash: { tell: '抢先行动！', priority: (x, v) => (x.hpFrac() >= 1 ? v + 1 : v) },
-    bedrock: { tell: '咬牙撑住了！', endure: (x, dmg) => (x.mon.hp > 1 && x.mon.hp >= x.maxHp() && dmg >= x.mon.hp ? x.mon.hp - 1 : dmg) },
-    insight: { tell: '多领悟了一些经验！', expGain: (x, n) => Math.floor(n * 1.25) },
-    magnet: { tell: '吸来了更多星币！', coinGain: (x, n) => Math.floor(n * 1.25) },
+    sharpquill: { tell: LL('瞄准了要害！', 'It\'s aiming for the weak spot!'), critRate: (x, v) => Math.min(1, v * 2) },
+    hawkeye: { tell: LL('紧紧锁定了目标！', 'It has the target locked in!'), accuracy: (x, v) => v * 1.3 },
+    dash: { tell: LL('抢先行动！', 'It moves first!'), priority: (x, v) => (x.hpFrac() >= 1 ? v + 1 : v) },
+    bedrock: { tell: LL('咬牙撑住了！', 'It gritted its teeth and held on!'), endure: (x, dmg) => (x.mon.hp > 1 && x.mon.hp >= x.maxHp() && dmg >= x.mon.hp ? x.mon.hp - 1 : dmg) },
+    insight: { tell: LL('多领悟了一些经验！', 'It learned a little extra from that!'), expGain: (x, n) => Math.floor(n * 1.25) },
+    magnet: { tell: LL('吸来了更多星币！', 'It pulled in extra Star Coins!'), coinGain: (x, n) => Math.floor(n * 1.25) },
     deeproot: Object.assign(regen(1 / 16), { blockDrop: () => true }),
-    tidescale: resist((M, mult) => mult > 1, 0.75, '卸去了一部分冲击！'),
+    tidescale: resist((M, mult) => mult > 1, 0.75, LL('卸去了一部分冲击！', 'Some of the blow slid right off!')),
     flamevein: {
       afterAttack(x, h) {
         if (h.total <= 0 || Math.random() >= 0.2 || !x.canInflict(x.foe, 'burn')) return;
@@ -127,11 +127,11 @@
       },
     },
     thunderclap: {
-      tell: '雷声炸响，威力大增！',
+      tell: LL('雷声炸响，威力大增！', 'Thunder cracks, and the power surges!'),
       outPower: (x, v) => (x.mem.used ? v : v * 1.5),
       afterAttack(x) { x.mem.used = true; },
     },
-    thickrock: resist((M) => M.cat === 'phys', 0.8, '物理伤害减轻了！'),
+    thickrock: resist((M) => M.cat === 'phys', 0.8, LL('物理伤害减轻了！', 'The physical blow was softened!')),
     longwind: { endTurn(x) { if (x.self.st.spe < 2) { x.announce(); x.stage(x.self, 'spe', 1); } } },
     starcrown: { enter(x) { x.announce(); x.stage(x.self, 'spd', 1); } },
   };
@@ -142,10 +142,10 @@
       damaged(x) {
         if (x.mem.done || x.hpFrac() >= x.def.below) return;
         x.mem.done = true;
-        x.announce('群花齐放！');
+        x.announce(LL('群花齐放！', 'Every flower opens at once!'));
         x.healTo(x.def.to);
       },
-      state: (x) => (x.mem.done ? '已绽放' : '未发动'),
+      state: (x) => (x.mem.done ? LL('已绽放', 'Bloomed') : LL('未发动', 'Ready')),
     },
     tides: {
       quiet: true, // the stance is announced every turn instead of on every hit
@@ -153,50 +153,50 @@
       inDamage: (x, v) => (highTide(x.b.turnNo) ? v : v * x.def.guard),
       enter(x) { x.notice(tideText(x, 1)); },
       endTurn(x) { x.notice(tideText(x, x.b.turnNo + 1)); },
-      state: (x) => (highTide(x.b.turnNo + 1) ? '涨潮' : '退潮'),
+      state: (x) => (highTide(x.b.turnNo + 1) ? LL('涨潮', 'High tide') : LL('退潮', 'Low tide')),
     },
     barrier: {
       enter(x) {
         if (x.mem.done) return;
         x.mem.done = true;
-        x.shield(Math.max(1, Math.floor(x.maxHp() * x.def.frac)), x.def.label || '熔岩甲壳');
+        x.shield(Math.max(1, Math.floor(x.maxHp() * x.def.frac)), x.def.label || LL('熔岩甲壳', 'Magma Carapace'));
       },
     },
     enrage: {
       damaged(x) {
         if (x.mem.done || x.hpFrac() >= x.def.below) return;
         x.mem.done = true;
-        x.announce('它陷入了暴怒！');
+        x.announce(LL('它陷入了暴怒！', 'It flew into a rage!'));
         for (const k of Object.keys(x.def.stages)) x.stage(x.self, k, x.def.stages[k]);
       },
-      state: (x) => (x.mem.done ? '暴怒中' : ''),
+      state: (x) => (x.mem.done ? LL('暴怒中', 'Enraged') : ''),
     },
     steadfast: {
       blockStatus: (x) => x.b.turnNo <= x.def.turns,
       blockDrop: (x) => x.b.turnNo <= x.def.turns,
-      endTurn(x) { if (x.b.turnNo === x.def.turns) x.notice('岩心的守护解除了，现在可以施加异常状态和削弱它了！'); },
-      state: (x) => (x.b.turnNo < x.def.turns ? `剩 ${x.def.turns - x.b.turnNo} 回合` : '已解除'),
+      endTurn(x) { if (x.b.turnNo === x.def.turns) x.notice(LL('岩心的守护解除了，现在可以施加异常状态和削弱它了！', 'The heart of stone has let down its guard. Status conditions and stat drops will work now!')); },
+      state: (x) => (x.b.turnNo < x.def.turns ? LL(`剩 ${x.def.turns - x.b.turnNo} 回合`, `${x.def.turns - x.b.turnNo} turn${x.def.turns - x.b.turnNo === 1 ? '' : 's'} left`) : LL('已解除', 'Lifted')),
     },
     reflect: {
       hitBy(x, h) {
         if (h.mult <= 1 || !up(h.A)) return;
-        x.announce('逆风卷了回去！');
-        x.hurt(h.A, Math.max(1, Math.floor(h.total * x.def.frac)), `${x.who(h.A)} 被逆风刮伤了！`);
+        x.announce(LL('逆风卷了回去！', 'The headwind blows back!'));
+        x.hurt(h.A, Math.max(1, Math.floor(h.total * x.def.frac)), LL(`${x.who(h.A)} 被逆风刮伤了！`, `${x.who(h.A)} was cut by the headwind!`));
       },
     },
     absorb: {
       foeFainted(x) {
         x.mem.n = (x.mem.n || 0) + 1;
-        x.announce('汲取了倒下伙伴的星光！');
+        x.announce(LL('汲取了倒下伙伴的星光！', 'It drank in the starlight of a fallen partner!'));
         x.stage(x.self, x.def.stat, x.def.n);
       },
-      state: (x) => (x.mem.n ? `已汲取 ${x.mem.n}` : ''),
+      state: (x) => (x.mem.n ? LL(`已汲取 ${x.mem.n}`, `Drained ${x.mem.n}`) : ''),
     },
   };
   function tideText(x, turn) {
     return highTide(turn)
-      ? `第 ${turn} 回合涨潮：它造成的伤害 ×${x.def.up}！`
-      : `第 ${turn} 回合退潮：它受到的伤害 ×${x.def.guard}。`;
+      ? LL(`第 ${turn} 回合涨潮：它造成的伤害 ×${x.def.up}！`, `Turn ${turn}, high tide: it deals ×${x.def.up} damage!`)
+      : LL(`第 ${turn} 回合退潮：它受到的伤害 ×${x.def.guard}。`, `Turn ${turn}, low tide: it takes ×${x.def.guard} damage.`);
   }
   const abilityOf = (mon) => (mon && typeof G.abilityOf === 'function' ? G.abilityOf(mon) : null);
 
@@ -241,7 +241,7 @@
     const who = (side) => {
       const n = nm(side.mon);
       if (side.key === 'p') return n;
-      return kind === 'wild' ? '野生的' + n : kind === 'boss' ? '首领' + n : '对手的' + n;
+      return kind === 'wild' ? LL('野生的' + n, 'Wild ' + n) : kind === 'boss' ? LL('首领' + n, 'Boss ' + n) : LL('对手的' + n, 'Rival ' + n);
     };
     const other = (side) => (side === P ? F : P);
 
@@ -317,11 +317,11 @@
     }
     function announce(side, s, extra) {
       abEvent(side, s);
-      say(`${who(side)} 的【${s.def.name}】发动了！${extra || ''}`);
+      say(LL(`${who(side)} 的【${s.def.name}】发动了！${extra || ''}`, `${who(side)}'s ${s.def.name} took effect!${extra ? ' ' + extra : ''}`));
     }
     function notice(side, s, text) {
       abEvent(side, s);
-      say(`【${s.def.name}】${text}`);
+      say(LL(`【${s.def.name}】${text}`, `${s.def.name}: ${text}`));
     }
     // announce modifier triggers once per move (`said` remembers what was already told)
     function announceNotes(notes, said) {
@@ -338,7 +338,7 @@
       const nv = fx[hook]({ mon: m, def: a }, n);
       if (nv !== n) {
         if (m === P.mon) out({ t: 'ability', side: 'p', id: a.id, name: a.name, rule: false, state: null });
-        say(`${nm(m)} 的【${a.name}】发动了！${a.tell || fx.tell || ''}`);
+        say(LL(`${nm(m)} 的【${a.name}】发动了！${a.tell || fx.tell || ''}`, `${nm(m)}'s ${a.name} took effect!${a.tell || fx.tell ? ' ' + (a.tell || fx.tell) : ''}`));
       }
       return nv;
     }
@@ -366,7 +366,7 @@
       if (!s) return false;
       m.status = null; delete vol[m.uid];
       out({ t: 'status', side: side.key, s: null });
-      say(`${who(side)} 的${STATUS[s] ? STATUS[s].name : '异常'}状态解除了！`);
+      say(LL(`${who(side)} 的${STATUS[s] ? STATUS[s].name : '异常'}状态解除了！`, `${who(side)} recovered from ${STATUS[s] ? STATUS[s].name.toLowerCase() : 'its condition'}!`));
       return true;
     }
     // stat stage change; drops caused by the other side (`by`) can be blocked by a guard hook
@@ -374,13 +374,13 @@
       if (!T.mon || T.mon.hp <= 0 || !(stat in T.st) || !n) return false;
       if (n < 0 && by && by !== T) {
         const blk = find(T, 'blockDrop', stat);
-        if (blk) { announce(T, blk, '能力没有被降低！'); return false; }
+        if (blk) { announce(T, blk, LL('能力没有被降低！', 'Its stats were not lowered!')); return false; }
       }
       const cur = T.st[stat], nv = G.clamp(cur + n, -6, 6), d = nv - cur;
-      if (d === 0) { say(`${who(T)} 的${STAT_NAMES[stat]}已经无法再${n > 0 ? '提高' : '降低'}了！`); return false; }
+      if (d === 0) { say(LL(`${who(T)} 的${STAT_NAMES[stat]}已经无法再${n > 0 ? '提高' : '降低'}了！`, `${who(T)}'s ${STAT_NAMES[stat]} can't be ${n > 0 ? 'raised' : 'lowered'} any further!`)); return false; }
       T.st[stat] = nv;
       out({ t: 'stage', side: T.key, stat, n: d });
-      say(`${who(T)} 的${STAT_NAMES[stat]}${Math.abs(d) >= 2 ? '大幅' : ''}${d > 0 ? '提高' : '降低'}了！`);
+      say(LL(`${who(T)} 的${STAT_NAMES[stat]}${Math.abs(d) >= 2 ? '大幅' : ''}${d > 0 ? '提高' : '降低'}了！`, `${who(T)}'s ${STAT_NAMES[stat]} went ${d > 0 ? 'up' : 'down'}${Math.abs(d) >= 2 ? ' a lot' : ''}!`));
       return true;
     }
     function healBy(side, want) {
@@ -388,7 +388,7 @@
       if (m.hp <= 0 || amt <= 0) return 0;
       m.hp += amt;
       out({ t: 'hp', side: side.key, hp: m.hp, max: mx, amt, kind: 'heal' });
-      say(`${who(side)} 恢复了 ${amt} 点体力！`);
+      say(LL(`${who(side)} 恢复了 ${amt} 点体力！`, `${who(side)} recovered ${amt} HP!`));
       return amt;
     }
     function hurtSide(T, n, text) {
@@ -403,14 +403,14 @@
     function giveShield(side, n, label) {
       side.shield = n; side.shieldName = label;
       out({ t: 'shield', side: side.key, left: n, gain: n, absorbed: 0 });
-      say(`${who(side)} 被${label}护住了，可以吸收 ${n} 点伤害！`);
+      say(LL(`${who(side)} 被${label}护住了，可以吸收 ${n} 点伤害！`, `${who(side)} is protected by ${label}, which can absorb ${n} damage!`));
     }
     function absorbShield(D, dmg) {
       if (!(D.shield > 0) || dmg <= 0) return dmg;
       const a = Math.min(D.shield, dmg);
       D.shield -= a;
       out({ t: 'shield', side: D.key, left: D.shield, gain: 0, absorbed: a });
-      say(`${D.shieldName}挡下了 ${a} 点伤害${D.shield > 0 ? '！' : '，碎裂了！'}`);
+      say(LL(`${D.shieldName}挡下了 ${a} 点伤害${D.shield > 0 ? '！' : '，碎裂了！'}`, `${D.shieldName} absorbed ${a} damage${D.shield > 0 ? '!' : ' and shattered!'}`));
       return dmg - a;
     }
 
@@ -497,7 +497,7 @@
       side.downUid = m.uid;
       m.hp = 0; m.status = null; delete vol[m.uid];
       out({ t: 'faint', side: side.key });
-      say(`${who(side)} 倒下了！`);
+      say(LL(`${who(side)} 倒下了！`, `${who(side)} is down!`));
       if (side === F) foeDefeated(m);
       fire(other(side), 'foeFainted');
     }
@@ -517,7 +517,7 @@
       const bench = P.team.filter((m) => !part.has(m.uid) && m.hp > 0 && m.lv < 100);
       if (bench.length) {
         const share = Math.max(1, Math.floor(total * 0.5));
-        say(`后排的伙伴也分到了 ${share} 点经验值。`);
+        say(LL(`后排的伙伴也分到了 ${share} 点经验值。`, `Partners in the back row earned ${share} EXP each, too.`));
         for (const m of bench) { const sp = m.sp; growth(m, sp, G.gainExp(m, share), true); }
       }
     }
@@ -528,7 +528,7 @@
       const res = G.gainExp(m, n);
       const lvls = res.filter((e) => e.t === 'lv').length;
       out({ t: 'exp', uid: m.uid, active, n, frac: lvls ? 1 : expFrac(m) });
-      say(`${name0} 获得了 ${n} 点经验值！`);
+      say(LL(`${name0} 获得了 ${n} 点经验值！`, `${name0} earned ${n} EXP!`));
       growth(m, sp0, res, false);
       if (active) out({ t: 'snap', side: 'p', snap: snap(P) });
     }
@@ -543,22 +543,22 @@
           seen++;
           if (bench && seen < lvls) continue;
           out({ t: 'lv', uid: m.uid, active, lv: e.lv, more: seen < lvls });
-          say(`${label()} 升到了 Lv.${e.lv}！`);
+          say(LL(`${label()} 升到了 Lv.${e.lv}！`, `${label()} reached Lv.${e.lv}!`));
         } else if (e.t === 'learn') {
           const mv = G.MOVES[e.move] ? G.MOVES[e.move].name : e.move;
           out({ t: 'learn', uid: m.uid, active, move: e.move });
           if (e.forgot) {
             const fg = G.MOVES[e.forgot] ? G.MOVES[e.forgot].name : e.forgot;
-            say(`${label()} 忘记了「${fg}」，学会了新技能「${mv}」！`);
-          } else say(`${label()} 学会了新技能「${mv}」！`);
+            say(LL(`${label()} 忘记了「${fg}」，学会了新技能「${mv}」！`, `${label()} forgot ${fg} and learned ${mv}!`));
+          } else say(LL(`${label()} 学会了新技能「${mv}」！`, `${label()} learned ${mv}!`));
         } else if (e.t === 'pend') {
-          say(`${label()} 想学会新技能「${G.MOVES[e.move].name}」，可是已经记住四招了。`);
+          say(LL(`${label()} 想学会新技能「${G.MOVES[e.move].name}」，可是已经记住四招了。`, `${label()} wants to learn ${G.MOVES[e.move].name}, but it already knows four moves.`));
           out({ t: 'choose', uid: m.uid, active, move: e.move });
         } else if (e.t === 'evolve') {
-          say(`咦？${label()} 的身体闪耀起来了……`);
+          say(LL(`咦？${label()} 的身体闪耀起来了……`, `Hm? ${label()} has begun to shine…`));
           out({ t: 'evolve', uid: m.uid, active, from: e.from, to: e.to });
           const toName = G.SPECIES[e.to] ? G.SPECIES[e.to].name : e.to;
-          say(`${label()} 进化成了 ${toName}！`);
+          say(LL(`${label()} 进化成了 ${toName}！`, `${label()} evolved into ${toName}!`));
           sp = e.to;
         }
       }
@@ -583,16 +583,16 @@
       if (b.over) return;
       b.over = true;
       if (how === 'win') {
-        say(kind === 'boss' ? '成功击败了星球首领！' : '战斗胜利！');
+        say(kind === 'boss' ? LL('成功击败了星球首领！', 'The Planet Boss is defeated!') : LL('战斗胜利！', 'Victory!'));
         const n = coinReward();
         if (n > 0) {
           G.S.coins = (G.S.coins || 0) + n;
           out({ t: 'coins', n });
-          say(`获得了 ${n} 星币！`);
+          say(LL(`获得了 ${n} 星币！`, `You received ${n} Star Coins!`));
         }
         b.result = { win: true, ran: false, caught: b.caught };
       } else if (how === 'lose') {
-        say('队伍里的星灵都失去了战斗能力……');
+        say(LL('队伍里的星灵都失去了战斗能力……', 'None of the Lumens on your team can go on…'));
         b.result = { win: false, ran: false, caught: b.caught };
       } else if (how === 'caught') {
         b.result = { win: false, ran: false, caught: b.caught };
@@ -610,28 +610,28 @@
         case 'status': {
           const T = fxTarget(f) === 'self' ? A : D, m = T.mon;
           if (m.hp <= 0 || !STATUS[f.s]) return false;
-          if (!roll()) { if (isStat) say('但是没有效果……'); return false; }
+          if (!roll()) { if (isStat) say(LL('但是没有效果……', 'But it had no effect…')); return false; }
           const why = statusBlock(T, f.s);
-          if (why === 'has') { if (isStat) say(`${who(T)} 已经处于${STATUS[m.status].name}状态了！`); return false; }
-          if (why === 'el') { if (isStat) say(`${who(T)} 不会陷入${STATUS[f.s].name}状态！`); return false; }
-          if (why && why.fx) { announce(T, why, `不会陷入${STATUS[f.s].name}状态！`); return false; }
+          if (why === 'has') { if (isStat) say(LL(`${who(T)} 已经处于${STATUS[m.status].name}状态了！`, `${who(T)} is already affected by ${STATUS[m.status].name.toLowerCase()}!`)); return false; }
+          if (why === 'el') { if (isStat) say(LL(`${who(T)} 不会陷入${STATUS[f.s].name}状态！`, `${who(T)} can't be affected by ${STATUS[f.s].name.toLowerCase()}!`)); return false; }
+          if (why && why.fx) { announce(T, why, LL(`不会陷入${STATUS[f.s].name}状态！`, `It can't be affected by ${STATUS[f.s].name.toLowerCase()}!`)); return false; }
           if (why) return false;
           return setStatus(T, f.s);
         }
         case 'stage': {
           const T = fxTarget(f) === 'self' ? A : D;
           if (T.mon.hp <= 0 || !(f.stat in T.st) || !f.n) return false;
-          if (!roll()) { if (isStat) say('但是没有效果……'); return false; }
+          if (!roll()) { if (isStat) say(LL('但是没有效果……', 'But it had no effect…')); return false; }
           return changeStage(T, f.stat, f.n, A);
         }
         case 'heal': {
           const m = A.mon;
           if (m.hp <= 0) return false;
           const mx = maxHp(m), amt = Math.min(mx - m.hp, Math.max(1, Math.floor((mx * (f.pct || 50)) / 100)));
-          if (amt <= 0) { if (isStat) say(`${who(A)} 的体力已经是满的了！`); return false; }
+          if (amt <= 0) { if (isStat) say(LL(`${who(A)} 的体力已经是满的了！`, `${who(A)} already has full HP!`)); return false; }
           m.hp += amt;
           out({ t: 'hp', side: A.key, hp: m.hp, max: mx, amt, kind: 'heal' });
-          say(`${who(A)} 恢复了 ${amt} 点体力！`);
+          say(LL(`${who(A)} 恢复了 ${amt} 点体力！`, `${who(A)} recovered ${amt} HP!`));
           return true;
         }
         case 'flinch': {
@@ -652,29 +652,29 @@
         if (v.sleep > 0) {
           v.sleep--;
           out({ t: 'zzz', side: A.key });
-          say(`${an} 正在呼呼大睡……`);
+          say(LL(`${an} 正在呼呼大睡……`, `${an} is sound asleep…`));
           return;
         }
         am.status = null; delete vol[am.uid];
         out({ t: 'status', side: A.key, s: null });
-        say(`${an} 醒过来了！`);
+        say(LL(`${an} 醒过来了！`, `${an} woke up!`));
       }
-      if (A.flinch) { A.flinch = false; say(`${an} 畏缩了，无法行动！`); return; }
+      if (A.flinch) { A.flinch = false; say(LL(`${an} 畏缩了，无法行动！`, `${an} flinched and couldn't act!`)); return; }
       if (am.status === 'para' && Math.random() < 0.25) {
         out({ t: 'zzz', side: A.key });
-        say(`${an} 身体麻痹，无法行动！`);
+        say(LL(`${an} 身体麻痹，无法行动！`, `${an} is paralyzed and couldn't act!`));
         return;
       }
 
       let M;
       if (ref === 'struggle' || !ref || !G.MOVES[ref.id]) {
         M = STRUGGLE;
-        say(`${an} 没有可以使用的技能了！`);
+        say(LL(`${an} 没有可以使用的技能了！`, `${an} has no moves left to use!`));
       } else {
         M = G.MOVES[ref.id];
         ref.pp = Math.max(0, ref.pp - 1);
       }
-      say(`${an} 使用了「${M.name}」！`);
+      say(LL(`${an} 使用了「${M.name}」！`, `${an} used ${M.name}!`));
       const use = out({ t: 'use', side: A.key, move: M.id, el: M.el, cat: M.cat });
       // abilities that shape this move are told between its name and its effect
       const tellFirst = (notes, said) => { const n = ev.length; announceNotes(notes, said); const add = ev.splice(n); ev.splice(ev.indexOf(use), 0, ...add); };
@@ -682,7 +682,7 @@
       const fx = M.fx || [];
       const dmgMove = isDamaging(M);
       const hitsFoe = dmgMove || fx.some((f) => (f.k === 'status' || f.k === 'stage') && fxTarget(f) === 'foe');
-      if (hitsFoe && D.mon.hp <= 0) { say('但是没有目标……'); return; }
+      if (hitsFoe && D.mon.hp <= 0) { say(LL('但是没有目标……', 'But there was no target…')); return; }
       if (hitsFoe && M.acc) {
         const base = (M.acc / 100) * accMult(A.st.acc);
         const accNotes = [];
@@ -690,7 +690,7 @@
         const roll = Math.random();
         if (roll >= chance) {
           out({ t: 'miss', side: D.key });
-          say(dmgMove ? `${an} 的攻击没有命中！` : `${an} 的「${M.name}」没有奏效！`);
+          say(dmgMove ? LL(`${an} 的攻击没有命中！`, `${an}'s attack missed!`) : LL(`${an} 的「${M.name}」没有奏效！`, `${an}'s ${M.name} didn't work!`));
           return;
         }
         if (roll >= base) tellFirst(accNotes); // the ability turned a miss into a hit
@@ -723,12 +723,12 @@
             dm.hp -= amt; total += amt;
             out({ t: 'hit', side: D.key, amt, hp: dm.hp, max: maxHp(dm), mult, crit, el: M.el, cat: M.cat });
           }
-          if (crit) say('会心一击！');
+          if (crit) say(LL('会心一击！', 'A critical hit!'));
           announceNotes(endNotes, said);
         }
-        if (landed > 1) say(`一共命中了 ${landed} 次！`);
-        if (mult > 1) say('效果拔群！');
-        else if (mult < 1) say('效果不太理想……');
+        if (landed > 1) say(LL(`一共命中了 ${landed} 次！`, `Hit ${landed} time${landed === 1 ? '' : 's'} in all!`));
+        if (mult > 1) say(LL('效果拔群！', 'A telling hit!'));
+        else if (mult < 1) say(LL('效果不太理想……', 'A glancing hit…'));
         for (const f of fx) applyFx(f, A, D, false, first);
         if (landed) fire(A, 'afterAttack', { D, M, total, mult });
         const dr = fx.find((f) => f.k === 'drain');
@@ -737,7 +737,7 @@
           if (amt > 0) {
             am.hp += amt;
             out({ t: 'hp', side: A.key, hp: am.hp, max: mx, amt, kind: 'heal' });
-            say(`${an} 吸取了对手的体力！`);
+            say(LL(`${an} 吸取了对手的体力！`, `${an} drained its target's HP!`));
           }
         }
         let recoil = 0;
@@ -748,11 +748,11 @@
           const amt = Math.min(am.hp, recoil);
           am.hp -= amt;
           out({ t: 'hp', side: A.key, hp: am.hp, max: maxHp(am), amt: -amt, kind: 'recoil' });
-          say(`${an} 受到了反作用力的伤害！`);
+          say(LL(`${an} 受到了反作用力的伤害！`, `${an} was hurt by the recoil!`));
         }
         if (total > 0) fire(D, 'hitBy', { A, M, total, mult });
       } else {
-        if (!fx.length) say('但是什么也没有发生……');
+        if (!fx.length) say(LL('但是什么也没有发生……', 'But nothing happened…'));
         for (const f of fx) applyFx(f, A, D, true, first);
       }
       fire(D, 'damaged');
@@ -767,31 +767,31 @@
       G.addItem(id, -1);
       if (it.kind === 'ball') return throwBall(id);
       const mon = P.team[ti], active = ti === P.idx, n = nm(mon), mx = maxHp(mon);
-      say(`你对 ${n} 使用了${it.name}。`);
+      say(LL(`你对 ${n} 使用了${it.name}。`, `You used ${it.name} on ${n}.`));
       out({ t: 'itemfx', side: 'p', id, active });
       if (it.kind === 'heal') {
         const amt = Math.min(mx - mon.hp, it.heal || 30);
         mon.hp += amt;
         if (active) out({ t: 'hp', side: 'p', hp: mon.hp, max: mx, amt, kind: 'heal' });
-        say(`${n} 恢复了 ${amt} 点体力！`);
+        say(LL(`${n} 恢复了 ${amt} 点体力！`, `${n} recovered ${amt} HP!`));
       } else if (it.kind === 'cure') {
         const s = mon.status;
         mon.status = null; delete vol[mon.uid];
         if (active) out({ t: 'status', side: 'p', s: null });
-        say(`${n} 的${STATUS[s] ? STATUS[s].name : '异常'}状态解除了！`);
+        say(LL(`${n} 的${STATUS[s] ? STATUS[s].name : '异常'}状态解除了！`, `${n} recovered from ${STATUS[s] ? STATUS[s].name.toLowerCase() : 'its condition'}!`));
       } else if (it.kind === 'revive') {
         mon.hp = Math.max(1, Math.floor(mx / 2)); mon.status = null;
-        say(`${n} 苏醒了过来！`);
+        say(LL(`${n} 苏醒了过来！`, `${n} is back on its feet!`));
       } else if (it.kind === 'pp') {
         mon.moves.forEach((r) => { if (G.MOVES[r.id]) r.pp = G.MOVES[r.id].pp; });
-        say(`${n} 的技能次数全部恢复了！`);
+        say(LL(`${n} 的技能次数全部恢复了！`, `${n}'s moves are ready to use again!`));
       }
       if (active) out({ t: 'snap', side: 'p', snap: snap(P) });
     }
 
     function throwBall(id) {
       const it = G.ITEMS[id], foe = F.mon, n = nm(foe);
-      say(`你投出了${it.name}！`);
+      say(LL(`你投出了${it.name}！`, `You threw ${/^[AEIOU]/.test(it.name) ? 'an' : 'a'} ${it.name}!`));
       out({ t: 'throw', item: id });
       const p = G.catchChance(foe, it.mult || 1, b.catchFails || 0);
       const per = Math.pow(p, 1 / 3);
@@ -802,15 +802,15 @@
       for (let i = 1; i <= shakes; i++) out({ t: 'shake', n: i });
       out({ t: 'capture', ok, item: id });
       if (ok) {
-        say(`成功收容了 ${n}！`);
+        say(LL(`成功收容了 ${n}！`, `You befriended ${n}!`));
         const where = G.addMon(foe);
         G.S.stats.caught = (G.S.stats.caught || 0) + 1;
-        if (where === 'box') say(`队伍已满，${n} 被传送到了萤火号的储存舱。`);
+        if (where === 'box') say(LL(`队伍已满，${n} 被传送到了萤火号的储存舱。`, `Your team is full, so ${n} was sent to storage aboard the Firefly.`));
         out({ t: 'emit', name: 'caught', data: { mon: foe } });
         b.caught = foe; F.captured = true;
       } else {
         b.catchFails = (b.catchFails || 0) + 1;
-        say(passes >= 2 ? '可惜！差一点就成功了！' : '哎呀，星灵挣脱了胶囊！');
+        say(passes >= 2 ? LL('可惜！差一点就成功了！', 'Ah, so close! Just a little more!') : LL('哎呀，星灵挣脱了胶囊！', 'Oh! The Lumen slipped out of the capsule!'));
       }
     }
 
@@ -819,10 +819,10 @@
       const ps = speed(P), fs = Math.max(1, speed(F));
       const chance = ps >= fs ? 1 : Math.min(1, ((ps * 128) / fs + 30 * b.runTries) / 256);
       if (Math.random() < chance) {
-        say('顺利逃走了！');
+        say(LL('顺利逃走了！', 'You slipped away!'));
         out({ t: 'flee' });
         finish('ran');
-      } else say('没能逃掉！');
+      } else say(LL('没能逃掉！', 'You couldn\'t get away!'));
     }
 
     function playerAct(action, first) {
@@ -830,9 +830,9 @@
         const ref = hasUsable(P.mon) ? P.mon.moves[action.i] : 'struggle';
         doMove(P, F, ref, first);
       } else if (action.t === 'switch') {
-        say(`回来吧，${nm(P.mon)}！`);
+        say(LL(`回来吧，${nm(P.mon)}！`, `Come back, ${nm(P.mon)}!`));
         out({ t: 'recall', side: 'p' });
-        sendOut(P, action.i, `去吧，${nm(P.team[action.i])}！`);
+        sendOut(P, action.i, LL(`去吧，${nm(P.team[action.i])}！`, `You're up, ${nm(P.team[action.i])}!`));
       } else if (action.t === 'item') {
         useItem(action.id, action.target);
       } else if (action.t === 'run') {
@@ -844,19 +844,19 @@
       if (a.t === 'move') {
         if (!hasUsable(P.mon)) return null; // struggle
         const ref = P.mon.moves[a.i];
-        if (!ref || !G.MOVES[ref.id]) return '无效的技能。';
-        if (ref.pp <= 0) return `「${G.MOVES[ref.id].name}」的使用次数已经用完了！`;
+        if (!ref || !G.MOVES[ref.id]) return LL('无效的技能。', 'Invalid move.');
+        if (ref.pp <= 0) return LL(`「${G.MOVES[ref.id].name}」的使用次数已经用完了！`, `${G.MOVES[ref.id].name} has no uses left!`);
         return null;
       }
-      if (a.t === 'switch') return canSwitchTo(a.i) ? null : '无法换上这只星灵。';
+      if (a.t === 'switch') return canSwitchTo(a.i) ? null : LL('无法换上这只星灵。', 'You can\'t send out that Lumen.');
       if (a.t === 'item') {
         const it = G.ITEMS[a.id];
-        if (!it || G.itemCount(a.id) <= 0 || !ITEM_KINDS.includes(it.kind)) return '背包里没有可以使用的这个道具。';
-        if (it.kind === 'ball') return canCatch() ? null : '现在无法使用胶囊！';
-        return canUseItemOn(a.id, P.team[a.target]) ? null : '现在使用也没有效果。';
+        if (!it || G.itemCount(a.id) <= 0 || !ITEM_KINDS.includes(it.kind)) return LL('背包里没有可以使用的这个道具。', 'You don\'t have that item in your bag.');
+        if (it.kind === 'ball') return canCatch() ? null : LL('现在无法使用胶囊！', 'You can\'t use a capsule right now!');
+        return canUseItemOn(a.id, P.team[a.target]) ? null : LL('现在使用也没有效果。', 'It would have no effect right now.');
       }
-      if (a.t === 'run') return opts.canRun ? null : '这场战斗无法逃跑！';
-      return '无效的指令。';
+      if (a.t === 'run') return opts.canRun ? null : LL('这场战斗无法逃跑！', 'There\'s no running from this battle!');
+      return LL('无效的指令。', 'Invalid command.');
     }
 
     // ---------------- foe AI ----------------
@@ -913,7 +913,7 @@
           const amt = Math.min(m.hp, Math.max(1, Math.floor(mx / (m.status === 'burn' ? 16 : 8))));
           m.hp -= amt;
           out({ t: 'hp', side: side.key, hp: m.hp, max: mx, amt: -amt, kind: m.status });
-          say(`${who(side)} 受到了${m.status === 'burn' ? '灼伤' : '毒素'}的伤害！`);
+          say(LL(`${who(side)} 受到了${m.status === 'burn' ? '灼伤' : '毒素'}的伤害！`, `${who(side)} was hurt by its ${m.status === 'burn' ? 'burn' : 'poison'}!`));
           if (m.hp <= 0) faint(side);
           else fire(side, 'damaged');
         }
@@ -931,7 +931,7 @@
         if (next < 0) { finish(F.captured ? 'caught' : teamAlive ? 'win' : 'lose'); return; }
         if (!teamAlive) { finish('lose'); return; }
         const nx = F.team[next];
-        sendOut(F, next, kind === 'wild' ? `又一只野生的 ${nm(nx)} 出现了！` : `对手派出了 ${nm(nx)}（Lv.${nx.lv}）！`);
+        sendOut(F, next, kind === 'wild' ? LL(`又一只野生的 ${nm(nx)} 出现了！`, `Another one! Wild ${nm(nx)} joins in!`) : LL(`对手派出了 ${nm(nx)}（Lv.${nx.lv}）！`, `Your rival sent out ${nm(nx)} (Lv.${nx.lv})!`));
       }
       if (P.mon.hp <= 0) {
         if (!teamAlive) { finish('lose'); return; }
@@ -946,27 +946,27 @@
       const first = P.team.findIndex((m) => m.hp > 0);
       const foeFirst = F.team.findIndex((m) => m.hp > 0);
       if (first < 0 || foeFirst < 0) {
-        say('无法开始战斗。');
+        say(LL('无法开始战斗。', 'The battle can\'t start.'));
         b.over = true;
         b.result = { win: false, ran: true, caught: null };
         out({ t: 'end', result: b.result, how: 'ran' });
         return take();
       }
-      if (kind === 'boss') say(`${opts.name || '星球首领'} 挡住了去路！`);
-      else if (kind === 'tower') say(`${opts.name || '试炼之塔'}：挑战开始！`);
-      else if (kind === 'trainer') say(`${opts.name || '对手'} 发起了挑战！`);
+      if (kind === 'boss') say(LL(`${opts.name || '星球首领'} 挡住了去路！`, `${opts.name || 'The Planet Boss'} blocks the way!`));
+      else if (kind === 'tower') say(LL(`${opts.name || '试炼之塔'}：挑战开始！`, `${opts.name || 'Trial Tower'}: the challenge begins!`));
+      else if (kind === 'trainer') say(LL(`${opts.name || '对手'} 发起了挑战！`, `${opts.name || 'Your rival'} challenges you!`));
       F.idx = foeFirst - 1;
       sendOut(F, foeFirst);
       const fm = F.mon;
-      if (kind === 'wild') say(`野生的 ${nm(fm)}（Lv.${fm.lv}）出现了！`);
-      else say(`${kind === 'boss' ? '首领' : '对手的'} ${nm(fm)}（Lv.${fm.lv}）登场了！`);
+      if (kind === 'wild') say(LL(`野生的 ${nm(fm)}（Lv.${fm.lv}）出现了！`, `A wild ${nm(fm)} (Lv.${fm.lv}) crosses your path!`));
+      else say(LL(`${kind === 'boss' ? '首领' : '对手的'} ${nm(fm)}（Lv.${fm.lv}）登场了！`, `${kind === 'boss' ? 'Boss' : 'Rival'} ${nm(fm)} (Lv.${fm.lv}) enters the field!`));
       const rule = ruleOf(F);
       if (rule) {
         const src = sources(F).find((x) => x.kind === 'rule');
         abEvent(F, src);
-        say(`首领机制【${rule.name}】：${rule.desc}`);
+        say(LL(`首领机制【${rule.name}】：${rule.desc}`, `Boss Rule, ${rule.name}: ${rule.desc}`));
       }
-      say(`去吧，${nm(P.team[first])}！`);
+      say(LL(`去吧，${nm(P.team[first])}！`, `You're up, ${nm(P.team[first])}!`));
       sendOut(P, first);
       started = true;
       fire(F, 'enter');
@@ -1010,7 +1010,7 @@
       ev = [];
       if (!b.needSwitch || !canSwitchTo(i)) return take();
       b.needSwitch = false;
-      say(`去吧，${nm(P.team[i])}！`);
+      say(LL(`去吧，${nm(P.team[i])}！`, `You're up, ${nm(P.team[i])}!`));
       sendOut(P, i);
       return take();
     };

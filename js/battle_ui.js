@@ -45,7 +45,7 @@
 .bt-abrow:empty{display:none}
 .bt-ab,.bt-rule,.bt-shield{font-size:11px;line-height:16px;padding:0 7px;border-radius:8px;pointer-events:auto;cursor:help;user-select:none}
 .bt-ab{color:#bff8ea;background:rgba(63,224,197,.14);border:1px solid rgba(127,255,212,.5)}
-.bt-ab::before{content:"特性 ";color:rgba(191,248,234,.6)}
+.bt-ab::before{content:"${LL('特性 ', 'Trait ')}";color:rgba(191,248,234,.6)}
 .bt-rule{color:#ffe6a0;background:rgba(240,112,60,.2);border:1px solid rgba(255,190,90,.7);font-weight:700}
 .bt-rule::before{content:"◆ ";color:#ffb347}
 .bt-rule i{font-style:normal;font-weight:400;color:#ffd0a0;margin-left:4px}
@@ -200,7 +200,7 @@
     let dots = null;
     if (side === 'f') {
       if (opts.kind === 'boss' || opts.kind === 'tower' || opts.kind === 'trainer') {
-        top.appendChild(h('span', 'bt-tag', opts.kind === 'boss' ? '首领' : opts.kind === 'tower' ? '试炼' : '对手'));
+        top.appendChild(h('span', 'bt-tag', opts.kind === 'boss' ? LL('首领', 'Boss') : opts.kind === 'tower' ? LL('试炼', 'Trial') : LL('对手', 'Rival')));
       }
       dots = h('span', 'bt-dots');
       top.appendChild(dots);
@@ -280,7 +280,7 @@
     renderBars(side);
   }
 
-  const STAGE = { atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速', acc: '命中' }; // short names on the plate
+  const STAGE = { atk: LL('攻', 'ATK'), def: LL('防', 'DEF'), spa: LL('特攻', 'SPR'), spd: LL('特防', 'WRD'), spe: LL('速', 'SPD'), acc: LL('命中', 'ACC') }; // short names on the plate
   function renderTags(side) {
     if (!dom) return;
     const d = disp[side], pl = dom.plate[side];
@@ -288,19 +288,19 @@
     if (d.rule) {
       pl.rule.textContent = d.rule.name;
       if (d.ruleState) pl.rule.appendChild(h('i', null, d.ruleState));
-      const tip = `首领机制【${d.rule.name}】${d.rule.desc}`;
+      const tip = LL(`首领机制【${d.rule.name}】${d.rule.desc}`, `Boss Rule: ${d.rule.name}. ${d.rule.desc}`);
       pl.rule.title = tip; pl.rule.dataset.tip = tip;
       kids.push(pl.rule);
     }
     if (d.ab) {
       pl.ab.textContent = d.ab.name;
-      const tip = `特性【${d.ab.name}】${d.ab.desc}`;
+      const tip = LL(`特性【${d.ab.name}】${d.ab.desc}`, `Trait: ${d.ab.name}. ${d.ab.desc}`);
       pl.ab.title = tip; pl.ab.dataset.tip = tip;
       kids.push(pl.ab);
     }
     if (d.shield > 0) {
-      pl.shield.textContent = `护盾 ${d.shield}`;
-      pl.shield.title = '护盾会先替它承受伤害';
+      pl.shield.textContent = LL(`护盾 ${d.shield}`, `Shield ${d.shield}`);
+      pl.shield.title = LL('护盾会先替它承受伤害', 'The shield takes damage first');
       kids.push(pl.shield);
     }
     // only touch the DOM when the set of tags changed, so a running pulse animation is not cut off
@@ -309,7 +309,7 @@
       if (!n) continue;
       const s = pl.stage[k] || (pl.stage[k] = h('span', 'bt-stage'));
       s.textContent = STAGE[k] + (n > 0 ? '↑' : '↓') + Math.abs(n); s.classList.toggle('down', n < 0);
-      s.title = `${G.Battle.STAT_NAMES[k]}${n > 0 ? '提高' : '降低'}了 ${Math.abs(n)} 级，换下场后恢复`;
+      s.title = LL(`${G.Battle.STAT_NAMES[k]}${n > 0 ? '提高' : '降低'}了 ${Math.abs(n)} 级，换下场后恢复`, `${G.Battle.STAT_NAMES[k]} ${n > 0 ? 'raised' : 'lowered'} by ${Math.abs(n)} stage${Math.abs(n) === 1 ? '' : 's'}. Resets on switching out`);
       kids.push(s);
     }
     const cur = Array.from(pl.abRow.children);
@@ -399,12 +399,12 @@
     if (!dom || !b) return;
     menuMode = 'main';
     closePop(); clearMenu();
-    setPrompt(`${G.monName(b.active())} 要怎么做？`);
+    setPrompt(LL(`${G.monName(b.active())} 要怎么做？`, `What will ${G.monName(b.active())} do?`));
     dom.menu.append(
-      btn('技能', 'primary', () => { sfx('click'); showMoves(); }),
-      btn('星灵', '', () => { sfx('open'); openSwitch(false); }),
-      btn('背包', '', () => { sfx('open'); openBag(); }),
-      btn('逃跑', 'danger', (ev) => { if (tooSoon(ev, 350)) return; sfx('click'); askRun(); }, !b.canRun()),
+      btn(LL('技能', 'Moves'), 'primary', () => { sfx('click'); showMoves(); }),
+      btn(LL('星灵', 'Lumens'), '', () => { sfx('open'); openSwitch(false); }),
+      btn(LL('背包', 'Bag'), '', () => { sfx('open'); openBag(); }),
+      btn(LL('逃跑', 'Run'), 'danger', (ev) => { if (tooSoon(ev, 350)) return; sfx('click'); askRun(); }, !b.canRun()),
     );
     dom.menu.classList.remove('bt-arm');
     if (b.canRun()) arm(dom.menu.lastChild, 350);
@@ -415,10 +415,10 @@
     if (!dom || !b) return;
     menuMode = 'run';
     closePop(); clearMenu();
-    setPrompt('确定逃跑？');
+    setPrompt(LL('确定逃跑？', 'Run from this battle?'));
     dom.menu.append(
-      btn('确定逃跑', 'danger', () => act({ t: 'run' })),
-      btn('继续战斗', '', () => { sfx('close'); showMain(); }),
+      btn(LL('确定逃跑', 'Run'), 'danger', () => act({ t: 'run' })),
+      btn(LL('继续战斗', 'Keep Fighting'), '', () => { sfx('close'); showMain(); }),
     );
     arm(dom.menu);
   }
@@ -427,9 +427,9 @@
   function showMove(M) {
     if (!dom || menuMode !== 'moves') return;
     msg = null; dom.more.style.display = 'none';
-    dom.msgBox.classList.add('info'); dom.msgBox.classList.toggle('long', (M.desc || '').length > 44);
+    dom.msgBox.classList.add('info'); dom.msgBox.classList.toggle('long', (M.desc || '').length > LL(44, 95));
     dom.msgText.textContent = '';
-    dom.msgText.append(h('span', 'bt-info', `${M.cat === 'phys' ? '物理' : M.cat === 'spec' ? '特殊' : '变化'} · 威力 ${M.pow || '—'} · 命中 ${M.acc || '必中'}`), M.desc || M.name);
+    dom.msgText.append(h('span', 'bt-info', LL(`${M.cat === 'phys' ? '物理' : M.cat === 'spec' ? '特殊' : '变化'} · 威力 ${M.pow || '—'} · 命中 ${M.acc || '必中'}`, `${M.cat === 'phys' ? 'Physical' : M.cat === 'spec' ? 'Spirit' : 'Support'} · Power ${M.pow || '—'} · ${M.acc ? 'Accuracy ' + M.acc : 'Never misses'}`)), M.desc || M.name);
   }
 
   function showMoves() {
@@ -439,13 +439,13 @@
     dom.bottom.classList.add('wide');
     const mon = b.active();
     if (!b.hasUsableMoves()) {
-      setPrompt('所有技能的次数都用完了！');
-      const s = btn('拼命挣扎', 'bt-mv', () => act({ t: 'move', i: -1 }));
+      setPrompt(LL('所有技能的次数都用完了！', 'No move has any uses left!'));
+      const s = btn(LL('拼命挣扎', 'Last Stand'), 'bt-mv', () => act({ t: 'move', i: -1 }));
       s.style.setProperty('--c', '#ffffff');
       s.style.gridColumn = '1 / span 2'; s.style.gridRow = '1 / span 2';
       dom.menu.appendChild(s);
     } else {
-      setPrompt('选择要使用的技能（1-4）');
+      setPrompt(LL('选择要使用的技能（1-4）', 'Choose a move (1-4)'));
       mon.moves.forEach((ref, i) => {
         const M = G.MOVES[ref.id];
         if (!M) return;
@@ -464,16 +464,16 @@
         const nmEl = h('div', 'nm', M.name);
         const meta = h('div', 'meta');
         if (M.el && G.ELS[M.el]) meta.appendChild(chip(M.el));
-        meta.appendChild(h('span', null, M.cat === 'stat' || !M.pow ? '变化' : `威力 ${M.pow}`));
+        meta.appendChild(h('span', null, M.cat === 'stat' || !M.pow ? LL('变化', 'Support') : LL(`威力 ${M.pow}`, `Pow ${M.pow}`)));
         meta.appendChild(h('span', 'num', `PP ${ref.pp}/${M.pp}`));
         const mult = b.moveMult(M.id);
-        if (mult > 1) meta.appendChild(h('span', 'bt-hint good', '克制'));
-        else if (mult < 1) meta.appendChild(h('span', 'bt-hint bad', '抵抗'));
+        if (mult > 1) meta.appendChild(h('span', 'bt-hint good', LL('克制', 'Strong')));
+        else if (mult < 1) meta.appendChild(h('span', 'bt-hint bad', LL('抵抗', 'Resisted')));
         e.append(nmEl, meta);
         dom.menu.appendChild(e);
       });
     }
-    const back = btn('返回', 'small bt-back', () => { sfx('close'); showMain(); });
+    const back = btn(LL('返回', 'Back'), 'small bt-back', () => { sfx('close'); showMain(); });
     dom.menu.appendChild(back);
     arm(dom.menu);
   }
@@ -520,33 +520,33 @@
     if (!dom || !b) return;
     menuMode = forced ? 'forced' : 'switch';
     clearMenu();
-    setPrompt(forced ? '选择下一只出战的星灵。' : '要换上哪只星灵？（会消耗本回合）');
-    popOpen(forced ? '派出下一只星灵' : '更换星灵', forced ? '' : '会消耗本回合');
+    setPrompt(forced ? LL('选择下一只出战的星灵。', 'Choose the next Lumen to step in.') : LL('要换上哪只星灵？（会消耗本回合）', 'Switch to which Lumen? (This uses your turn)'));
+    popOpen(forced ? LL('派出下一只星灵', 'Send Out the Next Lumen') : LL('更换星灵', 'Switch Lumens'), forced ? '' : LL('会消耗本回合', 'Uses your turn'));
     // those that can step in come first; within each half the team order stays
     const rows = G.S.team.map((mon, i) => ({ mon, i, ok: b.canSwitchTo(i) }));
     rows.filter((r) => r.ok).concat(rows.filter((r) => !r.ok)).forEach(({ mon, i, ok }) => {
       const isActive = mon === b.active();
-      const note = mon.hp <= 0 ? '无法战斗' : isActive ? '战斗中' : '';
+      const note = mon.hp <= 0 ? LL('无法战斗', 'Can\'t Fight') : isActive ? LL('战斗中', 'In battle') : '';
       dom.list.appendChild(monRow(mon, i, ok, note, (idx) => {
         if (forced) { sfx('click'); closePop(); play(b.chooseSwitch(idx)); } else act({ t: 'switch', i: idx });
       }));
     });
-    if (!forced) popFoot('返回', () => { sfx('close'); showMain(); });
+    if (!forced) popFoot(LL('返回', 'Back'), () => { sfx('close'); showMain(); });
   }
 
   // the engine's own capture formula at this moment, in words
   function odds(item) {
     const p = G.catchChance(b.foe(), item.mult || 1, b.catchFails || 0);
-    return p < 0.25 ? ['很难', 'low'] : p < 0.65 ? ['有机会', 'mid'] : ['很有把握', ''];
+    return p < 0.25 ? [LL('很难', 'Unlikely'), 'low'] : p < 0.65 ? [LL('有机会', 'Fair chance'), 'mid'] : [LL('很有把握', 'Good chance'), ''];
   }
   function openBag() {
     if (!dom || !b) return;
     menuMode = 'bag';
     clearMenu();
-    setPrompt('要使用什么道具？');
-    popOpen('背包');
+    setPrompt(LL('要使用什么道具？', 'Use which item?'));
+    popOpen(LL('背包', 'Bag'));
     const list = b.itemList();
-    if (!list.length) dom.pop.appendChild(h('div', 'muted', '背包里没有能在战斗中使用的道具。'));
+    if (!list.length) dom.pop.appendChild(h('div', 'muted', LL('背包里没有能在战斗中使用的道具。', 'No items in your bag can be used in battle.')));
     for (const it of list) {
       const isBall = it.item.kind === 'ball';
       const row = h('div', 'bt-row it' + (it.usable ? '' : ' dis'));
@@ -556,10 +556,10 @@
       const info = h('div', 'info');
       info.appendChild(h('div', 't1', it.item.name));
       let desc = it.item.brief || it.item.desc || ''; // the row is narrow, and a touch screen shows no hover text
-      if (!it.usable) desc = isBall ? '这场不能用胶囊' : '现在用不上';
+      if (!it.usable) desc = isBall ? LL('这场不能用胶囊', 'No capsules in this battle') : LL('现在用不上', 'No use right now');
       if (isBall && it.usable) {
         const o = odds(it.item);
-        const s = h('span', 'bt-odds ' + o[1], o[0]); s.title = '按对手现在的体力和状态估计的收容把握';
+        const s = h('span', 'bt-odds ' + o[1], o[0]); s.title = LL('按对手现在的体力和状态估计的收容把握', 'Estimated from the foe\'s current HP and status');
         info.appendChild(s);
       } else info.appendChild(h('div', 't2', desc));
       row.title = it.usable ? it.item.desc || '' : desc;
@@ -574,18 +574,18 @@
       }
       dom.list.appendChild(row);
     }
-    popFoot('返回', () => { sfx('close'); showMain(); });
+    popFoot(LL('返回', 'Back'), () => { sfx('close'); showMain(); });
   }
 
   function openTarget(id) {
     menuMode = 'target';
     const item = G.ITEMS[id];
-    popOpen(`对谁使用${item.name}？`);
+    popOpen(LL(`对谁使用${item.name}？`, `Use ${item.name} on whom?`));
     G.S.team.forEach((mon, i) => {
       const ok = b.canUseItemOn(id, mon);
-      dom.list.appendChild(monRow(mon, i, ok, mon === b.active() ? '战斗中' : '', (idx) => act({ t: 'item', id, target: idx })));
+      dom.list.appendChild(monRow(mon, i, ok, mon === b.active() ? LL('战斗中', 'In battle') : '', (idx) => act({ t: 'item', id, target: idx })));
     });
-    popFoot('返回', () => { sfx('close'); openBag(); });
+    popFoot(LL('返回', 'Back'), () => { sfx('close'); openBag(); });
   }
 
   function back() {
@@ -798,7 +798,7 @@
   async function animMiss(e) {
     sfx('miss');
     const c = center(e.side);
-    G.fx.text(c.x + 30, c.y - 40, '未命中', '#cfd8ff');
+    G.fx.text(c.x + 30, c.y - 40, LL('未命中', 'Miss'), '#cfd8ff');
     const d = disp[e.side], dir = e.side === 'p' ? -1 : 1;
     await tween(d, 'dx', 28 * dir, 0.12);
     await tween(d, 'dx', 0, 0.18);
@@ -824,7 +824,7 @@
     const col = elColor(e.el);
     G.fx.burst(c.x, c.y, col, e.crit ? 24 : 14);
     if (e.mult > 1) G.fx.burst(c.x, c.y, '#ffffff', 8);
-    G.fx.text(c.x + G.rand(-18, 18), c.y - POS[e.side].size * 0.35, (e.crit ? '会心一击 ' : '') + '-' + e.amt, readable(col));
+    G.fx.text(c.x + G.rand(-18, 18), c.y - POS[e.side].size * 0.35, (e.crit ? LL('会心一击 ', 'Critical! ') : '') + '-' + e.amt, readable(col));
     await wait(0.5);
   }
 
@@ -884,7 +884,7 @@
     sfx('buff');
     const col = e.rule ? '#ffb347' : '#9ff7e4';
     G.fx.burst(c.x, c.y - 10, col, 10);
-    G.fx.text(G.clamp(c.x, 90, G.W - 90), Math.max(e.side === 'p' ? 175 : 75, top - 4), `【${e.name}】`, col);
+    G.fx.text(G.clamp(c.x, 90, G.W - 90), Math.max(e.side === 'p' ? 175 : 75, top - 4), LL(`【${e.name}】`, `${e.name}`), col);
     await wait(0.12);
   }
 
@@ -895,12 +895,12 @@
     if (e.gain > 0) {
       sfx('buff');
       G.fx.burst(c.x, c.y, '#a8dcff', 18);
-      G.fx.text(c.x, c.y - POS[e.side].size * 0.4, '护盾 +' + e.gain, '#a8dcff');
+      G.fx.text(c.x, c.y - POS[e.side].size * 0.4, LL('护盾 +', 'Shield +') + e.gain, '#a8dcff');
       await wait(0.3);
     } else if (e.absorbed > 0) {
       sfx(e.left > 0 ? 'miss' : 'crit');
       G.fx.burst(c.x, c.y, '#a8dcff', e.left > 0 ? 10 : 22);
-      G.fx.text(c.x + G.rand(-14, 14), c.y - POS[e.side].size * 0.3, '护盾 -' + e.absorbed, '#a8dcff');
+      G.fx.text(c.x + G.rand(-14, 14), c.y - POS[e.side].size * 0.3, LL('护盾 -', 'Shield -') + e.absorbed, '#a8dcff');
       if (dom) pulse(dom.plate[e.side].shield);
       await wait(0.35);
     }
@@ -966,7 +966,7 @@
       if (capsule) capsule.caught = true;
       G.fx.burst(c.x, c.y, '#ffe066', 26);
       G.fx.burst(c.x, c.y, '#7fffd4', 14);
-      G.fx.text(c.x, c.y - 40, '★ 收容成功 ★', '#ffe066');
+      G.fx.text(c.x, c.y - 40, LL('★ 收容成功 ★', '★ Befriended! ★'), '#ffe066');
       showPlate('f', false);
       await wait(0.55);
     } else {

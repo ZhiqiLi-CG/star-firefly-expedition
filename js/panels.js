@@ -4,18 +4,18 @@
 
   // ---------- constants ----------
   const STATUS = {
-    burn: ['灼伤', '#f0703c'], poison: ['中毒', '#b77ae6'], para: ['麻痹', '#f2c832'], sleep: ['睡眠', '#9db0c8'],
+    burn: [LL('灼伤', 'Burn'), '#f0703c'], poison: [LL('中毒', 'Poison'), '#b77ae6'], para: [LL('麻痹', 'Paralysis'), '#f2c832'], sleep: [LL('睡眠', 'Sleep'), '#9db0c8'],
   };
-  const CAT = { phys: '物理', spec: '特殊', stat: '变化' };
+  const CAT = { phys: LL('物理', 'Physical'), spec: LL('特殊', 'Spirit'), stat: LL('变化', 'Support') };
   const STATS = [
-    ['hp', '体力', '#5fd38a'], ['atk', '攻击', '#f0703c'], ['def', '防御', '#e0b450'],
-    ['spa', '特攻', '#6fb6ff'], ['spd', '特防', '#8fd6c8'], ['spe', '速度', '#f27fb4'],
+    ['hp', LL('体力', 'HP'), '#5fd38a'], ['atk', LL('攻击', 'Attack'), '#f0703c'], ['def', LL('防御', 'Defense'), '#e0b450'],
+    ['spa', LL('特攻', 'Spirit'), '#6fb6ff'], ['spd', LL('特防', 'Ward'), '#8fd6c8'], ['spe', LL('速度', 'Speed'), '#f27fb4'],
   ];
   const KIND_ORDER = ['heal', 'cure', 'revive', 'pp', 'grow', 'ball', 'ore'];
   const GROW = { nature: 1, ev: 1, evreset: 1 }; // 培养 items: bag group 'grow'
-  const KIND_NAME = { heal: '回复道具', cure: '状态道具', revive: '唤醒道具', pp: '能量道具', grow: '培养', ball: '收容胶囊', ore: '矿物', other: '其他' };
+  const KIND_NAME = { heal: LL('回复道具', 'Healing Items'), cure: LL('状态道具', 'Status Items'), revive: LL('唤醒道具', 'Wake Items'), pp: LL('能量道具', 'Energy Items'), grow: LL('培养', 'Raising'), ball: LL('收容胶囊', 'Capsules'), ore: LL('矿物', 'Minerals'), other: LL('其他', 'Other') };
   const USABLE = { heal: 1, cure: 1, revive: 1, pp: 1, nature: 1, ev: 1, evreset: 1 };
-  const DEFAULT_EL_ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'frost', 'brawl', 'shade', 'gear', 'venom', 'chime', 'plain'];
+  const DEFAULT_EL_ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'frost', 'brawl', 'shade', 'gear', 'venom', 'chime', 'plain']; const NICK_MAX = window.SF_LANG === 'en' ? 12 : 8; // letters in a nickname
 
   // ---------- small DOM helpers ----------
   // wrapper over G.ui.el that drops empty attrs/children and flattens child arrays
@@ -306,7 +306,7 @@
     if (document.getElementById('sf-panels-style')) return;
     const st = document.createElement('style');
     st.id = 'sf-panels-style';
-    st.textContent = CSS;
+    st.textContent = window.SF_LANG !== 'en' ? CSS : CSS + '.sf-stat{grid-template-columns:60px 30px 1fr 26px}.sf-stat.plain{grid-template-columns:52px 34px 1fr}.sf-evpick>b{width:56px}.sf-bbar>span{width:36px}.sf-cx-name{font-size:11px}.sf-note{white-space:normal;max-width:170px;text-align:right}'; // English labels are wider
     document.head.appendChild(st);
   }
 
@@ -327,7 +327,7 @@
     };
     entry.m = G.ui.modal({
       title, body: wrap, wide: opt.wide !== false,
-      buttons: opt.buttons || [{ label: '关闭', onClick: (close) => close() }],
+      buttons: opt.buttons || [{ label: LL('关闭', 'Close'), onClick: (close) => close() }],
       onClose: () => { drop(entry); if (opt.onClose) opt.onClose(); },
     });
     live.push(entry);
@@ -347,7 +347,7 @@
 
   // ---------- shared mon widgets ----------
   function statusTag(mon) {
-    if (mon.hp <= 0) return h('span', { class: 'sf-st', style: { background: '#e85d6a', color: '#fff' } }, '倒下');
+    if (mon.hp <= 0) return h('span', { class: 'sf-st', style: { background: '#e85d6a', color: '#fff' } }, LL('倒下', 'Down'));
     const s = mon.status && STATUS[mon.status];
     return s ? h('span', { class: 'sf-st', style: { background: s[1] } }, s[0]) : null;
   }
@@ -369,7 +369,7 @@
   // potential (资质) stars; compact = small inline indicator
   function stars(mon, compact) {
     const n = G.potential(mon), nm = (G.POTENTIAL_NAMES && G.POTENTIAL_NAMES[n]) || '';
-    return h('span', { class: 'sf-stars' + (compact ? ' c' : ''), title: '资质：' + nm }, [
+    return h('span', { class: 'sf-stars' + (compact ? ' c' : ''), title: LL('资质：', 'Talent: ') + nm }, [
       '★'.repeat(n), n < 5 ? h('span', { class: 'off' }, '★'.repeat(5 - n)) : null]);
   }
   function barFill(pct, cls) {
@@ -380,43 +380,43 @@
   // '' when `id` can be used on `mon`, else the reason it cannot
   function useReason(id, mon) {
     const it = G.ITEMS[id];
-    if (!it) return '未知道具';
-    if (!mon) return '没有目标';
-    if (G.itemCount(id) <= 0) return '数量不足';
+    if (!it) return LL('未知道具', 'Unknown item');
+    if (!mon) return LL('没有目标', 'No target');
+    if (G.itemCount(id) <= 0) return LL('数量不足', 'None left');
     switch (it.kind) {
       case 'heal':
-        if (mon.hp <= 0) return '已倒下，需要唤醒晶片';
-        if (mon.hp >= maxHp(mon)) return '体力已满';
+        if (mon.hp <= 0) return LL('已倒下，需要唤醒晶片', 'Down; needs a Wake Chip');
+        if (mon.hp >= maxHp(mon)) return LL('体力已满', 'HP is full');
         return '';
-      case 'cure': return mon.status ? '' : '没有异常状态';
-      case 'revive': return mon.hp <= 0 ? '' : '没有倒下';
-      case 'pp': return mon.moves.some((m) => G.MOVES[m.id] && m.pp < G.MOVES[m.id].pp) ? '' : '技能次数已满';
+      case 'cure': return mon.status ? '' : LL('没有异常状态', 'No status condition');
+      case 'revive': return mon.hp <= 0 ? '' : LL('没有倒下', 'Not down');
+      case 'pp': return mon.moves.some((m) => G.MOVES[m.id] && m.pp < G.MOVES[m.id].pp) ? '' : LL('技能次数已满', 'Move uses are full');
       case 'nature': return '';
-      case 'ev': { const e = G.evOf(mon); return G.evTotal(mon) >= G.EV_TOTAL || STATS.every(([k]) => e[k] >= G.EV_MAX) ? '学习力已达上限' : ''; }
-      case 'evreset': return G.evTotal(mon) > 0 ? '' : '没有可清空的学习力';
-      case 'ball': return '收容胶囊只能在野外战斗中使用';
-      default: return '这个道具不能在这里使用';
+      case 'ev': { const e = G.evOf(mon); return G.evTotal(mon) >= G.EV_TOTAL || STATS.every(([k]) => e[k] >= G.EV_MAX) ? LL('学习力已达上限', 'Training Points are maxed out') : ''; }
+      case 'evreset': return G.evTotal(mon) > 0 ? '' : LL('没有可清空的学习力', 'No Training Points to clear');
+      case 'ball': return LL('收容胶囊只能在野外战斗中使用', 'Capsules only work in battles in the wild');
+      default: return LL('这个道具不能在这里使用', 'This item can\'t be used here');
     }
   }
   // modal for 特训笔记: pick which stat gets +10 effort; the item is consumed inside the callback
   function evChoose(id, mon) {
-    return openPanel(`特训笔记 · ${G.monName(mon)}`, (w, m) => {
+    return openPanel(LL(`特训笔记 · ${G.monName(mon)}`, `Training Notes · ${G.monName(mon)}`), (w, m) => {
       const e = G.evOf(mon), left = G.EV_TOTAL - G.evTotal(mon);
       w.appendChild(h('div', { class: 'sf-head' }, [monLine(mon, 44)]));
-      w.appendChild(h('div', { class: 'muted', style: { fontSize: '12px', marginBottom: '8px' } }, `选择要增加 10 点学习力的能力 · 总学习力 ${G.evTotal(mon)}/${G.EV_TOTAL}`));
+      w.appendChild(h('div', { class: 'muted', style: { fontSize: '12px', marginBottom: '8px' } }, LL(`选择要增加 10 点学习力的能力 · 总学习力 ${G.evTotal(mon)}/${G.EV_TOTAL}`, `Choose a stat to gain 10 Training Points · Total ${G.evTotal(mon)}/${G.EV_TOTAL}`)));
       STATS.forEach(([k, label, col]) => {
         const room = Math.max(0, Math.min(G.EV_MAX - e[k], left));
         w.appendChild(h('div', { class: 'sf-evpick' }, [
           h('b', { style: { color: col } }, label),
           h('span', { class: 'num' }, G.statsOf(mon)[k]),
-          h('span', { class: 'sf-sp muted num', style: { fontSize: '12px' } }, `学习力 ${e[k]}/${G.EV_MAX} · 剩余 ${room}`),
-          btn(room > 0 ? `+${Math.min(10, room)}` : '已满', () => {
-            if (G.itemCount(id) <= 0) { sfx('error'); toast('数量不足'); m.close(); return; }
+          h('span', { class: 'sf-sp muted num', style: { fontSize: '12px' } }, LL(`学习力 ${e[k]}/${G.EV_MAX} · 剩余 ${room}`, `Training ${e[k]}/${G.EV_MAX} · ${room} left`)),
+          btn(room > 0 ? `+${Math.min(10, room)}` : LL('已满', 'Full'), () => {
+            if (G.itemCount(id) <= 0) { sfx('error'); toast(LL('数量不足', 'None left')); m.close(); return; }
             const add = G.addEv(mon, k, 10);
-            if (!add) { sfx('error'); toast('这项能力的学习力已满，道具未消耗'); return; }
+            if (!add) { sfx('error'); toast(LL('这项能力的学习力已满，道具未消耗', 'That stat is fully trained. The item was not used.')); return; }
             G.addItem(id, -1);
             mon.hp = Math.min(mon.hp, maxHp(mon));
-            sfx('heal'); toast(`${G.monName(mon)} 的${label}学习力 +${add}`);
+            sfx('heal'); toast(LL(`${G.monName(mon)} 的${label}学习力 +${add}`, `${G.monName(mon)}: ${label} Training Points +${add}`));
             m.close(); refreshAll();
           }, { primary: room > 0, disabled: room <= 0 }),
         ]));
@@ -435,23 +435,23 @@
       const ids = Object.keys(G.NATURES).filter((k) => k !== mon.nat);
       mon.nat = ids[Math.floor(Math.random() * ids.length)];
       mon.hp = Math.min(mon.hp, maxHp(mon));
-      msg = `${name} 的性格变成了 ${G.natureText(mon)}`;
+      msg = LL(`${name} 的性格变成了 ${G.natureText(mon)}`, `${name}'s Nature is now ${G.natureText(mon)}`);
     } else if (it.kind === 'evreset') {
       const e = G.evOf(mon);
       STATS.forEach(([k]) => { e[k] = 0; });
       mon.hp = Math.min(mon.hp, maxHp(mon));
-      msg = `${name} 的学习力已清零`;
+      msg = LL(`${name} 的学习力已清零`, `${name}'s Training Points were reset`);
     } else if (it.kind === 'heal') {
       const before = mon.hp;
       mon.hp = Math.min(max, mon.hp + (it.heal || 30));
-      msg = `${name} 恢复了 ${mon.hp - before} 点体力`;
+      msg = LL(`${name} 恢复了 ${mon.hp - before} 点体力`, `${name} recovered ${mon.hp - before} HP`);
     } else if (it.kind === 'cure') {
-      mon.status = null; msg = `${name} 的异常状态解除了`;
+      mon.status = null; msg = LL(`${name} 的异常状态解除了`, `${name} is free of its status condition`);
     } else if (it.kind === 'revive') {
-      mon.hp = Math.max(1, Math.floor(max / 2)); mon.status = null; msg = `${name} 重新振作起来了！`;
+      mon.hp = Math.max(1, Math.floor(max / 2)); mon.status = null; msg = LL(`${name} 重新振作起来了！`, `${name} is back on its feet!`);
     } else if (it.kind === 'pp') {
       mon.moves.forEach((m) => { if (G.MOVES[m.id]) m.pp = G.MOVES[m.id].pp; });
-      msg = `${name} 的技能次数补满了`;
+      msg = LL(`${name} 的技能次数补满了`, `${name}'s move uses are full again`);
     }
     G.addItem(id, -1);
     sfx('heal'); toast(msg);
@@ -471,16 +471,16 @@
   }
   // modal: choose an item from the bag to use on `mon`
   function itemsFor(mon) {
-    return openPanel(`对「${G.monName(mon)}」使用道具`, (w, m) => {
+    return openPanel(LL(`对「${G.monName(mon)}」使用道具`, `Use an item on ${G.monName(mon)}`), (w, m) => {
       w.appendChild(h('div', { class: 'sf-head' }, [monLine(mon, 48)]));
       const ids = Object.keys(G.S.bag).filter((id) => G.ITEMS[id] && USABLE[G.ITEMS[id].kind] && G.itemCount(id) > 0)
         .sort((a, b) => KIND_ORDER.indexOf(G.ITEMS[a].kind) - KIND_ORDER.indexOf(G.ITEMS[b].kind));
-      if (!ids.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, '背包里没有可用的道具，去飞船补给站看看吧。')); return; }
+      if (!ids.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, LL('背包里没有可用的道具，去飞船补给站看看吧。', 'No usable items in your bag. Try the supply station aboard ship.'))); return; }
       const list = h('div', { class: 'scroll' });
       ids.forEach((id) => {
         const why = useReason(id, mon);
         list.appendChild(itemRow(id, G.itemCount(id), h('div', { class: 'col', style: { alignItems: 'flex-end', gap: '3px' } }, [
-          btn('使用', () => { if (useItem(id, mon)) m.close(); }, { primary: !why, disabled: !!why }),
+          btn(LL('使用', 'Use'), () => { if (useItem(id, mon)) m.close(); }, { primary: !why, disabled: !!why }),
           why ? h('span', { class: 'muted sf-why' }, why) : null,
         ])));
       });
@@ -494,26 +494,26 @@
     if (to < 0 || from === to || !T[from]) return;
     const [m] = T.splice(from, 1);
     T.splice(to, 0, m);
-    if (to === 0) toast(`${G.monName(m)} 将作为首发出战`);
+    if (to === 0) toast(LL(`${G.monName(m)} 将作为首发出战`, `${G.monName(m)} will lead the team`));
     refreshAll();
   }
   function team() {
-    return openPanel('我的队伍', (w) => {
+    return openPanel(LL('我的队伍', 'My Team'), (w) => {
       const T = G.S.team;
       w.appendChild(h('div', { class: 'sf-head' }, [
-        h('span', { class: 'title num' }, `${T.length} / 6 只`),
-        h('span', { class: 'muted' }, '排在第一位的星灵会率先出战'),
+        h('span', { class: 'title num' }, LL(`${T.length} / 6 只`, `${T.length} / 6`)),
+        h('span', { class: 'muted' }, LL('排在第一位的星灵会率先出战', 'The Lumen in first place goes into battle first')),
       ]));
-      if (!T.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, '还没有星灵伙伴。')); return; }
+      if (!T.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, LL('还没有星灵伙伴。', 'No Lumens yet.'))); return; }
       const grid = h('div', { class: 'grid2' });
       T.forEach((mon, i) => {
         grid.appendChild(h('div', { class: 'card' + (mon.hp <= 0 ? ' dim' : '') + (i === 0 ? ' sel' : '') }, [
-          monLine(mon, 60, i === 0 ? h('span', { class: 'badge sf-leadb' }, '首发') : null),
+          monLine(mon, 60, i === 0 ? h('span', { class: 'badge sf-leadb' }, LL('首发', 'Lead')) : null),
           h('div', { class: 'sf-acts' }, [
-            i ? btn('设为首发', () => moveInTeam(i, 0)) : null, // the first one has nowhere to go up to
-            i ? btn('上移', () => moveInTeam(i, i - 1)) : null,
-            btn('详情', () => monDetail(mon)),
-            btn('使用道具', () => itemsFor(mon)),
+            i ? btn(LL('设为首发', 'Set as Lead'), () => moveInTeam(i, 0)) : null, // the first one has nowhere to go up to
+            i ? btn(LL('上移', 'Move Up'), () => moveInTeam(i, i - 1)) : null,
+            btn(LL('详情', 'Details'), () => monDetail(mon)),
+            btn(LL('使用道具', 'Use Item'), () => itemsFor(mon)),
           ]),
         ]));
       });
@@ -524,27 +524,27 @@
   // ---------- mon detail ----------
   function monDetail(mon) {
     let pendingName = null;
-    return openPanel('星灵详情', (w) => {
+    return openPanel(LL('星灵详情', 'Lumen Details'), (w) => {
       if (pendingName) { const f = pendingName; pendingName = null; f(); } // drawn again while a name is being typed
       const sp = G.SPECIES[mon.sp];
-      if (!sp) { w.appendChild(h('div', { class: 'muted' }, '未知的星灵。')); return; }
+      if (!sp) { w.appendChild(h('div', { class: 'muted' }, LL('未知的星灵。', 'Unknown Lumen.'))); return; }
       const st = G.statsOf(mon);
       // left column: portrait, level, hp, exp, rename
       const atMax = mon.lv >= 100;
       const lo = G.expFor(mon.lv), hi = G.expFor(mon.lv + 1);
       const pct = atMax ? 100 : ((mon.exp - lo) / (hi - lo)) * 100;
-      const inp = h('input', { id: 'sf-rename-' + mon.uid, class: 'sf-input', type: 'text', placeholder: sp.name, autocomplete: 'off', 'aria-label': '昵称，最多 8 个字' });
+      const inp = h('input', { id: 'sf-rename-' + mon.uid, class: 'sf-input', type: 'text', placeholder: sp.name, autocomplete: 'off', 'aria-label': LL('昵称，最多 8 个字', `Nickname, up to ${NICK_MAX} characters`) });
       inp.value = mon.nick || '';
       const nameHint = h('div', { class: 'muted sf-namehint' }, '');
-      const count = (over) => { nameHint.classList.toggle('over', !!over); nameHint.textContent = over ? '最多 8 个字，多出的没有写进去' : `昵称 ${Array.from(inp.value).length} / 8 个字`; };
-      const trim = () => { const c = Array.from(inp.value), over = c.length > 8; if (over) inp.value = c.slice(0, 8).join(''); count(over); };
+      const count = (over) => { nameHint.classList.toggle('over', !!over); nameHint.textContent = over ? LL('最多 8 个字，多出的没有写进去', `Up to ${NICK_MAX} characters; the rest was left off`) : LL(`昵称 ${Array.from(inp.value).length} / 8 个字`, `Nickname ${Array.from(inp.value).length} / ${NICK_MAX}`); };
+      const trim = () => { const c = Array.from(inp.value), over = c.length > NICK_MAX; if (over) inp.value = c.slice(0, NICK_MAX).join(''); count(over); };
       count();
       // a typed name is kept however the player leaves the box: 保存, Enter, another button, or closing the panel
       const keepName = () => {
-        const v = Array.from(inp.value.trim()).slice(0, 8).join(''), nick = v === sp.name ? '' : v;
+        const v = Array.from(inp.value.trim()).slice(0, NICK_MAX).join(''), nick = v === sp.name ? '' : v;
         if (nick === (mon.nick || '')) return;
         mon.nick = nick;
-        toast(mon.nick ? `已改名为「${mon.nick}」` : `已恢复原名「${sp.name}」`);
+        toast(mon.nick ? LL(`已改名为「${mon.nick}」`, `Renamed to "${mon.nick}"`) : LL(`已恢复原名「${sp.name}」`, `Back to its own name, ${sp.name}`));
         const nm = w.querySelector('.sf-dname'); if (nm) nm.textContent = G.monName(mon);
         if (G.S.started) G.save();
       };
@@ -565,24 +565,24 @@
           h('span', { class: 'sf-lv', style: { marginLeft: 0, fontSize: '14px' } }, 'Lv.' + mon.lv),
           sp.el.map((e) => G.ui.elChip(e)), statusTag(mon),
         ]),
-        h('div', { class: 'sf-prow' }, [h('span', { class: 'muted' }, '资质'), stars(mon), h('span', null, (G.POTENTIAL_NAMES || [])[G.potential(mon)] || '')]),
-        h('div', { class: 'sf-prow' }, [h('span', { class: 'muted' }, '性格'), h('span', null, G.natureText(mon))]),
+        h('div', { class: 'sf-prow' }, [h('span', { class: 'muted' }, LL('资质', 'Talent')), stars(mon), h('span', null, (G.POTENTIAL_NAMES || [])[G.potential(mon)] || '')]),
+        h('div', { class: 'sf-prow' }, [h('span', { class: 'muted' }, LL('性格', 'Nature')), h('span', null, G.natureText(mon))]),
         h('div', { class: 'sf-wide' }, [hpRow(mon)]),
         h('div', { class: 'sf-wide' }, [
           barFill(pct, 'bar exp'),
-          h('div', { class: 'muted sf-exptxt' }, atMax ? '已达到最高等级' : `经验 ${mon.exp - lo}/${hi - lo} · 还需 ${hi - mon.exp} 升级`),
+          h('div', { class: 'muted sf-exptxt' }, atMax ? LL('已达到最高等级', 'Highest level reached') : LL(`经验 ${mon.exp - lo}/${hi - lo} · 还需 ${hi - mon.exp} 升级`, `EXP ${mon.exp - lo}/${hi - lo} · ${hi - mon.exp} to next level`)),
         ]),
-        h('div', { class: 'sf-wide' }, [h('div', { class: 'sf-rename' }, [inp, btn('保存', saveName, { primary: true })]), nameHint]),
+        h('div', { class: 'sf-wide' }, [h('div', { class: 'sf-rename' }, [inp, btn(LL('保存', 'Save'), saveName, { primary: true })]), nameHint]),
         G.lore ? G.lore.button({ mon }) : null,
       ]);
 
       // right column: stats, moves, description
       const right = h('div', { class: 'scroll' });
       const nat = G.natureOf ? G.natureOf(mon) : null, ev = G.evOf(mon);
-      right.appendChild(h('div', { class: 'sf-sec' }, `能力 · 学习力 ${G.evTotal(mon)}/${G.EV_TOTAL}`));
+      right.appendChild(h('div', { class: 'sf-sec' }, LL(`能力 · 学习力 ${G.evTotal(mon)}/${G.EV_TOTAL}`, `Stats · Training Points ${G.evTotal(mon)}/${G.EV_TOTAL}`)));
       right.appendChild(h('div', { class: 'sf-stats' }, STATS.map(([k, label, col]) => {
         const up = nat && nat.up !== nat.down && nat.up === k, dn = nat && nat.up !== nat.down && nat.down === k;
-        return h('div', { class: 'sf-stat', title: `种族值 ${sp.base[k]} · 学习力 ${ev[k]}/${G.EV_MAX}` }, [
+        return h('div', { class: 'sf-stat', title: LL(`种族值 ${sp.base[k]} · 学习力 ${ev[k]}/${G.EV_MAX}`, `Base ${sp.base[k]} · Training Points ${ev[k]}/${G.EV_MAX}`) }, [
           h('span', { class: up ? 'sf-nup' : dn ? 'sf-ndn' : 'muted' }, label + (up ? '↑' : dn ? '↓' : '')),
           h('span', { class: 'num ' + (up ? 'sf-nup' : dn ? 'sf-ndn' : '') }, st[k]),
           h('div', { class: 'sf-sbars' }, [
@@ -594,11 +594,11 @@
       })));
       const ab = G.abilityOf ? G.abilityOf(mon) : null;
       if (ab) {
-        right.appendChild(h('div', { class: 'sf-sec' }, '特性'));
+        right.appendChild(h('div', { class: 'sf-sec' }, LL('特性', 'Trait')));
         right.appendChild(h('div', { class: 'sf-desc' }, [h('b', { style: { color: '#ffe36e', marginRight: '8px' } }, ab.name), ab.desc]));
       }
       (G.monDetailExt || []).forEach((f) => { try { const n = f(mon, refreshAll); if (n) right.appendChild(n); } catch (e) { console.error(e); } });
-      right.appendChild(h('div', { class: 'sf-sec' }, `技能 (${mon.moves.length}/4)`));
+      right.appendChild(h('div', { class: 'sf-sec' }, LL(`技能 (${mon.moves.length}/4)`, `Moves (${mon.moves.length}/4)`)));
       mon.moves.forEach((mm) => {
         const mv = G.MOVES[mm.id];
         if (!mv) { right.appendChild(h('div', { class: 'sf-move muted' }, mm.id)); return; }
@@ -607,22 +607,22 @@
           h('div', { class: 'sf-move-top' }, [
             h('span', { class: 'sf-move-name' }, mv.name), G.ui.elChip(mv.el),
             h('span', { class: 'muted' }, CAT[mv.cat] || mv.cat),
-            h('span', null, '威力 ' + (mv.pow ? mv.pow : '—')),
-            h('span', null, '命中 ' + (mv.acc ? mv.acc : '必中')),
+            h('span', null, LL('威力 ', 'Power ') + (mv.pow ? mv.pow : '—')),
+            h('span', null, LL('命中 ', 'Accuracy ') + (mv.acc ? mv.acc : LL('必中', 'Sure'))),
             h('span', { class: 'num', style: mm.pp <= 0 ? { color: '#e85d6a' } : null }, `PP ${mm.pp}/${mv.pp}`),
-            mv.pri > 0 ? h('span', { class: 'badge' }, '先制') : null,
+            mv.pri > 0 ? h('span', { class: 'badge' }, LL('先制', 'Priority')) : null,
           ]),
           h('div', { class: 'muted sf-move-desc' }, mv.desc || ''),
         ]));
       });
       const next = (sp.learn || []).find(([l, id]) => l > mon.lv && G.MOVES[id] && !mon.moves.some((m) => m.id === id));
-      if (next) right.appendChild(h('div', { class: 'muted', style: { fontSize: '12px' } }, `下一个技能：Lv.${next[0]} 学会「${G.MOVES[next[1]].name}」`));
-      right.appendChild(h('div', { class: 'sf-sec' }, '图鉴记录'));
+      if (next) right.appendChild(h('div', { class: 'muted', style: { fontSize: '12px' } }, LL(`下一个技能：Lv.${next[0]} 学会「${G.MOVES[next[1]].name}」`, `Next move: ${G.MOVES[next[1]].name} at Lv.${next[0]}`)));
+      right.appendChild(h('div', { class: 'sf-sec' }, LL('图鉴记录', 'Codex Entry')));
       right.appendChild(h('div', { class: 'sf-desc' }, sp.desc || ''));
       if (sp.evo && G.SPECIES[sp.evo.to]) {
         const to = G.SPECIES[sp.evo.to];
         right.appendChild(h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '4px' } },
-          `到达 Lv.${sp.evo.lv} 时会进化为「${canShow(to.id) ? to.name : '？？？'}」`));
+          LL(`到达 Lv.${sp.evo.lv} 时会进化为「${canShow(to.id) ? to.name : '？？？'}」`, `Evolves into ${canShow(to.id) ? to.name : '???'} at Lv.${sp.evo.lv}`)));
       }
       w.appendChild(h('div', { class: 'sf-detail' }, [left, right]));
     }, { onClose: () => { if (pendingName) pendingName(); } });
@@ -630,10 +630,10 @@
 
   // ---------- bag ----------
   function bag() {
-    return openPanel('背包', (w) => {
+    return openPanel(LL('背包', 'Bag'), (w) => {
       w.appendChild(h('div', { class: 'sf-head' }, [
         h('span', { class: 'sf-sp' }),
-        h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), `${G.S.coins} 星币`]),
+        h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), LL(`${G.S.coins} 星币`, `${G.S.coins} Coins`)]),
       ]));
       const groups = {};
       Object.keys(G.S.bag).forEach((id) => {
@@ -643,7 +643,7 @@
         (groups[KIND_ORDER.includes(k) ? k : 'other'] = groups[KIND_ORDER.includes(k) ? k : 'other'] || []).push(id);
       });
       const kinds = KIND_ORDER.concat(['other']).filter((k) => groups[k]);
-      if (!kinds.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, '背包空空的。去星球上采集矿物，或在飞船补给站购买道具吧。')); return; }
+      if (!kinds.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, LL('背包空空的。去星球上采集矿物，或在飞船补给站购买道具吧。', 'Your bag is empty. Gather minerals on the planets, or buy items at the ship\'s supply station.'))); return; }
       const list = h('div', { class: 'scroll' });
       kinds.forEach((k) => {
         list.appendChild(h('div', { class: 'sf-sec' }, KIND_NAME[k]));
@@ -651,19 +651,19 @@
           const it = G.ITEMS[id] || {};
           let right = null;
           if (USABLE[it.kind]) {
-            right = btn('使用', () => {
-              if (!G.S.team.length) { sfx('error'); toast('队伍里没有星灵。'); return; }
+            right = btn(LL('使用', 'Use'), () => {
+              if (!G.S.team.length) { sfx('error'); toast(LL('队伍里没有星灵。', 'There are no Lumens in your team.')); return; }
               pickMon({
-                title: `对谁使用「${it.name}」？`,
+                title: LL(`对谁使用「${it.name}」？`, `Use ${it.name} on which Lumen?`),
                 filter: (m) => !useReason(id, m),
                 reason: (m) => useReason(id, m),
                 onPick: (m) => useItem(id, m),
               });
             }, { primary: true });
           } else if (it.kind === 'ball') {
-            right = h('span', { class: 'sf-note' }, '野外战斗中使用');
+            right = h('span', { class: 'sf-note' }, LL('野外战斗中使用', 'For battles in the wild'));
           } else if (it.kind === 'ore') {
-            right = h('span', { class: 'sf-note' }, `可在补给站出售 · ${it.sell || 0} 星币/个`);
+            right = h('span', { class: 'sf-note' }, LL(`可在补给站出售 · ${it.sell || 0} 星币/个`, `Sells at the station · ${it.sell || 0} Coins each`));
           }
           list.appendChild(itemRow(id, G.itemCount(id), right));
         });
@@ -677,9 +677,9 @@
   function pickMon(opts) {
     opts = opts || {};
     const filter = opts.filter || (() => true);
-    return openPanel(opts.title || '选择星灵', (w, modal) => {
+    return openPanel(opts.title || LL('选择星灵', 'Choose a Lumen'), (w, modal) => {
       const T = G.S.team;
-      if (!T.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, '队伍里没有星灵。')); return; }
+      if (!T.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, LL('队伍里没有星灵。', 'There are no Lumens in your team.'))); return; }
       const grid = h('div', { class: 'grid2' });
       T.forEach((mon, i) => {
         const ok = !!filter(mon, i);
@@ -694,7 +694,7 @@
         }, [monLine(mon, 52), why ? h('div', { class: 'muted sf-why' }, why) : null]));
       });
       w.appendChild(h('div', { class: 'scroll' }, [grid]));
-    }, { buttons: [{ label: '取消', onClick: (close) => close() }] });
+    }, { buttons: [{ label: LL('取消', 'Cancel'), onClick: (close) => close() }] });
   }
 
   // ---------- codex ----------
@@ -717,7 +717,7 @@
       p.areas.forEach((a) => {
         const at = (a.spawns || []).find((s) => s.sp === spId); // .hab: habitat name from js/terrain.js
         if (at) out.push(`${p.name} · ${a.name}` + (at.hab ? ' · ' + at.hab : ''));
-        if (a.boss && a.boss.sp === spId) out.push(`${p.name} · ${a.name}（首领）`);
+        if (a.boss && a.boss.sp === spId) out.push(LL(`${p.name} · ${a.name}（首领）`, `${p.name} · ${a.name} (Boss)`));
       });
     });
     return out;
@@ -733,14 +733,14 @@
     return chain;
   }
   function rarity(sp) {
-    if (/_4x$/.test(sp.id)) return '星球首领';
+    if (/_4x$/.test(sp.id)) return LL('星球首领', 'Planet Boss');
     const r = sp.rate || 120;
-    return r >= 150 ? '常见' : r >= 90 ? '少见' : r >= 40 ? '稀有' : '传说';
+    return r >= 150 ? LL('常见', 'Common') : r >= 90 ? LL('少见', 'Uncommon') : r >= 40 ? LL('稀有', 'Rare') : LL('传说', 'Legend');
   }
   function speciesInfo(spId, no) {
     const sp = G.SPECIES[spId];
     if (!sp) return;
-    return openPanel('图鉴 · ' + sp.name, (w) => {
+    return openPanel(LL('图鉴 · ', 'Codex · ') + sp.name, (w) => {
       const caught = !!G.S.caught[spId];
       const spAb = G.abilityOf ? G.abilityOf({ sp: spId }) : null;
       w.appendChild(h('div', { class: 'sf-mline', style: { alignItems: 'flex-start' } }, [
@@ -749,60 +749,60 @@
           h('div', { class: 'muted num' }, '#' + pad3(no || 0)),
           h('div', { class: 'sf-dname' }, sp.name),
           h('div', { class: 'sf-chips' }, [sp.el.map((e) => G.ui.elChip(e)), (G.codexExt || []).map((x) => btn(x.label, () => x.open(spId))), h('span', { class: 'badge' }, rarity(sp)),
-            caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, '已收容') : h('span', { class: 'muted', style: { fontSize: '12px' } }, isSeen(spId) ? '仅遇见' : '预告 · 尚未遇见')]),
+            caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, LL('已收容', 'Befriended')) : h('span', { class: 'muted', style: { fontSize: '12px' } }, isSeen(spId) ? LL('仅遇见', 'Met Only') : LL('预告 · 尚未遇见', 'Preview · Not Yet Met'))]),
           h('div', { class: 'sf-desc' }, sp.desc || ''),
           G.lore ? G.lore.button({ sp: spId }) : null,
-          spAb ? h('div', { class: 'sf-desc', title: spAb.desc }, [h('span', { class: 'muted' }, '特性 '), h('b', { style: { color: '#ffe36e' } }, spAb.name)]) : null,
+          spAb ? h('div', { class: 'sf-desc', title: spAb.desc }, [h('span', { class: 'muted' }, LL('特性 ', 'Trait ')), h('b', { style: { color: '#ffe36e' } }, spAb.name)]) : null,
         ]),
       ]));
       const total = STATS.reduce((s, [k]) => s + (sp.base[k] || 0), 0);
-      w.appendChild(h('div', { class: 'sf-sec' }, caught ? `种族能力（总和 ${total}）` : '种族能力'));
+      w.appendChild(h('div', { class: 'sf-sec' }, caught ? LL(`种族能力（总和 ${total}）`, `Base Stats (total ${total})`) : LL('种族能力', 'Base Stats')));
       if (caught) {
         w.appendChild(h('div', { class: 'sf-stats' }, STATS.map(([k, label, col]) => h('div', { class: 'sf-stat plain' }, [
           h('span', { class: 'muted' }, label), h('span', { class: 'num' }, sp.base[k]),
           h('div', { class: 'sf-sbar' }, [h('i', { style: { width: Math.min(100, (sp.base[k] / 160) * 100) + '%', background: col } })]),
         ]))));
-      } else w.appendChild(h('div', { class: 'muted' }, '收容后可查看种族能力。'));
+      } else w.appendChild(h('div', { class: 'muted' }, LL('收容后可查看种族能力。', 'Befriend it to see its base stats.')));
       const chain = evoChain(spId);
-      w.appendChild(h('div', { class: 'sf-sec' }, '进化'));
-      if (chain.length < 2) w.appendChild(h('div', { class: 'muted' }, '这种星灵不会进化。'));
+      w.appendChild(h('div', { class: 'sf-sec' }, LL('进化', 'Evolution')));
+      if (chain.length < 2) w.appendChild(h('div', { class: 'muted' }, LL('这种星灵不会进化。', 'This Lumen does not evolve.')));
       else {
         const row = h('div', { class: 'sf-evo' });
         chain.forEach((c, i) => {
           const s = canShow(c.id);
           if (i > 0) row.appendChild(h('div', { class: 'sf-evo-arrow' }, ['Lv.' + c.lv, h('br'), '→']));
           row.appendChild(h('div', { class: 'sf-evo-node', style: c.id === spId ? { color: '#ffe36e' } : null }, [
-            s ? creatureCanvas(c.id, 56) : G.ui.monIcon(c.id, 56, { silhouette: true }), s ? G.SPECIES[c.id].name : '？？？',
+            s ? creatureCanvas(c.id, 56) : G.ui.monIcon(c.id, 56, { silhouette: true }), s ? G.SPECIES[c.id].name : LL('？？？', '???'),
           ]));
         });
         w.appendChild(row);
       }
       (G.codexInfoExt || []).forEach((f) => { try { const n = f(spId); if (n) w.appendChild(n); } catch (e) { console.error(e); } }); // extra blocks of other modules
       const hab = habitats(spId);
-      w.appendChild(h('div', { class: 'sf-desc' }, '栖息地：' + (hab.length ? hab.join('；') : (chain[0].id !== spId ? '通过进化获得。' : '尚无记录。'))));
+      w.appendChild(h('div', { class: 'sf-desc' }, LL('栖息地：', 'Habitats: ') + (hab.length ? hab.join(LL('；', '; ')) : (chain[0].id !== spId ? LL('通过进化获得。', 'Found by evolving.') : LL('尚无记录。', 'No records yet.')))));
     }, { wide: false });
   }
   function codex() {
     let filterEl = 'all';
-    return openPanel('星灵图鉴', (w, m, rerender) => {
+    return openPanel(LL('星灵图鉴', 'Lumen Codex'), (w, m, rerender) => {
       const all = sortedSpecies();
       const seenN = all.filter((s) => isSeen(s.id)).length;
       const caughtN = all.filter((s) => G.S.caught[s.id]).length;
       const n = all.length || 1;
       w.appendChild(h('div', { class: 'sf-head' }, [
         (G.codexExt || []).map((x) => btn(x.label, () => x.open())),
-        h('span', null, ['已发现 ', h('b', { class: 'num' }, seenN), ` / ${all.length}`]),
-        h('span', null, ['已收容 ', h('b', { class: 'num', style: { color: '#3fe0c5' } }, caughtN), ` / ${all.length}`]),
-        h('div', { class: 'sf-prog', title: `收容进度 ${Math.round((caughtN / n) * 100)}%` }, [h('i', { style: { width: (caughtN / n) * 100 + '%' } })]),
+        h('span', null, [LL('已发现 ', 'Discovered '), h('b', { class: 'num' }, seenN), ` / ${all.length}`]),
+        h('span', null, [LL('已收容 ', 'Befriended '), h('b', { class: 'num', style: { color: '#3fe0c5' } }, caughtN), ` / ${all.length}`]),
+        h('div', { class: 'sf-prog', title: LL(`收容进度 ${Math.round((caughtN / n) * 100)}%`, `${Math.round((caughtN / n) * 100)}% befriended`) }, [h('i', { style: { width: (caughtN / n) * 100 + '%' } })]),
       ]));
-      if (all.some((s) => !isSeen(s.id) && isPreview(s.id))) w.appendChild(h('div', { class: 'muted sf-cxnote' }, '带「预告」标记的，是船上资料库里的画像：你还没有遇见它们，所以不计入「已发现」。'));
+      if (all.some((s) => !isSeen(s.id) && isPreview(s.id))) w.appendChild(h('div', { class: 'muted sf-cxnote' }, LL('带「预告」标记的，是船上资料库里的画像：你还没有遇见它们，所以不计入「已发现」。', 'Entries marked "Preview" are portraits from the ship\'s archive. You have not met them yet, so they do not count as discovered.')));
       const order = elOrder().filter((e) => all.some((s) => s.el && s.el[0] === e));
       const tab = (key, label) => h('div', {
         class: 'tab' + (filterEl === key ? ' on' : ''),
         onclick: () => { if (filterEl !== key) { filterEl = key; rerender(); } },
       }, label);
       w.appendChild(h('div', { class: 'tabs', style: { marginBottom: '10px' } }, [
-        tab('all', '全部'), order.map((e) => tab(e, (G.ELS[e] ? G.ELS[e].name : e) + '系')),
+        tab('all', LL('全部', 'All')), order.map((e) => tab(e, (G.ELS[e] ? G.ELS[e].name : e) + LL('系', ''))),
       ]));
       const grid = h('div', { class: 'sf-cxgrid' }), list = h('div', { class: 'scroll' }, [grid]), portrait = lazyPortraits(64, list);
       all.forEach((sp, idx) => {
@@ -811,21 +811,21 @@
         grid.appendChild(h('div', {
           class: 'sf-cx' + (seen ? '' : ' unseen'),
           style: seen && !met ? { opacity: 0.72 } : null,
-          title: seen ? sp.name + (met ? '' : '（预告，尚未遇见）') : '尚未遇见',
+          title: seen ? sp.name + (met ? '' : LL('（预告，尚未遇见）', ' (Preview, Not Yet Met)')) : LL('尚未遇见', 'Not Yet Met'),
           onclick: () => {
-            if (!seen) { toast('再往前探索几颗星球，就能看到它的资料。'); return; }
+            if (!seen) { toast(LL('再往前探索几颗星球，就能看到它的资料。', 'Explore a few more planets to see its entry.')); return; }
             sfx('click');
             speciesInfo(sp.id, idx + 1);
           },
         }, [
           h('span', { class: 'sf-cx-no num' }, '#' + pad3(idx + 1)),
-          caught ? h('span', { class: 'sf-ball', title: '已收容' }) : null,
-          seen && !met ? h('span', { class: 'sf-cx-pre' }, '预告') : null,
+          caught ? h('span', { class: 'sf-ball', title: LL('已收容', 'Befriended') }) : null,
+          seen && !met ? h('span', { class: 'sf-cx-pre' }, LL('预告', 'Preview')) : null,
           portrait(sp.id, !seen),
-          h('div', { class: 'sf-cx-name' }, seen ? sp.name : '？？？'),
+          h('div', { class: 'sf-cx-name' }, seen ? sp.name : LL('？？？', '???')),
         ]));
       });
-      if (!all.length) grid.appendChild(h('div', { class: 'muted' }, '图鉴数据尚未加载。'));
+      if (!all.length) grid.appendChild(h('div', { class: 'muted' }, LL('图鉴数据尚未加载。', 'The Codex has not loaded yet.')));
       w.appendChild(list);
     });
   }
@@ -841,14 +841,14 @@
   // (mon → bool) of the creatures its current step asks for; the only one that fits has to stay.
   function keepReason(mon) {
     const T = G.S.team, sp = G.SPECIES[mon.sp], all = owned();
-    if (sp && (sp.legend || /^legend_/.test(sp.id))) return '传说星灵不能放生。';
-    if (sp && (sp.young || /_4[ax]$/.test(sp.id))) return '它是守护者托付给你的，只此一只，不能放生。';
-    if (mon === starter()) return '它是你的第一位搭档，不能放生。';
+    if (sp && (sp.legend || /^legend_/.test(sp.id))) return LL('传说星灵不能放生。', 'Legendary Lumens can\'t be released.');
+    if (sp && (sp.young || /_4[ax]$/.test(sp.id))) return LL('它是守护者托付给你的，只此一只，不能放生。', 'A guardian entrusted this one to you. There is no other; it can\'t be released.');
+    if (mon === starter()) return LL('它是你的第一位搭档，不能放生。', 'This is your first partner. It can\'t be released.');
     if (T.includes(mon)) {
-      if (T.length <= 1) return '队伍里至少要留下一只星灵。';
-      if (mon.hp > 0 && !T.some((m) => m !== mon && m.hp > 0)) return '队伍里至少要留下一只能战斗的星灵。';
+      if (T.length <= 1) return LL('队伍里至少要留下一只星灵。', 'At least one Lumen must stay in the team.');
+      if (mon.hp > 0 && !T.some((m) => m !== mon && m.hp > 0)) return LL('队伍里至少要留下一只能战斗的星灵。', 'At least one Lumen able to fight must stay in the team.');
     }
-    for (const f of G.needMon || []) for (const ok of f()) if (ok(mon) && !all.some((m) => m !== mon && ok(m))) return '有一件正在做的任务需要它，现在不能放生。';
+    for (const f of G.needMon || []) for (const ok of f()) if (ok(mon) && !all.some((m) => m !== mon && ok(m))) return LL('有一件正在做的任务需要它，现在不能放生。', 'One of your current quests needs this Lumen. It can\'t be released yet.');
     return '';
   }
   function release(mon) {
@@ -856,24 +856,24 @@
     if (no) { sfx('error'); toast(no); return; }
     const name = G.monName(mon), worn = (mon.pd || []).filter(Boolean).length;
     G.ui.modal({
-      title: '放生星灵', compact: true,
-      body: [monLine(mon, 60), h('p', { class: 'ui-confirm-text', style: { marginTop: '12px' } }, `真的要放生「${name}」吗？它会回到野外，不能再找回来。${worn ? '它戴着的星佩会收回你的袋子里。' : ''}`)],
+      title: LL('放生星灵', 'Release Lumen'), compact: true,
+      body: [monLine(mon, 60), h('p', { class: 'ui-confirm-text', style: { marginTop: '12px' } }, LL(`真的要放生「${name}」吗？它会回到野外，不能再找回来。${worn ? '它戴着的星佩会收回你的袋子里。' : ''}`, `Release ${name}? It will go back to the wild, and you won't be able to find it again.${worn ? ' The Star Pendants it wears will return to your pouch.' : ''}`))],
       buttons: [
-        { label: '再想想', onClick: (close) => close() },
-        { label: '放生', danger: true, onClick: (close) => {
+        { label: LL('再想想', 'Think Again'), onClick: (close) => close() },
+        { label: LL('放生', 'Release'), danger: true, onClick: (close) => {
           close();
           const L = G.S.box.includes(mon) ? G.S.box : G.S.team, i = L.indexOf(mon), why = keepReason(mon);
           if (i < 0) return;
           if (why) { sfx('error'); toast(why); return; }
           if (worn && G.pendants) mon.pd.forEach((p, k) => { if (p) G.pendants.unequip(mon, k); });
           L.splice(i, 1);
-          toast(`${name} 回头看了你一眼，走进了野外`);
+          toast(LL(`${name} 回头看了你一眼，走进了野外`, `${name} looked back at you once, then walked into the wild`));
           refreshAll();
         } },
       ],
     });
   }
-  const BOX_SORT = [['new', '最近', '最近收容的在前'], ['lv', '等级', '等级高的在前'], ['el', '属性', '按属性排列']];
+  const BOX_SORT = [['new', LL('最近', 'Recent'), LL('最近收容的在前', 'Most recently befriended first')], ['lv', LL('等级', 'Level'), LL('等级高的在前', 'Highest level first')], ['el', LL('属性', 'Type'), LL('按属性排列', 'Grouped by element')]];
   let boxSort = 'new', boxEl = 'all'; // kept while the game is open
   function boxView() {
     const order = elOrder(), rank = (m) => { const i = order.indexOf(((G.SPECIES[m.sp] || {}).el || [])[0]); return i < 0 ? 99 : i; };
@@ -881,72 +881,72 @@
     return G.S.box.filter((m) => boxEl === 'all' || ((G.SPECIES[m.sp] || {}).el || []).includes(boxEl)).sort((a, b) => cmp(a, b) || b.uid - a.uid); // uid grows with every new creature
   }
   function box() {
-    return openPanel('星灵仓库', (w, m, rerender) => {
+    return openPanel(LL('星灵仓库', 'Lumen Storage'), (w, m, rerender) => {
       const T = G.S.team, B = G.S.box;
       const aliveExcept = (k) => T.some((m, j) => j !== k && m.hp > 0);
       const anyAlive = () => T.some((m) => m.hp > 0);
       const deposit = (i) => {
         const mon = T[i];
         if (!mon) return;
-        if (T.length <= 1) { sfx('error'); toast('队伍里至少要留下一只星灵。'); return; }
-        if (anyAlive() && !aliveExcept(i)) { sfx('error'); toast('队伍里至少要留下一只能战斗的星灵。'); return; }
+        if (T.length <= 1) { sfx('error'); toast(LL('队伍里至少要留下一只星灵。', 'At least one Lumen must stay in the team.')); return; }
+        if (anyAlive() && !aliveExcept(i)) { sfx('error'); toast(LL('队伍里至少要留下一只能战斗的星灵。', 'At least one Lumen able to fight must stay in the team.')); return; }
         T.splice(i, 1); B.push(mon);
-        toast(`${G.monName(mon)} 已存入仓库`);
+        toast(LL(`${G.monName(mon)} 已存入仓库`, `${G.monName(mon)} moved to storage`));
         refreshAll();
       };
       const withdraw = (mon) => {
         const j = B.indexOf(mon);
         if (j < 0) return;
-        if (T.length >= 6) { sfx('error'); toast('队伍已满（最多 6 只）。'); return; }
+        if (T.length >= 6) { sfx('error'); toast(LL('队伍已满（最多 6 只）。', 'The team is full (6 at most).')); return; }
         B.splice(j, 1); T.push(mon);
-        toast(`${G.monName(mon)} 加入了队伍`);
+        toast(LL(`${G.monName(mon)} 加入了队伍`, `${G.monName(mon)} joined the team`));
         refreshAll();
       };
       const swap = (bm) => {
         pickMon({
-          title: `让「${G.monName(bm)}」替换哪只队伍星灵？`,
+          title: LL(`让「${G.monName(bm)}」替换哪只队伍星灵？`, `Swap ${G.monName(bm)} with which team Lumen?`),
           onPick: (tm, ti) => {
             const j = B.indexOf(bm);
             if (j < 0 || T[ti] !== tm) return;
-            if (bm.hp <= 0 && tm.hp > 0 && !aliveExcept(ti)) { sfx('error'); toast('队伍里至少要留下一只能战斗的星灵。'); return; }
+            if (bm.hp <= 0 && tm.hp > 0 && !aliveExcept(ti)) { sfx('error'); toast(LL('队伍里至少要留下一只能战斗的星灵。', 'At least one Lumen able to fight must stay in the team.')); return; }
             T[ti] = bm; B[j] = tm;
-            sfx('click'); toast(`${G.monName(bm)} 与 ${G.monName(tm)} 交换了位置`);
+            sfx('click'); toast(LL(`${G.monName(bm)} 与 ${G.monName(tm)} 交换了位置`, `${G.monName(bm)} and ${G.monName(tm)} swapped places`));
             refreshAll();
           },
         });
       };
-      const freeBtn = (mon) => { const no = keepReason(mon); return btn('放生', () => release(mon), { title: no, cls: no ? 'sf-keep' : '' }); };
+      const freeBtn = (mon) => { const no = keepReason(mon); return btn(LL('放生', 'Release'), () => release(mon), { title: no, cls: no ? 'sf-keep' : '' }); };
       const row = (mon, acts) => h('div', { class: 'sf-brow' + (mon.hp <= 0 ? ' sf-faint' : '') }, [monLine(mon, 44), h('div', { class: 'sf-bacts' }, acts)]);
 
       const teamList = h('div', { class: 'scroll' });
       T.forEach((mon, i) => {
         const can = T.length > 1 && (!anyAlive() || aliveExcept(i));
         teamList.appendChild(row(mon, [
-          btn('存入 →', () => deposit(i), { disabled: !can, title: can ? '' : '队伍至少保留一只能战斗的星灵' }),
-          btn('详情', () => monDetail(mon)),
+          btn(LL('存入 →', 'Store →'), () => deposit(i), { disabled: !can, title: can ? '' : LL('队伍至少保留一只能战斗的星灵', 'The team must keep one Lumen able to fight') }),
+          btn(LL('详情', 'Details'), () => monDetail(mon)),
           freeBtn(mon),
         ]));
       });
       const boxList = h('div', { class: 'scroll' });
-      if (!B.length) boxList.appendChild(h('div', { class: 'muted sf-empty' }, '仓库空空的。队伍满员时收容的星灵会被送到这里。'));
+      if (!B.length) boxList.appendChild(h('div', { class: 'muted sf-empty' }, LL('仓库空空的。队伍满员时收容的星灵会被送到这里。', 'Storage is empty. Lumens you befriend while the team is full are sent here.')));
       const els = elOrder().filter((e) => B.some((q) => ((G.SPECIES[q.sp] || {}).el || []).includes(e)));
       if (boxEl !== 'all' && !els.includes(boxEl)) boxEl = 'all';
       const view = boxView();
       const tab = (on, label, title, set) => h('button', { class: 'tab' + (on ? ' on' : ''), title, onclick: () => { if (!on) { set(); rerender(); } } }, label);
       const bar = B.length ? [
-        h('div', { class: 'sf-bbar' }, [h('span', { class: 'muted' }, '排序'), h('div', { class: 'tabs' }, BOX_SORT.map(([k, label, tip]) => tab(boxSort === k, label, tip, () => { boxSort = k; })))]),
-        h('div', { class: 'sf-bbar' }, [h('span', { class: 'muted' }, '筛选'), h('div', { class: 'tabs' }, [tab(boxEl === 'all', '全部', '', () => { boxEl = 'all'; }), els.map((e) => tab(boxEl === e, G.ELS[e] ? G.ELS[e].name : e, '', () => { boxEl = e; }))])]),
+        h('div', { class: 'sf-bbar' }, [h('span', { class: 'muted' }, LL('排序', 'Sort')), h('div', { class: 'tabs' }, BOX_SORT.map(([k, label, tip]) => tab(boxSort === k, label, tip, () => { boxSort = k; })))]),
+        h('div', { class: 'sf-bbar' }, [h('span', { class: 'muted' }, LL('筛选', 'Filter')), h('div', { class: 'tabs' }, [tab(boxEl === 'all', LL('全部', 'All'), '', () => { boxEl = 'all'; }), els.map((e) => tab(boxEl === e, G.ELS[e] ? G.ELS[e].name : e, '', () => { boxEl = e; }))])]),
       ] : null;
       view.forEach((mon) => {
         boxList.appendChild(row(mon, [
-          T.length < 6 ? btn('← 加入', () => withdraw(mon), { primary: true }) : btn('⇄ 交换', () => swap(mon), { primary: true }),
-          btn('详情', () => monDetail(mon)),
+          T.length < 6 ? btn(LL('← 加入', '← Join'), () => withdraw(mon), { primary: true }) : btn(LL('⇄ 交换', '⇄ Swap'), () => swap(mon), { primary: true }),
+          btn(LL('详情', 'Details'), () => monDetail(mon)),
           freeBtn(mon),
         ]));
       });
       w.appendChild(h('div', { class: 'sf-box' }, [
-        h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, `队伍 ${T.length}/6`), teamList]),
-        h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, boxEl === 'all' ? `仓库 ${B.length}` : `仓库 ${view.length} / ${B.length}`), bar, boxList]),
+        h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, LL(`队伍 ${T.length}/6`, `Team ${T.length}/6`)), teamList]),
+        h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, boxEl === 'all' ? LL(`仓库 ${B.length}`, `Storage ${B.length}`) : LL(`仓库 ${view.length} / ${B.length}`, `Storage ${view.length} / ${B.length}`)), bar, boxList]),
       ]));
     });
   }
@@ -957,11 +957,11 @@
     const qty = {};
     const buy = (id, q) => {
       const it = G.ITEMS[id], cost = it.price * q;
-      if (q < 1 || cost > G.S.coins) { sfx('error'); toast('星币不足。'); return; }
+      if (q < 1 || cost > G.S.coins) { sfx('error'); toast(LL('星币不足。', 'Not enough Star Coins.')); return; }
       G.S.coins -= cost;
       G.addItem(id, q);
       qty[id] = 1;
-      sfx('coin'); toast(`购买了 ${it.name} ×${q}，花费 ${cost} 星币`);
+      sfx('coin'); toast(LL(`购买了 ${it.name} ×${q}，花费 ${cost} 星币`, `Bought ${it.name} ×${q} for ${cost} Coins`));
       G.emit('buy', { item: id, n: q });
       G.save();
       refreshAll();
@@ -973,17 +973,17 @@
       const gain = (it.sell || 0) * n;
       G.S.coins += gain;
       G.addItem(id, -n);
-      sfx('coin'); toast(`卖出 ${it.name} ×${n}，获得 ${gain} 星币`);
+      sfx('coin'); toast(LL(`卖出 ${it.name} ×${n}，获得 ${gain} 星币`, `Sold ${it.name} ×${n} for ${gain} Coins`));
       G.save();
       refreshAll();
     };
-    return openPanel('萤火号补给站', (w, m, rerender) => {
+    return openPanel(LL('萤火号补给站', 'Firefly Supply Station'), (w, m, rerender) => {
       const coins = G.S.coins;
       const t = (key, label) => h('div', { class: 'tab' + (tab === key ? ' on' : ''), onclick: () => { if (tab !== key) { tab = key; rerender(); } } }, label);
       w.appendChild(h('div', { class: 'sf-head' }, [
-        h('div', { class: 'tabs' }, [t('buy', '购买'), t('sell', '出售矿物')]),
+        h('div', { class: 'tabs' }, [t('buy', LL('购买', 'Buy')), t('sell', LL('出售矿物', 'Sell Minerals'))]),
         h('span', { class: 'sf-sp' }),
-        h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), `${coins} 星币`]),
+        h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), LL(`${coins} 星币`, `${coins} Coins`)]),
       ]));
       const list = h('div', { class: 'scroll' });
       if (tab === 'buy') {
@@ -996,7 +996,7 @@
           list.appendChild(h('div', { class: 'sf-item' }, [
             itemIcon(id, 34),
             h('div', { class: 'sf-item-main' }, [
-              h('div', { class: 'sf-item-name' }, [it.name, h('span', { class: 'muted', style: { fontSize: '12px', marginLeft: '8px', fontWeight: '400' } }, `持有 ${G.itemCount(id)}`)]),
+              h('div', { class: 'sf-item-name' }, [it.name, h('span', { class: 'muted', style: { fontSize: '12px', marginLeft: '8px', fontWeight: '400' } }, LL(`持有 ${G.itemCount(id)}`, `Have ${G.itemCount(id)}`))]),
               h('div', { class: 'sf-item-desc muted' }, it.desc || ''),
             ]),
             h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), String(it.price)]),
@@ -1005,29 +1005,29 @@
               h('span', { class: 'num' }, q),
               btn('+', () => setQ(q + 1), { disabled: q >= 99 || (q + 1) * it.price > coins }),
             ]),
-            btn(`购买 ${q * it.price}`, () => buy(id, q), { primary: true, disabled: q * it.price > coins }),
+            btn(LL(`购买 ${q * it.price}`, `Buy ${q * it.price}`), () => buy(id, q), { primary: true, disabled: q * it.price > coins }),
           ]));
         });
       } else {
         const ores = Object.keys(G.S.bag).filter((id) => G.ITEMS[id] && G.ITEMS[id].kind === 'ore' && G.itemCount(id) > 0);
-        if (!ores.length) list.appendChild(h('div', { class: 'muted sf-empty' }, '还没有矿物。在星球上走到发光的矿石旁就能采集。'));
+        if (!ores.length) list.appendChild(h('div', { class: 'muted sf-empty' }, LL('还没有矿物。在星球上走到发光的矿石旁就能采集。', 'No minerals yet. Walk up to glowing ore on a planet to gather it.')));
         let total = 0;
         ores.forEach((id) => {
           const it = G.ITEMS[id], n = G.itemCount(id);
           total += (it.sell || 0) * n;
           list.appendChild(itemRow(id, n, h('div', { class: 'row', style: { gap: '6px', alignItems: 'center', flex: 'none' } }, [
-            h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), `${it.sell || 0}/个`]),
-            btn('卖出 1 个', () => sell(id, 1)),
-            btn(`全部卖出 +${(it.sell || 0) * n}`, () => sell(id, n), { primary: true }),
+            h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), LL(`${it.sell || 0}/个`, `${it.sell || 0} each`)]),
+            btn(LL('卖出 1 个', 'Sell 1'), () => sell(id, 1)),
+            btn(LL(`全部卖出 +${(it.sell || 0) * n}`, `Sell All +${(it.sell || 0) * n}`), () => sell(id, n), { primary: true }),
           ])));
         });
         if (ores.length > 1) {
           list.appendChild(h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '4px' } }, [
-            btn(`一键卖出全部矿物（+${total} 星币）`, () => {
+            btn(LL(`一键卖出全部矿物（+${total} 星币）`, `Sell All Minerals (+${total} Coins)`), () => {
               let gain = 0;
               ores.forEach((id) => { gain += (G.ITEMS[id].sell || 0) * G.itemCount(id); G.addItem(id, -G.itemCount(id)); });
               G.S.coins += gain;
-              sfx('coin'); toast(`卖出全部矿物，获得 ${gain} 星币`);
+              sfx('coin'); toast(LL(`卖出全部矿物，获得 ${gain} 星币`, `Sold all minerals for ${gain} Coins`));
               G.save();
               refreshAll();
             }, { primary: true }),
@@ -1041,21 +1041,21 @@
   // ---------- HUD ----------
   const hudEls = { root: null, name: null, coins: null, coinBox: null, hint: null, sound: null };
   let hudVisible = false, lastCoins = null, hudTimer = null;
-  function openQuests() { if (G.quests && G.quests.openLog) G.quests.openLog(); else toast('任务日志暂不可用'); }
+  function openQuests() { if (G.quests && G.quests.openLog) G.quests.openLog(); else toast(LL('任务日志暂不可用', 'The quest log is not available right now')); }
   function buildHud() {
     ensureStyle();
     const layer = G.ui.layer('hud');
     if (hudEls.root && hudEls.root.parentNode) hudEls.root.parentNode.removeChild(hudEls.root);
     hudEls.name = h('span', null, '');
     hudEls.coins = h('span', { class: 'num' }, '0');
-    hudEls.coinBox = h('div', { class: 'sf-hud-coinbox', title: '星币' }, [h('span', { class: 'sf-coin' }), hudEls.coins]);
-    hudEls.tag = h('span', { class: 'sf-hud-tag' }, '主线'); hudEls.goal = h('span', { class: 'sf-hud-goal' }, '');
-    hudEls.hint = h('div', { class: 'sf-hud-hint', role: 'button', title: '点击查看任务日志', onclick: () => { sfx('click'); openQuests(); } }, [hudEls.tag, hudEls.goal, h('span', { class: 'sf-hud-go' }, '详情 ›')]);
+    hudEls.coinBox = h('div', { class: 'sf-hud-coinbox', title: LL('星币', 'Star Coins') }, [h('span', { class: 'sf-coin' }), hudEls.coins]);
+    hudEls.tag = h('span', { class: 'sf-hud-tag' }, LL('主线', 'Main')); hudEls.goal = h('span', { class: 'sf-hud-goal' }, '');
+    hudEls.hint = h('div', { class: 'sf-hud-hint', role: 'button', title: LL('点击查看任务日志', 'Open Quest Log'), onclick: () => { sfx('click'); openQuests(); } }, [hudEls.tag, hudEls.goal, h('span', { class: 'sf-hud-go' }, LL('详情 ›', 'More ›'))]);
     hudEls.said = null;
-    hudEls.sound = btn('声音', () => {
+    hudEls.sound = btn(LL('声音', 'Sound'), () => {
       const r = G.audio.toggle();
       const on = typeof r === 'boolean' ? r : !!G.S.sound;
-      toast(on ? '声音已开启' : '声音已关闭');
+      toast(on ? LL('声音已开启', 'Sound on') : LL('声音已关闭', 'Sound off'));
       hud.refresh();
     });
     const open = (fn) => () => fn();
@@ -1064,12 +1064,12 @@
       hudEls.coinBox,
       hudEls.hint,
       h('div', { class: 'sf-hud-btns' }, [
-        btn('队伍', open(team)),
-        btn('背包', open(bag)),
-        btn('图鉴', open(codex)),
-        btn('任务', open(openQuests)),
-        btn('存档', () => {
-          if (G.save()) { toast('旅程进度已保存'); } else { sfx('error'); toast('保存失败：浏览器不允许本地存储'); }
+        btn(LL('队伍', 'Team'), open(team)),
+        btn(LL('背包', 'Bag'), open(bag)),
+        btn(LL('图鉴', 'Codex'), open(codex)),
+        btn(LL('任务', 'Quests'), open(openQuests)),
+        btn(LL('存档', 'Save'), () => {
+          if (G.save()) { toast(LL('旅程进度已保存', 'Journey saved')); } else { sfx('error'); toast(LL('保存失败：浏览器不允许本地存储', 'Not saved: this browser blocks local storage')); }
         }),
         hudEls.sound,
       ]),
@@ -1093,7 +1093,7 @@
     refresh() {
       if (!hudEls.root) return;
       const S = G.S;
-      const name = S.name || '巡航员';
+      const name = S.name || LL('巡航员', 'Wayfarer');
       if (hudEls.name.textContent !== name) hudEls.name.textContent = name;
       const c = String(S.coins);
       if (hudEls.coins.textContent !== c) {
@@ -1107,14 +1107,14 @@
       let q = null;
       try { q = G.quests && G.quests.current ? G.quests.current() : null; } catch (e) { q = null; }
       // the current goal, never cut: its short form if it has one, else title and text, and only the title if that is too long for two lines
-      const g = hudEls.goal, long = q && q.title ? q.short || q.title + (q.desc ? '：' + q.desc : '') : '';
+      const g = hudEls.goal, long = q && q.title ? q.short || q.title + (q.desc ? LL('：', ': ') + q.desc : '') : '';
       hudEls.hint.hidden = !long;
       if (hudEls.said !== long || g.scrollHeight > g.clientHeight + 2) {
-        hudEls.said = long; hudEls.tag.textContent = q && q.done ? '自由' : q && q.c2 ? '第二章' : '主线';
+        hudEls.said = long; hudEls.tag.textContent = q && q.done ? LL('自由', 'Free') : q && q.c2 ? LL('第二章', 'Ch. 2') : LL('主线', 'Main');
         g.textContent = long;
-        if (g.scrollHeight > g.clientHeight + 2) g.textContent = q.title.replace(/^第二章 · /, '');
+        if (g.scrollHeight > g.clientHeight + 2) g.textContent = q.title.replace(/^(?:第二章|Chapter Two)(?: ·|:) /, '');
       }
-      const snd = S.sound ? '声音 开' : '声音 关';
+      const snd = S.sound ? LL('声音 开', 'Sound On') : LL('声音 关', 'Sound Off');
       if (hudEls.sound.textContent !== snd) hudEls.sound.textContent = snd;
     },
   };

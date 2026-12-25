@@ -10,8 +10,8 @@
 
   // ---------- items ----------
   Object.assign(G.ITEMS, {
-    tb_map: { name: '活地图', kind: '信物', desc: '阿陌画的地图，会动的地方都用铅笔。附近藏着稀有星灵时，它会标出位置。', icon(x) { mapIcon(x); } },
-    tb_pendant: { name: '静雷坠', kind: '信物', desc: '雷伯小时候戴的导针坠子。每次战斗胜利后，全队再恢复一成体力，并解除麻痹。', icon(x) { pendantIcon(x); } },
+    tb_map: { name: LL('活地图', 'Living Map'), kind: '信物', desc: LL('阿陌画的地图，会动的地方都用铅笔。附近藏着稀有星灵时，它会标出位置。', 'A map drawn by Lane. Whatever might move is in pencil. When a rare Lumen is hiding nearby, it marks the place.'), icon(x) { mapIcon(x); } },
+    tb_pendant: { name: LL('静雷坠', 'Quiet Thunder Pendant'), kind: '信物', desc: LL('雷伯小时候戴的导针坠子。每次战斗胜利后，全队再恢复一成体力，并解除麻痹。', 'A lightning-needle pendant Bram wore as a boy. After each battle won, the whole team recovers another 10% HP and is cured of Paralysis.'), icon(x) { pendantIcon(x); } },
   });
 
   // ---------- state ----------
@@ -174,7 +174,7 @@
     c.strokeStyle = INK; c.lineWidth = 2; line(c, -52, -78, -62, -78); box(c, -72, -88, 11, 20, 2); ink(c, lin(c, 0, -88, 0, -68, '#e8705a', '#a83c38'), 1.3); c.strokeStyle = '#ffd98a'; c.lineWidth = 1; line(c, -71, -81, -62, -81); line(c, -71, -75, -62, -75);
     c.beginPath(); c.moveTo(-46, -30); c.lineTo(48, -30); c.quadraticCurveTo(46, -8, 20, -5); c.lineTo(-24, -5); c.quadraticCurveTo(-44, -8, -46, -30); c.closePath(); ink(c, lin(c, 0, -30, 0, -4, '#b9784c', '#7d4a34', '#4a2c34'), 1.6); c.strokeStyle = 'rgba(40,20,30,0.45)'; c.lineWidth = 1; line(c, -44, -21, 46, -21); line(c, -38, -13, 40, -13);
     box(c, -22, -19, 12, 9, 1); ink(c, '#d9b27a', 1); c.fillStyle = '#4a2c34'; for (const [u, v] of [[-20.6, -17.6], [-11.6, -17.6], [-20.6, -11.6], [-11.6, -11.6]]) { ell(c, u, v, 0.8, 0.8); c.fill(); }
-    box(c, -48, -34, 98, 5, 2); ink(c, '#e0b070', 1.2); c.fillStyle = '#fff1c8'; c.font = `700 8px ${FONT}`; c.textAlign = 'center'; c.fillText('迟 归', 14, -13);
+    box(c, -48, -34, 98, 5, 2); ink(c, '#e0b070', 1.2); c.fillStyle = '#fff1c8'; c.font = `700 8px ${FONT}`; c.textAlign = 'center'; c.fillText(LL('迟 归', 'LATE RETURN'), 14, -13);
     glow(c, 44, -46, 26, '255,214,120', eel ? 0.75 : 0.4); c.strokeStyle = INK; c.lineWidth = 1.6; line(c, 44, -33, 44, -40); box(c, 39, -52, 10, 12, 3); ink(c, lin(c, 0, -52, 0, -40, '#fffdf0', '#ffd05a'), 1.2);
     if (eel) { G.drawCreature(c, eel, 14, -26, 38, { flip: true, t, lum: 1, noShadow: true }); c.beginPath(); c.moveTo(-20, -30); c.lineTo(38, -30); c.lineTo(38, -24); c.lineTo(-20, -24); c.closePath(); c.fillStyle = '#b06e46'; c.fill(); box(c, -48, -34, 98, 5, 2); ink(c, '#e0b070', 1.2); }
   });
@@ -221,32 +221,32 @@
   const LAMPS = [[235, 478], [480, 480], [695, 462]], COIL = [820, 398], DASH = 10;
   let dash = null; // { t0, n } while the spark is alive
   const litCount = () => (at('v1') >= 2 ? 3 : dash ? dash.n : 0);
-  const SIGNAL = [['101', '「 还 在 」'], ['0110', '「 看见灯了 」'], ['10100', '「 接我们下去 」']]; // 0 short, 1 long
+  const SIGNAL = [['101', LL('「 还 在 」', '"Still here"')], ['0110', LL('「 看见灯了 」', '"We see the lamps"')], ['10100', LL('「 接我们下去 」', '"Bring us down"')]]; // 0 short, 1 long
 
   function talkKeeper() {
-    const s = at('v1'), N = '守灯人 阿檠';
+    const s = at('v1'), N = LL('守灯人 阿檠', 'Lampkeeper Wick');
     if (s === 0) {
-      say(['你从船上下来的时候，数过港里的灯吗？', '一百零八盏。可灯册上写的是一百零九。', '最后那盏挂在「迟归号」船头。十九天前它上云去修中继站，说好三天回来。', '灯亮着，船才认得路。偏偏今晚一道雷下来，近地的三盏航灯全灭了。',
-        '那边的聚雷桩能取一点电火，可它离了桩子只活十秒。我腿脚慢，跑不完三盏。', '你替我跑一趟。从最西边那盏点起，风是从东边来的，倒着点会被吹灭。'], N, () => { step('v1', 1); G.ui.toast('去右边的聚雷桩取电火，由西向东点亮三盏航灯', 3600); });
-    } else if (s === 1) say(['电火只活十秒。先别管近的，直奔最西边那盏，回头再点中间和东边。', '灭了就再取。桩子里的雷，今晚管够。'], N);
-    else if (s === 2) say(['等等。……你看灯。', '我没碰它。三盏灯自己在闪，有人在云上借着雷给我们打灯语。', '港里的老规矩：对面闪什么，就照样回什么。回对了，他们才知道底下有人。'], N, signalGame);
-    else if (s === 3) say(['缆绳绷直了。船就在那儿。', '……你先上去看看吧。我在这儿，把灯举着。'], N);
-    else if (s === 4) say(['给我吧。', { s: '航行日志', t: '「中继站的主灯坏了，我们五个留下修，人都好。船先自己回去报平安。」' }, { s: '航行日志', t: '「噼啪鳗不肯下船。它说灯归它管。大概是这个意思。　——舵手 阿桅」' },
-      '阿桅是我弟弟。十九天，写了两行字。', '……人都好。那就好。', '那只小的，是一路拿自己的电养着船头那盏灯回来的。它快空了。', '蓄电矿它能吃。给它两块吧，港里、回廊里地上都有。'], N, () => step('v1', 5));
-    else if (s === 5) say(['两块蓄电矿。别直接塞，放在灯底下，它自己会过来。'], N);
-    else say([G.pick(['一百零九。今晚也齐了。', '阿桅又回了灯语。这回长一点，他说中继站的饭很难吃。', '你带着的那盏别弄丢了。它不归册子管，归你管。'])], N);
+      say([LL('你从船上下来的时候，数过港里的灯吗？', 'When you came off your ship, did you count the lamps in the harbor?'), LL('一百零八盏。可灯册上写的是一百零九。', 'A hundred and eight. The lamp register says a hundred and nine.'), LL('最后那盏挂在「迟归号」船头。十九天前它上云去修中继站，说好三天回来。', 'The last one hangs at the bow of the Late Return. It went up above the clouds nineteen days ago to mend the relay station. Back in three days, they said.'), LL('灯亮着，船才认得路。偏偏今晚一道雷下来，近地的三盏航灯全灭了。', 'A ship knows its way as long as the lamps are lit. And tonight, of all nights, one bolt came down and put out all three beacons near the ground.'),
+        LL('那边的聚雷桩能取一点电火，可它离了桩子只活十秒。我腿脚慢，跑不完三盏。', 'You can draw a spark from the post over there, but it only lives ten seconds away from it. My legs are slow. I\'d never make all three.'), LL('你替我跑一趟。从最西边那盏点起，风是从东边来的，倒着点会被吹灭。', 'Run it for me, would you? Start from the westernmost lamp. The wind\'s from the east, and if you light them the other way round it\'ll blow them out.')], N, () => { step('v1', 1); G.ui.toast(LL('去右边的聚雷桩取电火，由西向东点亮三盏航灯', 'Take a spark from the post on the right and light the three beacons from west to east'), 3600); });
+    } else if (s === 1) say([LL('电火只活十秒。先别管近的，直奔最西边那盏，回头再点中间和东边。', 'A spark lives ten seconds. Never mind the near ones. Go straight for the westernmost, then do the middle and the east on your way back.'), LL('灭了就再取。桩子里的雷，今晚管够。', 'If it goes out, take another. There\'s no shortage of thunder in that post tonight.')], N);
+    else if (s === 2) say([LL('等等。……你看灯。', 'Wait. …Look at the lamps.'), LL('我没碰它。三盏灯自己在闪，有人在云上借着雷给我们打灯语。', 'I haven\'t touched them. All three are blinking on their own. Someone above the clouds is borrowing the lightning to signal us.'), LL('港里的老规矩：对面闪什么，就照样回什么。回对了，他们才知道底下有人。', 'It\'s an old harbor rule: whatever they flash, you flash the same back. Get it right, and they\'ll know there\'s somebody down here.')], N, signalGame);
+    else if (s === 3) say([LL('缆绳绷直了。船就在那儿。', 'The mooring line\'s gone taut. The ship is right there.'), LL('……你先上去看看吧。我在这儿，把灯举着。', '…You go up and look first. I\'ll stay here and hold the lamp.')], N);
+    else if (s === 4) say([LL('给我吧。', 'Give it here.'), { s: LL('航行日志', 'Ship\'s Log'), t: LL('「中继站的主灯坏了，我们五个留下修，人都好。船先自己回去报平安。」', '"The relay station\'s main lamp is broken. The five of us are staying to fix it. Everyone is well. We\'re sending the boat home by itself to say so."') }, { s: LL('航行日志', 'Ship\'s Log'), t: LL('「噼啪鳗不肯下船。它说灯归它管。大概是这个意思。　——舵手 阿桅」', '"The Crackleel won\'t get off the boat. It says the lamp is its job. I think that\'s what it means. — Spar, helmsman"') },
+      LL('阿桅是我弟弟。十九天，写了两行字。', 'Spar\'s my little brother. Nineteen days, and he wrote two lines.'), LL('……人都好。那就好。', '…Everyone is well. That\'s all right, then.'), LL('那只小的，是一路拿自己的电养着船头那盏灯回来的。它快空了。', 'That little one fed the bow lamp with its own current all the way home. It\'s nearly empty.'), LL('蓄电矿它能吃。给它两块吧，港里、回廊里地上都有。', 'It can eat Storecharge Ore. Give it two pieces. You\'ll find some on the ground, here in the harbor and up in the gallery.')], N, () => step('v1', 5));
+    else if (s === 5) say([LL('两块蓄电矿。别直接塞，放在灯底下，它自己会过来。', 'Two pieces of Storecharge Ore. Don\'t push them at it. Put them down under the lamp and it\'ll come over by itself.')], N);
+    else say([G.pick([LL('一百零九。今晚也齐了。', 'A hundred and nine. All here again tonight.'), LL('阿桅又回了灯语。这回长一点，他说中继站的饭很难吃。', 'Spar signaled again. A longer one this time. He says the food at the relay station is terrible.'), LL('你带着的那盏别弄丢了。它不归册子管，归你管。', 'Don\'t lose the one you\'ve got with you. It\'s not in the register\'s care now. It\'s in yours.')])], N);
   }
   function takeSpark() {
-    if (at('v1') !== 1) { say([at('v1') > 1 ? '桩子低低地嗡着。今晚的灯都亮了，它可以歇一歇。' : '铜线圈里关着一道雷。没人指点，还是别碰。']); return; }
-    dash = { t0: G.t, n: 0 }; snd('zap'); sfx('buff'); G.fx.text(COIL[0], COIL[1] - 70, '先去最西边！', '#ffe27a');
+    if (at('v1') !== 1) { say([at('v1') > 1 ? LL('桩子低低地嗡着。今晚的灯都亮了，它可以歇一歇。', 'The post hums low. Every lamp is lit tonight, so it can rest a while.') : LL('铜线圈里关着一道雷。没人指点，还是别碰。', 'A bolt of lightning is shut up in the copper coil. With nobody to show you how, best leave it alone.')]); return; }
+    dash = { t0: G.t, n: 0 }; snd('zap'); sfx('buff'); G.fx.text(COIL[0], COIL[1] - 70, LL('先去最西边！', 'Westernmost first!'), '#ffe27a');
   }
   function lightLamp(i) {
-    if (at('v1') !== 1) { say([at('v1') > 1 ? '灯罩暖暖的，罩子里有很轻的噼啪声。' : '灯罩是凉的。灯座上刻着编号，字被摸得很光滑。']); return; }
-    if (!dash) { G.ui.toast(i < litCount() ? '这盏已经亮了' : '手里没有电火，先去右边的聚雷桩取'); return; }
+    if (at('v1') !== 1) { say([at('v1') > 1 ? LL('灯罩暖暖的，罩子里有很轻的噼啪声。', 'The lamp glass is warm. There\'s a very faint crackle inside.') : LL('灯罩是凉的。灯座上刻着编号，字被摸得很光滑。', 'The lamp glass is cold. A number is carved on the base, worn smooth by many hands.')]); return; }
+    if (!dash) { G.ui.toast(i < litCount() ? LL('这盏已经亮了', 'This one is already lit') : LL('手里没有电火，先去右边的聚雷桩取', 'You have no spark. Take one from the post on the right')); return; }
     if (i < dash.n) return;
-    if (i > dash.n) { G.ui.toast(dash.n ? '风会吹灭它，按顺序往东点' : '先点最西边那盏'); return; }
+    if (i > dash.n) { G.ui.toast(dash.n ? LL('风会吹灭它，按顺序往东点', 'The wind would blow it out. Go east in order') : LL('先点最西边那盏', 'Light the westernmost first')); return; }
     dash.n++; snd('note', i); G.fx.burst(LAMPS[i][0], LAMPS[i][1] - 40, '#ffe27a', 14);
-    if (dash.n === 3) { const left = Math.max(0, DASH - (G.t - dash.t0)); dash = null; step('v1', 2); sfx('levelup'); G.ui.toast(`三盏航灯都亮了，还剩 ${left.toFixed(1)} 秒`, 2600); }
+    if (dash.n === 3) { const left = Math.max(0, DASH - (G.t - dash.t0)); dash = null; step('v1', 2); sfx('levelup'); G.ui.toast(LL(`三盏航灯都亮了，还剩 ${left.toFixed(1)} 秒`, `All three beacons lit, with ${left.toFixed(1)} seconds to spare`), 2600); }
   }
   // watch the lamp, answer with the same long and short flashes
   function signalGame() {
@@ -257,35 +257,35 @@
     const later = (fn, ms) => timers.push(setTimeout(fn, ms)), lit = (on) => { lamp.style.background = on ? '#ffe9a0' : '#2c2c50'; lamp.style.boxShadow = on ? '0 0 34px 10px rgba(255,220,130,.7)' : 'none'; };
     const flash = (k) => { lit(true); snd('note', k ? 0 : 2); later(() => lit(false), k ? 640 : 190); };
     const cur = () => SIGNAL[q.r || 0];
-    function play() { timers.forEach(clearTimeout); timers = []; input = ''; typed.textContent = ''; busy = true; lit(false); note.textContent = '看灯……'; let d = 500; for (const ch of cur()[0]) { const k = +ch; later(() => flash(k), d); d += (k ? 640 : 190) + 330; } later(() => { busy = false; note.textContent = '照样回给他们'; }, d); }
+    function play() { timers.forEach(clearTimeout); timers = []; input = ''; typed.textContent = ''; busy = true; lit(false); note.textContent = LL('看灯……', 'Watch the lamp…'); let d = 500; for (const ch of cur()[0]) { const k = +ch; later(() => flash(k), d); d += (k ? 640 : 190) + 330; } later(() => { busy = false; note.textContent = LL('照样回给他们', 'Now flash the same back'); }, d); }
     function press(k) {
       if (busy) return; flash(k); input += k; typed.textContent += k ? '━' : '•'; const want = cur()[0];
       if (input.length < want.length) return; busy = true;
-      if (input !== want) { later(() => { sfx('error'); note.textContent = '不对。云那边停了一下，又闪了一遍。'; }, 500); later(play, 1700); return; }
-      const msg = cur()[1]; q.r = (q.r || 0) + 1; G.save(); later(() => { sfx('coin'); note.textContent = '灯语的意思是' + msg; }, 700);
+      if (input !== want) { later(() => { sfx('error'); note.textContent = LL('不对。云那边停了一下，又闪了一遍。', 'Not quite. The clouds pause, then flash it again.'); }, 500); later(play, 1700); return; }
+      const msg = cur()[1]; q.r = (q.r || 0) + 1; G.save(); later(() => { sfx('coin'); note.textContent = LL('灯语的意思是' + msg, 'The lamps say ' + msg); }, 700);
       later(() => { if (q.r >= SIGNAL.length) { modal.close(); landed(); } else play(); }, 2500);
     }
     const B = (txt, fn, cls) => { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = txt; b.addEventListener('click', fn); return b; };
-    row.append(B('短 •', () => press(0), 'primary'), B('长 ━', () => press(1), 'primary'), B('再看一遍', () => { if (!busy) play(); }));
-    const body = document.createElement('div'); body.append(D('text-align:center;font-size:13px;opacity:.8', '看清灯闪的长短，再按同样的顺序回灯。'), lamp, note, typed, row);
+    row.append(B(LL('短 •', 'Short •'), () => press(0), 'primary'), B(LL('长 ━', 'Long ━'), () => press(1), 'primary'), B(LL('再看一遍', 'Again'), () => { if (!busy) play(); }));
+    const body = document.createElement('div'); body.append(D('text-align:center;font-size:13px;opacity:.8', LL('看清灯闪的长短，再按同样的顺序回灯。', 'Watch how long each flash lasts, then answer in the same order.')), lamp, note, typed, row);
     if ((q.r || 0) >= SIGNAL.length) { landed(); return; }
-    modal = G.ui.modal({ title: '云上的灯语', body, compact: true, onClose: () => { timers.forEach(clearTimeout); } }); play();
+    modal = G.ui.modal({ title: LL('云上的灯语', 'Lamp Signals Above the Clouds'), body, compact: true, onClose: () => { timers.forEach(clearTimeout); } }); play();
   }
   function landed() {
     step('v1', 3); snd('wind'); sfx('warp');
-    say(['云层里亮起一粒很小的光。它晃了晃，朝三盏航灯落下来。', { s: '守灯人 阿檠', t: '一百零九。' }, { s: '守灯人 阿檠', t: '……是「迟归号」。它自己认得路。' }], '');
+    say([LL('云层里亮起一粒很小的光。它晃了晃，朝三盏航灯落下来。', 'A tiny light appears in the clouds. It wavers, then comes down toward the three beacons.'), { s: LL('守灯人 阿檠', 'Lampkeeper Wick'), t: LL('一百零九。', 'A hundred and nine.') }, { s: LL('守灯人 阿檠', 'Lampkeeper Wick'), t: LL('……是「迟归号」。它自己认得路。', '…It\'s the Late Return. It knew the way home.') }], '');
   }
   function boardSkiff() {
     const s = at('v1'), sp = stage('bolt_2a', 24);
-    if (s === 3) say(['舱里没有人。杯子扣着，毯子叠得很整齐。', '船头的灯亮着。一只瘦瘦的星灵盘在灯座上，用自己的电一下一下地喂它。', '它看见你，没有躲，只是把灯抱得更紧了一点。', '灯座下压着一本航行日志。带给阿檠看看吧。'], '迟归号', () => { step('v1', 4); });
-    else if (s === 4) say(['它盘在灯上，眼睛半闭着。先把日志带给阿檠吧。'], '迟归号');
+    if (s === 3) say([LL('舱里没有人。杯子扣着，毯子叠得很整齐。', 'There\'s nobody in the cabin. The cups are turned over, the blankets neatly folded.'), LL('船头的灯亮着。一只瘦瘦的星灵盘在灯座上，用自己的电一下一下地喂它。', 'The bow lamp is lit. A very thin Lumen is coiled round its base, feeding it with its own current, a pulse at a time.'), LL('它看见你，没有躲，只是把灯抱得更紧了一点。', 'It sees you and doesn\'t hide. It only holds the lamp a little tighter.'), LL('灯座下压着一本航行日志。带给阿檠看看吧。', 'A ship\'s log is tucked under the lamp. You should take it to Wick.')], LL('迟归号', 'the Late Return'), () => { step('v1', 4); });
+    else if (s === 4) say([LL('它盘在灯上，眼睛半闭着。先把日志带给阿檠吧。', 'It\'s coiled round the lamp with its eyes half shut. Take the log to Wick first.')], LL('迟归号', 'the Late Return'));
     else if (s === 5) {
-      const n = G.itemCount('ore_bolt'); if (n < 2) { say([`它闻了闻你的手，又把头埋了回去。（需要蓄电矿 ×2，现在有 ${n} 块）`], '迟归号'); return; }
-      say(['你把两块蓄电矿放在灯底下。', '它犹豫了很久，松开灯，凑过来咬了一口。鳞片从尾巴尖开始，一片一片亮了起来。', { s: '守灯人 阿檠', t: '十九天都吃灯光，把自己也吃成一盏灯了。' }, { s: '守灯人 阿檠', t: '港里的灯有我看着。它这盏会走，得跟着会走的人。' }, '它绕到你的手腕上，暖的。'], '迟归号', () => {
-        G.addItem('ore_bolt', -2); const m = G.makeMon(sp, 24); m.lum = 1; m.iv = Math.max(m.iv, 27); m.nick = '一〇九'; m.hp = G.statsOf(m).hp; const where = G.addMon(m);
-        sfx('catch'); step('v1', 6); say([`辉光·${G.SPECIES[sp].name}「一〇九」加入了你们！` + (where === 'box' ? '（队伍已满，它在研究室等你）' : '')], '');
+      const n = G.itemCount('ore_bolt'); if (n < 2) { say([LL(`它闻了闻你的手，又把头埋了回去。（需要蓄电矿 ×2，现在有 ${n} 块）`, `It sniffs your hand and buries its head again. (Needs Storecharge Ore ×2; you have ${n})`)], LL('迟归号', 'the Late Return')); return; }
+      say([LL('你把两块蓄电矿放在灯底下。', 'You put two pieces of Storecharge Ore down under the lamp.'), LL('它犹豫了很久，松开灯，凑过来咬了一口。鳞片从尾巴尖开始，一片一片亮了起来。', 'It hesitates for a long time, then lets go of the lamp, comes over and takes a bite. From the tip of its tail, its scales light up one by one.'), { s: LL('守灯人 阿檠', 'Lampkeeper Wick'), t: LL('十九天都吃灯光，把自己也吃成一盏灯了。', 'Nineteen days with nothing to eat but lamplight, and it\'s turned into a lamp itself.') }, { s: LL('守灯人 阿檠', 'Lampkeeper Wick'), t: LL('港里的灯有我看着。它这盏会走，得跟着会走的人。', 'I\'ll mind the lamps in the harbor. This one walks, so it ought to go with someone who does.') }, LL('它绕到你的手腕上，暖的。', 'It winds itself round your wrist. It\'s warm.')], LL('迟归号', 'the Late Return'), () => {
+        G.addItem('ore_bolt', -2); const m = G.makeMon(sp, 24); m.lum = 1; m.iv = Math.max(m.iv, 27); m.nick = LL('一〇九', 'One-Oh-Nine'); m.hp = G.statsOf(m).hp; const where = G.addMon(m);
+        sfx('catch'); step('v1', 6); say([LL(`辉光·${G.SPECIES[sp].name}「一〇九」加入了你们！` + (where === 'box' ? '（队伍已满，它在研究室等你）' : ''), `Radiant ${G.SPECIES[sp].name} "One-Oh-Nine" has joined you!` + (where === 'box' ? ' (Your team is full. It is waiting for you in the lab)' : ''))], '');
       });
-    } else say(['船舱收拾得干干净净，等着下一次出发。', '船头那盏灯还亮着，这回接的是港里的电。'], '迟归号');
+    } else say([LL('船舱收拾得干干净净，等着下一次出发。', 'The cabin is spotless, ready for the next time out.'), LL('船头那盏灯还亮着，这回接的是港里的电。', 'The bow lamp is still lit. This time it runs on the harbor\'s power.')], LL('迟归号', 'the Late Return'));
   }
 
   // =====================================================================
@@ -294,41 +294,41 @@
   const FLUFF = { volta_1: [[185, 522], [612, 506], [852, 505]], volta_2: [[362, 440], [575, 462], [900, 520]] }, NEED = 5;
   const parts = () => { const q = tale('v2'); return { f: (q.f || []).length >= NEED, reed: !!q.reed, stone: !!q.stone }; };
   const partCount = () => { const p = parts(); return p.f + p.reed + p.stone; };
-  function gotPart() { sync(); if (partCount() === 3) G.ui.toast('零件齐了，回积云回廊找嘀卡', 3000); }
+  function gotPart() { sync(); if (partCount() === 3) G.ui.toast(LL('零件齐了，回积云回廊找嘀卡', 'That\'s all the parts. Go back to Clicket in the Cumulus Gallery'), 3000); }
   function talkRecorder() {
-    const q = tale('v2'), s = q.s, N = '记云机 嘀卡';
-    if (s === 0) say(['嘀。第二万两千二百六十八天。云量十成。无人来访。', '更正。有人来访。', '我是记云机。云说过的每一句话都在我肚子里，一天一卷，从没漏过。', '可是第一卷放不出来了。那天录的不是云，是一个人。我忘了那是谁的声音。',
-      '忘记，对我来说是故障。请协助维修。', '需要三样零件。静电绒五团，它们打雷后飘在这里和避雷港；铜簧一片，应该滚到塔顶去了。', '还有一片会记住声音的石头。这颗星球上没有石头。据说下一颗星球上，除了石头什么都没有。'], N, () => step('v2', 1));
+    const q = tale('v2'), s = q.s, N = LL('记云机 嘀卡', 'Cloud Recorder Clicket');
+    if (s === 0) say([LL('嘀。第二万两千二百六十八天。云量十成。无人来访。', 'Click. Day twenty-two thousand, two hundred and sixty-eight. Cloud cover: ten tenths. Visitors: none.'), LL('更正。有人来访。', 'Correction. Visitors: one.'), LL('我是记云机。云说过的每一句话都在我肚子里，一天一卷，从没漏过。', 'I am a cloud recorder. Everything the clouds have ever said is inside me, one reel a day, and I have never missed one.'), LL('可是第一卷放不出来了。那天录的不是云，是一个人。我忘了那是谁的声音。', 'But reel one will not play. That day I did not record clouds. I recorded a person. I have forgotten whose voice it was.'),
+      LL('忘记，对我来说是故障。请协助维修。', 'In my case, forgetting is a malfunction. Please assist with repairs.'), LL('需要三样零件。静电绒五团，它们打雷后飘在这里和避雷港；铜簧一片，应该滚到塔顶去了。', 'Three parts are required. Static Fluff, five tufts: it drifts about here and in Rodhaven Harbor after thunder. A Copper Reed, one: it probably rolled off to the top of the spire.'), LL('还有一片会记住声音的石头。这颗星球上没有石头。据说下一颗星球上，除了石头什么都没有。', 'And a stone that remembers sounds. There are no stones on this planet. I am told that on the next one there is nothing else.')], N, () => step('v2', 1));
     else if (s === 1) {
       const p = parts();
-      if (partCount() < 3) { say([`嘀。清点零件。静电绒 ${Math.min(NEED, (q.f || []).length)}/${NEED}。铜簧 ${p.reed ? '已到' : '未到，在雷鸣塔顶附近'}。记音石 ${p.stone ? '已到' : '未到，在嶙峋星的回声峡谷'}。`, p.stone ? '嶙峋星的石头比我想的安静。' : G.S.flags.boss_volta ? '嶙峋星已经可以去了。请挑一片会把话慢慢还给你的石头。' : '石头不着急。等你通过塔顶那位的考验，去嶙峋星的航线就开了。我等得起。'], N); return; }
-      say(['零件齐了。请掀开我的后盖。对，那里有点痒。', '静电绒垫在轴上，铜簧归位，记音石压住磁头……', '嘀，嘀，咔。', '第一卷。播放。', { s: '第一卷', t: '「……开了吗？开了。咳。第一天。雷很大。」' }, { s: '第一卷', t: '「大人都说云上没有人住。那我住下来，不就有人了嘛。」' }, { s: '第一卷', t: '「我不怕。……有一点怕。要是有人听见，能不能跟我说句话？」' },
-        '是个孩子。背景里的雷声，来自塔顶，方位没有变过。', '六十一年来，一直在塔顶的人只有一个。请把第一卷带给他。'], N, () => { step('v2', 2); sfx('levelup'); });
-    } else if (s === 2) say(['第一卷在你手上。塔顶那位守塔的老人，应该认得它。'], N);
-    else if (q.end === 'b') radioLetter(N); else say([G.pick(['嘀。塔顶的老人每天傍晚来和我说一句话。今天说的是：风停了。', '第一卷的位置空着。空着也是一种记录。', '今日云量七成。来访一人。心情：良好。'])], N);
+      if (partCount() < 3) { say([LL(`嘀。清点零件。静电绒 ${Math.min(NEED, (q.f || []).length)}/${NEED}。铜簧 ${p.reed ? '已到' : '未到，在雷鸣塔顶附近'}。记音石 ${p.stone ? '已到' : '未到，在嶙峋星的回声峡谷'}。`, `Click. Checking parts. Static Fluff: ${Math.min(NEED, (q.f || []).length)}/${NEED}. Copper Reed: ${p.reed ? 'arrived' : 'missing, near the top of the Thunder Spire'}. Memory stone: ${p.stone ? 'arrived' : 'missing, in Echo Canyon on Terron'}.`), p.stone ? LL('嶙峋星的石头比我想的安静。', 'The stone from Terron is quieter than I expected.') : G.S.flags.boss_volta ? LL('嶙峋星已经可以去了。请挑一片会把话慢慢还给你的石头。', 'Terron is now open to you. Please choose a stone that gives your words back slowly.') : LL('石头不着急。等你通过塔顶那位的考验，去嶙峋星的航线就开了。我等得起。', 'Stones are in no hurry. The route to Terron opens once you pass the test of the one at the top of the spire. I can wait.')], N); return; }
+      say([LL('零件齐了。请掀开我的后盖。对，那里有点痒。', 'All parts present. Please lift my back panel. Yes, there. That tickles a little.'), LL('静电绒垫在轴上，铜簧归位，记音石压住磁头……', 'Static Fluff under the spindle, Copper Reed back in its slot, memory stone against the tape head…'), LL('嘀，嘀，咔。', 'Click, click, clunk.'), LL('第一卷。播放。', 'Reel one. Playing.'), { s: LL('第一卷', 'Reel One'), t: LL('「……开了吗？开了。咳。第一天。雷很大。」', '"…Is it on? It\'s on. Ahem. Day one. The thunder is very loud."') }, { s: LL('第一卷', 'Reel One'), t: LL('「大人都说云上没有人住。那我住下来，不就有人了嘛。」', '"The grown-ups all say nobody lives above the clouds. But if I stay up here, then somebody does, right?"') }, { s: LL('第一卷', 'Reel One'), t: LL('「我不怕。……有一点怕。要是有人听见，能不能跟我说句话？」', '"I\'m not scared. …I\'m a little bit scared. If anyone can hear this, could you say something to me?"') },
+        LL('是个孩子。背景里的雷声，来自塔顶，方位没有变过。', 'It is a child. The thunder in the background comes from the top of the spire. Its bearing never changes.'), LL('六十一年来，一直在塔顶的人只有一个。请把第一卷带给他。', 'In sixty-one years, only one person has been at the top of the spire the whole time. Please take him reel one.')], N, () => { step('v2', 2); sfx('levelup'); });
+    } else if (s === 2) say([LL('第一卷在你手上。塔顶那位守塔的老人，应该认得它。', 'You have reel one. The old man who keeps the spire should recognize it.')], N);
+    else if (q.end === 'b') radioLetter(N); else say([G.pick([LL('嘀。塔顶的老人每天傍晚来和我说一句话。今天说的是：风停了。', 'Click. The old man from the spire comes by every evening to say one sentence to me. Today\'s was: the wind has stopped.'), LL('第一卷的位置空着。空着也是一种记录。', 'The slot for reel one is empty. Empty is also a kind of record.'), LL('今日云量七成。来访一人。心情：良好。', 'Cloud cover today: seven tenths. Visitors: one. Mood: good.')])], N);
   }
   const LETTERS = [
-    ['「我在澜海星的栈桥上修网，听见你说有一点怕。我也是。所以我唱歌。」', { item: 'potion2', n: 2 }], ['「我是炽岩星的矿工。换班的时候我们一屋子人都在听。告诉那个孩子，有人听见了。」', { item: 'battery', n: 1 }],
-    ['「我奶奶说她小时候也往天上喊过话。这个送给你，她说谢谢你把回信带到了。」', { item: 'capsule2', n: 3 }], ['「穹风星风太大，你们的声音总是断断续续。我把听到的部分拼成了一首曲子。」', { item: 'cure', n: 2 }],
-    ['「我也一个人守着一座站。今晚不算一个人。」', { item: 'notes', n: 2 }], ['「请问云上那个孩子后来怎么样了？」　嘀卡已代为回复：他把雷守住了。', { item: 'capsule3', n: 2 }],
+    [LL('「我在澜海星的栈桥上修网，听见你说有一点怕。我也是。所以我唱歌。」', '"I was mending nets on a pier on Marea when I heard you say you were a little bit scared. So am I. That\'s why I sing."'), { item: 'potion2', n: 2 }], [LL('「我是炽岩星的矿工。换班的时候我们一屋子人都在听。告诉那个孩子，有人听见了。」', '"I\'m a miner on Ignea. It was shift change, and the whole room was listening. Tell that kid somebody heard."'), { item: 'battery', n: 1 }],
+    [LL('「我奶奶说她小时候也往天上喊过话。这个送给你，她说谢谢你把回信带到了。」', '"My grandma says she shouted up at the sky too, when she was little. This is for you. She says thank you for carrying the replies."'), { item: 'capsule2', n: 3 }], [LL('「穹风星风太大，你们的声音总是断断续续。我把听到的部分拼成了一首曲子。」', '"The wind\'s so strong on Aeria that your voices kept cutting out. I put the parts I heard together and made them into a tune."'), { item: 'cure', n: 2 }],
+    [LL('「我也一个人守着一座站。今晚不算一个人。」', '"I look after a station by myself, too. Tonight doesn\'t count as by myself."'), { item: 'notes', n: 2 }], [LL('「请问云上那个孩子后来怎么样了？」　嘀卡已代为回复：他把雷守住了。', '"May I ask what became of the child above the clouds?"  Clicket has replied on your behalf: he kept the thunder company.'), { item: 'capsule3', n: 2 }],
   ];
   function radioLetter(N) {
     const q = tale('v2'), i = q.l || 0;
-    if (i < LETTERS.length && wins() - (q.w || 0) >= 4) { const [txt, g] = LETTERS[i]; say([`嘀。云讯，第 ${i + 1} 封来信。`, { s: '来信', t: txt }, '随信附有物品。请签收。'], N, () => { q.l = i + 1; q.w = wins(); G.addItem(g.item, g.n); G.save(); sfx('coin'); G.ui.toast(`获得了 ${G.ITEMS[g.item].name} ×${g.n}`); G.hud.refresh(); }); } else say([i < LETTERS.length ? '嘀。今天的来信还在路上。你去忙一会儿，再来看看。' : '来信都归档了。我把它们和云放在同一个柜子里。'], N);
+    if (i < LETTERS.length && wins() - (q.w || 0) >= 4) { const [txt, g] = LETTERS[i]; say([LL(`嘀。云讯，第 ${i + 1} 封来信。`, `Click. Cloud mail. Letter number ${i + 1}.`), { s: LL('来信', 'Letter'), t: txt }, LL('随信附有物品。请签收。', 'An item is enclosed. Please sign for it.')], N, () => { q.l = i + 1; q.w = wins(); G.addItem(g.item, g.n); G.save(); sfx('coin'); G.ui.toast(LL(`获得了 ${G.ITEMS[g.item].name} ×${g.n}`, `Received ${G.ITEMS[g.item].name} ×${g.n}`)); G.hud.refresh(); }); } else say([i < LETTERS.length ? LL('嘀。今天的来信还在路上。你去忙一会儿，再来看看。', 'Click. Today\'s letter is still on its way. Go and be busy for a while, then look in again.') : LL('来信都归档了。我把它们和云放在同一个柜子里。', 'All letters are filed. I keep them in the same cabinet as the clouds.')], N);
   }
   function takeReed() {
-    say(['一只磁铛蜥趴在铜簧上睡得正香。你一碰铜簧，它就醒了。', '看样子，它觉得这是它的东西。'], '', () => { const st = world(); if (!st) return; const lv = 28; G.startBattle({ kind: 'wild', foes: [G.makeWild(stage('bolt_3a', lv) === 'bolt_3a' ? 'bolt_3a' : stage('bolt_3a', lv), lv)], canCatch: true, canRun: true, backdrop: st.area.backdrop, onEnd: (r) => { if (r && (r.win || r.caught)) { tale('v2').reed = 1; sfx('ore'); say(['捡起了铜簧。它被焐得暖烘烘的，弹一下，嗡的一声，很久才停。'], '', gotPart); } } }); });
+    say([LL('一只磁铛蜥趴在铜簧上睡得正香。你一碰铜簧，它就醒了。', 'A Jinglode is fast asleep on top of the Copper Reed. The moment you touch the reed, it wakes up.'), LL('看样子，它觉得这是它的东西。', 'By the look of it, it believes this is its own.')], '', () => { const st = world(); if (!st) return; const lv = 28; G.startBattle({ kind: 'wild', foes: [G.makeWild(stage('bolt_3a', lv) === 'bolt_3a' ? 'bolt_3a' : stage('bolt_3a', lv), lv)], canCatch: true, canRun: true, backdrop: st.area.backdrop, onEnd: (r) => { if (r && (r.win || r.caught)) { tale('v2').reed = 1; sfx('ore'); say([LL('捡起了铜簧。它被焐得暖烘烘的，弹一下，嗡的一声，很久才停。', 'You pick up the Copper Reed. It\'s been slept on until it\'s toasty warm. Flick it, and it hums for a long, long time.')], '', gotPart); } } }); });
   }
   function pickSlate() {
-    const no = (t) => () => { say([t], '薄石片', pickSlate); };
-    choose('三片薄石片', '嘀卡要一片「会记住声音的石头」。你对着三片石头各喊了一声「喂」。\n左边：喂喂喂喂喂。\n中间：（安静了好一会儿）……喂。\n右边：嗡嗡嗡。', [
-      ['左边那片', no('它抢着把你的话学了五遍，第六遍就忘了。这片留不住声音。')], ['中间那片', () => { tale('v2').stone = 1; sfx('ore'); say(['你把它拿起来，它又轻轻说了一声：喂。', '是你刚才的声音，连那点犹豫都在。'], '记音石', gotPart); }], ['右边那片', no('它只会跟着抖，什么也没听进去。')]]);
+    const no = (t) => () => { say([t], LL('薄石片', 'Thin Slate'), pickSlate); };
+    choose(LL('三片薄石片', 'Three Thin Slates'), LL('嘀卡要一片「会记住声音的石头」。你对着三片石头各喊了一声「喂」。\n左边：喂喂喂喂喂。\n中间：（安静了好一会儿）……喂。\n右边：嗡嗡嗡。', 'Clicket needs "a stone that remembers sounds". You say "Hey" to each of the three slates.\nLeft: heyheyheyheyhey.\nMiddle: (quiet for a good while) …Hey.\nRight: mmmmmmmm.'), [
+      [LL('左边那片', 'The left one'), no(LL('它抢着把你的话学了五遍，第六遍就忘了。这片留不住声音。', 'It rushes to repeat you five times, and by the sixth it has forgotten. Sounds don\'t stay in this one.'))], [LL('中间那片', 'The middle one'), () => { tale('v2').stone = 1; sfx('ore'); say([LL('你把它拿起来，它又轻轻说了一声：喂。', 'When you pick it up, it says it once more, softly: Hey.'), LL('是你刚才的声音，连那点犹豫都在。', 'It\'s your own voice from a moment ago, down to the little hesitation.')], LL('记音石', 'Memory Stone'), gotPart); }], [LL('右边那片', 'The right one'), no(LL('它只会跟着抖，什么也没听进去。', 'It only trembles along. It didn\'t take in a word.'))]]);
   }
   function thunderKeeper() { // 塔守 雷伯 already lives at the top of the tower: continue after his usual lines
-    const N = '塔守 雷伯';
-    say([{ s: '第一卷', t: '「……第一天。雷很大。」' }, '……', '这台机器还在转？我九岁那年用旧零件拼的，拼完就忘了关。', '那时候我每天对着它说话，等人回我。等着等着，就把塔守了下来。', '六十一年了。原来是我自己等到了自己。'], N, () => choose('第一卷', '雷伯把磁带放在膝上，很久没有说话。塔顶的天线还能用，只要接上，整片星区都听得见这句话。', [
-      ['留给他一个人听', () => { const q = tale('v2'); q.end = 'a'; say(['嗯。这句话不用让别人听见。我听见就行。', '这个坠子是那时候我妈给的，说戴着它，雷会绕开走。', '我不怕雷了。你路远，你戴着。'], N, () => { G.addItem('tb_pendant', 1); step('v2', 3); sfx('levelup'); G.ui.toast('获得了「静雷坠」：胜利后全队再恢复一成体力', 3600); }); }, 1],
-      ['接上天线，放给所有人', () => { const q = tale('v2'); q.end = 'b'; q.w = wins() - 4; say(['你倒是比我胆子大。……行，接吧。', { s: '第一卷', t: '「要是有人听见，能不能跟我说句话？」' }, '云层安静了一会儿。然后，一颗星球，又一颗星球，信号灯接连亮了起来。', '……这么多人啊。', '让嘀卡收信吧。我慢慢听，听到一百岁。'], N, () => { G.addItem('capsule3', 2); step('v2', 3); sfx('levelup'); G.ui.toast('嘀卡开始替你们收信了，有空去看看它', 3600); }); }, 1]]));
+    const N = LL('塔守 雷伯', 'Towerkeeper Bram');
+    say([{ s: LL('第一卷', 'Reel One'), t: LL('「……第一天。雷很大。」', '"…Day one. The thunder is very loud."') }, '……', LL('这台机器还在转？我九岁那年用旧零件拼的，拼完就忘了关。', 'That machine\'s still running? I put it together out of old parts when I was nine, and then forgot to turn it off.'), LL('那时候我每天对着它说话，等人回我。等着等着，就把塔守了下来。', 'I used to talk to it every day, waiting for somebody to answer. I waited and waited, and ended up keeping the tower.'), LL('六十一年了。原来是我自己等到了自己。', 'Sixty-one years. So the one I was waiting for was me.')], N, () => choose(LL('第一卷', 'Reel One'), LL('雷伯把磁带放在膝上，很久没有说话。塔顶的天线还能用，只要接上，整片星区都听得见这句话。', 'Bram lays the reel on his knees and says nothing for a long time. The antenna on the spire still works. Connect it, and the whole sector would hear those words.'), [
+      [LL('留给他一个人听', 'Leave it for him alone'), () => { const q = tale('v2'); q.end = 'a'; say([LL('嗯。这句话不用让别人听见。我听见就行。', 'Mm. Nobody else needs to hear it. It\'s enough that I did.'), LL('这个坠子是那时候我妈给的，说戴着它，雷会绕开走。', 'My mother gave me this pendant back then. She said that if I wore it, the thunder would go round me.'), LL('我不怕雷了。你路远，你戴着。', 'I\'m not afraid of thunder anymore. You\'ve a long way to go. You wear it.')], N, () => { G.addItem('tb_pendant', 1); step('v2', 3); sfx('levelup'); G.ui.toast(LL('获得了「静雷坠」：胜利后全队再恢复一成体力', 'Received the Quiet Thunder Pendant: after a win, the whole team recovers another 10% HP'), 3600); }); }, 1],
+      [LL('接上天线，放给所有人', 'Connect it. Let everyone hear'), () => { const q = tale('v2'); q.end = 'b'; q.w = wins() - 4; say([LL('你倒是比我胆子大。……行，接吧。', 'You\'ve more nerve than I have. …All right. Plug it in.'), { s: LL('第一卷', 'Reel One'), t: LL('「要是有人听见，能不能跟我说句话？」', '"If anyone can hear this, could you say something to me?"') }, LL('云层安静了一会儿。然后，一颗星球，又一颗星球，信号灯接连亮了起来。', 'The clouds are quiet for a while. Then, on one planet, and another, and another, signal lamps begin to light.'), LL('……这么多人啊。', '…So many people.'), LL('让嘀卡收信吧。我慢慢听，听到一百岁。', 'Have Clicket take in the letters. I\'ll listen to them slowly. It\'ll see me through to a hundred.')], N, () => { G.addItem('capsule3', 2); step('v2', 3); sfx('levelup'); G.ui.toast(LL('嘀卡开始替你们收信了，有空去看看它', 'Clicket is collecting letters for you both now. Look in when you have time'), 3600); }); }, 1]]));
   }
 
   // =====================================================================
@@ -339,51 +339,51 @@
   const ground = () => G.S.team.find((m) => m.hp > 0 && G.SPECIES[m.sp].el.some((e) => e === 'rock' || e === 'moss'));
   (G.needMon = G.needMon || []).push(() => (at('v3') === 2 ? [(m) => G.SPECIES[m.sp].el.some((e) => e === 'rock' || e === 'moss')] : [])); // must not be released, see js/panels.js
   function talkChaser() {
-    const s = at('v3'), N = '追电手 鸢昔';
-    if (s === 0) say(['站那儿别动。……三、四、五。', '轰！听见没？那道雷离我们五里。', '我是追电手，看见闪就数，数到响。整颗星球没人比我追得近。', '你也有伙伴？正好。风还没起来，比一场，输的人替赢的人扛风筝。'], N, () => { step('v3', 1); chaserFight1(); });
-    else if (s === 1) say(['还差一场没分胜负呢。来不来？'], N, chaserFight1);
+    const s = at('v3'), N = LL('追电手 鸢昔', 'Storm-Chaser Kestrel');
+    if (s === 0) say([LL('站那儿别动。……三、四、五。', 'Stay right there. …Three, four, five.'), LL('轰！听见没？那道雷离我们五里。', 'Boom! Hear that? That bolt was a mile off.'), LL('我是追电手，看见闪就数，数到响。整颗星球没人比我追得近。', 'I\'m a storm-chaser. I see the flash and I count until it bangs. Nobody on this planet gets closer than me.'), LL('你也有伙伴？正好。风还没起来，比一场，输的人替赢的人扛风筝。', 'You\'ve got partners too? Perfect. The wind isn\'t up yet, so let\'s have a match. Loser carries the winner\'s kite.')], N, () => { step('v3', 1); chaserFight1(); });
+    else if (s === 1) say([LL('还差一场没分胜负呢。来不来？', 'We\'ve still got a match to settle. Are you coming?')], N, chaserFight1);
     else if (s === 2) {
       const m = ground();
-      if (!m) { say(['找一只不怕雷的伙伴来。岩系的，苔系的，雷打在身上能顺着脚走掉的那种。', '让它走在队伍里就行，别让它带着伤来。'], N); return; }
-      const nm = G.monName(m); say([`这就是……${nm}？`, `天边闪了一下。豆针缩成一团，${nm}只是眨了眨眼，把脚往地上踩实了一点。`, `雷响了。${nm}没有动。豆针从它身后探出头来，也学着把脚踩实。`, '……它从来没有自己探出头过。', '行，趁这股劲。塔顶有个数雷圈，站进去，从闪数到响，不许挪脚。我和它在那儿等你。'], N, () => step('v3', 3));
-    } else if (s === 3) say(world() && world().area.id === 'volta_3' ? ['圈就在旁边。站进去以后不许挪脚，雷再响也不许。', '你先来。它看着你呢。'] : ['塔顶见。'], N);
-    else if (s === 4) say(['豆针换了一身针。昨晚它自己站到风筝线底下去的。', '这次不闹着玩。它想跟你们好好打一场。我也想。'], N, () => ask('鸢昔和豆针都准备好了。你们呢？', chaserFight2));
-    else say(['今天的雷离得很近，数到三就响。', '豆针在前面跑，我在后面追。以前是反过来的。'], N, () => ask('要和鸢昔再比一场吗？', rematch));
+      if (!m) { say([LL('找一只不怕雷的伙伴来。岩系的，苔系的，雷打在身上能顺着脚走掉的那种。', 'Find me a partner that isn\'t afraid of thunder. Rock type, Moss type, the sort where the lightning just runs down through its feet and away.'), LL('让它走在队伍里就行，别让它带着伤来。', 'It only has to be walking in your team. Just don\'t bring it hurt.')], N); return; }
+      const nm = G.monName(m); say([LL(`这就是……${nm}？`, `So this is… ${nm}?`), LL(`天边闪了一下。豆针缩成一团，${nm}只是眨了眨眼，把脚往地上踩实了一点。`, `The horizon flashes. Pin shrinks into a ball. ${nm} only blinks, and plants its feet a little more firmly.`), LL(`雷响了。${nm}没有动。豆针从它身后探出头来，也学着把脚踩实。`, `The thunder comes. ${nm} doesn't move. Pin pokes its head out from behind it, and tries planting its feet, too.`), LL('……它从来没有自己探出头过。', '…It\'s never poked its head out by itself before.'), LL('行，趁这股劲。塔顶有个数雷圈，站进去，从闪数到响，不许挪脚。我和它在那儿等你。', 'Right, while it\'s feeling brave. There\'s a Thunder-Counting Circle at the top of the spire. Stand in it, and from the flash to the bang you\'re not allowed to move your feet. We\'ll wait for you there.')], N, () => step('v3', 3));
+    } else if (s === 3) say(world() && world().area.id === 'volta_3' ? [LL('圈就在旁边。站进去以后不许挪脚，雷再响也不许。', 'The circle\'s right there. Once you\'re in, no moving your feet, however loud it gets.'), LL('你先来。它看着你呢。', 'You go first. It\'s watching you.')] : [LL('塔顶见。', 'See you at the top of the spire.')], N);
+    else if (s === 4) say([LL('豆针换了一身针。昨晚它自己站到风筝线底下去的。', 'Pin\'s grown a new set of needles. Last night it went and stood under the kite string all by itself.'), LL('这次不闹着玩。它想跟你们好好打一场。我也想。', 'No fooling around this time. It wants a proper battle with you. So do I.')], N, () => ask(LL('鸢昔和豆针都准备好了。你们呢？', 'Kestrel and Pin are ready. Are you?'), chaserFight2));
+    else say([LL('今天的雷离得很近，数到三就响。', 'The thunder\'s really close today. It bangs on three.'), LL('豆针在前面跑，我在后面追。以前是反过来的。', 'Pin runs ahead and I chase after it. It used to be the other way round.')], N, () => ask(LL('要和鸢昔再比一场吗？', 'Have another match with Kestrel?'), rematch));
   }
-  const ask = (txt, yes) => choose('追电手 鸢昔', txt, [['下次吧', null], ['来吧', yes, 1]]);
+  const ask = (txt, yes) => choose(LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), txt, [[LL('下次吧', 'Next time'), null], [LL('来吧', 'Let\'s go'), yes, 1]]);
   function chaserFight1() {
-    duel('追电手 鸢昔', [['bolt_1a', 15, '豆针'], ['plain_2a', 24]], () => { step('v3', 2); say(['……输了。风筝我自己扛。', '你看见了吧？还没打，豆针就在抖。', '它不是怕你。它怕雷。一只雷系的，怕雷。说出去谁信。', '我带它追了一年，越追它越往我帽子里钻。', '你去的地方多。帮我找一只打雷也站得住的伙伴，让它看一眼就行。岩系，或者苔系。'], '追电手 鸢昔'); });
+    duel(LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), [['bolt_1a', 15, LL('豆针', 'Pin')], ['plain_2a', 24]], () => { step('v3', 2); say([LL('……输了。风筝我自己扛。', '…I lost. I\'ll carry my own kite.'), LL('你看见了吧？还没打，豆针就在抖。', 'You saw, didn\'t you? Pin was shaking before we even started.'), LL('它不是怕你。它怕雷。一只雷系的，怕雷。说出去谁信。', 'It\'s not scared of you. It\'s scared of thunder. A Bolt type, scared of thunder. Who\'d believe it?'), LL('我带它追了一年，越追它越往我帽子里钻。', 'I\'ve been chasing storms with it for a year, and the more we chase, the deeper it burrows into my hat.'), LL('你去的地方多。帮我找一只打雷也站得住的伙伴，让它看一眼就行。岩系，或者苔系。', 'You go to a lot of places. Find me a partner that can stand its ground in thunder, so Pin can have a look at it. That\'s all. Rock type, or Moss type.')], LL('追电手 鸢昔', 'Storm-Chaser Kestrel')); });
   }
   function startHold() {
-    if (at('v3') !== 3) { say(['地上刻着七个圆点，每一点都被鞋底磨得发亮。'], '数雷圈'); return; }
+    if (at('v3') !== 3) { say([LL('地上刻着七个圆点，每一点都被鞋底磨得发亮。', 'Seven round dots are carved in the ground, each one polished bright by the soles of shoes.')], LL('数雷圈', 'Thunder-Counting Circle')); return; }
     if (hold) return; const st = world(); if (!st) return; st.path = st.T.nav.path(st.player, { x: RING[0], y: RING[1] + 4 }); st.target = st.path[st.path.length - 1] || null;
     hold = { t0: 0, n: 0, f: -9 }; // the count starts once the player stands in the ring
   }
   function tickHold(st) {
     if (!hold) return; const p = st.player;
-    if (!hold.t0) { if (st.path.length) return; if (Math.hypot(p.x - RING[0], p.y - RING[1] - 4) > 12) { hold = null; return; } hold = { t0: G.t, n: 0, x: p.x, y: p.y, f: G.t }; snd('zap'); G.ui.toast('闪了！数到七，别挪脚', 2000); return; }
-    if (Math.hypot(p.x - hold.x, p.y - hold.y) > 6 || st.moving) { hold = null; sfx('fail'); G.fx.text(p.x, p.y - 76, '脚动了，重来', '#ffb08a'); return; }
-    const n = Math.min(7, Math.floor((G.t - hold.t0) / 1.05)); if (n === hold.n) return; hold.n = n; const w = '一二三四五六七'[n - 1];
+    if (!hold.t0) { if (st.path.length) return; if (Math.hypot(p.x - RING[0], p.y - RING[1] - 4) > 12) { hold = null; return; } hold = { t0: G.t, n: 0, x: p.x, y: p.y, f: G.t }; snd('zap'); G.ui.toast(LL('闪了！数到七，别挪脚', 'Flash! Count to seven and don\'t move your feet'), 2000); return; }
+    if (Math.hypot(p.x - hold.x, p.y - hold.y) > 6 || st.moving) { hold = null; sfx('fail'); G.fx.text(p.x, p.y - 76, LL('脚动了，重来', 'You moved. Start over'), '#ffb08a'); return; }
+    const n = Math.min(7, Math.floor((G.t - hold.t0) / 1.05)); if (n === hold.n) return; hold.n = n; const w = LL('一二三四五六七', '1234567')[n - 1];
     G.fx.text(p.x, p.y - 80, w, '#fff3a8'); if (n === 3 || n === 5) { hold.f = G.t; snd('zap'); } else snd('note', 0);
     if (n === 7) { hold.f = G.t; snd('rumble'); sfx('hit'); setTimeout(held, 700); }
   }
   function held() {
     if (!hold || at('v3') !== 3) return; hold = null;
-    say(['七。', '雷在头顶炸开，脚底下一阵麻。你没有动。豆针站在圈边上，也没有动。', { s: '追电手 鸢昔', t: '……' }, '鸢昔蹲在地上，双手捂着耳朵。', { s: '追电手 鸢昔', t: '……别看我。数到五我就蹲下了。每次都是。' }, { s: '追电手 鸢昔', t: '怕雷的一直是我。追着跑，是因为停下来更怕。豆针天天待在我帽子里，它是跟我学的。' }, { s: '追电手 鸢昔', t: '可它刚才没躲。那我也不能老蹲着。……拉我一把。' }], '', () => step('v3', 4));
+    say([LL('七。', 'Seven.'), LL('雷在头顶炸开，脚底下一阵麻。你没有动。豆针站在圈边上，也没有动。', 'Thunder bursts right overhead, and the soles of your feet go numb. You didn\'t move. At the edge of the circle, Pin didn\'t move either.'), { s: LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), t: '……' }, LL('鸢昔蹲在地上，双手捂着耳朵。', 'Kestrel is crouching on the ground with both hands over her ears.'), { s: LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), t: LL('……别看我。数到五我就蹲下了。每次都是。', '…Don\'t look at me. I was down by the count of five. I always am.') }, { s: LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), t: LL('怕雷的一直是我。追着跑，是因为停下来更怕。豆针天天待在我帽子里，它是跟我学的。', 'The one who\'s scared of thunder is me. It always was. I run after it because it\'s scarier to stop. Pin sits in my hat all day. It learned it from me.') }, { s: LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), t: LL('可它刚才没躲。那我也不能老蹲着。……拉我一把。', 'But it didn\'t hide just now. So I can\'t stay down here forever. …Give me a hand up.') }], '', () => step('v3', 4));
   }
   function chaserFight2() {
-    duel('追电手 鸢昔', [['plain_2b', 27], ['gale_2a', 28], ['bolt_1a', 29, '豆针']], () => { step('v3', 5); sfx('win'); say(['哈！刚才那一下你看见没？雷响的时候，它是往前冲的！', '输了还这么高兴，头一回。', '风筝线分你一截。以后你在哪儿看见闪，就替我数一数。', '数到响为止，别提前跑。'], '追电手 鸢昔'); });
+    duel(LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), [['plain_2b', 27], ['gale_2a', 28], ['bolt_1a', 29, LL('豆针', 'Pin')]], () => { step('v3', 5); sfx('win'); say([LL('哈！刚才那一下你看见没？雷响的时候，它是往前冲的！', 'Ha! Did you see that? When the thunder went, it charged forward!'), LL('输了还这么高兴，头一回。', 'I\'ve never been this happy about losing.'), LL('风筝线分你一截。以后你在哪儿看见闪，就替我数一数。', 'Have a piece of my kite string. From now on, whenever you see a flash, count it for me.'), LL('数到响为止，别提前跑。', 'All the way to the bang. No running off early.')], LL('追电手 鸢昔', 'Storm-Chaser Kestrel')); });
   }
-  const rematch = () => { const L = G.clamp(Math.max(...G.S.team.map((m) => m.lv)), 28, 70); duel('追电手 鸢昔', [['plain_2a', L - 4], ['gale_2a', L - 3], ['bolt_1a', L - 2, '豆针']], () => { G.addItem('potion2', 1); G.save(); say(['再来！……算了，明天再来。这个拿去，给它们涂上。（获得修复凝胶 ×1）'], '追电手 鸢昔'); }); };
+  const rematch = () => { const L = G.clamp(Math.max(...G.S.team.map((m) => m.lv)), 28, 70); duel(LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), [['plain_2a', L - 4], ['gale_2a', L - 3], ['bolt_1a', L - 2, LL('豆针', 'Pin')]], () => { G.addItem('potion2', 1); G.save(); say([LL('再来！……算了，明天再来。这个拿去，给它们涂上。（获得修复凝胶 ×1）', 'Again! …No, tomorrow. Here, rub this on them. (Received Mending Gel ×1)')], LL('追电手 鸢昔', 'Storm-Chaser Kestrel')); }); };
 
   // =====================================================================
   // t1 · 会走的路标  (嶙峋星)
   // =====================================================================
   const STONES = [[238, 442, 0], [432, 562, 1], [800, 502, 0]], MATE = [700, 442];
   const TRAIL = [ // [x, y, lines] places 滚鳞团 leads to in 裂层遗迹
-    [385, 462, ['它在一枚旧测绘钉旁边停下，用鼻子碰了碰。', { s: '钉帽上的字', t: '「一号。它在这里等过我。　——陌」' }]],
-    [502, 458, [{ s: '钉帽上的字', t: '「二号。去年这里还是路，今年塌了。它绕着走，所以我也绕着画。」' }, '它看看你，又往前走。']],
-    [596, 522, [{ s: '钉帽上的字', t: '「三号。我老了，跟不上了。它每走一段就停下来等我。」' }, '钉子旁边有一小块地面特别光滑，像是常有什么在这里坐着。']],
+    [385, 462, [LL('它在一枚旧测绘钉旁边停下，用鼻子碰了碰。', 'It stops beside an old survey pin and touches it with its nose.'), { s: LL('钉帽上的字', 'Words on the Pin'), t: LL('「一号。它在这里等过我。　——陌」', '"Number one. It waited for me here. — Lane"') }]],
+    [502, 458, [{ s: LL('钉帽上的字', 'Words on the Pin'), t: LL('「二号。去年这里还是路，今年塌了。它绕着走，所以我也绕着画。」', '"Number two. This was a path last year. This year it fell in. It walks around, so I draw around."') }, LL('它看看你，又往前走。', 'It looks at you, and walks on.')]],
+    [596, 522, [{ s: LL('钉帽上的字', 'Words on the Pin'), t: LL('「三号。我老了，跟不上了。它每走一段就停下来等我。」', '"Number three. I\'m old now and can\'t keep up. Every little way, it stops and waits for me."') }, LL('钉子旁边有一小块地面特别光滑，像是常有什么在这里坐着。', 'Beside the pin is a small patch of ground, very smooth, as if something often sits here.')]],
     [770, 524, null], [846, 408, null],
   ];
   const HOMES = { terron_1: [215, 470], terron_2: [432, 562], terron_3: [596, 540] };
@@ -403,30 +403,30 @@
     if (st !== lastSt) { if (carried && f.area !== area && q.s === 2 && st.planet.id === 'terron') { f.area = area; f.x = p.x - p.dir * 30; f.y = p.y; f.curled = false; f.path = null; q.a = area; q.x = f.x; q.y = f.y; G.save(); } lastSt = st; }
     if (f.area !== area) { carried = false; return; } const d = dist(f, p);
     if (f.lead == null) { // it follows; too far behind and it rolls up
-      if (f.curled) { if (d < 72) { f.curled = false; snd('leaf'); G.fx.text(f.x, f.y - 44, '跟上来了', '#9ff4e8'); } } else if (d > 172) { f.curled = true; snd('knock'); G.ui.toast('太快了，它缩成了一团。回去接它一下', 2200); } else if (d > 44) walkTo(st, f, p.x, p.y, 102, dt);
+      if (f.curled) { if (d < 72) { f.curled = false; snd('leaf'); G.fx.text(f.x, f.y - 44, LL('跟上来了', 'Caught up'), '#9ff4e8'); } } else if (d > 172) { f.curled = true; snd('knock'); G.ui.toast(LL('太快了，它缩成了一团。回去接它一下', 'Too fast. It has curled up. Go back for it'), 2200); } else if (d > 44) walkTo(st, f, p.x, p.y, 102, dt);
       carried = !f.curled && d < 150; q.x = Math.round(f.x); q.y = Math.round(f.y); q.a = area; return;
     }
     const w = TRAIL[f.lead]; if (!w) return; const r = Math.hypot(w[0] - f.x, w[1] - f.y);
     if (r > 5) { if (d < 185) walkTo(st, f, w[0], w[1], 118, dt); else f.dir = p.x > f.x ? 1 : -1; return; }
     if (w[2]) { if (d < 95) { st.path = []; st.target = null; st.intent = null; say(w[2], '', () => { nextTrail(f, q); }); } else f.dir = p.x > f.x ? 1 : -1; } else if (f.lead < TRAIL.length - 1) nextTrail(f, q);
-    else if (d < 110) { st.path = []; st.target = null; st.intent = null; say(['它在一道裂口前坐下。裂口里亮着许多青绿色的小点，一眨一眨。', '是它的家人。挤在最里面的几只，壳上还沾着胎土。', '它每年走一遍全部的路，回来告诉它们哪里还能走、哪里塌了。', '它回头看了你一眼，钻了进去。', '回赭石营告诉阿陌吧。'], '', () => { step('t1', 4); fol = null; snd('sparkle'); }); }
+    else if (d < 110) { st.path = []; st.target = null; st.intent = null; say([LL('它在一道裂口前坐下。裂口里亮着许多青绿色的小点，一眨一眨。', 'It sits down in front of a crack in the rock. Inside, a crowd of small turquoise lights is blinking.'), LL('是它的家人。挤在最里面的几只，壳上还沾着胎土。', 'It\'s the family. The few squeezed in at the very back still have nest dirt on their shells.'), LL('它每年走一遍全部的路，回来告诉它们哪里还能走、哪里塌了。', 'Every year it walks the whole route, then comes home and tells them where the way is open and where it has fallen in.'), LL('它回头看了你一眼，钻了进去。', 'It looks back at you once and slips inside.'), LL('回赭石营告诉阿陌吧。', 'Go back to Ochre Camp and tell Lane.')], '', () => { step('t1', 4); fol = null; snd('sparkle'); }); }
   }
   function nextTrail(f, q) { f.lead++; q.w = f.lead; q.m = Math.max(q.m || 0, f.lead); sync(); }
   function talkSurveyor() {
-    const s = at('t1'), N = '测绘员 阿陌';
-    if (s === 0) say(['三百二十步，偏东……不对。三百四十步？不对不对。', '啊，你好。我在画峡谷的图。画了三版，三版都错。', '错的是同一个点。界石十二号。圆的，这么大，图上在东边，今天在南边，上个月在北边。', '石头是不会走的。所以要么我疯了，要么它不是石头。', '你去回声峡谷替我找找？真正的界石，尾端会露一点青绿色的光。我爷爷的笔记里写的。'], N, () => step('t1', 1));
-    else if (s === 1) say(['它一定在回声峡谷。圆的，有好几块长得像，只有一块露着青绿色的光。', '看仔细，它会眨。'], N);
+    const s = at('t1'), N = LL('测绘员 阿陌', 'Mapmaker Lane');
+    if (s === 0) say([LL('三百二十步，偏东……不对。三百四十步？不对不对。', 'Three hundred and twenty paces, a bit east… no. Three hundred and forty? No, no.'), LL('啊，你好。我在画峡谷的图。画了三版，三版都错。', 'Oh, hello. I\'m drawing a map of the canyon. Three versions so far, and all three are wrong.'), LL('错的是同一个点。界石十二号。圆的，这么大，图上在东边，今天在南边，上个月在北边。', 'Wrong at the same point, too. Waystone Twelve. Round, about so big. On the map it\'s to the east. Today it\'s to the south. Last month it was to the north.'), LL('石头是不会走的。所以要么我疯了，要么它不是石头。', 'Stones don\'t walk. So either I\'ve gone mad, or it isn\'t a stone.'), LL('你去回声峡谷替我找找？真正的界石，尾端会露一点青绿色的光。我爷爷的笔记里写的。', 'Would you go and look for it in Echo Canyon? The real waystone shows a bit of turquoise light at its tail end. It\'s in my grandfather\'s notes.')], N, () => step('t1', 1));
+    else if (s === 1) say([LL('它一定在回声峡谷。圆的，有好几块长得像，只有一块露着青绿色的光。', 'It has to be in Echo Canyon. It\'s round. There are several that look alike, but only one shows a turquoise light.'), LL('看仔细，它会眨。', 'Look closely. It blinks.')], N);
     else if (s === 2) {
       const st = world(), f = follower();
-      if (!f || f.area !== 'terron_1' || f.curled || Math.hypot(f.x - MATE[0], f.y - MATE[1]) > 240 || !st) { say(['找到了？它跟着你？在哪儿呢？', '走慢一点，别把人家落下了。'], N); return; }
-      say(['它、它有脚！', '好，好，不要紧。我有办法。钉一枚测绘钉，它就不会再跑了。锤子呢……', '它缩成了一团。阿陌举着锤子，忽然停住了。', '这片鳞上有字。', { s: '鳞片上的旧刻痕', t: '「别钉它。跟着它。　——陌」' }, '……这是我爷爷的字。', '他的图从来没有错过。我一直以为是他步子数得准。', '你跟着它走一趟吧。我腿短，跟过三次都跟丢了。它会去裂层遗迹，去年是，前年也是。'], N, () => { step('t1', 3); fol = null; follower(); });
-    } else if (s === 3) say(['它在裂层遗迹等你呢。这次换它带路，你在后面跟。', '别急，它走一段会回头看你。'], N);
-    else if (s === 4) say(['一号、二号、三号……塌的地方，绕的地方。原来它就是他的图。', '一条路一年一个样。用墨水画，画完就错了。', '所以得用铅笔。', '给，这是照着画的第四版。会动的地方都是铅笔的，它走到哪儿，我就改到哪儿。', '哪里藏着难得一见的星灵，它的鳞片会先知道，图上也就会有。你走得远，你带着。'], N, () => { G.addItem('tb_map', 1); step('t1', 5); sfx('levelup'); G.ui.toast('获得了「活地图」：附近藏着稀有星灵时会标出位置', 3800); });
-    else say([G.pick(['第五版在画了。这一版会比第四版更错一点，也更对一点。', '它昨天从我营帐门口过，还停下来等了我一会儿。', '三百二十步，偏东，用铅笔。对了。'])], N);
+      if (!f || f.area !== 'terron_1' || f.curled || Math.hypot(f.x - MATE[0], f.y - MATE[1]) > 240 || !st) { say([LL('找到了？它跟着你？在哪儿呢？', 'You found it? It\'s following you? Where is it?'), LL('走慢一点，别把人家落下了。', 'Go a bit slower. Don\'t leave the poor thing behind.')], N); return; }
+      say([LL('它、它有脚！', 'It, it has feet!'), LL('好，好，不要紧。我有办法。钉一枚测绘钉，它就不会再跑了。锤子呢……', 'All right, all right, never mind. I know what to do. One survey pin through it, and it won\'t run off again. Where\'s my hammer…'), LL('它缩成了一团。阿陌举着锤子，忽然停住了。', 'It curls up tight. Lane raises the hammer, then suddenly stops.'), LL('这片鳞上有字。', 'There\'s writing on this scale.'), { s: LL('鳞片上的旧刻痕', 'Old Carving on a Scale'), t: LL('「别钉它。跟着它。　——陌」', '"Don\'t pin it down. Follow it. — Lane"') }, LL('……这是我爷爷的字。', '…That\'s my grandfather\'s writing.'), LL('他的图从来没有错过。我一直以为是他步子数得准。', 'His maps were never wrong. I always thought it was because he counted his paces so well.'), LL('你跟着它走一趟吧。我腿短，跟过三次都跟丢了。它会去裂层遗迹，去年是，前年也是。', 'Go along with it this once, will you? My legs are short. I\'ve followed it three times and lost it three times. It\'ll make for Splitstone Ruins. It did last year, and the year before.')], N, () => { step('t1', 3); fol = null; follower(); });
+    } else if (s === 3) say([LL('它在裂层遗迹等你呢。这次换它带路，你在后面跟。', 'It\'s waiting for you in Splitstone Ruins. This time it leads and you follow.'), LL('别急，它走一段会回头看你。', 'No need to rush. Every so often it looks back for you.')], N);
+    else if (s === 4) say([LL('一号、二号、三号……塌的地方，绕的地方。原来它就是他的图。', 'Number one, number two, number three… where the ground fell in, where it goes around. So this was his map all along.'), LL('一条路一年一个样。用墨水画，画完就错了。', 'The same road is different every year. Draw it in ink, and it\'s wrong the moment you finish.'), LL('所以得用铅笔。', 'So you have to use pencil.'), LL('给，这是照着画的第四版。会动的地方都是铅笔的，它走到哪儿，我就改到哪儿。', 'Here. Version four, drawn from what you saw. Whatever might move is in pencil. Wherever it walks, I\'ll redraw.'), LL('哪里藏着难得一见的星灵，它的鳞片会先知道，图上也就会有。你走得远，你带着。', 'If a Lumen you hardly ever see is hiding somewhere, its scales know first, and then so will the map. You travel far. You take it.')], N, () => { G.addItem('tb_map', 1); step('t1', 5); sfx('levelup'); G.ui.toast(LL('获得了「活地图」：附近藏着稀有星灵时会标出位置', 'Received the Living Map: it marks the place when a rare Lumen is hiding nearby'), 3800); });
+    else say([G.pick([LL('第五版在画了。这一版会比第四版更错一点，也更对一点。', 'I\'m on version five. It\'ll be a bit more wrong than version four, and a bit more right.'), LL('它昨天从我营帐门口过，还停下来等了我一会儿。', 'It came past my tent yesterday, and even stopped to wait for me a while.'), LL('三百二十步，偏东，用铅笔。对了。', 'Three hundred and twenty paces, a bit east, in pencil. There. That\'s right.')])], N);
   }
   function touchStone(i) {
-    if (!STONES[i][2]) { say([i ? '你敲了敲。很实，很沉，很石头。' : '一块圆石头。晒得热乎乎的，一点光也没有。'], '圆石'); return; }
-    say(['你蹲下来。石头眯开一条缝，里面是一只湿漉漉的眼睛。', '它慢慢展开，抖了抖沙子，尾巴尖亮着一点青绿色。', '它往后退了一步，又往前走了两步。好像愿意跟你走，只是走不快。'], '界石十二号', () => { const q = tale('t1'); q.a = 'terron_2'; q.x = STONES[i][0]; q.y = STONES[i][1]; fol = null; step('t1', 2); G.ui.toast('带它回赭石营。走走停停，别把它落下', 3400); });
+    if (!STONES[i][2]) { say([i ? LL('你敲了敲。很实，很沉，很石头。', 'You knock on it. Very solid, very heavy, very much a stone.') : LL('一块圆石头。晒得热乎乎的，一点光也没有。', 'A round stone, baked warm by the sun. No light in it at all.')], LL('圆石', 'Round Stone')); return; }
+    say([LL('你蹲下来。石头眯开一条缝，里面是一只湿漉漉的眼睛。', 'You crouch down. The stone opens a crack, and inside is one damp, shining eye.'), LL('它慢慢展开，抖了抖沙子，尾巴尖亮着一点青绿色。', 'It slowly unrolls and shakes off the sand. The tip of its tail glows a faint turquoise.'), LL('它往后退了一步，又往前走了两步。好像愿意跟你走，只是走不快。', 'It takes a step back, then two steps forward. It seems willing to go with you, just not very fast.')], LL('界石十二号', 'Waystone Twelve'), () => { const q = tale('t1'); q.a = 'terron_2'; q.x = STONES[i][0]; q.y = STONES[i][1]; fol = null; step('t1', 2); G.ui.toast(LL('带它回赭石营。走走停停，别把它落下', 'Take it to Ochre Camp. Stop and start; don\'t leave it behind'), 3400); });
   }
 
   // =====================================================================
@@ -434,50 +434,50 @@
   // =====================================================================
   const SLABS = { terron_1: [415, 564], terron_2: [695, 514], terron_3: [796, 538] }, WELL = [272, 462];
   const VERSE = {
-    terron_1: ['「上半夜，先唤离残月最近的那一根。」', '石面上还刻着一轮断开的月亮，月亮下方有一根柱子。'],
-    terron_2: ['「再唤它脚下的那一根。它们之间，只隔一条走道。」', '两道竖线，一上一下，画在同一侧。'],
-    terron_3: ['「然后向西，仍在南边。剩下的那一根会自己应你。」', '最后一笔拖得很长，一直伸到石头边缘。'],
+    terron_1: [LL('「上半夜，先唤离残月最近的那一根。」', '"In the first half of the night, wake the one nearest the broken moon."'), LL('石面上还刻着一轮断开的月亮，月亮下方有一根柱子。', 'A broken moon is carved into the stone as well, with a single pillar below it.')],
+    terron_2: [LL('「再唤它脚下的那一根。它们之间，只隔一条走道。」', '"Next, wake the one at its feet. Between the two there is only a walkway."'), LL('两道竖线，一上一下，画在同一侧。', 'Two upright lines, one above the other, drawn on the same side.')],
+    terron_3: [LL('「然后向西，仍在南边。剩下的那一根会自己应你。」', '"Then go west, still in the south. The one that remains will answer you by itself."'), LL('最后一笔拖得很长，一直伸到石头边缘。', 'The last stroke is drawn out very long, right to the edge of the stone.')],
   };
   const ORDER = ['e2', 'e3', 'e1', 'e0']; // pillars of terron_3: NW e0, SW e1, NE e2, SE e3
   let seq = 0, heard = {}, seqSt = null;
   const rubs = () => Object.keys(tale('t2').r || {}).length;
   function talkListener() {
-    const s = at('t2'), N = '听壁人 阿谷';
-    if (tale('t3').s === 0 && s === 5 && G.S.flags.boss_aeris) { say(['你来了。脚步声比上回重，走过很高的地方。', '天上的风醒了，昨夜一直灌到裂层里去。你去井边站一站。', '我听了一辈子墙，头一回听见它唱。'], N, () => step('t3', 1)); return; }
-    if (tale('t3').s === 1) { say(['去井边吧。别说话，先听。'], N); return; }
-    if (s === 0) say(['别出声。……好了，你可以踩那块石头了。', '我是听壁人。这峡谷有六层石头，喊一声，它还你六声，一层一声。', '我听了五十二年，六声，从来没多过。', '前天，它还了我七声。', '第七声说的，不是我喊的话。', '最底下还有一层，也有人在那里刻过字。我看不见，你替我去摸一摸。营地、峡谷、遗迹，各有一块带螺纹的碑。'], N, () => step('t2', 1));
-    else if (s === 1) say([rubs() ? `你手上有 ${rubs()} 段了。纸在抖，是好碑。` : '碑不高，上头有一圈一圈的螺纹。摸到了，就拓下来。', '赭石营一块，回声峡谷一块，裂层遗迹一块。'], N);
-    else if (s === 2) say(['三段念给我听。……离残月最近的那一根，再唤它脚下的，然后向西，仍在南边，最后剩下一根。', '说的是遗迹里那四根柱子。你去把它们一根一根唤醒。', '残月在哪儿？抬头看呀。我看不见，你又不是。'], N);
-    else if (s === 3) say(['井开了？我听见了。整座峡谷吸了一口气。', '下去问问，是谁在应我。'], N);
-    else if (s === 4) say(['尾巴上长着晶刺，走起来叮叮响……原来是个小家伙。', '我问你。它应你的时候，说的是什么？', '「有。」', '……就一个字？', '我八岁那年走丢了，对着这面墙喊了一整夜：有人吗，有人吗。', '五十二年。它学了五十二年，才学会怎么答我。', '那我得回它一声。　　——哎，听见了！'], N, () => { step('t2', 5); snd('sparkle'); });
-    else say([G.pick(['今天还是七声。有一声比我年轻。', '你踩到第三层了。那层石头怕痒。', '想见它们，就去井边喊。隔几场仗再去，它们也要攒力气。'])], N);
+    const s = at('t2'), N = LL('听壁人 阿谷', 'Wall-Listener Dell');
+    if (tale('t3').s === 0 && s === 5 && G.S.flags.boss_aeris) { say([LL('你来了。脚步声比上回重，走过很高的地方。', 'You\'re here. Your footsteps are heavier than last time. You\'ve walked somewhere high.'), LL('天上的风醒了，昨夜一直灌到裂层里去。你去井边站一站。', 'The wind in the sky has woken. All last night it poured down into the split layers. Go and stand by the well.'), LL('我听了一辈子墙，头一回听见它唱。', 'I\'ve listened to walls all my life. That\'s the first time I ever heard one sing.')], N, () => step('t3', 1)); return; }
+    if (tale('t3').s === 1) { say([LL('去井边吧。别说话，先听。', 'Go to the well. Don\'t talk. Listen first.')], N); return; }
+    if (s === 0) say([LL('别出声。……好了，你可以踩那块石头了。', 'Hush. …There. You can step on that stone now.'), LL('我是听壁人。这峡谷有六层石头，喊一声，它还你六声，一层一声。', 'I\'m a wall-listener. This canyon has six layers of stone. Shout once and it gives you six back, one for each layer.'), LL('我听了五十二年，六声，从来没多过。', 'Fifty-two years I\'ve listened. Six, and never one more.'), LL('前天，它还了我七声。', 'The day before yesterday, it gave me seven.'), LL('第七声说的，不是我喊的话。', 'And the seventh didn\'t say what I had shouted.'), LL('最底下还有一层，也有人在那里刻过字。我看不见，你替我去摸一摸。营地、峡谷、遗迹，各有一块带螺纹的碑。', 'There\'s one more layer at the very bottom, and someone carved words down there, too. I can\'t see, so go and feel them for me. The camp, the canyon, the ruins: each has a stele with a spiral on it.')], N, () => step('t2', 1));
+    else if (s === 1) say([rubs() ? LL(`你手上有 ${rubs()} 段了。纸在抖，是好碑。`, `You're holding ${rubs()} already. The paper's trembling. Those are good steles.`) : LL('碑不高，上头有一圈一圈的螺纹。摸到了，就拓下来。', 'The steles aren\'t tall, and they have spirals on them, ring inside ring. When you find one, take a rubbing.'), LL('赭石营一块，回声峡谷一块，裂层遗迹一块。', 'One at Ochre Camp, one in Echo Canyon, one in Splitstone Ruins.')], N);
+    else if (s === 2) say([LL('三段念给我听。……离残月最近的那一根，再唤它脚下的，然后向西，仍在南边，最后剩下一根。', 'Read me all three. …The one nearest the broken moon, then the one at its feet, then west, still in the south, and last the one that remains.'), LL('说的是遗迹里那四根柱子。你去把它们一根一根唤醒。', 'It means the four pillars in the ruins. Go and wake them, one after another.'), LL('残月在哪儿？抬头看呀。我看不见，你又不是。', 'Where\'s the broken moon? Look up. I\'m the one who can\'t see, not you.')], N);
+    else if (s === 3) say([LL('井开了？我听见了。整座峡谷吸了一口气。', 'The well\'s open? I heard. The whole canyon drew a breath.'), LL('下去问问，是谁在应我。', 'Go down and ask who\'s been answering me.')], N);
+    else if (s === 4) say([LL('尾巴上长着晶刺，走起来叮叮响……原来是个小家伙。', 'Crystal spines on its tail that chime when it walks… So it\'s only a little one.'), LL('我问你。它应你的时候，说的是什么？', 'Tell me. When it answered you, what did it say?'), LL('「有。」', '"Yes."'), LL('……就一个字？', '…Just the one word?'), LL('我八岁那年走丢了，对着这面墙喊了一整夜：有人吗，有人吗。', 'When I was eight I got lost, and I shouted at this wall all night long: is anyone there, is anyone there?'), LL('五十二年。它学了五十二年，才学会怎么答我。', 'Fifty-two years. It studied for fifty-two years to learn how to answer me.'), LL('那我得回它一声。　　——哎，听见了！', 'Then I owe it one back. …Hello! I heard you!')], N, () => { step('t2', 5); snd('sparkle'); });
+    else say([G.pick([LL('今天还是七声。有一声比我年轻。', 'Still seven today. One of them is younger than I am.'), LL('你踩到第三层了。那层石头怕痒。', 'You\'re standing on layer three. That one\'s ticklish.'), LL('想见它们，就去井边喊。隔几场仗再去，它们也要攒力气。', 'If you want to see them, go and shout at the well. Leave a few battles in between. They need to save their strength, too.')])], N);
   }
   function rub(area) {
-    const q = tale('t2'); if (q.s !== 1 || (q.r && q.r[area])) { say(q.s === 0 ? ['一块半人高的碑，刻着一圈一圈的螺纹。'] : VERSE[area], '螺纹碑'); return; }
-    say(['你把纸铺上去，用炭轻轻擦。字从石头里浮了出来。', ...VERSE[area]], '螺纹碑', () => { (q.r = q.r || {})[area] = 1; sfx('ore'); if (rubs() === 3) { step('t2', 2); G.ui.toast('三段都拓齐了。答案在裂层遗迹的石柱之间', 3600); } else { sync(); G.ui.toast(`拓片 ${rubs()} / 3`); } });
+    const q = tale('t2'); if (q.s !== 1 || (q.r && q.r[area])) { say(q.s === 0 ? [LL('一块半人高的碑，刻着一圈一圈的螺纹。', 'A waist-high stone, carved with spirals, ring inside ring.')] : VERSE[area], LL('螺纹碑', 'Spiral Stele')); return; }
+    say([LL('你把纸铺上去，用炭轻轻擦。字从石头里浮了出来。', 'You lay the paper on it and rub gently with charcoal. Words float up out of the stone.'), ...VERSE[area]], LL('螺纹碑', 'Spiral Stele'), () => { (q.r = q.r || {})[area] = 1; sfx('ore'); if (rubs() === 3) { step('t2', 2); G.ui.toast(LL('三段都拓齐了。答案在裂层遗迹的石柱之间', 'You have all three rubbings. The answer lies among the pillars in Splitstone Ruins'), 3600); } else { sync(); G.ui.toast(LL(`拓片 ${rubs()} / 3`, `Rubbings ${rubs()} / 3`)); } });
   }
   function tickPillars(st) { // the pillars are ordinary scenery (js/terrain.js): a click leaves its time in st.anim
     if (seqSt !== st) { seqSt = st; seq = 0; heard = Object.assign({}, st.anim); }
     for (const k of ORDER) {
       const v = st.anim[k]; if (v == null || v === heard[k]) continue; heard[k] = v; const e = st.T.ents.find((q) => q.key === k); if (!e) continue;
       if (ORDER.indexOf(k) < seq) continue; // already awake
-      if (k !== ORDER[seq]) { seq = 0; sfx('fail'); G.fx.text(e.x, e.y - 96, '回声散了', '#ffb08a'); continue; }
-      seq++; G.fx.text(e.x, e.y - 96, `第${'一二三四'[seq - 1]}声`, '#a8fff0'); snd('note', seq - 1);
-      if (seq === 4) { step('t2', 3); st.path = []; st.target = null; st.intent = null; snd('rumble'); setTimeout(() => { if (world()) say(['四根柱子一起响了。声音没有散开，而是往下沉。', '柱子中间的石板向四周退开，露出一口井。井壁一层一层，一共六种颜色。', '第七层太深，看不见。只听见很轻的叮叮声。'], '', () => sfx('levelup')); }, 900); }
+      if (k !== ORDER[seq]) { seq = 0; sfx('fail'); G.fx.text(e.x, e.y - 96, LL('回声散了', 'The echo is gone'), '#ffb08a'); continue; }
+      seq++; G.fx.text(e.x, e.y - 96, LL(`第${'一二三四'[seq - 1]}声`, `Echo ${seq}`), '#a8fff0'); snd('note', seq - 1);
+      if (seq === 4) { step('t2', 3); st.path = []; st.target = null; st.intent = null; snd('rumble'); setTimeout(() => { if (world()) say([LL('四根柱子一起响了。声音没有散开，而是往下沉。', 'All four pillars ring together. The sound doesn\'t spread. It sinks.'), LL('柱子中间的石板向四周退开，露出一口井。井壁一层一层，一共六种颜色。', 'The flagstones between the pillars draw back and show a well. Its wall goes down layer by layer, in six colors.'), LL('第七层太深，看不见。只听见很轻的叮叮声。', 'The seventh layer is too deep to see. All you can hear is a very faint chiming.')], '', () => sfx('levelup')); }, 900); }
     }
   }
   const wellNeed = () => (at('t3') >= 2 ? 3 : 6), wellReady = () => at('t2') === 3 || at('t3') === 1 || (at('t2') >= 4 && wins() - (tale('t2').w || 0) >= wellNeed());
   function useWell() {
-    const q = tale('t2'), st = world(), N = '回声井'; if (!st) return;
-    if (tale('t3').s === 1) { say(['风从天上灌下来，穿过六层石头，在井底转了个弯。', '井开始唱歌。没有词，一层一个音，第七个音最高。', '曲子很旧，像是很多人在很久以前约好了，要一起把它唱完。', '井沿上，风吹来的沙子聚成一小堆，里面埋着东西。'], N, () => { G.addItem('capsule3', 2); step('t3', 2); snd('chime'); }); return; }
-    if (!wellReady()) { say([`你喊了一声。六层石头各还了一声。（再赢 ${Math.max(1, wellNeed() - wins() + (q.w || 0))} 场战斗，井底会重新热闹起来）`], N); return; }
+    const q = tale('t2'), st = world(), N = LL('回声井', 'Echo Well'); if (!st) return;
+    if (tale('t3').s === 1) { say([LL('风从天上灌下来，穿过六层石头，在井底转了个弯。', 'Wind pours down from the sky, passes through six layers of stone, and turns a corner at the bottom of the well.'), LL('井开始唱歌。没有词，一层一个音，第七个音最高。', 'The well begins to sing. No words, one note to each layer, and the seventh is the highest.'), LL('曲子很旧，像是很多人在很久以前约好了，要一起把它唱完。', 'It\'s a very old tune. It sounds as if many people agreed, long ago, to finish singing it together.'), LL('井沿上，风吹来的沙子聚成一小堆，里面埋着东西。', 'On the rim, sand blown in by the wind has gathered in a small heap. There\'s something buried in it.')], N, () => { G.addItem('capsule3', 2); step('t3', 2); snd('chime'); }); return; }
+    if (!wellReady()) { say([LL(`你喊了一声。六层石头各还了一声。（再赢 ${Math.max(1, wellNeed() - wins() + (q.w || 0))} 场战斗，井底会重新热闹起来）`, `You shout once. Each of the six layers answers once. (Win ${Math.max(1, wellNeed() - wins() + (q.w || 0))} more and the bottom of the well will be lively again)`)], N); return; }
     const first = at('t2') === 3, lv = first ? 34 : G.clamp(G.randInt(33, 37), 30, 60), lum = first || (q.lum && !q.got ? true : G.rollLum(6));
     const sp = stage(first || !q.got ? 'rock_2a' : G.pick(['rock_3a', 'rock_2a', 'rock_3a', 'rock_1a']), lv);
     const go = () => G.startBattle({ kind: 'wild', foes: [G.makeWild(sp, lv, { lum })], canCatch: true, canRun: true, backdrop: st.area.backdrop, onEnd: (r) => {
       if (!r || !(r.win || r.caught)) return; q.w = wins(); if (r.caught) q.got = 1; q.lum = 1; G.save();
-      if (first) say(r.caught ? ['它钻进胶囊之前，尾巴尖轻轻碰了一下井沿：叮。', '回去告诉阿谷吧。'] : ['它晃了晃尾巴，退回井里去了。井底叮叮响了两声，像是说下次再来。', '（它还会回来的。先去告诉阿谷吧。）'], N, () => step('t2', 4));
+      if (first) say(r.caught ? [LL('它钻进胶囊之前，尾巴尖轻轻碰了一下井沿：叮。', 'Before it slips into the capsule, the tip of its tail taps the rim of the well: ting.'), LL('回去告诉阿谷吧。', 'Go back and tell Dell.')] : [LL('它晃了晃尾巴，退回井里去了。井底叮叮响了两声，像是说下次再来。', 'It waggles its tail and withdraws into the well. Two chimes come up from the bottom, as if to say: see you next time.'), LL('（它还会回来的。先去告诉阿谷吧。）', '(It will be back. Go and tell Dell first.)')], N, () => step('t2', 4));
     } });
-    if (first) say(['你趴在井沿上，喊：有人吗？', '一声，两声，三声，四声，五声，六声。', '……', { s: '第七声', t: '有。' }, '一团光顺着井壁爬了上来，晶刺一路叮叮作响。'], N, go); else say(['你喊了一声。第七声回来的时候，带着脚步声。'], N, go);
+    if (first) say([LL('你趴在井沿上，喊：有人吗？', 'You lean over the rim and shout: Is anyone there?'), LL('一声，两声，三声，四声，五声，六声。', 'One. Two. Three. Four. Five. Six.'), '……', { s: LL('第七声', 'The Seventh Echo'), t: LL('有。', 'Yes.') }, LL('一团光顺着井壁爬了上来，晶刺一路叮叮作响。', 'A ball of light climbs up the wall of the well, crystal spines chiming all the way.')], N, go); else say([LL('你喊了一声。第七声回来的时候，带着脚步声。', 'You shout once. When the seventh echo comes back, it comes with footsteps.')], N, go);
   }
 
   // =====================================================================
@@ -488,38 +488,38 @@
   const mk = (id, x, y, hw, h, label, art, onClick, mark, col) => ({ id, x, y, hw, h, label, draw: art, onClick, mark, markColor: col });
   const LIST = {
     volta_1() {
-      const s = at('v1'), out = [mk('tb_keeper', 700, 394, 22, 70, '守灯人 阿檠', human(700, 394, KEEPER), talkKeeper, s === 0 || s === 2 || s === 4 ? '!' : '', s === 0 ? '#ffd23f' : '#9ff4e8')];
-      LAMPS.forEach((p, i) => out.push(mk('tb_lamp' + i, p[0], p[1], 14, 58, '', lampArt(p[0], p[1], i < litCount()), () => lightLamp(i), s === 1 && i >= litCount() ? '一二三'[i] : '', dash ? '#ffd23f' : '#cfd3ea')));
-      out.push(mk('tb_coil', COIL[0], COIL[1], 17, 58, s === 1 ? '聚雷桩' : '', coilArt(COIL[0], COIL[1], s === 1), takeSpark, s === 1 && !dash ? '!' : ''));
-      if (s >= 3) out.push(mk('tb_skiff', 355, 482, 54, 100, '迟归号', skiffArt(355, 482, s < 6 ? stage('bolt_2a', 24) : null), boardSkiff, s === 3 || s === 5 ? '!' : ''));
+      const s = at('v1'), out = [mk('tb_keeper', 700, 394, 22, 70, LL('守灯人 阿檠', 'Lampkeeper Wick'), human(700, 394, KEEPER), talkKeeper, s === 0 || s === 2 || s === 4 ? '!' : '', s === 0 ? '#ffd23f' : '#9ff4e8')];
+      LAMPS.forEach((p, i) => out.push(mk('tb_lamp' + i, p[0], p[1], 14, 58, '', lampArt(p[0], p[1], i < litCount()), () => lightLamp(i), s === 1 && i >= litCount() ? LL('一二三', '123')[i] : '', dash ? '#ffd23f' : '#cfd3ea')));
+      out.push(mk('tb_coil', COIL[0], COIL[1], 17, 58, s === 1 ? LL('聚雷桩', 'Thunder-Gathering Post') : '', coilArt(COIL[0], COIL[1], s === 1), takeSpark, s === 1 && !dash ? '!' : ''));
+      if (s >= 3) out.push(mk('tb_skiff', 355, 482, 54, 100, LL('迟归号', 'the Late Return'), skiffArt(355, 482, s < 6 ? stage('bolt_2a', 24) : null), boardSkiff, s === 3 || s === 5 ? '!' : ''));
       return out.concat(fluffs('volta_1'));
     },
     volta_2() {
       const s = at('v2'), v = at('v3'), q = tale('v2'), out = [];
       const letter = s === 3 && q.end === 'b' && (q.l || 0) < LETTERS.length && wins() - (q.w || 0) >= 4;
-      out.push(mk('tb_recorder', 240, 462, 26, 82, '记云机 嘀卡', recorderArt(240, 462, s > 0), talkRecorder, s === 0 || (s === 1 && partCount() === 3) || letter ? '!' : '', letter ? '#9ff4e8' : ''));
-      if (v < 3) { out.push(mk('tb_chaser', 815, 436, 20, 74, '追电手 鸢昔', human(815, 436, CHASER), talkChaser, v === 0 ? '!' : v === 2 && ground() ? '!' : '')); out.push(deco('tb_bean', 437, bean(848, 437, v === 2))); }
+      out.push(mk('tb_recorder', 240, 462, 26, 82, LL('记云机 嘀卡', 'Cloud Recorder Clicket'), recorderArt(240, 462, s > 0), talkRecorder, s === 0 || (s === 1 && partCount() === 3) || letter ? '!' : '', letter ? '#9ff4e8' : ''));
+      if (v < 3) { out.push(mk('tb_chaser', 815, 436, 20, 74, LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), human(815, 436, CHASER), talkChaser, v === 0 ? '!' : v === 2 && ground() ? '!' : '')); out.push(deco('tb_bean', 437, bean(848, 437, v === 2))); }
       return out.concat(fluffs('volta_2'));
     },
     volta_3() {
       const v = at('v3'), out = [], q = tale('v2');
-      if (v >= 3) { out.push(mk('tb_chaser', 330, 440, 20, 74, '追电手 鸢昔', human(330, 440, CHASER), talkChaser, v === 4 ? '!' : '')); out.push(deco('tb_bean', 444, bean(362, 444, v === 3 && !hold))); out.push(mk('tb_ring', RING[0], RING[1], 40, 14, v === 3 && !hold ? '数雷圈' : '', ringArt(RING[0], RING[1], hold ? hold.n : 0), startHold, v === 3 && !hold ? '!' : '')); out[out.length - 1].under = 1; }
-      if (at('v2') === 1 && !q.reed) out.push(mk('tb_reed', 625, 536, 34, 60, '铜簧', reedArt(625, 536), takeReed, '!'));
+      if (v >= 3) { out.push(mk('tb_chaser', 330, 440, 20, 74, LL('追电手 鸢昔', 'Storm-Chaser Kestrel'), human(330, 440, CHASER), talkChaser, v === 4 ? '!' : '')); out.push(deco('tb_bean', 444, bean(362, 444, v === 3 && !hold))); out.push(mk('tb_ring', RING[0], RING[1], 40, 14, v === 3 && !hold ? LL('数雷圈', 'Thunder-Counting Circle') : '', ringArt(RING[0], RING[1], hold ? hold.n : 0), startHold, v === 3 && !hold ? '!' : '')); out[out.length - 1].under = 1; }
+      if (at('v2') === 1 && !q.reed) out.push(mk('tb_reed', 625, 536, 34, 60, LL('铜簧', 'Copper Reed'), reedArt(625, 536), takeReed, '!'));
       if (at('v2') === 2) out.push(deco('tb_hint', 2000, (c, t) => bub(c, 292, 326 + Math.sin(t * 4) * 3))); return out;
     },
     terron_1() {
-      const s = at('t1'), out = [mk('tb_mate', MATE[0], MATE[1], 22, 74, '测绘员 阿陌', human(MATE[0], MATE[1], SURVEYOR), talkSurveyor, s === 0 || s === 4 || (s === 2 && fol && fol.area === 'terron_1') ? '!' : '', s ? '#9ff4e8' : '')];
+      const s = at('t1'), out = [mk('tb_mate', MATE[0], MATE[1], 22, 74, LL('测绘员 阿陌', 'Mapmaker Lane'), human(MATE[0], MATE[1], SURVEYOR), talkSurveyor, s === 0 || s === 4 || (s === 2 && fol && fol.area === 'terron_1') ? '!' : '', s ? '#9ff4e8' : '')];
       return out.concat(slab('terron_1'), walker('terron_1'));
     },
     terron_2() {
-      const s = at('t2'), t1 = at('t1'), v = tale('v2'), w = tale('t3').s, out = [mk('tb_listener', 172, 470, 22, 70, '听壁人 阿谷', human(172, 470, LISTENER), talkListener, s === 0 || s === 4 || (s === 5 && !w && G.S.flags.boss_aeris) ? '!' : '', s ? '#9ff4e8' : '')];
+      const s = at('t2'), t1 = at('t1'), v = tale('v2'), w = tale('t3').s, out = [mk('tb_listener', 172, 470, 22, 70, LL('听壁人 阿谷', 'Wall-Listener Dell'), human(172, 470, LISTENER), talkListener, s === 0 || s === 4 || (s === 5 && !w && G.S.flags.boss_aeris) ? '!' : '', s ? '#9ff4e8' : '')];
       if (t1 === 1) STONES.forEach((p, i) => out.push(mk('tb_stone' + i, p[0], p[1], 17, 34, '', p[2] ? ballArt(p[0], p[1], 16, true) : plainStone(p[0], p[1], 15 + i), () => touchStone(i), '?', '#e6c79a')));
-      if (v.s === 1 && !v.stone) out.push(mk('tb_slates', 854, 429, 30, 42, '薄石片', slatesArt(854, 429), pickSlate, '!'));
+      if (v.s === 1 && !v.stone) out.push(mk('tb_slates', 854, 429, 30, 42, LL('薄石片', 'Thin Slate'), slatesArt(854, 429), pickSlate, '!'));
       return out.concat(slab('terron_2'), walker('terron_2'));
     },
     terron_3() {
       const s = at('t2'), out = [];
-      if (s >= 3) out.push(mk('tb_well', WELL[0], WELL[1], 40, 15, '回声井', wellArt(WELL[0], WELL[1], wellReady()), useWell, wellReady() ? '!' : '', '#9ff4e8'));
+      if (s >= 3) out.push(mk('tb_well', WELL[0], WELL[1], 40, 15, LL('回声井', 'Echo Well'), wellArt(WELL[0], WELL[1], wellReady()), useWell, wellReady() ? '!' : '', '#9ff4e8'));
       if (s === 2) [[210, 372, 1], [210, 508, 0.85], [330, 366, 0.8], [340, 508, 1]].forEach((p, i) => { if (ORDER.indexOf('e' + i) < seq) out.push(deco('tb_glow' + i, p[1] + 0.2, (c, t) => { c.save(); c.globalCompositeOperation = 'lighter'; glow(c, p[0], p[1] - 46 * p[2], 60 * p[2], '110,240,225', 0.45 + 0.1 * Math.sin(t * 3)); c.restore(); })); });
       if (at('t1') >= 3) { const m = at('t1') > 3 ? 9 : tale('t1').m || 0; TRAIL.slice(0, 3).forEach((p, i) => { if (i <= m) out.push(deco('tb_stud' + i, p[1] - 8, studArt(p[0] + 24, p[1] - 8))); }); }
       return out.concat(slab('terron_3'), walker('terron_3'));
@@ -528,21 +528,21 @@
   function bub(c, x, y) { ell(c, x, y, 9, 9); ink(c, '#9ff4e8', 2, 'rgba(10,18,44,0.85)'); c.fillStyle = '#1a1030'; c.font = `700 13px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, y + 1); }
   function bean(x, y, scared) { return (c, t) => G.drawCreature(c, at('v3') >= 4 ? 'bolt_1b' : 'bolt_1a', x + (scared ? Math.sin(t * 38) * 0.9 : 0), y, at('v3') >= 4 ? 56 : 42, { flip: false, t: scared ? t * 2 : t, squash: scared ? 0.14 : 0 }); }
   function fluffs(a) { const q = tale('v2'); if (q.s !== 1 || (q.f || []).length >= NEED) return []; return FLUFF[a].map((p, i) => ((q.f || []).includes(a + i) ? null : mk('tb_fluff' + i, p[0], p[1], 15, 40, '', fluffArt(p[0], p[1]), () => takeFluff(a, i)))).filter(Boolean); }
-  function takeFluff(a, i) { const q = tale('v2'); q.f = q.f || []; if (q.f.includes(a + i)) return; q.f.push(a + i); snd('zap'); G.fx.text(FLUFF[a][i][0], FLUFF[a][i][1] - 44, `静电绒 ${q.f.length}/${NEED}`, '#ffe9a0'); G.fx.burst(FLUFF[a][i][0], FLUFF[a][i][1] - 20, '#fff3a8', 10); gotPart(); }
-  function slab(a) { const q = tale('t2'); if (q.s < 1) return []; const p = SLABS[a], done = q.s > 1 || !!(q.r && q.r[a]); return [mk('tb_slab', p[0], p[1], 20, 42, done ? '' : '螺纹碑', slabArt(p[0], p[1], done), () => rub(a), done ? '' : '!')]; }
+  function takeFluff(a, i) { const q = tale('v2'); q.f = q.f || []; if (q.f.includes(a + i)) return; q.f.push(a + i); snd('zap'); G.fx.text(FLUFF[a][i][0], FLUFF[a][i][1] - 44, LL(`静电绒 ${q.f.length}/${NEED}`, `Static Fluff ${q.f.length}/${NEED}`), '#ffe9a0'); G.fx.burst(FLUFF[a][i][0], FLUFF[a][i][1] - 20, '#fff3a8', 10); gotPart(); }
+  function slab(a) { const q = tale('t2'); if (q.s < 1) return []; const p = SLABS[a], done = q.s > 1 || !!(q.r && q.r[a]); return [mk('tb_slab', p[0], p[1], 20, 42, done ? '' : LL('螺纹碑', 'Spiral Stele'), slabArt(p[0], p[1], done), () => rub(a), done ? '' : '!')]; }
   function walker(a) {
     const s = at('t1');
-    if (s >= 5) { const k = ['terron_1', 'terron_2', 'terron_3'][Math.floor(wins() / 2) % 3]; if (k !== a) return []; const h = HOMES[a]; return [mk('tb_walker', h[0], h[1], 18, 38, '', (c, t) => G.drawCreature(c, 'rock_3a', h[0], h[1], 46, { flip: true, t }), () => { snd('leaf'); say(['它抬头看了你一眼，尾巴尖亮了一下，继续走它的路。'], '界石十二号'); })]; }
+    if (s >= 5) { const k = ['terron_1', 'terron_2', 'terron_3'][Math.floor(wins() / 2) % 3]; if (k !== a) return []; const h = HOMES[a]; return [mk('tb_walker', h[0], h[1], 18, 38, '', (c, t) => G.drawCreature(c, 'rock_3a', h[0], h[1], 46, { flip: true, t }), () => { snd('leaf'); say([LL('它抬头看了你一眼，尾巴尖亮了一下，继续走它的路。', 'It looks up at you. The tip of its tail lights for a moment, and it goes on its way.')], LL('界石十二号', 'Waystone Twelve')); })]; }
     const f = follower(); if (!f || f.area !== a) return []; const mv = G.t - (f.moving || -9) < 0.15, art = f.curled ? ballArt(f.x, f.y, 16, true) : (c, t) => G.drawCreature(c, 'rock_3a', f.x, f.y - (mv ? Math.abs(Math.sin(t * 8)) * 2 : 0), 48, { flip: f.dir > 0, t });
     const st = world(), far = st && f.lead != null && dist(f, st.player) >= 185;
-    return [mk('tb_walker', f.x, f.y, 18, 38, f.curled ? '等你回来接它' : far ? '它在等你' : '', art, () => { snd('leaf'); G.fx.text(f.x, f.y - 48, f.lead != null ? '跟着它走' : '它跟着你', '#9ff4e8'); }, f.curled || far ? '…' : '', '#9ff4e8')];
+    return [mk('tb_walker', f.x, f.y, 18, 38, f.curled ? LL('等你回来接它', 'Waiting to be fetched') : far ? LL('它在等你', 'It\'s waiting') : '', art, () => { snd('leaf'); G.fx.text(f.x, f.y - 48, f.lead != null ? LL('跟着它走', 'Follow it') : LL('它跟着你', 'It\'s following you'), '#9ff4e8'); }, f.curled || far ? '…' : '', '#9ff4e8')];
   }
 
   // running clocks; called once per frame while the world scene is drawn
   let lastT = -1;
   function tick(st) {
     if (G.t === lastT) return; const dt = G.clamp(G.t - lastT, 0, 0.05); lastT = G.t; const a = st.area.id, blk = blocking();
-    if (dash) { if (a !== 'volta_1') dash = null; else if (blk) dash.t0 += dt; else if (G.t - dash.t0 > DASH) { const n = dash.n; dash = null; sfx('miss'); G.fx.text(st.player.x, st.player.y - 78, '电火灭了', '#ffb08a'); if (n === 2) G.ui.toast('就差一盏！再取一次', 1800); } }
+    if (dash) { if (a !== 'volta_1') dash = null; else if (blk) dash.t0 += dt; else if (G.t - dash.t0 > DASH) { const n = dash.n; dash = null; sfx('miss'); G.fx.text(st.player.x, st.player.y - 78, LL('电火灭了', 'The spark went out'), '#ffb08a'); if (n === 2) G.ui.toast(LL('就差一盏！再取一次', 'Just one lamp short! Take another'), 1800); } }
     if (hold) { if (a !== 'volta_3') hold = null; else if (!blk) tickHold(st); }
     if (st.planet.id === 'terron') { if (!blk && !st.leaving) tickFollower(st, dt); if (a === 'terron_3' && at('t2') === 2 && !blk) tickPillars(st); } else { lastSt = st; carried = false; }
   }
@@ -550,7 +550,7 @@
     const out = [], p = st.player;
     if (dash) out.push(deco('tb_dash', 2000, (c, t) => { const k = G.clamp(1 - (G.t - dash.t0) / DASH, 0, 1), x = p.x, y = p.y - 84; glow(c, x, y, 26, '200,225,255', 0.7); c.lineWidth = 5; c.strokeStyle = 'rgba(8,16,40,0.7)'; ell(c, x, y, 14, 14); c.stroke(); c.strokeStyle = k < 0.3 ? '#ff8a5c' : '#ffe27a'; c.lineWidth = 3.4; c.beginPath(); c.arc(x, y, 14, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); poly(c, [[x + 2, y - 9], [x - 5, y + 1], [x - 0.5, y + 1], [x - 2, y + 9], [x + 5, y - 2], [x + 0.5, y - 2]]); ink(c, '#fffbe0', 1.2); }));
     if (hold) out.push(deco('tb_flash', 2001, (c) => { const k = 1 - (G.t - hold.f) / 0.5; if (k > 0) { c.save(); c.globalAlpha = k * 0.42; c.fillStyle = '#e8ecff'; c.fillRect(0, 40, G.W, G.H - 40); c.restore(); } }));
-    if (G.itemCount('tb_map') > 0 && st.c.rare && st.c.rare.sp && !st.c.rare.out && G.t >= st.c.rare.at) { const r = st.T.rares.find((q) => q.key === st.c.rare.spot); if (r) out.push(deco('tb_pin', 2002, (c, t) => { const y = r.y - (r.k === 'liq' ? 26 : 58) + Math.sin(t * 3) * 2; glow(c, r.x, y + 8, 18, '79,208,200', 0.5); pill(c, '有动静', r.x, y, { size: 11 }); poly(c, [[r.x - 4, y + 10], [r.x + 4, y + 10], [r.x, y + 16]]); c.fillStyle = '#4fd0c8'; c.fill(); })); }
+    if (G.itemCount('tb_map') > 0 && st.c.rare && st.c.rare.sp && !st.c.rare.out && G.t >= st.c.rare.at) { const r = st.T.rares.find((q) => q.key === st.c.rare.spot); if (r) out.push(deco('tb_pin', 2002, (c, t) => { const y = r.y - (r.k === 'liq' ? 26 : 58) + Math.sin(t * 3) * 2; glow(c, r.x, y + 8, 18, '79,208,200', 0.5); pill(c, LL('有动静', 'Something stirs'), r.x, y, { size: 11 }); poly(c, [[r.x - 4, y + 10], [r.x + 4, y + 10], [r.x, y + 16]]); c.fillStyle = '#4fd0c8'; c.fill(); })); }
     return out;
   }
   G.worldExt = G.worldExt || [];
@@ -567,17 +567,17 @@
   // quest log: one entry per story; the text always names the next thing to do
   // =====================================================================
   function log(k, pid, title, goal, value, reward, desc, extra) {
-    G.quests.add({ id: 'tb_' + k, title, tag: '支线', goal, value, reward, get req() { return (extra ? extra() : visited(pid)) ? [] : ['tb_locked']; }, get desc() { return desc(at(k)); } });
+    G.quests.add({ id: 'tb_' + k, title, tag: LL('支线', 'Side Story'), goal, value, reward, get req() { return (extra ? extra() : visited(pid)) ? [] : ['tb_locked']; }, get desc() { return desc(at(k)); } });
   }
-  log('v1', 'volta', '第一百零九盏灯', 6, () => at('v1'), { coins: 1500, items: { battery: 1 } }, (s) => ['霆云星·避雷港：守灯人阿檠在数港里的灯，数来数去少一盏。去和她聊聊。', '避雷港：从右边的聚雷桩取电火，十秒内由西向东点亮三盏航灯。', '航灯自己闪了起来。去避雷港问问阿檠。', '「迟归号」回来了。去避雷港的船上看看。', '把航行日志带给避雷港的阿檠。', `船上的星灵快没电了。带 2 块蓄电矿给它（现有 ${G.itemCount('ore_bolt')} 块），霆云星的地面上能捡到。`, '一百零九盏灯都亮着。其中一盏跟着你走了。'][s] || '');
-  log('v2', 'volta', '云上第一句话', 6, () => { const s = at('v2'); return s === 0 ? 0 : s === 1 ? 1 + partCount() : s === 2 ? 5 : 6; }, { coins: 1800, items: { potion3: 1 } }, (s) => {
-    if (s === 1) { const p = parts(), q = tale('v2'); if (partCount() === 3) return '零件齐了。回积云回廊找记云机嘀卡。'; return '帮记云机嘀卡找零件：' + [p.f ? '静电绒 ✓' : `静电绒 ${(q.f || []).length}/${NEED}（避雷港、积云回廊）`, p.reed ? '铜簧 ✓' : '铜簧（雷鸣塔顶）', p.stone ? '记音石 ✓' : '记音石（嶙峋星·回声峡谷，击败雷霆领主后可前往）'].join('，') + '。'; }
-    return ['霆云星·积云回廊：一台旧机器在自言自语，它说自己忘了一个声音。', '', '把第一卷磁带带给雷鸣塔顶的塔守雷伯。', tale('v2').end === 'b' ? '那句话传遍了星区。嘀卡在替雷伯收信，打几场仗再去看看。' : '那句话留给了说它的人。'][s] || '';
+  log('v1', 'volta', LL('第一百零九盏灯', 'The Hundred-and-Ninth Lamp'), 6, () => at('v1'), { coins: 1500, items: { battery: 1 } }, (s) => [LL('霆云星·避雷港：守灯人阿檠在数港里的灯，数来数去少一盏。去和她聊聊。', 'Volta · Rodhaven Harbor: Wick the lampkeeper is counting the harbor lamps, and every time she comes up one short. Go and talk to her.'), LL('避雷港：从右边的聚雷桩取电火，十秒内由西向东点亮三盏航灯。', 'Rodhaven Harbor: take a spark from the post on the right and light the three beacons from west to east within ten seconds.'), LL('航灯自己闪了起来。去避雷港问问阿檠。', 'The beacons have started blinking on their own. Ask Wick about it in Rodhaven Harbor.'), LL('「迟归号」回来了。去避雷港的船上看看。', 'The Late Return is back. Take a look aboard, in Rodhaven Harbor.'), LL('把航行日志带给避雷港的阿檠。', 'Take the ship\'s log to Wick in Rodhaven Harbor.'), LL(`船上的星灵快没电了。带 2 块蓄电矿给它（现有 ${G.itemCount('ore_bolt')} 块），霆云星的地面上能捡到。`, `The Lumen on the boat is almost out of charge. Bring it 2 Storecharge Ore (you have ${G.itemCount('ore_bolt')}). It can be found on the ground on Volta.`), LL('一百零九盏灯都亮着。其中一盏跟着你走了。', 'All hundred and nine lamps are lit. One of them left with you.')][s] || '');
+  log('v2', 'volta', LL('云上第一句话', 'First Words Above the Clouds'), 6, () => { const s = at('v2'); return s === 0 ? 0 : s === 1 ? 1 + partCount() : s === 2 ? 5 : 6; }, { coins: 1800, items: { potion3: 1 } }, (s) => {
+    if (s === 1) { const p = parts(), q = tale('v2'); if (partCount() === 3) return LL('零件齐了。回积云回廊找记云机嘀卡。', 'That\'s all the parts. Go back to Clicket, the cloud recorder, in the Cumulus Gallery.'); return LL('帮记云机嘀卡找零件：' + [p.f ? '静电绒 ✓' : `静电绒 ${(q.f || []).length}/${NEED}（避雷港、积云回廊）`, p.reed ? '铜簧 ✓' : '铜簧（雷鸣塔顶）', p.stone ? '记音石 ✓' : '记音石（嶙峋星·回声峡谷，击败雷霆领主后可前往）'].join('，') + '。', 'Find parts for Clicket, the cloud recorder: ' + [p.f ? 'Static Fluff ✓' : `Static Fluff ${(q.f || []).length}/${NEED} (Rodhaven Harbor, Cumulus Gallery)`, p.reed ? 'Copper Reed ✓' : 'Copper Reed (Thunder Spire)', p.stone ? 'memory stone ✓' : 'memory stone (Terron · Echo Canyon, open after you defeat the Thunder Lord)'].join(', ') + '.'); }
+    return [LL('霆云星·积云回廊：一台旧机器在自言自语，它说自己忘了一个声音。', 'Volta · Cumulus Gallery: an old machine is talking to itself. It says it has forgotten a voice.'), '', LL('把第一卷磁带带给雷鸣塔顶的塔守雷伯。', 'Take reel one to Bram, the towerkeeper, at the top of the Thunder Spire.'), tale('v2').end === 'b' ? LL('那句话传遍了星区。嘀卡在替雷伯收信，打几场仗再去看看。', 'Those words have gone all through the sector. Clicket is collecting letters for Bram. Fight a few battles, then look in.') : LL('那句话留给了说它的人。', 'Those words were left to the one who said them.')][s] || '';
   });
-  log('v3', 'volta', '数到七', 5, () => at('v3'), { coins: 1500, items: { capsule3: 2, revive: 1 } }, (s) => ['霆云星·积云回廊：一个背着风筝的女孩在对着闪电数数。', '积云回廊：和追电手鸢昔比一场。', '带一只能战斗的岩系或苔系伙伴在队伍里，去积云回廊给鸢昔的豆针看看。', '去雷鸣塔顶，站进数雷圈，数到七之前不要挪脚。', '雷鸣塔顶：和鸢昔、豆针认真打一场。', '豆针不躲雷了。鸢昔随时可以再比一场。'][s] || '');
-  log('t1', 'terron', '会走的路标', 5, () => at('t1'), { coins: 2000, items: { capsule2: 3 } }, (s) => ['嶙峋星·赭石营：测绘员阿陌的地图怎么画都是错的。', '去回声峡谷，找出尾端露着青绿色光的那块圆石。', '带界石十二号回赭石营见阿陌。它走不快，离得太远会缩成一团，回到它身边就好。', '去裂层遗迹，跟着界石十二号走。它会停下来等你。', '回赭石营，把看到的告诉阿陌。', '第四版地图是用铅笔画的。带着它，能看见稀有星灵的动静。'][s] || '');
-  log('t2', 'terron', '第七个回声', 5, () => at('t2'), { coins: 2000, items: { revive: 2 } }, (s) => { const r = tale('t2').r || {}; return ['嶙峋星·回声峡谷：听壁人阿谷说，峡谷多还了她一声。', '拓下三块螺纹碑：' + [['terron_1', '赭石营'], ['terron_2', '回声峡谷'], ['terron_3', '裂层遗迹']].map(([k, n]) => n + (r[k] ? ' ✓' : '')).join('，') + '。', '裂层遗迹的四根石柱：先唤离残月最近的，再唤它脚下的，然后向西仍在南边，最后是剩下的那根。', '裂层遗迹的石板退开了。去回声井边喊一声。', '回回声峡谷，告诉阿谷是谁在应她。', '回声井一直开着。每赢几场战斗，就可以再去喊一声。'][s] || ''; });
-  log('t3', 'terron', '井里的风', 2, () => at('t3'), { coins: 2500, items: { capsule3: 1, notes: 2 } }, (s) => ['穹风星的风醒了，一直吹到嶙峋星的地底。去回声峡谷找阿谷。', '去裂层遗迹，在回声井边听一听。', '井会唱歌了。井底的星灵也来得更勤。'][s] || '', () => at('t2') >= 5 && !!G.S.flags.boss_aeris);
+  log('v3', 'volta', LL('数到七', 'Count to Seven'), 5, () => at('v3'), { coins: 1500, items: { capsule3: 2, revive: 1 } }, (s) => [LL('霆云星·积云回廊：一个背着风筝的女孩在对着闪电数数。', 'Volta · Cumulus Gallery: a girl with a kite on her back is counting at the lightning.'), LL('积云回廊：和追电手鸢昔比一场。', 'Cumulus Gallery: have a match with Kestrel the storm-chaser.'), LL('带一只能战斗的岩系或苔系伙伴在队伍里，去积云回廊给鸢昔的豆针看看。', 'Go to the Cumulus Gallery with a Rock or Moss partner on your team that is fit to battle, and let Kestrel\'s Pin see it.'), LL('去雷鸣塔顶，站进数雷圈，数到七之前不要挪脚。', 'Go to the top of the Thunder Spire, stand in the Thunder-Counting Circle, and don\'t move your feet until the count of seven.'), LL('雷鸣塔顶：和鸢昔、豆针认真打一场。', 'Thunder Spire: have a proper battle with Kestrel and Pin.'), LL('豆针不躲雷了。鸢昔随时可以再比一场。', 'Pin doesn\'t hide from thunder anymore. Kestrel is up for another match anytime.')][s] || '');
+  log('t1', 'terron', LL('会走的路标', 'The Walking Signpost'), 5, () => at('t1'), { coins: 2000, items: { capsule2: 3 } }, (s) => [LL('嶙峋星·赭石营：测绘员阿陌的地图怎么画都是错的。', 'Terron · Ochre Camp: however Lane the mapmaker draws the map, it comes out wrong.'), LL('去回声峡谷，找出尾端露着青绿色光的那块圆石。', 'Go to Echo Canyon and find the round stone with a turquoise light at its tail end.'), LL('带界石十二号回赭石营见阿陌。它走不快，离得太远会缩成一团，回到它身边就好。', 'Take Waystone Twelve to see Lane at Ochre Camp. It isn\'t fast, and curls up if you get too far ahead. Just go back to it.'), LL('去裂层遗迹，跟着界石十二号走。它会停下来等你。', 'Go to Splitstone Ruins and follow Waystone Twelve. It will stop and wait for you.'), LL('回赭石营，把看到的告诉阿陌。', 'Return to Ochre Camp and tell Lane what you saw.'), LL('第四版地图是用铅笔画的。带着它，能看见稀有星灵的动静。', 'The fourth version of the map is drawn in pencil. Carry it, and you can see where rare Lumens are stirring.')][s] || '');
+  log('t2', 'terron', LL('第七个回声', 'The Seventh Echo'), 5, () => at('t2'), { coins: 2000, items: { revive: 2 } }, (s) => { const r = tale('t2').r || {}; return [LL('嶙峋星·回声峡谷：听壁人阿谷说，峡谷多还了她一声。', 'Terron · Echo Canyon: Dell the wall-listener says the canyon gave her back one echo too many.'), LL('拓下三块螺纹碑：' + [['terron_1', '赭石营'], ['terron_2', '回声峡谷'], ['terron_3', '裂层遗迹']].map(([k, n]) => n + (r[k] ? ' ✓' : '')).join('，') + '。', 'Take rubbings of three spiral steles: ' + [['terron_1', 'Ochre Camp'], ['terron_2', 'Echo Canyon'], ['terron_3', 'Splitstone Ruins']].map(([k, n]) => n + (r[k] ? ' ✓' : '')).join(', ') + '.'), LL('裂层遗迹的四根石柱：先唤离残月最近的，再唤它脚下的，然后向西仍在南边，最后是剩下的那根。', 'The four pillars in Splitstone Ruins: wake the one nearest the broken moon, then the one at its feet, then go west, still in the south, and last the one that remains.'), LL('裂层遗迹的石板退开了。去回声井边喊一声。', 'The flagstones in Splitstone Ruins have drawn back. Go and shout once at the Echo Well.'), LL('回回声峡谷，告诉阿谷是谁在应她。', 'Go back to Echo Canyon and tell Dell who has been answering her.'), LL('回声井一直开着。每赢几场战斗，就可以再去喊一声。', 'The Echo Well stays open. Every few battles you win, you can go and shout again.')][s] || ''; });
+  log('t3', 'terron', LL('井里的风', 'Wind in the Well'), 2, () => at('t3'), { coins: 2500, items: { capsule3: 1, notes: 2 } }, (s) => [LL('穹风星的风醒了，一直吹到嶙峋星的地底。去回声峡谷找阿谷。', 'The winds of Aeria have woken, and they blow all the way down under Terron. Find Dell in Echo Canyon.'), LL('去裂层遗迹，在回声井边听一听。', 'Go to Splitstone Ruins and listen at the Echo Well.'), LL('井会唱歌了。井底的星灵也来得更勤。', 'The well can sing now. The Lumens at the bottom come up more often, too.')][s] || '', () => at('t2') >= 5 && !!G.S.flags.boss_aeris);
 
   G.talesB = { tale, LAMPS, COIL, FLUFF, SLABS, SIGNAL, ORDER, runtime: () => ({ dash, hold, fol, seq }) }; // for tests
 })();

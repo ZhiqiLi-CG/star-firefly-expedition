@@ -131,6 +131,7 @@
     c.save();
     c.font = 'bold 14px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
     const w = c.measureText(text).width + 22, h = 24;
+    x = Math.max(w / 2 + 4, Math.min(960 - w / 2 - 4, x)); // a long name stays on the screen
     rr(c, x - w / 2, y - h / 2, w, h, 12);
     c.fillStyle = 'rgba(14,22,52,0.8)'; c.fill();
     c.strokeStyle = 'rgba(127,240,224,0.85)'; c.lineWidth = 1.5; c.stroke();
@@ -1620,7 +1621,7 @@
     for (const s of [-1, 1]) { rr(c, s * (GR + 0.4) - 2.6, GCY - 4.6, 5.2, 9.2, 2); ink(c, '#4a5684', 1.1); }
   }
   function drawPortal(c, x, y, t, label) {
-    const v = label && /萤火号/.test(String(label)) ? 'ship' : 'area', K = GATE_PAL[v];
+    const v = label && /萤火号|Firefly/.test(String(label)) ? 'ship' : 'area', K = GATE_PAL[v];
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
     c.save();
     c.translate(x, y);

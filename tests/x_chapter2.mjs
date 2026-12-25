@@ -8,7 +8,7 @@ let bad = 0; const check = (ok, name, extra) => { if (!ok) bad++; console.log(`$
 
 function simulate(RUNS) {
   const box = { console, Math, JSON, Object, Array, setInterval() {}, setTimeout() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
-  box.window = box; vm.createContext(box);
+  box.window = box; vm.createContext(box); box.LL = (zh) => zh; box.SF_LANG = 'zh';
   for (const f of ['core', 'data_moss', 'data_tide', 'data_flame', 'data_bolt', 'data_rock', 'data_gale', 'data_star', 'data_plain', 'planets', 'abilities', 'guardian_young', 'battle', 'x_chapter2']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), box, { filename: f });
   const G = box.G, K = G.chapter2;
   const val = (m, mv, f) => { const M = G.MOVES[mv.id]; if (mv.pp <= 0 || !M.pow) return -1; return M.pow * G.typeMult(M.el, G.SPECIES[f.sp].el) * (G.SPECIES[m.sp].el.includes(M.el) ? 1.5 : 1) * ((M.acc || 100) / 100); };

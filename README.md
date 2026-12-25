@@ -4,6 +4,8 @@
 
 **在线试玩：<https://zhiqili-cg.github.io/star-firefly-expedition/>**
 
+**语言 / Language**：中文与 English。首次打开时跟随浏览器语言，标题画面右上角和设置里可以随时切换；也可以直接打开 <https://zhiqili-cg.github.io/star-firefly-expedition/?lang=en>。An original game, playable in English: open the link above and it follows your browser language, or switch on the title screen.
+
 **预告片：[demo/trailer.mp4](demo/trailer.mp4)**（118 秒，先是一场有来有回的战斗，再从新玩家的第一分钟开始）· 短版 [demo/trailer_short.mp4](demo/trailer_short.mp4)（20 秒）
 
 ## 玩法

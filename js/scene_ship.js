@@ -181,7 +181,7 @@
 
   function callModule(obj, fn, label) {
     if (obj && typeof obj[fn] === 'function') obj[fn]();
-    else G.ui.toast(`${label}正在维护中，请稍后再来。`);
+    else G.ui.toast(LL(`${label}正在维护中，请稍后再来。`, `${label}: closed for maintenance. Please come back later.`));
   }
 
   function nextPlanet() { // the story route first; the optional outer-ring planets only once it is finished
@@ -221,19 +221,19 @@
   // ================================================================ SHIP
   const ROOM_ORDER = ['hangar', 'shop', 'bridge', 'medbay', 'lab'];
   const ROOM_INFO = {
-    bridge: { name: '舰桥', sub: '导航与指挥中心' },
-    medbay: { name: '医疗舱', sub: '星灵修复中心' },
-    lab: { name: '研究室', sub: '星灵收容与图鉴' },
-    shop: { name: '补给站', sub: '道具补给与矿物交易' },
-    hangar: { name: '机库', sub: '出舱口与试炼之塔' },
+    bridge: { name: LL('舰桥', 'Bridge'), sub: LL('导航与指挥中心', 'Navigation and command') },
+    medbay: { name: LL('医疗舱', 'Medbay'), sub: LL('星灵修复中心', 'Lumen mending center') },
+    lab: { name: LL('研究室', 'Lab'), sub: LL('星灵收容与图鉴', 'Lumen storage and Codex') },
+    shop: { name: LL('补给站', 'Supply Station'), sub: LL('道具补给与矿物交易', 'Supplies and ore trading') },
+    hangar: { name: LL('机库', 'Hangar'), sub: LL('出舱口与试炼之塔', 'Exit Hatch and Trial Tower') },
   };
-  const CAPTAIN = '岑曜舰长';
+  const CAPTAIN = LL('岑曜舰长', 'Captain Cassian');
 
   function healTeam() {
     G.healAll();
     G.emit('heal', {});
     sfx('heal');
-    G.ui.toast('修复舱启动……全队星灵已完全恢复！');
+    G.ui.toast(LL('修复舱启动……全队星灵已完全恢复！', 'Mending Pod running… Your whole team is fully restored!'));
     G.fx.burst(sh.p.x, sh.p.y - 30, TEAL, 18);
     G.hud.refresh();
     G.save();
@@ -241,16 +241,16 @@
 
   // Hotspots: x,y = floor marker centre (inside FLOOR); the player walks to just below it.
   const HOTSPOTS = {
-    bridge: [{ id: 'map', label: '星图', icon: 'map', x: 480, y: 432, act: () => G.go('starmap') }],
-    medbay: [{ id: 'pod', label: '修复舱', icon: 'heal', x: 500, y: 432, act: healTeam }],
+    bridge: [{ id: 'map', label: LL('星图', 'Star Map'), icon: 'map', x: 480, y: 432, act: () => G.go('starmap') }],
+    medbay: [{ id: 'pod', label: LL('修复舱', 'Mending Pod'), icon: 'heal', x: 500, y: 432, act: healTeam }],
     lab: [
-      { id: 'box', label: '星灵仓库', icon: 'box', x: 360, y: 432, act: () => callModule(G.panels, 'box', '星灵仓库') },
-      { id: 'codex', label: '图鉴终端', icon: 'codex', x: 620, y: 432, act: () => callModule(G.panels, 'codex', '图鉴终端') },
+      { id: 'box', label: LL('星灵仓库', 'Lumen Storage'), icon: 'box', x: 360, y: 432, act: () => callModule(G.panels, 'box', LL('星灵仓库', 'Lumen Storage')) },
+      { id: 'codex', label: LL('图鉴终端', 'Codex Terminal'), icon: 'codex', x: 620, y: 432, act: () => callModule(G.panels, 'codex', LL('图鉴终端', 'Codex Terminal')) },
     ],
-    shop: [{ id: 'shop', label: '补给柜台', icon: 'shop', x: 480, y: 432, act: () => callModule(G.panels, 'shop', '补给柜台') }],
+    shop: [{ id: 'shop', label: LL('补给柜台', 'Supply Counter'), icon: 'shop', x: 480, y: 432, act: () => callModule(G.panels, 'shop', LL('补给柜台', 'Supply Counter')) }],
     hangar: [
-      { id: 'tower', label: '试炼之塔', icon: 'tower', x: 330, y: 432, act: () => callModule(G.tower, 'open', '试炼之塔') },
-      { id: 'hatch', label: '出舱口', icon: 'hatch', x: 640, y: 432, act: () => G.go('starmap') },
+      { id: 'tower', label: LL('试炼之塔', 'Trial Tower'), icon: 'tower', x: 330, y: 432, act: () => callModule(G.tower, 'open', LL('试炼之塔', 'Trial Tower')) },
+      { id: 'hatch', label: LL('出舱口', 'Exit Hatch'), icon: 'hatch', x: 640, y: 432, act: () => G.go('starmap') },
     ],
   };
 
@@ -260,59 +260,59 @@
       lines: () => {
         const np = nextPlanet();
         return [
-          `${G.S.name}，舰桥一切正常，引擎随时可以点火。`,
-          np ? `根据星图，下一站推荐去「${np.name}」，推荐等级 ${lvText(np)}。`
-            : '七颗星球的灯都亮了。想接着练，机库的试炼之塔还有更高的楼层。',
-          '走到发光的星图控制台前，就能选择目的地。',
+          LL(`${G.S.name}，舰桥一切正常，引擎随时可以点火。`, `${G.S.name}. All quiet on the bridge. The engines are ready when you are.`),
+          np ? LL(`根据星图，下一站推荐去「${np.name}」，推荐等级 ${lvText(np)}。`, `By the Star Map, our next stop should be ${np.name}. Recommended level: ${lvText(np)}.`)
+            : LL('七颗星球的灯都亮了。想接着练，机库的试炼之塔还有更高的楼层。', 'All seven planets have their lamps lit. If you want more practice, the Trial Tower in the hangar goes higher yet.'),
+          LL('走到发光的星图控制台前，就能选择目的地。', 'Step up to the glowing Star Map Console to choose a destination.'),
         ];
       },
     },
     medbay: {
-      id: 'ship_nurse', name: '护理机 暖暖', kind: 'robot', x: 740, y: 474,
+      id: 'ship_nurse', name: LL('护理机 暖暖', 'Medbot Cozy'), kind: 'robot', x: 740, y: 474,
       lines: () => {
         const hurt = G.S.team.filter((m) => {
           try { return m.hp < G.statsOf(m).hp || !!m.status; } catch (e) { return false; }
         }).length;
         return hurt
-          ? [`滴——检测到 ${hurt} 只星灵需要照料。`, '请站到修复舱的光圈上，体力、异常状态和技能次数都会完全恢复，而且免费哦！']
-          : ['滴——全员状态良好！', '受伤了随时回来，修复舱永远为你开着。'];
+          ? [LL(`滴——检测到 ${hurt} 只星灵需要照料。`, `Beep. Lumens in need of care: ${hurt}.`), LL('请站到修复舱的光圈上，体力、异常状态和技能次数都会完全恢复，而且免费哦！', 'Please stand in the ring of light at the Mending Pod. HP, status conditions and move uses will all be restored, and it is free!')]
+          : [LL('滴——全员状态良好！', 'Beep. The whole team is in good shape!'), LL('受伤了随时回来，修复舱永远为你开着。', 'If anyone gets hurt, come back at any time. The Mending Pod is always on for you.')];
       },
     },
     lab: {
-      id: 'ship_doctor', name: '苏萤博士', kind: 'scientist', x: 800, y: 474,
+      id: 'ship_doctor', name: LL('苏萤博士', 'Dr. Lucerne'), kind: 'scientist', x: 800, y: 474,
       lines: () => {
         const total = Object.keys(G.SPECIES).length, seen = Object.keys(G.S.seen).length, caught = Object.keys(G.S.caught).length;
         return [
-          `图鉴目前记录了 ${seen}/${total} 种星灵，其中收容了 ${caught} 种。`,
-          '队伍最多带 6 只星灵，多出来的会自动送进星灵仓库，可以在仓库终端随时调换。',
-          '属性相克很重要：苔克潮、潮克焰、焰克苔……出门前多带几种属性吧！',
+          LL(`图鉴目前记录了 ${seen}/${total} 种星灵，其中收容了 ${caught} 种。`, `The Codex has ${seen} of ${total} species so far, and you have befriended ${caught} of them.`),
+          LL('队伍最多带 6 只星灵，多出来的会自动送进星灵仓库，可以在仓库终端随时调换。', 'Your team holds up to 6 Lumens. Any more go straight to Lumen Storage, and you can swap them at the storage terminal whenever you like.'),
+          LL('属性相克很重要：苔克潮、潮克焰、焰克苔……出门前多带几种属性吧！', 'Elements matter a great deal: Moss beats Tide, Tide beats Flame, Flame beats Moss… Take a few different ones along when you go out!'),
         ];
       },
     },
     shop: {
-      id: 'ship_merchant', name: '补给官 老贝', kind: 'merchant', x: 720, y: 470,
+      id: 'ship_merchant', name: LL('补给官 老贝', 'Quartermaster Barnaby'), kind: 'merchant', x: 720, y: 470,
       lines: () => [
-        `欢迎光临！你现在有 ${G.S.coins} 星币。`,
-        '萤光胶囊是收容星灵的必备品，出发前记得多备几个。',
-        '在星球上采到的矿石，可以拿到柜台卖给我换星币。',
+        LL(`欢迎光临！你现在有 ${G.S.coins} 星币。`, `Welcome, welcome! You have ${G.S.coins} Star Coins at the moment.`),
+        LL('萤光胶囊是收容星灵的必备品，出发前记得多备几个。', 'You can\'t befriend a Lumen without a Glow Capsule. Pack a few spares before you set off.'),
+        LL('在星球上采到的矿石，可以拿到柜台卖给我换星币。', 'Any ore you pick up on the planets, bring it to my counter and I\'ll pay you in Star Coins.'),
       ],
     },
     hangar: {
-      id: 'ship_mechanic', name: '机械师 小铆', kind: 'kid', x: 150, y: 474,
+      id: 'ship_mechanic', name: LL('机械师 小铆', 'Mechanic Rivet'), kind: 'kid', x: 150, y: 474,
       lines: () => [
-        `试炼之塔目前的最高纪录：第 ${(G.S.tower && G.S.tower.best) || 0} 层。`,
-        '塔是第一任领航员装的，一层收着一段旧光，里面的对手都是从前的。',
-        '塔里每层之间不会恢复体力，觉得吃力就见好就收哦。',
-        '出舱口连着星图，想出发就从那里走！',
+        LL(`试炼之塔目前的最高纪录：第 ${(G.S.tower && G.S.tower.best) || 0} 层。`, `Highest floor anyone\'s reached in the Trial Tower so far: ${(G.S.tower && G.S.tower.best) || 0}.`),
+        LL('塔是第一任领航员装的，一层收着一段旧光，里面的对手都是从前的。', 'The first navigator built that tower. Every floor keeps a bit of old light, so everyone you fight in there is from long ago.'),
+        LL('塔里每层之间不会恢复体力，觉得吃力就见好就收哦。', 'You don\'t get any HP back between floors. If it gets rough, quit while you\'re ahead, okay?'),
+        LL('出舱口连着星图，想出发就从那里走！', 'The Exit Hatch goes straight to the Star Map. That\'s the way out when you want to get going!'),
       ],
     },
   };
 
   const INTRO = () => [
-    `${G.S.name}，外套先挂着，船上不冷。我带你认认路。`,
-    '舰桥的星图控制台能带你前往七颗星球；医疗舱的修复舱可以免费治好星灵。',
-    '研究室管理星灵仓库和图鉴；补给站能买胶囊和药剂；机库里有出舱口和试炼之塔。',
-    '点击地面走动，点击发光的标记使用设施。底部导航条和两侧的舱门都能切换舱室。茶在补给站，自己倒。',
+    LL(`${G.S.name}，外套先挂着，船上不冷。我带你认认路。`, `${G.S.name}, hang up your coat. It\'s not cold aboard. I\'ll show you around.`),
+    LL('舰桥的星图控制台能带你前往七颗星球；医疗舱的修复舱可以免费治好星灵。', 'The Star Map Console on the bridge will take you to the seven planets. The Mending Pod in the Medbay heals your Lumens, free of charge.'),
+    LL('研究室管理星灵仓库和图鉴；补给站能买胶囊和药剂；机库里有出舱口和试炼之塔。', 'The lab looks after Lumen Storage and the Codex. The Supply Station sells capsules and medicine. The hangar has the Exit Hatch and the Trial Tower.'),
+    LL('点击地面走动，点击发光的标记使用设施。底部导航条和两侧的舱门都能切换舱室。茶在补给站，自己倒。', 'Click the floor to walk, and click a glowing marker to use what\'s there. The bar at the bottom and the hatches on either side both lead to other rooms. Tea is in the Supply Station. Pour your own.'),
   ];
 
   const sh = { room: 'bridge', p: null, params: null, pending: null, hover: null, time: 0, fade: 0, click: null, introAt: null };
@@ -673,7 +673,7 @@
 
   // the star the pilot named at the end of chapter two (js/x_chapter2.js): a small lamp between the seven, with its name
   const NAMED = { x: 578, y: 226 };
-  const namedStar = () => { const c = G.S.c2_state; return G.S.flags.c2_done ? (c && c.name) || '晚灯' : ''; };
+  const namedStar = () => { const c = G.S.c2_state; return G.S.flags.c2_done ? (c && c.name) || LL('晚灯', 'Evenlamp') : ''; };
   const onNamed = (x, y) => !!namedStar() && Math.abs(x - NAMED.x) < 40 && y > NAMED.y - 24 && y < NAMED.y + 48;
   function drawNamed(ctx, t) {
     const name = namedStar(); if (!name) return;
@@ -690,7 +690,7 @@
     ctx.beginPath(); ctx.arc(x, y, 6.5 + p, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,22,0.85)';
     ctx.font = `bold ${hot ? 16 : 15}px ${FONT_B}`; ctx.fillStyle = '#ffe9b0'; ctx.strokeText(name, x, y + 14); ctx.fillText(name, x, y + 14);
-    ctx.font = `12px ${FONT_B}`; ctx.fillStyle = TEAL; ctx.strokeText('第八盏灯', x, y + 33); ctx.fillText('第八盏灯', x, y + 33);
+    ctx.font = `12px ${FONT_B}`; ctx.fillStyle = TEAL; ctx.strokeText(LL('第八盏灯', 'The Eighth Lamp'), x, y + 33); ctx.fillText(LL('第八盏灯', 'The Eighth Lamp'), x, y + 33);
     ctx.restore();
   }
 
@@ -707,14 +707,14 @@
     if (p.unlock && p.unlock.indexOf('boss_') === 0 && G.PLANETS[p.unlock.slice(5)]) return G.PLANETS[p.unlock.slice(5)].name;
     const i = G.PLANET_ORDER.indexOf(p.id);
     const prev = i > 0 && G.PLANETS[G.PLANET_ORDER[i - 1]];
-    return prev ? prev.name : '上一颗星球';
+    return prev ? prev.name : LL('上一颗星球', 'Previous Planet');
   }
 
   function bossOf(p) {
     for (const a of p.areas || []) {
-      if (a.boss) return a.boss.name || ((G.SPECIES[a.boss.sp] || {}).name) || '星球首领';
+      if (a.boss) return a.boss.name || ((G.SPECIES[a.boss.sp] || {}).name) || LL('星球首领', 'Planet Boss');
     }
-    return '星球首领';
+    return LL('星球首领', 'Planet Boss');
   }
 
   function elChip(elId) {
@@ -743,33 +743,33 @@
       el('div', { class: 'shp-card-top' }, [
         planetCanvas(id, !unlocked),
         el('div', { class: 'col' }, [
-          el('div', { class: 'shp-meta' }, [elChip(p.el), p.outer ? el('span', { class: 'chip', text: '外环 · 自由挑战' }) : null, el('span', { class: 'num', text: `推荐等级 ${lvText(p)}` })]),
+          el('div', { class: 'shp-meta' }, [elChip(p.el), p.outer ? el('span', { class: 'chip', text: LL('外环 · 自由挑战', 'Outer Ring · Optional') }) : null, el('span', { class: 'num', text: LL(`推荐等级 ${lvText(p)}`, `Recommended ${lvText(p)}`) })]),
           el('p', { class: 'shp-desc', text: p.desc || '' }),
         ]),
       ]),
       el('div', { class: 'shp-line' }, [
-        el('span', { class: 'muted', text: id === 'ferra' ? '船坞首领' : '星球首领' }),
-        el('b', { text: unlocked ? bossOf(p) : '？？？' }),
-        el('span', { class: 'chip shp-boss' + (beaten ? ' done' : ''), text: beaten ? '★ 已击败' : '未击败' }),
+        el('span', { class: 'muted', text: id === 'ferra' ? LL('船坞首领', 'Dock Boss') : LL('星球首领', 'Planet Boss') }),
+        el('b', { text: unlocked ? bossOf(p) : LL('？？？', '???') }),
+        el('span', { class: 'chip shp-boss' + (beaten ? ' done' : ''), text: beaten ? LL('★ 已击败', '★ Defeated') : LL('未击败', 'Not Defeated') }),
       ]),
     ];
     if (areaNames) {
-      rows.push(el('div', { class: 'shp-line' }, [el('span', { class: 'muted', text: '探索区域' }), el('span', { text: unlocked ? areaNames : '？？？' })]));
+      rows.push(el('div', { class: 'shp-line' }, [el('span', { class: 'muted', text: LL('探索区域', 'Areas') }), el('span', { text: unlocked ? areaNames : LL('？？？', '???') })]));
     }
-    if (!unlocked) rows.push(el('div', { class: 'shp-lockhint', text: `🔒 击败 ${prevPlanetName(p)} 的首领后开放` }));
+    if (!unlocked) rows.push(el('div', { class: 'shp-lockhint', text: LL(`🔒 击败 ${prevPlanetName(p)} 的首领后开放`, `🔒 Opens after you defeat the boss of ${prevPlanetName(p)}`) }));
     const buttons = unlocked
       ? [
-        { label: '出发', primary: true, onClick: (close) => { close(); startWarp(id); } },
-        { label: '再看看', onClick: (close) => close() },
+        { label: LL('出发', 'Set Off'), primary: true, onClick: (close) => { close(); startWarp(id); } },
+        { label: LL('再看看', 'Not Yet'), onClick: (close) => close() },
       ]
-      : [{ label: '知道了', onClick: (close) => close() }];
+      : [{ label: LL('知道了', 'Got It'), onClick: (close) => close() }];
     G.ui.modal({ title: p.name, body: el('div', { class: 'shp-card' }, rows), buttons });
   }
 
   function startWarp(id) {
     const p = G.PLANETS[id];
     if (sm.warp || G.scene !== starmap) return;
-    if (!p || !p.areas || !p.areas.length) { G.ui.toast('这颗星球的航线数据还没有准备好。'); return; }
+    if (!p || !p.areas || !p.areas.length) { G.ui.toast(LL('这颗星球的航线数据还没有准备好。', 'The route data for this planet is not ready yet.')); return; }
     const q = sm.pos[id] || { x: G.W / 2, y: G.H / 2 };
     const dx = q.x - SHIP_PARK.x, dy = q.y - SHIP_PARK.y, L = Math.hypot(dx, dy) || 1;
     const streaks = [];
@@ -885,11 +885,12 @@
     ctx.strokeStyle = 'rgba(5,8,22,0.85)';
     ctx.fillStyle = unlocked ? (hot ? GOLD : '#ffffff') : '#8a92ad';
     const ly = q.y + r + 8;
-    ctx.strokeText(p.name, q.x, ly);
-    ctx.fillText(p.name, q.x, ly);
+    const pn = p.name.charAt(0).toUpperCase() + p.name.slice(1); // 'the Star Abyss' as a label
+    ctx.strokeText(pn, q.x, ly);
+    ctx.fillText(pn, q.x, ly);
     ctx.font = `12px ${FONT_B}`;
     ctx.fillStyle = unlocked ? TEAL : '#6c7390';
-    const sub = (q.outer ? '外环 · ' : '') + (unlocked ? lvText(p) : q.outer ? `先过${prevPlanetName(p)}` : '未开放');
+    const sub = (q.outer ? LL('外环 · ', unlocked ? 'Outer Ring · ' : '') : '') + (unlocked ? lvText(p) : q.outer ? LL(`先过${prevPlanetName(p)}`, `After ${prevPlanetName(p)}`) : LL('未开放', 'Locked'));
     ctx.strokeText(sub, q.x, ly + 20);
     ctx.fillText(sub, q.x, ly + 20);
     ctx.restore();
@@ -905,7 +906,7 @@
       layer.style.display = '';
       layer.appendChild(G.ui.el('button', {
         class: 'btn shp-back',
-        text: '返回飞船',
+        text: LL('返回飞船', 'Back to Ship'),
         onclick: () => {
           if (blocking() || sm.warp || G.scene !== starmap) return;
           sfx('click');
@@ -999,7 +1000,7 @@
       } else {
         const by = SHIP_PARK.y + Math.sin(t * 2) * 4;
         guarded(ctx, () => G.drawShip(ctx, SHIP_PARK.x, by, 0.75, t));
-        pill(ctx, '萤火号', SHIP_PARK.x, SHIP_PARK.y + 52, { size: 11, color: GOLD });
+        pill(ctx, LL('萤火号', 'Firefly'), SHIP_PARK.x, SHIP_PARK.y + 52, { size: 11, color: GOLD });
       }
 
       // title
@@ -1009,12 +1010,12 @@
         ctx.textBaseline = 'alphabetic';
         ctx.font = `30px ${FONT_T}`;
         ctx.fillStyle = GOLD;
-        ctx.fillText('星图导航', 26, 86);
+        ctx.fillText(LL('星图导航', 'Star Map'), 26, 86);
         ctx.font = `13px ${FONT_B}`;
         ctx.fillStyle = TEAL;
         const main = sm.ids.filter((id) => !sm.pos[id].outer), outer = sm.ids.filter((id) => sm.pos[id].outer);
         const beaten = (l) => l.filter((id) => G.S.flags['boss_' + id]).length + '/' + l.length;
-        ctx.fillText(`点击星球查看情报 · 已击败首领 ${beaten(main)}` + (outer.length ? ` · 外环 ${beaten(outer)}` : ''), 28, 110);
+        ctx.fillText(LL(`点击星球查看情报 · 已击败首领 ${beaten(main)}`, `Click a planet for details · Bosses defeated: ${beaten(main)}`) + (outer.length ? LL(` · 外环 ${beaten(outer)}`, ` · Outer Ring: ${beaten(outer)}`) : ''), 28, 110);
         ctx.restore();
       }
 
@@ -1032,7 +1033,7 @@
       const id = planetAt(x, y);
       if (!id && onNamed(x, y)) {
         sm.hover = '#named'; setCursor('pointer');
-        if (type === 'down') { sfx('click'); G.ui.dialog([`「${namedStar()}」一闪一闪，亮得很稳。`, '它太小，船靠不过去。想看它，去星渊的诞生之环。'], { speaker: '星图' }); }
+        if (type === 'down') { sfx('click'); G.ui.dialog([LL(`「${namedStar()}」一闪一闪，亮得很稳。`, `${namedStar()} twinkles on and off, bright and steady.`), LL('它太小，船靠不过去。想看它，去星渊的诞生之环。', 'It\'s too small for the ship to get close. To see it, go to the Ring of Birth in the Star Abyss.')], { speaker: LL('星图', 'Star Map') }); }
         return;
       }
       if (type === 'move') {
