@@ -1,0 +1,670 @@
+{
+ "main": {
+  "file": "trailer_en.mp4",
+  "total": 118.16666666666666,
+  "music": {
+   "bar_seconds": 1.4205,
+   "bpm": 168.95,
+   "first_bar_at": 0.615,
+   "sections": [
+    {
+     "section": "1 fight",
+     "from": 0.615,
+     "bar": 1,
+     "bars": 8,
+     "key": "D minor"
+    },
+    {
+     "section": "2 opening",
+     "from": 11.979,
+     "bar": 9,
+     "bars": 20,
+     "key": "F major"
+    },
+    {
+     "section": "3 travel",
+     "from": 40.389,
+     "bar": 29,
+     "bars": 30,
+     "key": "F major"
+    },
+    {
+     "section": "4 battle",
+     "from": 83.004,
+     "bar": 59,
+     "bars": 10,
+     "key": "D minor"
+    },
+    {
+     "section": "5 returned light",
+     "from": 97.209,
+     "bar": 69,
+     "bars": 8,
+     "key": "F major"
+    },
+    {
+     "section": "6 ending",
+     "from": 108.573,
+     "bar": 77,
+     "bars": 7,
+     "key": "F major"
+    }
+   ]
+  },
+  "shots": [
+   {
+    "shot": "A1",
+    "label": "冷开场：周天蛟四分一度，赤脉熔王爆焰，三环合度，熔岩",
+    "at": 0,
+    "len": 7.866666666666666,
+    "in": "cut",
+    "over": 0,
+    "take": "duo_t",
+    "from": 1.2666666666666666,
+    "hit": [
+     0.693,
+     3.333,
+     5.41,
+     7.057
+    ],
+    "film": 7.866666666666666,
+    "captions": [
+     {
+      "text": "Quarter Lash",
+      "from": 0.03,
+      "to": 2.04
+     },
+     {
+      "text": "Flashfire",
+      "from": 2.29,
+      "to": 3.73
+     },
+     {
+      "text": "Ring Alignment",
+      "from": 4.16,
+      "to": 5.81
+     },
+     {
+      "text": "Magma Surge",
+      "from": 6.23,
+      "to": 7.71
+     }
+    ]
+   },
+   {
+    "shot": "A2",
+    "label": "冷开场：最后一口气，引力坍缩",
+    "at": 7.867,
+    "len": 4.5,
+    "in": "cut",
+    "over": 0,
+    "take": "duo_t",
+    "from": 9.133333333333333,
+    "hit": [
+     1.084
+    ],
+    "hush": 1.6,
+    "film": 3.533333333333333,
+    "black": 0.95,
+    "captions": [
+     {
+      "text": "Collapse",
+      "from": 7.86,
+      "to": 9.35
+     }
+    ]
+   },
+   {
+    "shot": "01",
+    "label": "片头菜单：新的旅程",
+    "at": 12,
+    "len": 2.6666666666666665,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_title",
+    "from": 0,
+    "tick": [
+     2.167
+    ],
+    "film": 2.6666666666666665,
+    "captions": []
+   },
+   {
+    "shot": "02",
+    "label": "接个人",
+    "at": 14.267,
+    "len": 6.9,
+    "in": "dip",
+    "over": 0.4,
+    "take": "n_talk",
+    "from": 0,
+    "film": 6.9,
+    "captions": []
+   },
+   {
+    "shot": "03",
+    "label": "选第一位搭档",
+    "at": 20.8,
+    "len": 5.9,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "starter",
+    "from": 0,
+    "tick": [
+     3.867
+    ],
+    "film": 5.9,
+    "captions": [
+     {
+      "text": "Which one will you choose?",
+      "from": 21.3,
+      "to": 25.8
+     }
+    ]
+   },
+   {
+    "shot": "04",
+    "label": "舰桥，星图，选翠原星出发",
+    "at": 26.333,
+    "len": 6.933333333333334,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_ship_t",
+    "from": 0.3,
+    "tick": [
+     3.967
+    ],
+    "film": 6.933333333333334,
+    "captions": []
+   },
+   {
+    "shot": "05",
+    "label": "着陆，走路，遇见第一只野生星灵",
+    "at": 32.9,
+    "len": 8.633333333333333,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_ship_t",
+    "from": 7.733333333333333,
+    "tick": [
+     5.534
+    ],
+    "film": 8.633333333333333,
+    "captions": [
+     {
+      "text": "Walk up to it",
+      "from": 36.97,
+      "to": 39.15
+     }
+    ]
+   },
+   {
+    "shot": "06",
+    "label": "第一场战斗：技能，招式，命中",
+    "at": 41.533,
+    "len": 5.233333333333333,
+    "in": "cut",
+    "over": 0,
+    "take": "n_ship_t",
+    "from": 16.366666666666667,
+    "hit": [
+     4.49
+    ],
+    "tick": [
+     3.366
+    ],
+    "film": 5.233333333333333,
+    "captions": [
+     {
+      "text": "Weaken it",
+      "from": 42.03,
+      "to": 46.27
+     }
+    ]
+   },
+   {
+    "shot": "07",
+    "label": "背包，胶囊，收容成功",
+    "at": 46.4,
+    "len": 8.633333333333333,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_ship_t",
+    "from": 24,
+    "bell": [
+     7.034
+    ],
+    "tick": [
+     2.633
+    ],
+    "film": 8.633333333333333,
+    "captions": [
+     {
+      "text": "Befriend it",
+      "from": 46.9,
+      "to": 50
+     }
+    ]
+   },
+   {
+    "shot": "08",
+    "label": "新伙伴排到队首",
+    "at": 54.667,
+    "len": 4.433333333333334,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_team",
+    "from": 0,
+    "tick": [
+     3.333
+    ],
+    "film": 4.433333333333334,
+    "captions": []
+   },
+   {
+    "shot": "09",
+    "label": "它循着脚印刨出东西",
+    "at": 58.733,
+    "len": 6.966666666666667,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_dig",
+    "from": 0.4666666666666667,
+    "bell": [
+     3.5
+    ],
+    "film": 6.966666666666667,
+    "captions": [
+     {
+      "text": "Let it scout ahead",
+      "from": 59.23,
+      "to": 62.13
+     }
+    ]
+   },
+   {
+    "shot": "11",
+    "label": "云鲸从头顶过去",
+    "at": 65.3,
+    "len": 4.2,
+    "in": "dip",
+    "over": 0.4,
+    "take": "whale",
+    "from": 0.1,
+    "film": 4.2,
+    "captions": [
+     {
+      "text": "Aeria",
+      "from": 65.9,
+      "to": 68.7
+     }
+    ]
+   },
+   {
+    "shot": "15",
+    "label": "分光台：两位伙伴，中间一颗光卵",
+    "at": 69.133,
+    "len": 3.8666666666666667,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "hatch",
+    "from": 0.1,
+    "tick": [
+     1.1
+    ],
+    "film": 3.8666666666666667,
+    "captions": [
+     {
+      "text": "Two lights, one new Lumen",
+      "from": 70.53,
+      "to": 72.7
+     }
+    ]
+   },
+   {
+    "shot": "15",
+    "label": "光卵醒了",
+    "at": 72.633,
+    "len": 4.266666666666667,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "wake",
+    "from": 0.1,
+    "bell": [
+     1.65
+    ],
+    "film": 4.266666666666667,
+    "captions": []
+   },
+   {
+    "shot": "14",
+    "label": "图鉴停在曜炎狐：最初那只小狐狸的样子一路变过来",
+    "at": 76.533,
+    "len": 6.366666666666666,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "codex",
+    "from": 0,
+    "tick": [
+     3.167
+    ],
+    "film": 6.366666666666666,
+    "captions": [
+     {
+      "text": "140 Lumens",
+      "from": 77.03,
+      "to": 79.43
+     }
+    ]
+   },
+   {
+    "shot": "16",
+    "label": "坠日",
+    "at": 82.5,
+    "len": 3.6,
+    "in": "dip",
+    "over": 0.4,
+    "take": "twin",
+    "from": 0.1,
+    "film": 3.6,
+    "captions": [
+     {
+      "text": "Ignea",
+      "from": 83.1,
+      "to": 85.9
+     }
+    ]
+   },
+   {
+    "shot": "17",
+    "label": "坠日下的战斗：对手的风暴，我方的热浪",
+    "at": 85.733,
+    "len": 6.866666666666666,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "duel_t",
+    "from": 1.6,
+    "hit": [
+     2.51,
+     5.577
+    ],
+    "tick": [
+     1.167
+    ],
+    "film": 6.866666666666666,
+    "captions": [
+     {
+      "text": "The sky changes the battle",
+      "from": 88.94,
+      "to": 91.24
+     }
+    ]
+   },
+   {
+    "shot": "20",
+    "label": "星图，飞往星渊",
+    "at": 92.2,
+    "len": 4.7,
+    "in": "dip",
+    "over": 0.4,
+    "take": "map",
+    "from": 0.1,
+    "tick": [
+     1.467
+    ],
+    "film": 4.7,
+    "captions": [
+     {
+      "text": "Next stop: the Star Abyss",
+      "from": 92.7,
+      "to": 96.6
+     }
+    ]
+   },
+   {
+    "shot": "21",
+    "label": "归光：四十年前出发的光",
+    "at": 96.5,
+    "len": 3.566666666666667,
+    "in": "dip",
+    "over": 0.4,
+    "take": "awaken_t",
+    "from": 0.8,
+    "tick": [
+     1.467
+    ],
+    "film": 3.566666666666667,
+    "captions": []
+   },
+   {
+    "shot": "21",
+    "label": "衔昼狐，把天叫亮，对手倒下",
+    "at": 100.067,
+    "len": 8.333333333333334,
+    "in": "cut",
+    "over": 0,
+    "take": "awaken_t",
+    "from": 4.366666666666666,
+    "hit": [
+     5.666
+    ],
+    "bell": [
+     0.033
+    ],
+    "tick": [
+     3.133
+    ],
+    "film": 8.333333333333334,
+    "captions": []
+   },
+   {
+    "shot": "22",
+    "label": "飞船独自航行",
+    "at": 108,
+    "len": 5.233333333333333,
+    "in": "dip",
+    "over": 0.4,
+    "take": "title",
+    "from": 0.1,
+    "film": 5.233333333333333,
+    "captions": [
+     {
+      "text": "The late light…",
+      "from": 108.6,
+      "to": 110.7
+     },
+     {
+      "text": "Will it still be in time?",
+      "from": 110.8,
+      "to": 113.13
+     }
+    ]
+   },
+   {
+    "shot": "23",
+    "label": "片名",
+    "at": 112.867,
+    "len": 5.3,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "title",
+    "from": 5.433333333333334,
+    "film": 5.3,
+    "captions": [
+     {
+      "text": "Free, no download",
+      "from": 113.97,
+      "to": 116.02
+     },
+     {
+      "text": "Just click and play",
+      "from": 116.07,
+      "to": 118.17
+     }
+    ]
+   }
+  ]
+ },
+ "short": {
+  "file": "trailer_short_en.mp4",
+  "total": 20,
+  "music": {
+   "bar_seconds": 1.4205,
+   "bpm": 168.95,
+   "first_bar_at": -0.014,
+   "sections": [
+    {
+     "section": "1 travel",
+     "from": -0.014,
+     "bar": 1,
+     "bars": 6,
+     "key": "F major"
+    },
+    {
+     "section": "2 returned light",
+     "from": 8.509,
+     "bar": 7,
+     "bars": 5,
+     "key": "F major"
+    },
+    {
+     "section": "3 ending",
+     "from": 15.611,
+     "bar": 12,
+     "bars": 4,
+     "key": "F major"
+    }
+   ]
+  },
+  "shots": [
+   {
+    "shot": "1",
+    "label": "选第一位搭档",
+    "at": 0,
+    "len": 2.5,
+    "in": "cut",
+    "over": 0,
+    "take": "starter",
+    "from": 1.9666666666666666,
+    "tick": [
+     1.9
+    ],
+    "film": 2.5,
+    "captions": [
+     {
+      "text": "Which one will you choose?",
+      "from": 0.2,
+      "to": 2.4
+     }
+    ]
+   },
+   {
+    "shot": "2",
+    "label": "它的招式命中",
+    "at": 2.133,
+    "len": 1.8,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_ship_t",
+    "from": 19.766666666666666,
+    "hit": [
+     1.09
+    ],
+    "film": 1.8,
+    "captions": []
+   },
+   {
+    "shot": "3",
+    "label": "收容成功",
+    "at": 3.567,
+    "len": 2.566666666666667,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "n_ship_t",
+    "from": 30.133333333333333,
+    "bell": [
+     0.901
+    ],
+    "film": 2.566666666666667,
+    "captions": []
+   },
+   {
+    "shot": "4",
+    "label": "光卵醒了",
+    "at": 5.767,
+    "len": 2.7333333333333334,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "wake",
+    "from": 0.4666666666666667,
+    "bell": [
+     1.283
+    ],
+    "film": 2.7333333333333334,
+    "captions": [
+     {
+      "text": "Two lights, one new Lumen",
+      "from": 6.12,
+      "to": 8.4
+     }
+    ]
+   },
+   {
+    "shot": "5",
+    "label": "归光：四十年前出发的光",
+    "at": 8.133,
+    "len": 5.066666666666666,
+    "in": "mix",
+    "over": 0.36666666666666664,
+    "take": "awaken_t",
+    "from": 1.1333333333333333,
+    "bell": [
+     3.267
+    ],
+    "tick": [
+     1.134
+    ],
+    "film": 5.066666666666666,
+    "captions": []
+   },
+   {
+    "shot": "6",
+    "label": "把天叫亮",
+    "at": 13.2,
+    "len": 3.1666666666666665,
+    "in": "cut",
+    "over": 0,
+    "take": "awaken_t",
+    "from": 8.366666666666667,
+    "hit": [
+     1.666
+    ],
+    "film": 3.1666666666666665,
+    "captions": []
+   },
+   {
+    "shot": "7",
+    "label": "片名",
+    "at": 15.967,
+    "len": 4.033333333333333,
+    "in": "dip",
+    "over": 0.4,
+    "take": "title",
+    "from": 5.733333333333333,
+    "film": 4.033333333333333,
+    "captions": [
+     {
+      "text": "Free, no download",
+      "from": 16.57,
+      "to": 19.87
+     },
+     {
+      "text": "Just click and play",
+      "from": 17.57,
+      "to": 19.87
+     }
+    ]
+   }
+  ]
+ }
+}

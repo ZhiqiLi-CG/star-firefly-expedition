@@ -1252,7 +1252,7 @@
       for (let i = moveFx.length - 1; i >= 0; i--) if ((moveFx[i].t += dt) >= moveFx[i].fx.end) moveFx.splice(i, 1);
       if (msg) {
         if (!msg.done) {
-          msg.n += dt * TYPE_SPEED;
+          msg.n += dt * TYPE_SPEED * (window.SF_LANG === 'en' ? 2 : 1);
           if (msg.n >= msg.full.length) { msg.n = msg.full.length; msg.done = true; msg.hold = 0; }
           renderMsg();
         } else {

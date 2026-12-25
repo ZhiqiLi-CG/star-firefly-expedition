@@ -3,6 +3,7 @@
 //   node tests/trailer.mjs --only=codex,whale   record these takes again, then cut
 //   node tests/trailer.mjs --cut-only [--short | --main]
 //   --no-cut records only; --only=captions draws the captions again after a text change
+//   --lang=en the same two films in English → demo/trailer_en.mp4, demo/trailer_short_en.mp4, demo/trailer_shots_en.json, takes in demo/.takes/en
 //   → demo/trailer.mp4 (main, 122 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
 // The page runs on a stepped clock: timers, animation frames and CSS animations advance 1/30 s, then the picture is taken.
 // So a take is smooth and has the same timing on a busy machine. Everything seen is the real game, driven by real mouse and
@@ -11,8 +12,8 @@ import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), require = createRequire(import.meta.url);
-const OUT = path.join(root, 'demo'), TAKES = path.join(OUT, '.takes'); fs.mkdirSync(TAKES, { recursive: true });
 const arg = (n) => { const a = process.argv.find((x) => x === '--' + n || x.startsWith('--' + n + '=')); return a ? a.split('=')[1] || true : null; };
+const EN = arg('lang') === 'en', SUF = EN ? '_en' : '', OUT = path.join(root, 'demo'), TAKES = path.join(OUT, '.takes', EN ? 'en' : ''); fs.mkdirSync(TAKES, { recursive: true });
 const log = (...a) => console.log(`[${new Date().toISOString().slice(11, 19)}]`, ...a);
 const FPS = 30, W = 1440, H = 900, K = W / 960; // positions below are the game's own 960x600
 
@@ -116,6 +117,15 @@ function music(shots, total, file, score) {
   fs.writeFileSync(file, buf);
   const secs = []; for (const b of blocks) { const q = secs[secs.length - 1]; if (q && q.section === b.sec) q.bars += b.bars; else secs.push({ section: b.sec, from: +T(b.b0).toFixed(3), bar: b.b0 + 1, bars: b.bars, key: b.key }); } return { bar_seconds: BAR, bpm: +(240 / BAR).toFixed(2), first_bar_at: +zero.toFixed(3), sections: secs };
 }
+// ---------------------------------------------------------------- the English films
+// Same shots, same clock, same cut points; only the words change. Names come from the game's own glossary.
+const GLOSS = EN ? JSON.parse(fs.readFileSync(path.join(root, 'tools/glossary_en.json'), 'utf8')) : {};
+const tx = (zh, en) => (EN ? en : zh); // a button or a line the recorder looks for
+const CAP_EN = {
+  '你会选哪只？': 'Which one will you choose?', '走近它': 'Walk up to it', '先削弱': '<u>Weaken it</u>', '再收容': '<u>Befriend it</u>', '带它去探路': 'Let it scout ahead', '两束光，叠出一只新的': 'Two lights, one new Lumen', '两束光，叠出一只新的@7': '<small>Two lights, one new Lumen</small>', // beside the longer panel title
+  '<b>140</b>只星灵': '<b>140</b> Lumens', '天象改变战局': 'The sky changes the battle', '下一站：星渊': 'Next stop: the Star Abyss', '迟到的光': 'The late light…', '还来得及吗？': 'Will it still be in time?', '免费，无需下载': 'Free, no download', '点开就能玩': 'Just click and play',
+};
+const said = (t, y) => { if (!EN) return t; const v = CAP_EN[t + '@' + y] || CAP_EN[t] || GLOSS.moves[t] || GLOSS.places[t]; if (!v) throw new Error('no English for ' + t); return v; };
 // ---------------------------------------------------------------- the two cuts
 // t take · a where the piece starts in the take (from its marks) · n seconds · k shot number in the storyboard
 // t take · a, b where the piece starts and ends in the take (from its marks): a piece ends when its action is over and has rested
@@ -146,7 +156,7 @@ const MAIN = [
   { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.3, tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
   { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, tick: (m) => m.pick, cap: [['下一站：星渊', 0.5, -0.3, 'story', 9]] },
   { k: '21', name: '归光：四十年前出发的光', t: 'awaken', x: 'dip', a: () => 0.8, b: (m) => m.form, tick: (m) => m.press },
-  { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + 0.5, bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
+  { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + tx(0.5, 0.467), bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
   { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back - 0.1, cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
   { k: '23', name: '片名', t: 'title', x: 'mix', a: (m) => m.back, b: (m) => m.back + 5.3, cap: [['免费，无需下载', 1.1, 3.15, 'play', 74], ['点开就能玩', 3.2, 5.3, 'play', 74]] },
 ];
@@ -159,15 +169,15 @@ const SHORT = [
   { k: '6', name: '把天叫亮', t: 'awaken', a: (m) => m.fx + 0.25, b: (m) => m.hit + 1.5, hit: (m) => m.hit },
   { k: '7', name: '片名', t: 'title', x: 'dip', a: (m) => m.back + 0.3, b: (m) => m.back + 4.35, cap: [['免费，无需下载', 0.6, 3.9, 'play', 72], ['点开就能玩', 1.6, 3.9, 'play', 84]] },
 ];
-const capFile = (text, style) => path.join(TAKES, `cap_${style}_${[...text].map((c) => c.codePointAt(0).toString(16)).join('').slice(0, 80)}.png`);
-const capList = () => { const m = new Map(); for (const s of [...MAIN, ...SHORT]) for (const [text, , , style] of s.cap || []) m.set(capFile(text, style), [text, style]); return m; };
+const capFile = (text, style) => path.join(TAKES, `cap_${style}_${[...text].map((c) => c.codePointAt(0).toString(16)).join('').slice(0, EN ? 200 : 80)}.png`);
+const capList = () => { const m = new Map(); for (const s of [...MAIN, ...SHORT]) for (const [text, , , style, y] of s.cap || []) m.set(capFile(said(text, y), style), [said(text, y), style]); return m; };
 const MIX = { mix: 0.35, dip: 0.4 };
 // Waits in which a finished message only stands there are shortened by a soft join: [end of the piece before, start of the piece after], from the marks.
 // No action lies between them: every move, shake and hit of the take stays whole.
 const SOFT = 0.2, WAITS = {
   n_ship: (m) => [[m.battle + 1.17, m.battle + 1.32], [m.battle + 2.07, m.battle + 2.27], [m.click + 0.55, m.click + 0.7], [m.throw + 0.53, m.throw + 1.18]],
   duo: (m) => [1, 2, 3, 4].map((i) => [m['hit' + i] + (i === 1 ? 1.75 : 0.95), m['fx' + (i + 1)] - 0.3]).concat([[m.hit5 + 1.2, m.hit5 + 1.75]]),
-  duel: (m) => [[m.foe - 0.38, m.foe - 0.13], [m.foehit + 0.96, m.foehit + 1.26]],
+  duel: (m) => [[m.foe - tx(0.38, 0.4135), m.foe - 0.13], [m.foehit + 0.96, m.foehit + tx(1.26, 1.3265)]], // the English messages stand 1 and 2 frames longer
   awaken: (m) => [[m.sig + 0.6, m.sig + 0.75]],
 };
 const tightened = {};
@@ -185,7 +195,7 @@ function cut(list, out) {
     let n; const { marks: m, len } = marks[s.t] = marks[s.t] || JSON.parse(fs.readFileSync(path.join(TAKES, s.t + '.json'), 'utf8')), a = fr(Math.max(0, s.a(m, len))), over = i && s.x ? fr(MIX[s.x]) : 0, at = fr(t - over), rel = (f) => (f ? [f(m)].flat().map((v) => +Math.max(0, v - a).toFixed(3)) : undefined);
     if (s.b(m, len) > len + 0.02) log(`  ${s.k} ${s.name}: the take ends ${(s.b(m, len) - len).toFixed(2)} s too early`);
     n = fr(Math.min(len, s.b(m, len)) - a); const when = (v) => at + (typeof v === 'function' ? v(m) - a : v < 0 ? n + v : v);
-    const film = n; n = fr(n + (s.black || 0)); t = at + n; return { shot: s.k, label: s.name, at: +at.toFixed(3), len: n, in: s.x || 'cut', over, take: s.t, from: a, form: m.form == null ? undefined : m.form - a, hit: rel(s.hit), bell: rel(s.bell), tick: rel(s.tick), hush: s.hush, film, black: s.black, caps: (s.cap || []).map(([text, b, e, style, y]) => ({ text: text.replace(/<.*?>/g, ''), from: when(b), to: when(e), style, y, file: capFile(text, style) })) };
+    const film = n; n = fr(n + (s.black || 0)); t = at + n; return { shot: s.k, label: s.name, at: +at.toFixed(3), len: n, in: s.x || 'cut', over, take: s.t, from: a, form: m.form == null ? undefined : m.form - a, hit: rel(s.hit), bell: rel(s.bell), tick: rel(s.tick), hush: s.hush, film, black: s.black, caps: (s.cap || []).map(([zh, b, e, style, y]) => [said(zh, y), b, e, style, y]).map(([text, b, e, style, y]) => ({ text: text.replace(/<.*?>/g, ''), from: when(b), to: when(e), style, y, file: capFile(text, style) })) };
   });
   const total = t, wav = path.join(TAKES, 'music.wav'), input = [], g = []; const played = music(shots, total, wav, SCORE[list === MAIN ? 'main' : 'short']);
   shots.forEach((s, i) => { input.push('-ss', s.from.toFixed(3), '-t', (s.film + 0.2).toFixed(3), '-i', path.join(TAKES, s.take + '.mp4')); g.push(`[${i}:v]fps=${FPS},trim=end_frame=${Math.round(s.film * FPS)},setpts=PTS-STARTPTS${s.black ? `,fade=t=out:st=${(s.film - 0.45).toFixed(3)}:d=0.45,tpad=stop_duration=${s.black}:color=black,trim=end_frame=${Math.round(s.len * FPS)}` : ''},settb=AVTB[v${i}]`); if (i) g.push(`[${i > 1 ? 'j' + (i - 1) : 'v0'}][v${i}]${s.over ? `xfade=transition=${s.in === 'dip' ? 'fadeblack' : 'fade'}:duration=${s.over.toFixed(4)}:offset=${s.at.toFixed(4)}` : 'concat=n=2:v=1:a=0'},fps=${FPS},settb=AVTB[j${i}]`); });
@@ -197,8 +207,8 @@ function cut(list, out) {
   return { file: out, total, music: played, shots: shots.map(({ caps, form, ...s }) => ({ ...s, captions: caps.map(({ text, from, to }) => ({ text, from: +from.toFixed(2), to: +to.toFixed(2) })) })) };
 }
 function cutAll() {
-  const f = path.join(OUT, 'trailer_shots.json'); let old = {}; try { old = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { /* first cut */ }
-  const o = { main: old.main, short: old.short }; if (!arg('short')) o.main = cut(MAIN, 'trailer.mp4'); if (!arg('main')) o.short = cut(SHORT, 'trailer_short.mp4'); fs.writeFileSync(f, JSON.stringify(o, null, 1));
+  const f = path.join(OUT, `trailer_shots${SUF}.json`); let old = {}; try { old = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { /* first cut */ }
+  const o = { main: old.main, short: old.short }; if (!arg('short')) o.main = cut(MAIN, `trailer${SUF}.mp4`); if (!arg('main')) o.short = cut(SHORT, `trailer_short${SUF}.mp4`); fs.writeFileSync(f, JSON.stringify(o, null, 1));
 }
 const undrawn = [...capList().keys()].some((f) => !fs.existsSync(f)); // a changed caption text has no picture yet: the page draws it first
 if (arg('cut-only') && !undrawn) { cutAll(); process.exit(0); }
@@ -209,7 +219,7 @@ let chrome; const base = path.join(os.homedir(), '.cache/ms-playwright');
 const walk = (d, n) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), st = fs.statSync(p); if (st.isDirectory() && n < 4) walk(p, n + 1); else if (/^(headless_shell|chrome|chrome-headless-shell)$/.test(f)) chrome = chrome || p; } };
 for (const d of fs.readdirSync(base).filter((x) => x.startsWith('chromium')).sort().reverse()) walk(path.join(base, d), 0);
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
-const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(root, u), (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': MIME[path.extname(u)] || 'application/octet-stream' }); r.end(d); } }); });
+const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(root, u), (e, d) => { if (e) { r.writeHead(404); r.end(); } else { if (EN && u === '/js/battle_ui.js') { d = String(d); if (!d.includes('dt * TYPE_SPEED')) log('  battle message pace not found'); d = d.replace('dt * TYPE_SPEED', 'dt * TYPE_SPEED * window.__pace(msg.full)'); } r.writeHead(200, { 'content-type': MIME[path.extname(u)] || 'application/octet-stream' }); r.end(d); } }); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${srv.address().port}/`;
 const browser = await pw.chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
@@ -232,6 +242,14 @@ await ctx.addInitScript(() => {
   };
   window.__vt = { step, run: async (ms) => { const d = 1000 / 30; for (let x = 0; x < ms - 1; x += d) { await step(d); await yield_(); } }, now: () => T, seed: (n) => { s = n; } };
 });
+// English: a battle message has two or three times the letters. In the film each one is typed in the time its Chinese line takes, so a fight keeps its length and every blow its place.
+if (EN) await ctx.addInitScript((names) => {
+  const zhOf = new Map(names), wrap = new Map(), seen = new Map(); let LL;
+  Object.defineProperty(window, 'LL', { configurable: true, get: () => LL, set: (f) => { LL = (zh, en) => { const v = f(zh, en); if (typeof v === 'string' && typeof zh === 'string' && v !== zh) { if (v && zh.includes(v)) wrap.set(v, zh.length - v.length); else zhOf.set(v, zh); } return v; }; } });
+  // letters of the Chinese line: a name or a phrase that was put into it in English is counted in Chinese too
+  const count = (t, deep = 0) => { let s = zhOf.get(t), n = wrap.get(t) || 0; if (!s) return n + t.length; if (deep < 4) for (let k = 0; k < 6 && /[A-Za-z]{2}/.test(s); k++) { let best = ''; for (const q of [...zhOf.keys(), ...wrap.keys()]) if (q.length > 2 && q.length > best.length && q !== t && s.includes(q)) best = q; if (!best) break; s = s.replace(best, ''); n += count(best, deep + 1); } return n + s.length; };
+  window.__pace = (t) => { if (!seen.has(t)) seen.set(t, zhOf.has(t) ? Math.max(1, t.length / count(t)) : 2.4); return seen.get(t); };
+}, ['species', 'moves', 'items', 'abilities', 'places', 'people', 'elements'].flatMap((k) => Object.entries(GLOSS[k] || {}).map(([zh, en]) => [en, zh])).filter(([en]) => typeof en === 'string'));
 const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page), errs = [];
 page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/404|ERR_|Failed to load/.test(m.text())) errs.push(m.text()); });
 let busy = 0; page.on('request', () => busy++); page.on('requestfinished', () => busy--); page.on('requestfailed', () => busy--);
@@ -264,7 +282,7 @@ const go = async (p, sec = 0.65, rest = 0.35) => { if (!p) throw new Error('noth
 
 const CSS = `#tr-cur{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .tr-tap{position:fixed;z-index:99998;width:14px;height:14px;margin:-7px;border-radius:50%;border:4px solid #ffe27a;pointer-events:none;animation:trtap .42s ease-out forwards}@keyframes trtap{to{transform:scale(4.6);opacity:0}}
-@keyframes ui-pop{from{opacity:0}}.ui-toast,.ui-toasts{display:none!important}.ui-dialog-text{font-size:26px!important}.ui-dialog-name{font-size:19px!important}.tr-off{visibility:hidden!important}`;
+@keyframes ui-pop{from{opacity:0}}.ui-toast,.ui-toasts{display:none!important}.ui-dialog-text{font-size:26px!important}.ui-dialog-name{font-size:19px!important}.tr-off,.tt-lang{visibility:hidden!important}`;
 // the stage canvas gets the pixels of the film instead of 960x600, so lines stay clean when the film is 1440x900
 const sharp = () => ev((k) => {
   const cv = G.canvas, c = G.ctx, set = c.setTransform.bind(c), get = c.getTransform.bind(c); cv.width = 960 * k; cv.height = 600 * k; cv.style.width = '960px'; cv.style.height = '600px';
@@ -277,14 +295,14 @@ const cam = (z, cx = 480, cy = 300, sec = 0, ui = false) => ev(({ z, cx, cy, sec
   window.__camGo = (t) => { const k = sec ? Math.min(1, (t - t0) / 1000 / sec) : 1, e = k * k * (3 - 2 * k); for (const q of ['z', 'x', 'y']) m[q] = a[q] + (b[q] - a[q]) * e; const u = document.getElementById('ui'); u.style.transformOrigin = '0 0'; u.style.transform = ui ? `translate(${m.x}px,${m.y}px) scale(${m.z})` : ''; if (k >= 1) window.__camGo = null; }; window.__camGo(t0);
 }, { z, cx, cy, sec, ui });
 async function open(o = {}) {
-  await page.goto(url); await net(); await ev(() => document.fonts && Promise.all(['ZCOOL KuaiLe', 'Noto Sans SC'].map((f) => document.fonts.load('20px "' + f + '"', '星萤远征')))).catch(() => {});
+  await page.goto(url + (EN ? '?lang=en' : '')); await net(); await ev(() => document.fonts && Promise.all(['ZCOOL KuaiLe', 'Noto Sans SC'].map((f) => document.fonts.load('20px "' + f + '"', '星萤远征' + (window.SF_LANG === 'en' ? ' Star Firefly…’é' : ''))))).catch(() => {});
   await ev((css) => { const c = document.createElement('style'); c.textContent = css; document.head.appendChild(c); G.ui.toast = () => null; G.autoLearn = true; }, CSS);
   await sharp(); await place(480, 330); if (o.raw) { await hold(0.6); return; }
   await ev((o) => {
-    G.S.started = true; for (const f of ['ship_intro'].concat(o.flags || [])) G.S.flags[f] = 1; G.S.team.length = 0; G.S.coins = 1280; G.S.name = '小萤'; G.S.bag.capsule = 9;
+    G.S.started = true; for (const f of ['ship_intro'].concat(o.flags || [])) G.S.flags[f] = 1; G.S.team.length = 0; G.S.coins = 1280; G.S.name = o.name; G.S.bag.capsule = 9;
     if (o.late !== false) { for (const p of (G.allPlanets ? G.allPlanets() : [])) G.S.flags['boss_' + (p.id || p)] = 1; for (const id in G.SPECIES) { G.S.seen[id] = 1; G.S.caught[id] = 1; } }
     for (const [sp, lv] of o.team || [['star_1c', 60]]) G.addMon(G.makeMon(sp, lv)); G.save = () => true;
-  }, o);
+  }, { name: tx('小萤', 'Glim'), ...o });
 }
 // the game itself moves closer and dims the edges while a companion works on the ground; for the film that lean-in is held at its very start, so the picture stays still
 const still = () => ev(() => { const R = G.follow.run(); let v = R.cam; Object.defineProperty(R, 'cam', { configurable: true, get: () => Math.min(v, 0.0102), set: (n) => { v = n; } }); });
@@ -292,11 +310,12 @@ const quiet = () => ev(() => { window.__each = () => { const R = G.follow.run();
 const tidy = (keep = '') => ev((keep) => { const st = G.worldState(); let v = st.lab; Object.defineProperty(st, 'lab', { configurable: true, get: () => v, set: (n) => { for (const k in n) if (!(keep && n[k].kind === keep)) n[k].a = 0; v = n; } }); }, keep);
 const clearSky = (pid) => ev((pid) => { const s = G.sky.state(); for (let i = 0; i < 4000 && G.sky.now(pid); i++) s.clock += 5; }, pid); // wait for ordinary weather
 const hud = (on) => ev((on) => { if (!on) G.hud.hide(); else G.hud.show(); }, on);
+const bare = (on = true) => ev((on) => { document.getElementById('ui').style.visibility = on ? 'hidden' : ''; }, on); // world shots without the top bar and the chips
 const settle = async (sec = 0.5) => { await hold(0.1); await net(); await hold(sec); await net(); };
 
 
 // ---------------------------------------------------------------- battle helpers
-const menu = async () => { for (let i = 0; i < 160; i++) { if (await spot('.bt-menu button', '技能')) return; await page.mouse.click(480 * K, 540 * K); await hold(0.1); } throw new Error('no battle menu'); };
+const menu = async () => { for (let i = 0; i < 160; i++) { if (await spot('.bt-menu button', tx('技能', 'Moves'))) return; await page.mouse.click(480 * K, 540 * K); await hold(0.1); } throw new Error('no battle menu'); };
 // remember every move effect with the time it starts
 const watchFx = () => ev(() => { if (!window.__mk) { const make = G.MoveFx.make; window.__mk = 1; G.MoveFx.make = (...a) => { const fx = make(...a); if (fx) window.__fx.push({ id: a[0], t: performance.now(), hit: fx.hit, end: fx.end }); return fx; }; } window.__fx = []; });
 const fxOf = (id) => until((id) => { const f = window.__fx.find((q) => q.id === id); return f && { hit: f.hit, end: f.end, el: (performance.now() - f.t) / 1000 }; }, id, 14);
@@ -305,8 +324,8 @@ const battle = (o) => ev((o) => { for (const m of G.S.team) { m.hp = G.statsOf(m
 const strip = (plates = true) => ev((plates) => { const c = document.createElement('style'); c.id = 'tr-strip'; c.textContent = '#ui{opacity:0!important}'; if (plates) document.head.appendChild(c); }, plates);
 
 async function skyTake(name, pid, id, pal, area, from, to, sec) {
-  await open({ team: [[pal, 30]] }); await quiet(); await bare(); await ev(({ pid, area, from }) => G.go('world', { planet: pid, area: G.PLANETS[pid].areas[area].id, x: from[0], y: from[1] }), { pid, area, from }); await hold(0.2);
-  await ev(({ pid, id }) => { G.sky.demo(pid, id, { card: false, stay: true }); const R = G.follow.run(); if (R) R.st.banner = 99; const w = G.sky.now(pid); if (w) G.sky.state().done[pid] = w.p.id + ':' + Math.round(w.a); }, { pid, id }); await ev(() => { const f = G.fx.text; G.fx.text = (x, y, t, ...a) => (/它出来了/.test(t) ? null : f(x, y, t, ...a)); }); await tidy(); await cam(1.2, 560, 300); await settle(6); roll(name); await hold(0.4); await place(to[0], to[1]); await tap(); await hold(sec); await stop();
+  await open({ team: [[pal, 30]] }); await quiet(); await bare(); if (EN) await ev(({ pid, area }) => { G.PLANETS[pid].name = G.PLANETS[pid].areas[area].name = ''; }, { pid, area }); /* the place plate is longer in English and would reach into the picture from the left */ await ev(({ pid, area, from }) => G.go('world', { planet: pid, area: G.PLANETS[pid].areas[area].id, x: from[0], y: from[1] }), { pid, area, from }); await hold(0.2);
+  await ev(({ pid, id }) => { G.sky.demo(pid, id, { card: false, stay: true }); const R = G.follow.run(); if (R) R.st.banner = 99; const w = G.sky.now(pid); if (w) G.sky.state().done[pid] = w.p.id + ':' + Math.round(w.a); }, { pid, id }); await ev(() => { const f = G.fx.text; G.fx.text = (x, y, t, ...a) => (/它出来了|It came out/.test(t) ? null : f(x, y, t, ...a)); }); await tidy(); await cam(1.2, 560, 300); await settle(6); roll(name); await hold(0.4); await place(to[0], to[1]); await tap(); await hold(sec); await stop();
 }
 
 // ---------------------------------------------------------------- the takes
@@ -317,34 +336,35 @@ const TAKE = {
     const line = () => ev(() => { const e = document.querySelector('.ui-dialog'); return e ? e.getAttribute('aria-label') : ''; }), typed = () => until(() => { const e = document.querySelector('.ui-dialog-next'); return e && e.classList.contains('on'); }, null, 5);
     const skip = async (sel, max = 80) => { for (let i = 0; i < max && !(await spot(sel)); i++) { await page.mouse.click(480 * K, 520 * K); await hold(0.15); } }; // click through what the film leaves out
     // title
-    let p = await spot('.tt-btn', '新的旅程'); await place(p.x + 190, p.y + 70); roll('n_title'); await hold(1); await go(p, 0.8); mark('go'); await hold(1); await stop();
+    let p = await spot('.tt-btn', tx('新的旅程', 'New Journey')); await place(p.x + 190, p.y + 70); roll('n_title'); await hold(1); await go(p, 0.8); mark('go'); await hold(1); await stop();
     // the captain
-    for (let i = 0; i < 80 && !/我们去哪儿/.test(await line()); i++) { await page.mouse.click(480 * K, 520 * K); await hold(0.12); } await cam(1.9, 495, 470); await place(700, 552); await hold(0.1); roll('n_talk'); mark('q1');
-    for (const k of ['a1', 'q2', 'a2', 'end']) { await typed(); await hold(k === 'end' ? 1.6 : 1.35); if (k === 'end') break; await tap(); mark(k); } await stop(); await cam(1);
+    for (let i = 0; i < 80 && !/我们去哪儿|Where are we going/.test(await line()); i++) { await page.mouse.click(480 * K, 520 * K); await hold(0.12); } await cam(1.9, 495, 470); await place(700, 552); await hold(0.1); roll('n_talk'); mark('q1');
+    const turn = { a1: 1.433, q2: 3.033, a2: 4.667, end: 6.9 }; // English: the lines change at the moments of the Chinese film
+    for (const k of ['a1', 'q2', 'a2', 'end']) { await typed(); if (EN) log('  line', k, 'typed at', (take.n / FPS).toFixed(2)); await hold(EN ? Math.max(0, turn[k] - take.n / FPS) : k === 'end' ? 1.6 : 1.35); if (k === 'end') break; await tap(); mark(k); } await stop(); await cam(1);
     // name, then the three companions
-    await skip('#sf-name-input'); await page.fill('#sf-name-input', '小萤'); p = await spot('#ui .btn.primary', '确认登记'); await page.mouse.click(p.x * K, p.y * K); await hold(0.3); await skip('.st-card');
+    await skip('#sf-name-input'); await page.fill('#sf-name-input', tx('小萤', 'Glim')); p = await spot('#ui .btn.primary', tx('确认登记', 'Sign On')); await page.mouse.click(p.x * K, p.y * K); await hold(0.3); await skip('.st-card');
     await settle(0.8); await ev(() => { document.querySelector('.st-box .title').style.visibility = 'hidden'; }); await cam(1.12, 480, 300, 0, true); const d = [await spot('.st-card', '', 0), await spot('.st-card', '', 1), await spot('.st-card', '', 2)];
-    await place(d[0].x - 40, d[0].y + 190); await hold(0.3); roll('starter'); await hold(0.35); for (let i = 0; i < 3; i++) { await glide(d[i].x + 40, d[i].y + 30, 0.55); await hold(i < 2 ? 0.65 : 0.45); } await tap(); mark('pick'); await hold(0.75); p = await spot('#ui .btn.primary', '与它结伴出发'); await go(p, 0.6); mark('yes'); await hold(0.6); await stop(); await cam(1);
+    await place(d[0].x - 40, d[0].y + 190); await hold(0.3); roll('starter'); await hold(0.35); for (let i = 0; i < 3; i++) { await glide(d[i].x + 40, d[i].y + 30, 0.55); await hold(i < 2 ? 0.65 : 0.45); } await tap(); mark('pick'); await hold(0.75); p = await spot('#ui .btn.primary', tx('与它结伴出发', 'Set Off Together')); await go(p, 0.6); mark('yes'); await hold(0.6); await stop(); await cam(1);
     // the ship: walk to the star map, choose the first planet
     await until(() => document.querySelector('.ui-dialog'), null, 6); for (let i = 0, q = 0; i < 90 && q < 8; i++) { if (await line()) { q = 0; await page.mouse.click(480 * K, 520 * K); } else q++; await hold(0.12); }
-    await place(300, 330); await page.mouse.click(320 * K, 500 * K); await hold(1.4); await quiet(); await settle(0.4); await cam(1.12, 480, 320); await place(620, 350); roll('n_ship'); await hold(0.4); await go({ x: 480, y: 372 }); mark('go'); await until(() => G.sceneName === 'starmap', null, 5); await cam(1); mark('map'); await hold(0.8); await go({ x: 208, y: 450 }, 0.75); mark('planet'); await until(() => [...document.querySelectorAll('#ui .btn.primary')].some((b) => b.innerText.includes('出发')), null, 3); await hold(1.1); p = await spot('#ui .btn.primary', '出发'); await go(p, 0.7); mark('fly');
+    await place(300, 330); await page.mouse.click(320 * K, 500 * K); await hold(1.4); await quiet(); await settle(0.4); await cam(1.12, 480, 320); await place(620, 350); roll('n_ship'); await hold(0.4); await go({ x: 480, y: 372 }); mark('go'); await until(() => G.sceneName === 'starmap', null, 5); await cam(1); mark('map'); await hold(0.8); await go({ x: 208, y: 450 }, 0.75); mark('planet'); await until(() => [...document.querySelectorAll('#ui .btn.primary')].some((b) => /出发|Set Off/.test(b.innerText)), null, 3); await hold(1.1); p = await spot('#ui .btn.primary', tx('出发', 'Set Off')); await go(p, 0.7); mark('fly');
     // the landing, a short walk, the first wild creature
-    await until(() => G.sceneName === 'world', null, 8); await ev(() => { const st = G.worldState(); st.c.wild.length = 1; st.c.pending = []; Object.assign(st.c.wild[0], { sp: 'plain_1a', lv: 3, x: 520, y: 512, tx: 520, ty: 512, wait: 60, dir: -1, alt: 0 }); const w = st.c.wild[0], f = window.__each, t = G.fx.text; window.__each = () => { f(); const L = G.sceneName === 'world' && G.worldState().c.wild; if (L && L.includes(w)) { L.length = 0; L.push(w); } }; G.fx.text = (x, y, s, ...a) => (/它出来了/.test(s) ? null : t(x, y, s, ...a)); }); await tidy('wild'); await watchFx(); mark('land'); await cam(1.45, 400, 430); await hold(1.3); await glide(345, 470, 0.9); await hold(0.35); await tap(); mark('walk'); await hold(1.5); mark('there');
+    await until(() => G.sceneName === 'world', null, 8); await ev(() => { const st = G.worldState(); st.c.wild.length = 1; st.c.pending = []; Object.assign(st.c.wild[0], { sp: 'plain_1a', lv: 3, x: 520, y: 512, tx: 520, ty: 512, wait: 60, dir: -1, alt: 0 }); const w = st.c.wild[0], f = window.__each, t = G.fx.text; window.__each = () => { f(); const L = G.sceneName === 'world' && G.worldState().c.wild; if (L && L.includes(w)) { L.length = 0; L.push(w); } }; G.fx.text = (x, y, s, ...a) => (/它出来了|It came out/.test(s) ? null : t(x, y, s, ...a)); }); await tidy('wild'); await watchFx(); mark('land'); await cam(1.45, 400, 430); await hold(1.3); await glide(345, 470, 0.9); await hold(0.35); await tap(); mark('walk'); await hold(1.5); mark('there');
     await hold(0.3); await go({ x: 520, y: 492 }, 0.8, 0.45); mark('meet'); await until(() => G.sceneName === 'battle', null, 6); await cam(1); mark('battle');
     // the first battle, all of it
-    let m0 = false; for (let i = 0; i < 300 && !m0; i++) { await frame(); m0 = !!(await spot('.bt-menu button', '技能')); } mark('menu'); await hold(0.6); await go(await spot('.bt-menu button', '技能'), 0.7); mark('open'); await hold(0.7); await go(await spot('.bt-mv', '火花'), 0.6, 0.4); mark('click'); let f = await fxOf('flame_spark'); mark('hit', f.hit - f.el); m0 = false; for (let i = 0; i < 400 && !m0; i++) { await frame(); m0 = !!(await spot('.bt-menu button', '背包')); } mark('menu2'); log('  foe', await ev(() => { const f = G.sceneParams.foes[0]; return f.hp + '/' + G.statsOf(f).hp; }));
+    let m0 = false; for (let i = 0; i < 300 && !m0; i++) { await frame(); m0 = !!(await spot('.bt-menu button', tx('技能', 'Moves'))); } mark('menu'); await hold(0.6); await go(await spot('.bt-menu button', tx('技能', 'Moves')), 0.7); mark('open'); await hold(0.7); await go(await spot('.bt-mv', tx('火花', 'Cinder Spit')), 0.6, 0.4); mark('click'); let f = await fxOf('flame_spark'); mark('hit', f.hit - f.el); m0 = false; for (let i = 0; i < 400 && !m0; i++) { await frame(); m0 = !!(await spot('.bt-menu button', tx('背包', 'Bag'))); } mark('menu2'); log('  foe', await ev(() => { const f = G.sceneParams.foes[0]; return f.hp + '/' + G.statsOf(f).hp; }));
     // the first capsule
-    await hold(0.5); await go(await spot('.bt-menu button', '背包')); mark('bag'); await hold(0.7); await go(await spot('.bt-row', '萤光胶囊'), 0.65); mark('throw'); await until(() => /收容了|挣脱|逃/.test((document.querySelector('.bt-msg') || {}).innerText || ''), null, 12); mark('caught'); log('  ', await ev(() => document.querySelector('.bt-msg').innerText)); await hold(2); await stop();
+    await hold(0.5); await go(await spot('.bt-menu button', tx('背包', 'Bag'))); mark('bag'); await hold(0.7); await go(await spot('.bt-row', tx('萤光胶囊', 'Glow Capsule')), 0.65); mark('throw'); await until(() => /收容了|挣脱|逃|befriended|slipped out/.test((document.querySelector('.bt-msg') || {}).innerText || ''), null, 12); mark('caught'); log('  ', await ev(() => document.querySelector('.bt-msg').innerText)); await hold(2); await stop();
     for (let i = 0; i < 60 && (await ev(() => G.sceneName)) !== 'world'; i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); } await hold(0.6); for (let i = 0; i < 30 && await line(); i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); }
     // the team: the new one goes first
-    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await cam(1.8, 370, 480); await ev(() => { window.__cam.ui = true; }); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await hold(0.9); await go(await spot('.ui-back button', '设为首发'), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
-    p = await spot('.ui-back button', '关闭'); await page.mouse.click(p.x * K, p.y * K); await hold(1.2); await settle(0.2);
+    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await cam(1.8, 370, 480); await ev(() => { window.__cam.ui = true; }); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', tx('队伍', 'Team')), 0.6); mark('open'); await hold(0.9); await go(await spot('.ui-back button', tx('设为首发', 'Set as Lead')), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
+    p = await spot('.ui-back button', tx('关闭', 'Close')); await page.mouse.click(p.x * K, p.y * K); await hold(1.2); await settle(0.2);
     // and it finds the way: a trail only a creature like this can follow
     await cam(1.8, 370, 480); await still(); await place(430, 440); roll('n_dig'); await hold(0.5); await go({ x: 328, y: 508 }, 0.6); mark('go'); await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go', null, 8); mark('act'); await until(() => { const a = G.follow.run().act; return a && G.t - a.t >= a.beat - 0.04; }, null, 5); await tap(); await frame(); mark('hit'); await until(() => !G.follow.run().act, null, 8); mark('done'); await hold(1.6); await stop();
   },
   // star map, then the ship sets out
   async map() {
-    await open({ team: [['flame_1b', 30]] }); await cursor(true); await ev(() => { delete G.S.flags.boss_nebula; G.go('starmap'); }); await ev(() => G.hud.hide()); await settle(1); await place(420, 400); await cam(1); roll('map'); await hold(0.4); await glide(872, 178, 0.8); await hold(0.35); mark('pick'); await tap(); await hold(1); const p = await spot('#ui .btn.primary', '出发'); await go(p, 0.65); mark('go'); await hold(1.9); await stop();
+    await open({ team: [['flame_1b', 30]] }); await cursor(true); await ev(() => { delete G.S.flags.boss_nebula; G.go('starmap'); }); await ev(() => G.hud.hide()); await settle(1); await place(420, 400); await cam(1); roll('map'); await hold(0.4); await glide(872, 178, 0.8); await hold(0.35); mark('pick'); await tap(); await hold(1); const p = await spot('#ui .btn.primary', tx('出发', 'Set Off')); await go(p, 0.65); mark('go'); await hold(1.9); await stop();
   },
   async whale() { await skyTake('whale', 'aeris', 'aeris_whale', 'frost_1a', 0, [340, 500], [474, 508], 5.2); },
   async twin() { await skyTake('twin', 'pyra', 'pyra_twin', 'flame_1c', 0, [380, 500], [620, 490], 4.4); },
@@ -353,14 +373,14 @@ const TAKE = {
     const y = await ev(() => { const L = [...document.querySelectorAll('.sf-cx')], e = L.find((q) => q.innerText.includes(G.SPECIES.flame_1c.name)); let b = e.parentElement; while (b && b.scrollHeight <= b.clientHeight + 4) b = b.parentElement; b.id = 'tr-scroll'; const p = e.getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.max(0, b.scrollTop + (p.top + p.height / 2 - q.top - q.height / 2) / 1.2); });
     for (let k = 0; k <= 10; k++) { await ev((v) => { document.getElementById('tr-scroll').scrollTop = v; }, y + k * 60); await settle(0.2); } // down the list first, so every picture is there; the film then comes back up to the three foxes
     roll('codex'); await hold(0.2); await ev((y) => { const b = document.getElementById('tr-scroll'), a = b.scrollTop, t0 = performance.now(); window.__each = () => { const k = Math.min(1, (performance.now() - t0) / 1700); b.scrollTop = a + (y - a) * (1 - (1 - k) ** 3); if (k >= 1) window.__each = null; }; }, y); await hold(2);
-    const c = await spot('.sf-cx', '曜炎狐'); await go(c, 0.6); mark('open'); await hold(4); await stop();
+    const c = await spot('.sf-cx', tx('曜炎狐', 'Tinderlux')); await go(c, 0.6); mark('open'); await hold(4); await stop();
   },
   // one fight below the falling sun: the storm, then the answer
   async duel() {
     await open({ team: [] }); await cursor(true); await ev(() => { const start = G.startBattle; let o; G.startBattle = (q) => { o = q; }; G.link.demo('flame_1c', 'star_1c', 'gale_1c'); G.startBattle = start; G.sky.demo('pyra', 'pyra_twin', { card: false, area: 2 }); G.S.team[0].moves = ['c_quick', 'flame_burst', 'flame_wave', 'flame_lava'].map((id) => ({ id, pp: G.MOVES[id].pp })); const f = o.foes[0]; f.atkMul = 0.95; f.moves = [{ id: 'gale_cyclone', pp: 30 }]; o.backdrop = G.worldState().area.backdrop; Object.assign(o, { kind: 'wild', canCatch: true, name: '' }); G.startBattle(o); });
     await watchFx(); await settle(0.3); await menu(); await hold(0.9); await ev(() => __vt.seed(3)); // the storm lands, so the answer is made below half health, where this sky adds 25%
-     log('  sky', await ev(() => [...document.querySelectorAll('#ui *')].filter((e) => !e.children.length && /天象|威力|\+\d+%/.test(e.innerText || '')).map((e) => e.innerText).join(' | ')));
-    let p = await spot('.bt-menu button', '技能'); await place(p.x - 100, p.y - 90); roll('duel'); await hold(0.4); await go(p, 0.6, 0.3); mark('open'); await hold(0.5); await go(await spot('.bt-mv', '热浪'), 0.6); mark('click'); let f = await fxOf('flame_wave'); mark('hit', f.hit - f.el); f = await fxOf('gale_cyclone'); mark('foe', -f.el); mark('foehit', f.hit - f.el); await hold(2.6); await stop();
+     log('  sky', await ev(() => [...document.querySelectorAll('#ui *')].filter((e) => !e.children.length && /天象|威力|Sky|\+\d+%/.test(e.innerText || '')).map((e) => e.innerText).join(' | ')));
+    let p = await spot('.bt-menu button', tx('技能', 'Moves')); await place(p.x - 100, p.y - 90); roll('duel'); await hold(0.4); await go(p, 0.6, 0.3); mark('open'); await hold(0.5); await go(await spot('.bt-mv', tx('热浪', 'Swelter')), 0.6); mark('click'); let f = await fxOf('flame_wave'); mark('hit', f.hit - f.el); f = await fxOf('gale_cyclone'); mark('foe', -f.el); mark('foehit', f.hit - f.el); await hold(2.6); await stop();
   },
   // the first companion again, much later: the other half of its light arrives (years 40 to 0), it wears it and calls the day
   async awaken() {
@@ -369,14 +389,14 @@ const TAKE = {
     await ev(() => { const f = G.ui.drawMonFit; G.ui.drawMonFit = (c, sp, size, o) => { if (size < 500 || size > 660) return f(c, sp, size, o); const d = (size - 500) / 2; c.save(); c.translate(d, d); try { return f(c, sp, 500, o); } finally { c.restore(); } }; }); // the picture on the name card keeps one size
     await watchFx(); await settle(0.4); await menu(); await until(() => G.awaken.ready() === 'enter', null, 8); await hold(1); await ev(() => __vt.seed(3)); await place(590, 420); roll('awaken'); mark('open'); await hold(1.1); await go(await spot('.aw-go'), 0.75, 0.4); mark('press');
     let f = await fxOf('aw_enter'); mark('arr', -f.el); mark('form', 0.95 - f.el); mark('on', f.hit - f.el); await until(() => G.awaken.ready() === 'sig', null, 12); mark('sigmenu'); await hold(0.35); await go(await spot('.aw-go'), 0.55, 0.35); mark('sig');
-    f = await fxOf('aw_flame'); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await ev(() => { const l = document.getElementById('ui'); l.style.transition = 'opacity .25s'; l.style.opacity = 0; }); await cursor(false); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await t(at + 0.6); slow = 1; await until(() => /倒下|失去/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 6); mark('gone'); await hold(2); await stop();
+    f = await fxOf('aw_flame'); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await ev(() => { const l = document.getElementById('ui'); l.style.transition = 'opacity .25s'; l.style.opacity = 0; }); await cursor(false); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await t(at + 0.6); slow = 1; await until(() => /倒下|失去|is down/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 6); mark('gone'); await hold(2); await stop();
   },
   // two companions share their light, the egg between them; later it wakes
   async hatch() {
     await open({ team: [['plain_1a', 24], ['flame_1b', 24], ['frost_1a', 22]] }); await cursor(true); await ev(() => { const S = G.S; S.coins = 5000; for (const i in G.ITEMS) if (i.startsWith('ore_')) S.bag[i] = 8; S.x_cabin = { bond: {} }; S.team.forEach((m) => { S.x_cabin.bond[m.uid] = { mood: 80, lv: 4, xp: 20, last: Date.now(), cd: {} }; }); G.hatch.state().met = 1; G.go('ship', { room: 'medbay' }); }); await settle(1);
     await ev(() => G.hatch.open('pair')); await settle(0.4); const uid = await ev(() => G.S.team.map((m) => m.uid)), it = (i) => spot(`.ht-it[data-uid="${uid[i]}"]`); let p = await it(0); await page.mouse.click(p.x * K, p.y * K); await hold(0.2); await cam(1.06, 480, 300, 0, true); p = await it(1); await place(p.x + 60, p.y + 120); await settle(0.4);
     roll('hatch'); await hold(0.4); await go(await it(1), 0.5, 0.3); mark('pair'); await hold(0.35); await hold(2.4); mark('egg'); await stop(); await cam(1.06, 480, 300, 0, true);
-    p = await spot('#ui button', '叠一次光'); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
+    p = await spot('#ui button', tx('叠一次光', 'Overlap Lights')); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
     log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => { const d = G.drawCreature; let full = 0; G.drawCreature = function (c, id, x, y, size, o) { if (!o || o.hurt == null || y !== 290) return d.apply(this, arguments); const q0 = o.t; o = { ...o, t: performance.now() / 1000 }; if (!full) { const g = Math.min(1, (q0 - 4.1) / 0.7) - 1; full = size / Math.max(0.1, 1 + 2.7 * g ** 3 + 1.7 * g ** 2); } return d.call(this, c, id, x, y, full, o); }; Object.assign(G.drawCreature, d); }); // it stands in the light at its full size from the start
     // and it stays in the middle: the slide that makes room for the result card (the first clamp of a frame after 5.1 s) and the card itself wait
     await ev(() => { const raf = window.requestAnimationFrame, cl = G.clamp, t0 = performance.now(); let first = false, inside = true; G.clamp = (v, a, b) => { if (first) { first = false; return 0; } return cl(v, a, b); };
@@ -390,7 +410,7 @@ const TAKE = {
     roll('duo'); await hold(0.2);
     for (const [mine, theirs, def, atk] of T) {
       await menu(); await ev(({ theirs, def, atk }) => { const f = G.sceneParams.foes[0]; f.defMul = def; f.atkMul = atk; if (theirs) f.moves = [{ id: theirs, pp: 9 }]; }, { theirs, def, atk });
-      let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up(); await hold(0.5); p = await spot('.bt-mv', await name(mine)); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up();
+      let p = await spot('.bt-menu button', tx('技能', 'Moves')); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up(); await hold(0.5); p = await spot('.bt-mv', await name(mine)); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up();
       for (const id of [mine, theirs]) if (id) { const f = await fxOf(id); n++; mark('fx' + n, -f.el); mark('hit' + n, f.hit - f.el); await hold(n === 1 ? 2.2 : 1.2); log('  ', id, await ev(() => [G.S.team[0], G.sceneParams.foes[0]].map((m) => m.hp + '/' + G.statsOf(m).hp + (m.status || '')).join('  '))); }
     } await hold(3); await stop();
   },
@@ -401,11 +421,12 @@ const TAKE = {
 #cap.name{font:400 58px "ZCOOL KuaiLe","Noto Sans SC";letter-spacing:9px;color:#ffe9a6;-webkit-text-stroke:11px #131a3a;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 #cap.story{font:500 62px "Noto Sans SC";letter-spacing:17px;color:#eef4ff;-webkit-text-stroke:5px rgba(8,12,34,.55);filter:drop-shadow(0 0 16px rgba(8,12,34,.9))}
 #cap[class^=mv]{font:400 84px "ZCOOL KuaiLe","Noto Sans SC";letter-spacing:8px;-webkit-text-stroke:13px #131a3a;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45))}#cap[class^=mv-our]{transform:translateX(-330px)}#cap[class^=mv-foe]{transform:translateX(300px)}
-` + ['plain', 'star', 'flame'].map((el) => `#cap[class$=${el}]{color:color-mix(in srgb,${G.ELS[el].color} 62%,#fff)}`).join(''); document.head.appendChild(c); });
+` + ['plain', 'star', 'flame'].map((el) => `#cap[class$=${el}]{color:color-mix(in srgb,${G.ELS[el].color} 62%,#fff)}`).join(''); document.head.appendChild(c); }); if (EN) await ev(() => { const c = document.createElement('style'); c.textContent = '#cap.play{letter-spacing:1px;font-size:70px}#cap b{margin-right:20px}#cap u{text-decoration:none;margin-left:120px}#cap small{font-size:56px;margin-left:370px}#cap.name{letter-spacing:4px;font-size:62px}#cap.story{letter-spacing:3px;font-size:58px}#cap[class^=mv]{letter-spacing:2px;font-size:78px}'; document.head.appendChild(c); });
     for (const [file, [text, style]] of capList()) { await ev(([t, s]) => { const e = document.getElementById('cap'); e.className = s; e.innerHTML = t; }, [text, style]); await page.screenshot({ path: file, omitBackground: true }); } log('captions', capList().size);
   },
   // the ship alone, then the camera draws back to the game's own title
-  async title() { await open({ raw: 1 }); await bare(); await cam(2.5, 480, 344); await hold(2); roll('title'); await hold(0.2); await cam(2.25, 480, 357, 5.2); await hold(5.2); await cam(1); await frame(); mark('back'); await hold(6); await stop(); },
+  async title() { await open({ raw: 1 }); await bare(); if (EN) await ev(() => { const c = G.ctx, f = c.fillText; window.__line = 1; c.fillText = function (t, ...a) { if (!(window.__line && /^Fly the Firefly/.test(t))) f.call(this, t, ...a); }; }); // the letters below the line would hang into the ship's shot
+    await cam(2.5, 480, 344); await hold(2); roll('title'); await hold(0.2); await cam(2.25, 480, 357, 5.2); await hold(5.2); await cam(1); await ev(() => { window.__line = 0; }); await frame(); mark('back'); await hold(6); await stop(); },
 };
 const only = arg('only') || (arg('cut-only') && undrawn ? 'captions' : null); if (typeof only === 'string' || !arg('cut-only')) for (const n of typeof only === 'string' ? only.split(',') : Object.keys(TAKE)) { try { await TAKE[n](); } catch (e) { log('take', n, 'failed:', String(e.stack || e).slice(0, 300)); if (take) await stop(); } }
 log('page errors', JSON.stringify(errs)); await browser.close(); srv.close(); if (!arg('no-cut')) cutAll();
