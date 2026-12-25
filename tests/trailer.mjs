@@ -90,8 +90,8 @@ function music(shots, total, file) {
 // hit, bell, tick: seconds in the take where a boom, a bell figure, a click belong · cap [text, from, to (negative = before the end), style, height %]
 const MAIN = [
   // the cold open: one fight, five blows, then black and silence before the title (the two pieces are one take, the join is not seen)
-  { k: 'A1', name: '冷开场：电弧斩，裂川反击，雷暴云，长冬将至', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, mood: 'step1', hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4] },
-  { k: 'A2', name: '冷开场：最后一口气，万钧雷霆', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 1.9, black: 0.95, mood: 'step2', hit: (m) => m.hit5, hush: 1.4 },
+  { k: 'A1', name: '冷开场：周天蛟四分一度，赤脉熔王爆焰，三环合度，熔岩', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, mood: 'step1', hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4] },
+  { k: 'A2', name: '冷开场：最后一口气，引力坍缩', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 2.45, black: 0.95, mood: 'step2', hit: (m) => m.hit5, hush: 1.6 },
   { k: '01', name: '片头菜单：新的旅程', t: 'n_title', x: 'mix', a: () => 0, b: (m) => m.go + 0.5, mood: 'open', tick: (m) => m.go },
   { k: '02', name: '接个人', t: 'n_talk', x: 'dip', a: () => 0, b: (m, l) => l, mood: 'open' },
   { k: '03', name: '选第一位搭档', t: 'starter', x: 'mix', a: () => 0, b: (m) => m.yes + 0.3, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.5, -0.9, 'play', 8]] },
@@ -113,8 +113,8 @@ const MAIN = [
   { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, mood: 'dusk', tick: (m) => m.pick, cap: [['下一站：星渊', 0.5, -0.3, 'story', 9]] },
   { k: '21', name: '归光：四十年前出发的光', t: 'awaken', x: 'dip', a: () => 0.2, b: (m) => m.form, mood: 'dusk', tick: (m) => m.press, rise: 1.6, hush: 0.25, cap: [['你最初选的那只', 0.6, (m) => m.press + 0.85, 'name', 50]] },
   { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + 0.5, mood: 'climax', bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
-  { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back, mood: 'ask', cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
-  { k: '23', name: '片名', t: 'title', a: (m) => m.back, b: (m) => m.back + 5.3, mood: 'end', cap: [['免费，无需下载', 1.1, 3.15, 'play', 74], ['点开就能玩', 3.2, 5.3, 'play', 74]] },
+  { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back - 0.1, mood: 'ask', cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
+  { k: '23', name: '片名', t: 'title', x: 'mix', a: (m) => m.back, b: (m) => m.back + 5.3, mood: 'end', cap: [['免费，无需下载', 1.1, 3.15, 'play', 74], ['点开就能玩', 3.2, 5.3, 'play', 74]] },
 ];
 const SHORT = [
   { k: '1', name: '选第一位搭档', t: 'starter', a: (m) => m.pick - 1.9, b: (m) => m.pick + 0.6, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.2, -0.1, 'play', 8]] },
@@ -132,7 +132,7 @@ const MIX = { mix: 0.35, dip: 0.4 };
 // No action lies between them: every move, shake and hit of the take stays whole.
 const SOFT = 0.2, WAITS = {
   n_ship: (m) => [[m.battle + 1.17, m.battle + 1.32], [m.battle + 2.07, m.battle + 2.27], [m.click + 0.55, m.click + 0.7], [m.throw + 0.53, m.throw + 1.18]],
-  duo: (m) => [1, 2, 3, 4].map((i) => [m['hit' + i] + 0.95, m['fx' + (i + 1)] - 0.3]),
+  duo: (m) => [1, 2, 3, 4].map((i) => [m['hit' + i] + (i === 1 ? 1.75 : 0.95), m['fx' + (i + 1)] - 0.3]).concat([[m.hit5 + 1.2, m.hit5 + 1.75]]),
   duel: (m) => [[m.foe - 0.38, m.foe - 0.13], [m.foehit + 0.96, m.foehit + 1.26]],
   awaken: (m) => [[m.sig + 0.6, m.sig + 0.75]],
 };
@@ -219,10 +219,10 @@ const roll = (name) => { const file = path.join(TAKES, name + '.mp4'); take = { 
 const mark = (k, dt = 0) => { if (take) take.marks[k] = +(take.n / FPS + dt).toFixed(3); };
 const stop = async () => { const t = take; take = null; await new Promise((r) => { t.ff.on('close', r); t.ff.stdin.end(); }); fs.writeFileSync(t.file.replace('.mp4', '.json'), JSON.stringify({ len: +(t.n / FPS).toFixed(3), marks: t.marks })); log('take', t.name, (t.n / FPS).toFixed(2) + 's', JSON.stringify(t.marks)); };
 const cursor = (on) => ev((on) => { let e = document.getElementById('tr-cur'); if (!e) { e = document.createElement('div'); e.id = 'tr-cur'; e.innerHTML = '<svg width="52" height="58" viewBox="0 0 38 42"><path d="M5 3 L5 31 L12.5 25 L17.5 37 L23.5 34.4 L18.4 23 L28.5 22.4 Z" fill="#fff6d8" stroke="#1a2348" stroke-width="3" stroke-linejoin="round"/></svg>'; document.body.appendChild(e); } e.style.opacity = on ? 1 : 0; }, on);
-const place = async (x, y) => { mouse = { x, y }; await page.mouse.move(x * K, y * K); await ev(([x, y]) => { const e = document.getElementById('tr-cur'), m = window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } if (e) e.style.transform = `translate(${x - 4}px,${y - 3}px)`; }, [x * K, y * K]); };
+const place = async (x, y) => { mouse = { x, y }; await page.mouse.move(x * K, y * K); await ev(([x, y]) => { const e = document.getElementById('tr-cur'), m = window.__cam.out || window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } if (e) e.style.transform = `translate(${x - 4}px,${y - 3}px)`; }, [x * K, y * K]); };
 // a hand: eases in and out on a slightly bent path, rests on the button before it clicks
 const glide = async (x, y, sec = 0.6) => { const a = mouse, n = Math.max(1, Math.round(sec * FPS)), dx = x - a.x, dy = y - a.y, bend = 0.07 * (dx > 0 ? -1 : 1); for (let i = 1; i <= n; i++) { const k = i / n, e = k * k * k * (k * (6 * k - 15) + 10), w = Math.sin(Math.PI * e) * bend; await place(a.x + dx * e - dy * w, a.y + dy * e + dx * w); await frame(); } };
-const tap = async () => { await ev(([x, y]) => { const r = document.createElement('i'), m = window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } r.className = 'tr-tap'; r.style.left = x + 'px'; r.style.top = y + 'px'; if (document.getElementById('tr-cur')) document.body.appendChild(r); setTimeout(() => r.remove(), 500); }, [mouse.x * K, mouse.y * K]); await page.mouse.down(); await page.mouse.up(); };
+const tap = async () => { await ev(([x, y]) => { const r = document.createElement('i'), m = window.__cam.out || window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } r.className = 'tr-tap'; r.style.left = x + 'px'; r.style.top = y + 'px'; if (document.getElementById('tr-cur')) document.body.appendChild(r); setTimeout(() => r.remove(), 500); }, [mouse.x * K, mouse.y * K]); await page.mouse.down(); await page.mouse.up(); };
 // middle of the first visible element that matches a selector and a text
 const spot = (sel, text = '', nth = 0) => ev(({ sel, text, nth, K }) => { const L = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden' && (e.innerText || '').includes(text); }), e = L[nth]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: (r.x + r.width / 2) / K, y: (r.y + r.height / 2) / K, w: r.width / K, h: r.height / K }; }, { sel, text, nth, K });
 const until = async (f, a, max = 20) => { for (let t = 0; t < max; t += 1 / FPS) { const v = await ev(f, a); if (v) return v; await frame(); } log('  waited in vain', String(f).slice(0, 80)); return null; };
@@ -252,6 +252,11 @@ async function open(o = {}) {
     for (const [sp, lv] of o.team || [['star_1c', 60]]) G.addMon(G.makeMon(sp, lv)); G.save = () => true;
   }, o);
 }
+// the game itself moves closer while a companion works on the ground; here the picture stays still: the outer camera takes the difference back
+const still = () => ev(() => {
+  const R = G.follow.run(), w = window.__cam, o = w.out = { z: w.z, x: w.x, y: w.y, ui: false }; let v = R.cam; const cl = (n, a, b) => Math.max(a, Math.min(b, n)), io = (k) => (k <= 0.01 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+  Object.defineProperty(R, 'cam', { configurable: true, get: () => v, set: (n) => { v = n; const s = R.last || (R.act && R.act.s), z = 1 + 0.42 * io(v), cx = cl(s ? s.x : 480, 480 / z, 960 - 480 / z), cy = cl(s ? s.y - 46 : 300, 300 / z, 600 - 300 / z); w.z = o.z / z; w.x = o.x - w.z * (480 - cx * z); w.y = o.y - w.z * (300 - cy * z); } });
+});
 const bare = (on = true) => ev((on) => { document.getElementById('ui').style.visibility = on ? 'hidden' : ''; }, on); // world shots without the top bar and the chips
 const quiet = () => ev(() => { window.__each = () => { const R = G.follow.run(); if (R && R.pal) { R.pal.talk = null; } if (R) R.card = null; }; }); // no speech bubbles, no note cards
 const tidy = (keep = '') => ev((keep) => { const st = G.worldState(); let v = st.lab; Object.defineProperty(st, 'lab', { configurable: true, get: () => v, set: (n) => { for (const k in n) if (!(keep && n[k].kind === keep)) n[k].a = 0; v = n; } }); }, keep);
@@ -275,7 +280,7 @@ async function skyTake(name, pid, id, pal, area, from, to, sec) {
 }
 async function portrait(name, sp, mv, foe, area, z = 1.75, cx = 300, cy = 330) {
   await open({ team: [[sp, 50]] }); await clearSky(area.split('_')[0]); await battle({ moves: [[mv]], foe, flv: 60, fmoves: ['c_harden'], area }); await ev((mv) => { G.MOVES[mv].acc = 100; }, mv); await watchFx(); await settle(0.3); await menu(); await hold(0.8);
-  let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await tap(); await hold(0.4); p = await spot('.bt-mv'); await place(p.x, p.y); await strip(); await cam(z, cx, cy); await hold(0.2); roll(name); await cam(z * 0.92, cx + 15, cy - 5, 1.6); await hold(0.9); await page.mouse.down(); await page.mouse.up(); const f = await fxOf(mv); mark('fx', -f.el); mark('hit', f.hit - f.el); await hold(2.3); await stop();
+  let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await tap(); await hold(0.4); p = await spot('.bt-mv'); await place(p.x, p.y); await strip(); await cam(z * 0.95, cx + 8, cy - 3); await hold(0.2); roll(name); await hold(0.9); await page.mouse.down(); await page.mouse.up(); const f = await fxOf(mv); mark('fx', -f.el); mark('hit', f.hit - f.el); await hold(2.3); await stop();
 }
 
 // ---------------------------------------------------------------- the takes
@@ -284,9 +289,9 @@ const TAKE = {
   async ice() {
     await open({ team: [['flame_1b', 30]] }); await clearSky('verda'); await bare();
     await ev(() => G.follow.demo('verda', 'verda_2', 'frost_1a', { spot: 0, wait: 0.75, auto: true })); await ev(() => { const st = G.follow.run().st; st.c.wild.length = 0; const s = G.follow.SPOTS.verda_2[0], q = st.T.nav.nearest(s.x - s.rx - 18, s.y + 4, st.player); window.__each = () => { const R = G.follow.run(); if (!R || !R.pal) return; R.pal.talk = null; R.card = null; if (!R.act && !window.__freed) { R.pal.x = q.x; R.pal.y = q.y; R.pal.dir = 1; R.pal.trail = []; R.pal.em = null; } }; });
-    await tidy(); await cam(1.7, 440, 470); await settle(0.1); roll('ice'); mark('start'); await cam(1.45, 432, 470, 1.4);
+    await tidy(); await cam(1.6, 432, 470); await still(); await settle(0.1); roll('ice'); mark('start');
     await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go'); mark('act'); await until(() => G.follow.run().act && G.follow.run().act.hit); mark('hit');
-    await until(() => G.follow.run().act && G.follow.run().act.k > 0.62); mark('across'); await until(() => !G.follow.run().act); mark('ice'); await cam(1.75, 440, 480, 1.2);
+    await until(() => G.follow.run().act && G.follow.run().act.k > 0.62); mark('across'); await until(() => !G.follow.run().act); mark('ice');
     await ev(() => { window.__freed = 1; }); await place(286, 512); await tap(); await hold(0.2); mark('walk'); await hold(0.95); await place(270, 505); await tap(); await hold(1.2); mark('bank'); await hold(1.2); await stop();
   },
   // a new player, from the title screen on: one save, nothing given, the real order and the real levels
@@ -307,18 +312,18 @@ const TAKE = {
     await until(() => document.querySelector('.ui-dialog'), null, 6); for (let i = 0, q = 0; i < 90 && q < 8; i++) { if (await line()) { q = 0; await page.mouse.click(480 * K, 520 * K); } else q++; await hold(0.12); }
     await place(300, 330); await page.mouse.click(320 * K, 500 * K); await hold(1.4); await quiet(); await settle(0.4); await cam(1.12, 480, 320); await place(620, 350); roll('n_ship'); await hold(0.4); await go({ x: 480, y: 372 }); mark('go'); await until(() => G.sceneName === 'starmap', null, 5); await cam(1); mark('map'); await hold(0.8); await go({ x: 208, y: 450 }, 0.75); mark('planet'); await until(() => [...document.querySelectorAll('#ui .btn.primary')].some((b) => b.innerText.includes('出发')), null, 3); await hold(1.1); p = await spot('#ui .btn.primary', '出发'); await go(p, 0.7); mark('fly');
     // the landing, a short walk, the first wild creature
-    await until(() => G.sceneName === 'world', null, 8); await ev(() => { const st = G.worldState(); st.c.wild.length = 1; st.c.pending = []; Object.assign(st.c.wild[0], { sp: 'plain_1a', lv: 3, x: 520, y: 512, tx: 520, ty: 512, wait: 60, dir: -1, alt: 0 }); const w = st.c.wild[0], f = window.__each, t = G.fx.text; window.__each = () => { f(); const L = G.sceneName === 'world' && G.worldState().c.wild; if (L && L.includes(w)) { L.length = 0; L.push(w); } }; G.fx.text = (x, y, s, ...a) => (/它出来了/.test(s) ? null : t(x, y, s, ...a)); }); await tidy('wild'); await watchFx(); mark('land'); await hold(1.3); await cam(1.9, 330, 440, 1.3); await glide(345, 470, 0.9); await hold(0.35); await tap(); mark('walk'); await hold(1.5); mark('there');
-    await cam(1.9, 440, 460, 0.9); await hold(0.3); await go({ x: 520, y: 492 }, 0.8, 0.45); mark('meet'); await until(() => G.sceneName === 'battle', null, 6); await cam(1); mark('battle');
+    await until(() => G.sceneName === 'world', null, 8); await ev(() => { const st = G.worldState(); st.c.wild.length = 1; st.c.pending = []; Object.assign(st.c.wild[0], { sp: 'plain_1a', lv: 3, x: 520, y: 512, tx: 520, ty: 512, wait: 60, dir: -1, alt: 0 }); const w = st.c.wild[0], f = window.__each, t = G.fx.text; window.__each = () => { f(); const L = G.sceneName === 'world' && G.worldState().c.wild; if (L && L.includes(w)) { L.length = 0; L.push(w); } }; G.fx.text = (x, y, s, ...a) => (/它出来了/.test(s) ? null : t(x, y, s, ...a)); }); await tidy('wild'); await watchFx(); mark('land'); await cam(1.45, 400, 430); await hold(1.3); await glide(345, 470, 0.9); await hold(0.35); await tap(); mark('walk'); await hold(1.5); mark('there');
+    await hold(0.3); await go({ x: 520, y: 492 }, 0.8, 0.45); mark('meet'); await until(() => G.sceneName === 'battle', null, 6); await cam(1); mark('battle');
     // the first battle, all of it
     let m0 = false; for (let i = 0; i < 300 && !m0; i++) { await frame(); m0 = !!(await spot('.bt-menu button', '技能')); } mark('menu'); await hold(0.6); await go(await spot('.bt-menu button', '技能'), 0.7); mark('open'); await hold(0.7); await go(await spot('.bt-mv', '火花'), 0.6, 0.4); mark('click'); let f = await fxOf('flame_spark'); mark('hit', f.hit - f.el); m0 = false; for (let i = 0; i < 400 && !m0; i++) { await frame(); m0 = !!(await spot('.bt-menu button', '背包')); } mark('menu2'); log('  foe', await ev(() => { const f = G.sceneParams.foes[0]; return f.hp + '/' + G.statsOf(f).hp; }));
     // the first capsule
     await hold(0.5); await go(await spot('.bt-menu button', '背包')); mark('bag'); await hold(0.7); await go(await spot('.bt-row', '萤光胶囊'), 0.65); mark('throw'); await until(() => /收容了|挣脱|逃/.test((document.querySelector('.bt-msg') || {}).innerText || ''), null, 12); mark('caught'); log('  ', await ev(() => document.querySelector('.bt-msg').innerText)); await hold(2); await stop();
     for (let i = 0; i < 60 && (await ev(() => G.sceneName)) !== 'world'; i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); } await hold(0.6); for (let i = 0; i < 30 && await line(); i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); }
     // the team: the new one goes first
-    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await cam(1.13, 480, 300, 0.6, true); await hold(0.9); await go(await spot('.ui-back button', '设为首发'), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
+    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await hold(0.9); await go(await spot('.ui-back button', '设为首发'), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
     p = await spot('.ui-back button', '关闭'); await page.mouse.click(p.x * K, p.y * K); await hold(1.2); await settle(0.2);
     // and it finds the way: a trail only a creature like this can follow
-    await cam(1.8, 370, 480); await place(430, 440); roll('n_dig'); await hold(0.5); await go({ x: 328, y: 508 }, 0.6); mark('go'); await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go', null, 8); mark('act'); await until(() => { const a = G.follow.run().act; return a && G.t - a.t >= a.beat - 0.04; }, null, 5); await tap(); await frame(); mark('hit'); await until(() => !G.follow.run().act, null, 8); mark('done'); await hold(1.6); await stop();
+    await cam(1.8, 370, 480); await still(); await place(430, 440); roll('n_dig'); await hold(0.5); await go({ x: 328, y: 508 }, 0.6); mark('go'); await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go', null, 8); mark('act'); await until(() => { const a = G.follow.run().act; return a && G.t - a.t >= a.beat - 0.04; }, null, 5); await tap(); await frame(); mark('hit'); await until(() => !G.follow.run().act, null, 8); mark('done'); await hold(1.6); await stop();
   },
   // star map, then the ship sets out
   async map() {
@@ -332,7 +337,7 @@ const TAKE = {
     await open(); await cursor(true); await ev(() => G.go('ship', { room: 'bridge' })); await settle(0.5); await ev(() => G.panels.codex()); await settle(0.6); await cam(1.05, 480, 300, 0, true); await place(620, 420);
     const y = await ev(() => { const L = [...document.querySelectorAll('.sf-cx')], e = L.find((q) => q.innerText.includes(G.SPECIES.rock_4a.name)); let b = e.parentElement; while (b && b.scrollHeight <= b.clientHeight + 4) b = b.parentElement; b.id = 'tr-scroll'; return Math.max(0, e.offsetTop - b.clientHeight / 2 + e.offsetHeight / 2 - (b.firstElementChild ? 0 : 0)); });
     roll('codex'); await hold(0.2); await ev((y) => { const b = document.getElementById('tr-scroll'), a = b.scrollTop, t0 = performance.now(); window.__each = () => { const k = Math.min(1, (performance.now() - t0) / 1700); b.scrollTop = a + (y - a) * (1 - (1 - k) ** 3); if (k >= 1) window.__each = null; }; }, y); await hold(2);
-    const c = await spot('.sf-cx', '捧星岩崽'); await go(c, 0.6); mark('open'); await hold(0.2); await cam(1.75, 500, 170, 0.8, true); await hold(2); await stop();
+    const c = await spot('.sf-cx', '捧星岩崽'); await go(c, 0.6); mark('open'); await hold(2.2); await stop();
   },
   // one fight below the falling sun: the storm, then the answer
   async duel() {
@@ -347,27 +352,27 @@ const TAKE = {
       o.backdrop = { theme: 'nebula', variant: 2 }; Object.assign(o, { kind: 'wild', name: '' }); G.awaken.state().seen = 1; G.startBattle(o); });
     await watchFx(); await settle(0.4); await menu(); await until(() => G.awaken.ready() === 'enter', null, 8); await hold(1); await ev(() => __vt.seed(3)); await place(590, 420); roll('awaken'); mark('open'); await hold(1.1); await go(await spot('.aw-go'), 0.75, 0.4); mark('press');
     let f = await fxOf('aw_enter'); mark('arr', -f.el); mark('form', 0.95 - f.el); mark('on', f.hit - f.el); await until(() => G.awaken.ready() === 'sig', null, 12); mark('sigmenu'); await hold(0.35); await go(await spot('.aw-go'), 0.55, 0.35); mark('sig');
-    f = await fxOf('aw_flame'); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await ev(() => { const l = document.getElementById('ui'); l.style.transition = 'opacity .25s'; l.style.opacity = 0; }); await cursor(false); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await cam(1.18, 560, 270, 0.4); await t(at + 0.6); slow = 1; await cam(1, 480, 300, 1.2); await until(() => /倒下|失去/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 6); mark('gone'); await hold(2); await stop();
+    f = await fxOf('aw_flame'); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await ev(() => { const l = document.getElementById('ui'); l.style.transition = 'opacity .25s'; l.style.opacity = 0; }); await cursor(false); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await t(at + 0.6); slow = 1; await until(() => /倒下|失去/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 6); mark('gone'); await hold(2); await stop();
   },
   // two companions share their light, the egg between them; later it wakes
   async hatch() {
     await open({ team: [['plain_1a', 24], ['flame_1b', 24], ['frost_1a', 22]] }); await cursor(true); await ev(() => { const S = G.S; S.coins = 5000; for (const i in G.ITEMS) if (i.startsWith('ore_')) S.bag[i] = 8; S.x_cabin = { bond: {} }; S.team.forEach((m) => { S.x_cabin.bond[m.uid] = { mood: 80, lv: 4, xp: 20, last: Date.now(), cd: {} }; }); G.hatch.state().met = 1; G.go('ship', { room: 'medbay' }); }); await settle(1);
     await ev(() => G.hatch.open('pair')); await settle(0.4); const uid = await ev(() => G.S.team.map((m) => m.uid)), it = (i) => spot(`.ht-it[data-uid="${uid[i]}"]`); let p = await it(0); await page.mouse.click(p.x * K, p.y * K); await hold(0.2); await cam(1.06, 480, 300, 0, true); p = await it(1); await place(p.x + 60, p.y + 120); await settle(0.4);
-    roll('hatch'); await hold(0.4); await go(await it(1), 0.5, 0.3); mark('pair'); await hold(0.35); const cv = await ev((K) => { const e = document.querySelector('.ht-cv').getBoundingClientRect(), m = window.__cam; return { x: ((e.x + e.width / 2) / K - m.x) / m.z, y: ((e.y + e.height / 2) / K - m.y) / m.z }; }, K); await cam(1.62, cv.x, cv.y + 35, 0.9, true); await hold(2.4); mark('egg'); await stop(); await cam(1.06, 480, 300, 0, true);
+    roll('hatch'); await hold(0.4); await go(await it(1), 0.5, 0.3); mark('pair'); await hold(0.35); await hold(2.4); mark('egg'); await stop(); await cam(1.06, 480, 300, 0, true);
     p = await spot('#ui button', '叠一次光'); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
     log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => G.hatch.scene(G.S.hatch.eggs[0])); await cam(1.12, 480, 290, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
   },
   // the cold open: one whole fight of three turns, the same framing throughout; only the menu and message panel is hidden, the health plates stay
   async duo() {
-    await open({ team: [['bolt_1c', 72]] }); await clearSky('umbra'); await battle({ moves: [['bolt_arc', 'bolt_storm', 'bolt_wrath']], foe: 'frost_1c', flv: 62, fmoves: ['frost_rift'], bd: await ev(() => G.PLANETS.umbra.areas[2].backdrop) });
-    await ev(() => { for (const id of ['bolt_arc', 'bolt_storm', 'bolt_wrath', 'frost_rift', 'frost_longnight']) G.MOVES[id].acc = 100; G.sceneParams.foes[0].iv = 0; const c = document.createElement('style'); c.textContent = '.bt-bottom,.bt-pop{opacity:0!important}'; document.head.appendChild(c); });
-    await watchFx(); await settle(0.3); await menu(); await hold(1); let n = 0; const T = [['电弧斩', 'bolt_arc', 'frost_rift', 1.9, 1], ['雷暴云', 'bolt_storm', 'frost_longnight', 2.4, 1.9], ['万钧雷霆', 'bolt_wrath', '', 1, 1]];
+    await open({ team: [['legend_apex', 72]] }); await clearSky('umbra'); await battle({ moves: [['apex_quarter', 'apex_align', 'star_gravity']], foe: 'flame_4x', flv: 64, fmoves: ['flame_burst'], bd: await ev(() => G.PLANETS.umbra.areas[2].backdrop) });
+    await ev(() => { for (const id of ['apex_quarter', 'apex_align', 'star_gravity', 'flame_burst', 'flame_lava']) G.MOVES[id].acc = 100; G.sceneParams.foes[0].iv = 0; const c = document.createElement('style'); c.textContent = '.bt-bottom,.bt-pop{opacity:0!important}'; document.head.appendChild(c); });
+    await watchFx(); await settle(0.3); await menu(); await hold(1); let n = 0; const name = (id) => ev((id) => G.MOVES[id].name, id), T = [['apex_quarter', 'flame_burst', 1.6, 1.72], ['apex_align', 'flame_lava', 1.6, 2.95], ['star_gravity', '', 0.8, 1]];
     roll('duo'); await hold(0.2);
-    for (const [name, mine, theirs, def, atk] of T) {
+    for (const [mine, theirs, def, atk] of T) {
       await menu(); await ev(({ theirs, def, atk }) => { const f = G.sceneParams.foes[0]; f.defMul = def; f.atkMul = atk; if (theirs) f.moves = [{ id: theirs, pp: 9 }]; }, { theirs, def, atk });
-      let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up(); await hold(0.5); p = await spot('.bt-mv', name); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up();
-      for (const id of [mine, theirs]) if (id) { const f = await fxOf(id); n++; mark('fx' + n, -f.el); mark('hit' + n, f.hit - f.el); await hold(1.2); log('  ', id, await ev(() => [G.S.team[0], G.sceneParams.foes[0]].map((m) => m.hp + '/' + G.statsOf(m).hp + (m.status || '')).join('  '))); }
-    } await hold(2.6); await stop();
+      let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up(); await hold(0.5); p = await spot('.bt-mv', await name(mine)); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up();
+      for (const id of [mine, theirs]) if (id) { const f = await fxOf(id); n++; mark('fx' + n, -f.el); mark('hit' + n, f.hit - f.el); await hold(n === 1 ? 2.2 : 1.2); log('  ', id, await ev(() => [G.S.team[0], G.sceneParams.foes[0]].map((m) => m.hp + '/' + G.statsOf(m).hp + (m.status || '')).join('  '))); }
+    } await hold(3); await stop();
   },
   // captions, drawn in the page with the game's own fonts
   async captions() {
@@ -378,7 +383,7 @@ const TAKE = {
     for (const [file, [text, style]] of capList()) { await ev(([t, s]) => { const e = document.getElementById('cap'); e.className = s; e.innerHTML = t; }, [text, style]); await page.screenshot({ path: file, omitBackground: true }); } log('captions', capList().size);
   },
   // the ship alone, then the camera draws back to the game's own title
-  async title() { await open({ raw: 1 }); await bare(); await cam(2.5, 480, 344); await hold(2); roll('title'); await hold(0.2); await cam(2.25, 480, 357, 4.8); await hold(4.9); mark('back'); await cam(1, 480, 300, 1.2); await hold(6); await stop(); },
+  async title() { await open({ raw: 1 }); await bare(); await cam(2.5, 480, 344); await hold(2); roll('title'); await hold(0.2); await cam(2.25, 480, 357, 5.2); await hold(5.2); await cam(1); await frame(); mark('back'); await hold(6); await stop(); },
 };
 const only = arg('only') || (arg('cut-only') && undrawn ? 'captions' : null); if (typeof only === 'string' || !arg('cut-only')) for (const n of typeof only === 'string' ? only.split(',') : Object.keys(TAKE)) { try { await TAKE[n](); } catch (e) { log('take', n, 'failed:', String(e.stack || e).slice(0, 300)); if (take) await stop(); } }
 log('page errors', JSON.stringify(errs)); await browser.close(); srv.close(); if (!arg('no-cut')) cutAll();
