@@ -16,7 +16,7 @@ let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? '  ok   ' : 
 
 // ---------------------------------------------------------------- engine without a page
 function engine() {
-  globalThis.window = globalThis; globalThis.localStorage = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
+  globalThis.window = globalThis; globalThis.LL = (zh) => zh; globalThis.SF_LANG = 'zh'; globalThis.localStorage = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), data = [...html.matchAll(/js\/(core|data_\w+|planets|abilities|guardian_young)\.js/g)].map((m) => m[1] + '.js');
   for (const f of [...data, 'battle.js', 'x_pendant.js']) (0, eval)(patched[f] ? patched[f]() : read(f));
   return globalThis.G;

@@ -259,9 +259,14 @@
     const s = setOf(p.id), lv = lvOf(p); if (lv >= MAX || !pay(s, cost.up(s, lv))) return false;
     edit(p, () => { p.lv = lv + 1; }); changed(); return true;
   }
+  // Re-cutting does not repeat itself: every other side stat turns up once before any comes back, so a wanted one takes at most 4 tries.
+  // p.cut = the side stats this pendant has shown in the current round (the present one included).
+  const recutPool = (p) => SUBS.filter((k) => k !== pieceOf(p.id)[1] && k !== p.sub);
+  const recutSeen = (p) => { const pool = recutPool(p), seen = (Array.isArray(p.cut) ? p.cut : []).filter((k) => STAT[k] && k !== pieceOf(p.id)[1]), had = seen.includes(p.sub) ? seen : seen.concat(STAT[p.sub] ? [p.sub] : []); return pool.some((k) => !had.includes(k)) ? had : (STAT[p.sub] ? [p.sub] : []); };
+  const recutLeft = (p) => { const had = recutSeen(p); return recutPool(p).filter((k) => !had.includes(k)); };
   function recut(p) {
     const s = setOf(p.id); if (!pay(s, cost.recut(s))) return false;
-    edit(p, () => { p.sub = rollSub(p.id, p.sub); }); changed(); return true;
+    const had = recutSeen(p), next = G.pick(recutLeft(p)); edit(p, () => { p.sub = next; p.cut = had.concat(next); }); changed(); return true;
   }
   function meltGives(p) { // three quarters of the set's own ore and half of the shards spent on it
     const s = setOf(p.id); let ore = cost.craft(s).ore, shard = 0;
@@ -485,7 +490,7 @@
     const right = el('div', { class: 'pd-list', style: 'gap:8px' }, [
       el('div', { class: 'pd-card', style: 'border-color:rgba(255,227,110,.35)' }, [icon(p.id, 64), el('div', { class: 'pd-tx' }, [nameLine(p), statLine(p, cur.m), el('div', { text: effectText(p.id, lv) }), el('div', { class: 'muted', text: LL(`「${s.name}」${SLOTS[slotOf(p.id)][1]}位`, `${s.name} · ${SLOTS[slotOf(p.id)][1]}`) })])]),
       lv < MAX ? card(LL(`打磨到 Lv.${lv + 1}`, `Polish to Lv.${lv + 1}`), [statLine(next, cur.m), el('div', { text: effectText(p.id, lv + 1) })], cost.up(s, lv), LL('打磨', 'Polish'), () => (upgrade(p) ? v.done(LL(`「${pieceOf(p.id)[0]}」打磨到了 Lv.${lvOf(p)}。`, `${pieceOf(p.id)[0]} polished to Lv.${lvOf(p)}.`), 'levelup') : fail(lack(s, cost.up(s, lv)))), { primary: true }) : el('div', { class: 'pd-bon', text: LL('已经磨到头了，再磨就薄了。', 'Fully polished. Any more and it would wear thin.') }),
-      card(LL('重刻副纹', 'Recut Sub Stat'), el('div', { text: LL(`现在是${STAT[p.sub] || '空的'}，会换成另外一项。主纹不变。`, `Now ${STAT[p.sub] || 'empty'}; it will change to a different one. The main stat stays.`) }), cost.recut(s), LL('重刻', 'Recut'), () => (recut(p) ? v.done(LL(`副纹变成了${STAT[p.sub]}。`, `The sub stat is now ${STAT[p.sub]}.`)) : fail(lack(s, cost.recut(s))))),
+      card(LL('重刻副纹', 'Recut Sub Stat'), el('div', { text: LL(`现在是${STAT[p.sub] || '空的'}，会换成：${recutLeft(p).map((k) => STAT[k]).join('、')} 中的一项。出过的不会重复，主纹不变。`, `Now ${STAT[p.sub] || 'empty'}; it will become one of: ${recutLeft(p).map((k) => STAT[k]).join(', ')}. No repeats within a round; the main stat stays.`) }), cost.recut(s), LL('重刻', 'Recut'), () => (recut(p) ? v.done(LL(`副纹变成了${STAT[p.sub]}。`, `The sub stat is now ${STAT[p.sub]}.`)) : fail(lack(s, cost.recut(s))))),
       card(LL('熔掉', 'Melt'), el('div', { text: LL(`收回${G.ITEMS[s.ore].name} ×${g.ore}${g.shard ? `、客星屑 ×${g.shard}` : ''}${cur.m ? '。先从星灵身上取下来才能熔。' : ''}`, `Returns ${G.ITEMS[s.ore].name} ×${g.ore}${g.shard ? `, Gueststar Dust ×${g.shard}` : ''}${cur.m ? '. Take it off the Lumen before melting.' : ''}`) }), null, LL('熔掉', 'Melt'), () => G.ui.confirm(LL(`熔掉「${pieceOf(p.id)[0]}」Lv.${lv}？`, `Melt down ${pieceOf(p.id)[0]} Lv.${lv}?`), () => { const r = melt(p); if (r) { v.piece = null; v.done(LL('熔成了一小堆料。', 'Melted down to a small heap of material.')); } }), { danger: true, disabled: !!cur.m }),
     ]);
     return el('div', { class: 'pd-cols' }, [left, right]);
@@ -544,5 +549,5 @@
     Q({ id: 'pd_4', title: LL('星佩 · 小铆的样册', "Star Pendant · Rivet's Pattern Book"), req: ['pd_2'], desc: LL('小铆想给每种星佩都留一张图样。矿石散在每一颗星球上，外环也有。', 'Rivet wants a drawing of every kind of pendant. The ore is scattered over all the planets, the Outer Ring included.'), goal: 24, value: () => Math.min(24, madeN()), reward: { coins: 5000, items: { [SHARD]: 6, capsule3: 3 } } });
   }
 
-  G.pendants = { SETS, addSet, open, openEquip: (mon, onChange) => open({ single: true, mon, onChange }), craft, equip, unequip, upgrade, recut, melt, meltGives, make, gain, worn, setCount, bonus, cost, lack, pieceOf, setOf, effectText, dressFoes, sources: battleSources, paint, state: st, total, MAX };
+  G.pendants = { SETS, addSet, open, openEquip: (mon, onChange) => open({ single: true, mon, onChange }), craft, equip, unequip, upgrade, recut, recutLeft, melt, meltGives, make, gain, worn, setCount, bonus, cost, lack, pieceOf, setOf, effectText, dressFoes, sources: battleSources, paint, state: st, total, MAX };
 })();
