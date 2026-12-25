@@ -3,7 +3,7 @@
 //   node tests/trailer.mjs --only=ice,whale   record these takes again, then cut
 //   node tests/trailer.mjs --cut-only [--short | --main]
 //   --no-cut records only; --only=captions draws the captions again after a text change
-//   → demo/trailer.mp4 (main, 109 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
+//   → demo/trailer.mp4 (main, 112 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
 // The page runs on a stepped clock: timers, animation frames and CSS animations advance 1/30 s, then the picture is taken.
 // So a take is smooth and has the same timing on a busy machine. Everything seen is the real game, driven by real mouse and
 // key input; the pointer is drawn into the page because a headless browser does not show one.
@@ -101,25 +101,26 @@ const MAIN = [
   // further on
   { k: '10', name: '冰桥：结冰，走过去', t: 'ice', x: 'dip', a: () => 0.2, b: (m) => m.bank + 0.6, mood: 'journey', bell: (m) => m.across },
   { k: '11', name: '云鲸从头顶过去', t: 'whale', x: 'dip', a: () => 0.1, b: () => 4.3, mood: 'journey', cap: [['穹风星', 0.6, 3.4, 'name', 88]] },
+  { k: '15', name: '分光台：两位伙伴，中间一颗光卵', t: 'hatch', x: 'mix', a: () => 0.1, b: (m) => m.egg, mood: 'warm', tick: (m) => m.pair, cap: [['两束光，叠出一只新的', (m) => m.pair + 0.3, -0.3, 'play', 7]] },
+  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.55, b: () => 3.4, mood: 'warm', bell: () => 1.75 },
   { k: '12', name: '捧星岩崽', t: 'cub', x: 'mix', a: (m) => m.hit - 1.5, b: (m) => m.hit + 1.35, mood: 'warm', cap: [['捧星岩崽', 0.35, -0.3, 'name', 87]] },
   { k: '14', name: '图鉴停在捧星岩崽', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 1.7, mood: 'warm', tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
   { k: '16', name: '坠日', t: 'twin', x: 'dip', a: () => 0.1, b: () => 3.7, mood: 'dusk', cap: [['炽岩星', 0.6, 3.4, 'name', 88]] },
-  { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.1, mood: 'step1', tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
-  { k: '19', name: '联携合击「坠日」', t: 'link', a: (m) => m.press - 0.7, b: (m) => m.hit + 1.5, mood: 'step2', tick: (m) => m.press, hit: (m) => m.hit },
+  { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.3, mood: 'step1', tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
   { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, mood: 'dusk', tick: (m) => m.pick, cap: [['去星渊，接个人。', 0.5, -0.3, 'story', 9]] },
-  { k: '21', name: '传说：蚀轮螳', t: 'legend', x: 'dip', a: () => 0, b: (m) => m.fx, mood: 'dusk', rise: 1.2, hush: 0.5 },
-  { k: '21', name: '合轮蚀日，对手倒下', t: 'legend', a: (m) => m.fx, b: (m) => m.gone + 0.5, mood: 'climax', hit: (m) => m.hit },
+  { k: '21', name: '归光：四十年前出发的光', t: 'awaken', x: 'dip', a: () => 0.2, b: (m) => m.form, mood: 'dusk', tick: (m) => m.press, rise: 1.6, hush: 0.25, cap: [['你最初选的那只', 0.6, (m) => m.press + 0.85, 'name', 50]] },
+  { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + 0.5, mood: 'climax', bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
   { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back, mood: 'ask', cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
   { k: '23', name: '片名', t: 'title', a: (m) => m.back, b: (m) => m.back + 5.3, mood: 'end', cap: [['免费，无需下载', 1.1, 3.15, 'play', 74], ['点开就能玩', 3.2, 5.3, 'play', 74]] },
 ];
 const SHORT = [
   { k: '1', name: '选第一位搭档', t: 'starter', a: (m) => m.pick - 1.9, b: (m) => m.pick + 0.6, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.2, -0.1, 'play', 8]] },
-  { k: '2', name: '它的招式命中', t: 'n_ship', x: 'mix', a: (m) => m.hit - 0.9, b: (m) => m.hit + 0.7, mood: 'journey', hit: (m) => m.hit },
-  { k: '3', name: '收容成功', t: 'n_ship', x: 'mix', a: (m) => m.caught - 1.4, b: (m) => m.caught + 1.1, mood: 'journey', bell: (m) => m.caught - 0.7 },
-  { k: '4', name: '冰桥', t: 'ice', x: 'mix', a: (m) => m.across - 1.7, b: (m) => m.across + 2.3, mood: 'journey', bell: (m) => m.across, cap: [['带它去探路', 0.4, -0.3, 'play', 14]] },
-  { k: '5', name: '联携合击', t: 'link', x: 'mix', a: (m) => m.hit - 2.2, b: (m) => m.hit + 1.2, mood: 'step2', hit: (m) => m.hit },
-  { k: '6', name: '合轮蚀日', t: 'legend', a: (m) => m.fx - 0.4, b: (m) => m.hit + 1.6, mood: 'climax', hit: (m) => m.hit },
-  { k: '7', name: '片名', t: 'title', x: 'dip', a: (m) => m.back + 0.3, b: (m) => m.back + 4.85, mood: 'end', cap: [['免费，无需下载', 0.6, 2.5, 'play', 74], ['点开就能玩', 2.6, 4.55, 'play', 74]] },
+  { k: '2', name: '它的招式命中', t: 'n_ship', x: 'mix', a: (m) => m.hit - 0.9, b: (m) => m.hit + 1.1, mood: 'journey', hit: (m) => m.hit },
+  { k: '3', name: '收容成功', t: 'n_ship', x: 'mix', a: (m) => m.caught - 1.4, b: (m) => m.caught + 0.95, mood: 'journey', bell: (m) => m.caught - 0.7 },
+  { k: '4', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.45, b: () => 3.2, mood: 'journey', bell: () => 1.75, cap: [['两束光，叠出一只新的', 0.35, -0.1, 'play', 6]] },
+  { k: '5', name: '归光：四十年前出发的光', t: 'awaken', x: 'mix', a: (m) => m.press - 1.15, b: (m) => m.sigmenu, mood: 'step2', tick: (m) => m.press, bell: (m) => m.form + 0.05, cap: [['你最初选的那只', 0.25, (m) => m.arr, 'name', 50]] },
+  { k: '6', name: '把天叫亮', t: 'awaken', a: (m) => m.fx + 0.25, b: (m) => m.hit + 1.5, mood: 'climax', hit: (m) => m.hit },
+  { k: '7', name: '片名', t: 'title', x: 'dip', a: (m) => m.back + 0.3, b: (m) => m.back + 4.35, mood: 'end', cap: [['免费，无需下载', 0.6, 3.9, 'play', 72], ['点开就能玩', 1.6, 3.9, 'play', 84]] },
 ];
 const capFile = (text, style) => path.join(TAKES, `cap_${style}_${[...text].map((c) => c.codePointAt(0).toString(16)).join('').slice(0, 80)}.png`);
 const capList = () => { const m = new Map(); for (const s of [...MAIN, ...SHORT]) for (const [text, , , style] of s.cap || []) m.set(capFile(text, style), [text, style]); return m; };
@@ -129,7 +130,7 @@ const MIX = { mix: 0.35, dip: 0.4 };
 const SOFT = 0.2, WAITS = {
   n_ship: (m) => [[m.battle + 1.17, m.battle + 1.32], [m.battle + 2.07, m.battle + 2.27], [m.click + 0.55, m.click + 0.7], [m.throw + 0.53, m.throw + 1.18]],
   duel: (m) => [[m.foe - 0.38, m.foe - 0.13], [m.foehit + 0.96, m.foehit + 1.26]],
-  link: (m) => [[m.press + 0.63, m.press + 0.78]],
+  awaken: (m) => [[m.sig + 0.6, m.sig + 0.75]],
 };
 const tightened = {};
 function tight(name) { // the take without those waits, with its marks moved
@@ -309,7 +310,7 @@ const TAKE = {
     await hold(0.5); await go(await spot('.bt-menu button', '背包')); mark('bag'); await hold(0.7); await go(await spot('.bt-row', '萤光胶囊'), 0.65); mark('throw'); await until(() => /收容了|挣脱|逃/.test((document.querySelector('.bt-msg') || {}).innerText || ''), null, 12); mark('caught'); log('  ', await ev(() => document.querySelector('.bt-msg').innerText)); await hold(2); await stop();
     for (let i = 0; i < 60 && (await ev(() => G.sceneName)) !== 'world'; i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); } await hold(0.6); for (let i = 0; i < 30 && await line(); i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); }
     // the team: the new one goes first
-    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await cam(1.13, 480, 300, 0.6, true); await hold(0.9); await go(await spot('.ui-back button', '设为首发', 1), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
+    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await cam(1.13, 480, 300, 0.6, true); await hold(0.9); await go(await spot('.ui-back button', '设为首发'), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
     p = await spot('.ui-back button', '关闭'); await page.mouse.click(p.x * K, p.y * K); await hold(1.2); await settle(0.2);
     // and it finds the way: a trail only a creature like this can follow
     await cam(1.8, 370, 480); await place(430, 440); roll('n_dig'); await hold(0.5); await go({ x: 328, y: 508 }, 0.6); mark('go'); await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go', null, 8); mark('act'); await until(() => { const a = G.follow.run().act; return a && G.t - a.t >= a.beat - 0.04; }, null, 5); await tap(); await frame(); mark('hit'); await until(() => !G.follow.run().act, null, 8); mark('done'); await hold(1.6); await stop();
@@ -328,17 +329,28 @@ const TAKE = {
     roll('codex'); await hold(0.2); await ev((y) => { const b = document.getElementById('tr-scroll'), a = b.scrollTop, t0 = performance.now(); window.__each = () => { const k = Math.min(1, (performance.now() - t0) / 1700); b.scrollTop = a + (y - a) * (1 - (1 - k) ** 3); if (k >= 1) window.__each = null; }; }, y); await hold(2);
     const c = await spot('.sf-cx', '捧星岩崽'); await go(c, 0.6); mark('open'); await hold(0.2); await cam(1.75, 500, 170, 0.8, true); await hold(2); await stop();
   },
-  // one fight below the falling sun: a move, the answer, then both partners together
+  // one fight below the falling sun: the storm, then the answer
   async duel() {
     await open({ team: [] }); await cursor(true); await ev(() => { const start = G.startBattle; let o; G.startBattle = (q) => { o = q; }; G.link.demo('flame_1c', 'star_1c', 'gale_1c'); G.startBattle = start; G.sky.demo('pyra', 'pyra_twin', { card: false, area: 2 }); G.S.team[0].moves = ['c_quick', 'flame_burst', 'flame_wave', 'flame_lava'].map((id) => ({ id, pp: G.MOVES[id].pp })); const f = o.foes[0]; f.atkMul = 0.95; f.moves = [{ id: 'gale_cyclone', pp: 30 }]; o.backdrop = G.worldState().area.backdrop; Object.assign(o, { kind: 'wild', canCatch: true, name: '' }); G.startBattle(o); });
     await watchFx(); await settle(0.3); await menu(); await hold(0.9); await ev(() => __vt.seed(3)); // the storm lands, so the answer is made below half health, where this sky adds 25%
      log('  sky', await ev(() => [...document.querySelectorAll('#ui *')].filter((e) => !e.children.length && /天象|威力|\+\d+%/.test(e.innerText || '')).map((e) => e.innerText).join(' | ')));
     let p = await spot('.bt-menu button', '技能'); await place(p.x - 100, p.y - 90); roll('duel'); await hold(0.4); await go(p, 0.6, 0.3); mark('open'); await hold(0.5); await go(await spot('.bt-mv', '热浪'), 0.6); mark('click'); let f = await fxOf('flame_wave'); mark('hit', f.hit - f.el); f = await fxOf('gale_cyclone'); mark('foe', -f.el); mark('foehit', f.hit - f.el); await hold(2.6); await stop();
-    await menu(); await until(() => G.link.ready(), null, 10); await hold(0.6); p = await spot('#ui button, #ui .lk-btn', '联携'); await place(480, 400); roll('link'); await hold(0.3); if (p) await go(p, 0.6); else await page.keyboard.press('l'); mark('press'); const c = await until(() => G.link.cine() && { ...G.link.cine() }, null, 6); mark('hit', c.hit - c.t); await hold(5.5); await stop();
   },
-  async legend(sp = 'legend_mantis', mv = 'mantis_eclipse', name = 'legend') {
-    await open({ team: [[sp, 80]] }); await battle({ moves: [[mv]], foe: 'shade_4x', flv: 62, fmoves: ['c_harden'], bd: { theme: 'nebula', variant: 2 } }); await watchFx(); await settle(0.3); await menu(); await hold(1);
-    let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await tap(); await hold(0.4); p = await spot('.bt-mv'); await place(p.x, p.y); await strip(); await cam(1.5, 250, 300); roll(name); await hold(0.4); await cam(1.12, 420, 290, 1.5); await hold(1.2); await page.mouse.down(); await page.mouse.up(); const f = await fxOf(mv); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await cam(1.25, 640, 260, 0.45); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await cam(1.6, 680, 215, 0.3); await t(at + 0.8); slow = 1; await cam(1, 480, 300, 1.6); await until(() => /倒下|失去/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 5); mark('gone'); await hold(2); await stop();
+  // the first companion again, much later: the other half of its light arrives (years 40 to 0), it wears it and calls the day
+  async awaken() {
+    await open({ team: [] }); await cursor(true); await ev(() => { const start = G.startBattle; let o; G.startBattle = (q) => { o = q; }; G.awaken.demo('flame', 'shade_4x'); G.startBattle = start; const f = o.foes[0]; f.defMul = 1; f.atkMul = 0.4; f.moves = [{ id: 'c_harden', pp: 30 }]; f.hp = 70; // the end of a long fight
+      o.backdrop = { theme: 'nebula', variant: 2 }; Object.assign(o, { kind: 'wild', name: '' }); G.awaken.state().seen = 1; G.startBattle(o); });
+    await watchFx(); await settle(0.4); await menu(); await until(() => G.awaken.ready() === 'enter', null, 8); await hold(1); await ev(() => __vt.seed(3)); await place(590, 420); roll('awaken'); mark('open'); await hold(1.1); await go(await spot('.aw-go'), 0.75, 0.4); mark('press');
+    let f = await fxOf('aw_enter'); mark('arr', -f.el); mark('form', 0.95 - f.el); mark('on', f.hit - f.el); await until(() => G.awaken.ready() === 'sig', null, 12); mark('sigmenu'); await hold(0.35); await go(await spot('.aw-go'), 0.55, 0.35); mark('sig');
+    f = await fxOf('aw_flame'); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await ev(() => { const l = document.getElementById('ui'); l.style.transition = 'opacity .25s'; l.style.opacity = 0; }); await cursor(false); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await cam(1.18, 560, 270, 0.4); await t(at + 0.6); slow = 1; await cam(1, 480, 300, 1.2); await until(() => /倒下|失去/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 6); mark('gone'); await hold(2); await stop();
+  },
+  // two companions share their light, the egg between them; later it wakes
+  async hatch() {
+    await open({ team: [['plain_1a', 24], ['flame_1b', 24], ['frost_1a', 22]] }); await cursor(true); await ev(() => { const S = G.S; S.coins = 5000; for (const i in G.ITEMS) if (i.startsWith('ore_')) S.bag[i] = 8; S.x_cabin = { bond: {} }; S.team.forEach((m) => { S.x_cabin.bond[m.uid] = { mood: 80, lv: 4, xp: 20, last: Date.now(), cd: {} }; }); G.hatch.state().met = 1; G.go('ship', { room: 'medbay' }); }); await settle(1);
+    await ev(() => G.hatch.open('pair')); await settle(0.4); const uid = await ev(() => G.S.team.map((m) => m.uid)), it = (i) => spot(`.ht-it[data-uid="${uid[i]}"]`); let p = await it(0); await page.mouse.click(p.x * K, p.y * K); await hold(0.2); await cam(1.06, 480, 300, 0, true); p = await it(1); await place(p.x + 60, p.y + 120); await settle(0.4);
+    roll('hatch'); await hold(0.4); await go(await it(1), 0.5, 0.3); mark('pair'); await hold(0.35); const cv = await ev((K) => { const e = document.querySelector('.ht-cv').getBoundingClientRect(), m = window.__cam; return { x: ((e.x + e.width / 2) / K - m.x) / m.z, y: ((e.y + e.height / 2) / K - m.y) / m.z }; }, K); await cam(1.62, cv.x, cv.y + 35, 0.9, true); await hold(2.4); mark('egg'); await stop(); await cam(1.06, 480, 300, 0, true);
+    p = await spot('#ui button', '叠一次光'); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
+    log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => G.hatch.scene(G.S.hatch.eggs[0])); await cam(1.12, 480, 290, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
   },
   // captions, drawn in the page with the game's own fonts
   async captions() {
