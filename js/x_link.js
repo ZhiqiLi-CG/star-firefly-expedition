@@ -227,7 +227,8 @@
     M.name = pair.name; M.el = el; M.cat = s.atk > s.spa ? 'phys' : 'spec'; M.pow = pair.pow; M.pri = b.opts.linkFirst ? 9 : word('first') ? 2 : 0;
     M.k = stab * (0.85 + 0.21 * G.clamp(mate.lv / S.mon.lv, 0, 1.2)) * (key === 'f' ? 0.8 : 1); // a partner of the same level: ×1.06
     M.fx = fx.filter((f) => FX[f[0]] && FX[f[0]].fx).map((f) => FX[f[0]].fx(...f[1]));
-    casts['link_' + key] = { side: key, pair, a: S.mon.sp, la: !!S.mon.lum, b: mate.sp, lb: !!mate.lum, na: G.monName(S.mon), nb: G.monName(mate), foe: D.mon.sp, seen: key === 'p' ? peek().seen[pair.key] || 0 : 1 };
+    const mk = (m) => (key === 'p' && G.markOf ? G.markOf(m.uid) : null); // trace of a second parent (js/x_hatch.js)
+    casts['link_' + key] = { ma: mk(S.mon), mb: mk(mate), side: key, pair, a: S.mon.sp, la: !!S.mon.lum, b: mate.sp, lb: !!mate.lum, na: G.monName(S.mon), nb: G.monName(mate), foe: D.mon.sp, seen: key === 'p' ? peek().seen[pair.key] || 0 : 1 };
     b.link.now[key] = { pair, sure: !!word('sure'), punish: word('punish') ? +word('punish')[1][0] : 0 };
     if (word('unshield') && D.shield > 0) b.link.now[key].broke = D.shield;
     return pair;
@@ -678,16 +679,16 @@
   const T1 = 0.44, T2 = 1.6, T3 = 2.08;
   function stage(cast, from, to) {
     const { pair } = cast, dir = to.x > from.x ? 1 : -1, hB = to.height == null ? to.size * 0.45 : to.height, hA = from.height == null ? from.size * 0.45 : from.height;
-    return { pair, main: pair.main, sec: pair.sec, o: pair.o, p: pal(pair.main), q: pair.same ? { c: pal(pair.main).c3, c2: pal(pair.main).c2, c3: W } : pal(pair.sec), a: cast.a, b: cast.b, la: cast.la, lb: cast.lb, foe: cast.foe, dir, cast, to, sA: from.size, sB: to.size,
+    return { pair, main: pair.main, sec: pair.sec, o: pair.o, p: pal(pair.main), q: pair.same ? { c: pal(pair.main).c3, c2: pal(pair.main).c2, c3: W } : pal(pair.sec), a: cast.a, b: cast.b, la: cast.la, lb: cast.lb, ma: cast.ma, mb: cast.mb, foe: cast.foe, dir, cast, to, sA: from.size, sB: to.size,
       ax: from.x, ay: from.y - hA, ag: from.y, bx: from.x + dir * 128, bg: from.y + 40, mx: from.x + dir * 118, my: from.y - 112, x: to.x, y: to.y - hB, g: to.y };
   }
   const elA = (sp, pair) => { const e = elsOf(sp); return e.includes(pair.main) ? pair.main : e.includes(pair.sec) ? pair.sec : pair.main; };
   const other = (pair, e) => (e === pair.main ? pair.sec : pair.main);
   const pals = (S) => { const ea = elA(S.a, S.pair), eb = other(S.pair, ea); return [pal(ea), S.pair.same ? S.q : pal(eb), ea, eb]; };
   // creature and its flat shadow, drawn once per sequence (the split screen moves them as one picture)
-  function closeUp(S, sp, lum, right) {
+  function closeUp(S, sp, lum, right, mark) {
     const id = sp + (right ? 'r' : 'l'), kept = S.pics || (S.pics = {}); if (kept[id]) return kept[id];
-    const cv = document.createElement('canvas'); cv.width = cv.height = 660; const c = cv.getContext('2d'); fit(c, sp, 339, 343, 440, right, { t: 1, silhouette: true, alpha: 0.5 }); fit(c, sp, 330, 330, 440, right, { t: 1, lum });
+    const cv = document.createElement('canvas'); cv.width = cv.height = 660; const c = cv.getContext('2d'); fit(c, sp, 339, 343, 440, right, { t: 1, silhouette: true, alpha: 0.5 }); fit(c, sp, 330, 330, 440, right, { t: 1, lum, mark });
     if (!G.spriteReady || G.spriteReady(sp)) kept[id] = cv; return cv;
   }
   function panel(c, t, S) { // the split screen
@@ -697,7 +698,7 @@
       for (let i = -3; i < 12; i++) { const x = i * 132 + ((k * 210 * s) % 132); poly(c, [[x, -20], [x + 60, -20], [x - 122, 620], [x - 182, 620]], rgba(m.c, i % 2 ? 0.55 : 0.32)); }
       const cx = s > 0 ? 228 : 732, cy = 262; glow(c, cx, cy, 330, m.c3, 0.75); for (let i = 0; i < 22; i++) { const a = i * TAU / 22 + k * 0.35 * s, r0 = 205 + 20 * H(i, 1); poly(c, [[cx + cos(a) * r0, cy + sin(a) * r0], [cx + cos(a - 0.035) * 620, cy + sin(a - 0.035) * 620], [cx + cos(a + 0.035) * 620, cy + sin(a + 0.035) * 620]], rgba(m.c3, 0.5)); }
       for (let i = 0; i < 12; i++) { const z = (H(i, 1) + k * 0.55) % 1; PR(c, PROP[el], cx + (H(i, 2) - 0.5) * 560, 640 - z * 720, 14 + 13 * H(i, 3), i + k * 3 * (i % 2 ? 1 : -1), m, 0.9); }
-      const punch = 1 + 0.35 * (1 - eo(seg(k, 0.05, 0.26))), X = cx + s * (drift - 13); const pic = closeUp(S, sp, lum, s > 0), pw = 660 * punch; c.drawImage(pic, X - pw / 2, cy - pw / 2, pw, pw);
+      const punch = 1 + 0.35 * (1 - eo(seg(k, 0.05, 0.26))), X = cx + s * (drift - 13); const pic = closeUp(S, sp, lum, s > 0, s > 0 ? S.ma : S.mb), pw = 660 * punch; c.drawImage(pic, X - pw / 2, cy - pw / 2, pw, pw);
       c.restore();
       c.font = `700 21px ${FONT}`; c.textAlign = s > 0 ? 'left' : 'right'; c.textBaseline = 'middle'; const nx = s > 0 ? 34 : 926, w = c.measureText(name).width; c.fillStyle = INK; c.beginPath(); c.roundRect(s > 0 ? nx - 14 : nx - w - 14, s > 0 ? 28 : 546, w + 28, 38, 12); c.fill(); c.fillStyle = m.c3; c.fillText(name, nx, s > 0 ? 48 : 566); c.restore();
     };
@@ -715,7 +716,7 @@
     if (t < land) { const k = t / land, pt = (z) => [mix(x0, S.bx, z), S.bg - sin(PI * z) * 210], P = curve(14, (s) => { const q = pt(max(0, k - 0.5 * (1 - s))); return [q[0], q[1] - size * 0.4]; }), m = pals(S)[1], g = (s) => s; [x, y] = pt(k); lean = -0.12; ribbon(c, P, 44, rgba(m.c2, 0.7), g); ribbon(c, P, 30, rgba(m.c, 0.9), g); ribbon(c, P, 11, m.c3, g); }
     else if (t < land + 0.3) { sq = 0.16 * sin(PI * seg(t, land, land + 0.16)); dust(c, S.bx, S.bg, seg(t, land, land + 0.3), 90, W, 8); }
     if (go > 0) y -= sin(PI * go * 0.5) * 120;
-    const u = seg(t, T2, T3), v = seg(t, T3, T3 + 0.42); mon(c, S.b, x, y, size, { flip: S.dir > 0, t: 1 + t, alpha: 1 - go, squash: sq, lean, lum: S.lb, noShadow: false, groundY: S.bg, clip: t > T2 && v < 1 ? 'cast' : '', clipP: 0.46 * u + 0.5 * v });
+    const u = seg(t, T2, T3), v = seg(t, T3, T3 + 0.42); mon(c, S.b, x, y, size, { flip: S.dir > 0, t: 1 + t, alpha: 1 - go, squash: sq, lean, lum: S.lb, mark: S.mb, noShadow: false, groundY: S.bg, clip: t > T2 && v < 1 ? 'cast' : '', clipP: 0.46 * u + 0.5 * v });
   }
   function streams(c, t, S) { // each creature's light rises and they braid into one orb
     const k = seg(t, T2 - 0.05, T3), f = 1 - seg(t, T3, T3 + 0.1), [A, B] = pals(S), ox = S.mx, oy = S.my - 26;
@@ -811,7 +812,7 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
     const me = b.p.mon, foe = b.f.mon, rank = (m) => (m.hp <= 0 ? 2 : b.link.p.called.has(m.uid) ? 1 : 0), rows = b.p.team.filter((m) => m !== me).sort((p, q) => rank(p) - rank(q)).map((m) => {
       const p = pairFor(me.sp, m.sp), k = known(p.key) || p.side, called = b.link.p.called.has(m.uid), x = G.typeMult(bestEl(p, me, foe), G.Battle.elsOf(foe)), ea = elA(me.sp, p), eb = other(p, ea);
       const note = m.hp <= 0 ? '无法战斗' : called ? '已应过' : '', full = k ? `${powText(p)}。${describe(p)}` : `还没试过。${p.line}`;
-      return hint(el('button', { class: 'lk-it', disabled: !(m.hp > 0 && !called), style: `--a:${G.ELS[ea].color};--b:${G.ELS[eb].color}`, onclick: (e) => { e.stopPropagation(); fire(m); } }, [G.ui.monIcon(m.sp, 40, m.lum ? { lum: true } : undefined), el('div', { class: 'tx' }, [el('div', { class: 'n' }, [k ? p.name : '？？？', x > 1 ? el('span', { class: 'lk-hint g', text: '克制' }) : x < 1 ? el('span', { class: 'lk-hint b', text: '抵抗' }) : null, el('small', { text: `${G.monName(m)} ${note || 'Lv.' + m.lv}` })]), el('div', { class: 'd', text: full })])]), `${elName(ea)}×${elName(eb)}「${k ? p.name : '？？？'}」${full}`);
+      return hint(el('button', { class: 'lk-it', disabled: !(m.hp > 0 && !called), style: `--a:${G.ELS[ea].color};--b:${G.ELS[eb].color}`, onclick: (e) => { e.stopPropagation(); fire(m); } }, [G.ui.monIcon(m.sp, 40, { lum: !!m.lum, mark: G.markOf ? G.markOf(m.uid) : null }), el('div', { class: 'tx' }, [el('div', { class: 'n' }, [k ? p.name : '？？？', x > 1 ? el('span', { class: 'lk-hint g', text: '克制' }) : x < 1 ? el('span', { class: 'lk-hint b', text: '抵抗' }) : null, el('small', { text: `${G.monName(m)} ${note || 'Lv.' + m.lv}` })]), el('div', { class: 'd', text: full })])]), `${elName(ea)}×${elName(eb)}「${k ? p.name : '？？？'}」${full}`);
     });
     B.pop = el('div', { class: 'panel lk-pop' }, [el('div', { class: 'lk-hd' }, [el('h3', { text: `${G.monName(me)} 要叫谁？` }), tip]), el('div', { class: 'lk-list' + (rows.length <= 3 ? ' few' : '') }, rows), el('button', { class: 'btn small lk-back', text: '返回', onclick: () => { sfx('close'); shut(); } })]);
     B.pop.addEventListener('pointerdown', (e) => e.stopPropagation()); layer().appendChild(B.pop);
@@ -829,7 +830,7 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
     scene.update = function (dt) { for (let i = cineT && B.fast ? 4 : 1; i > 0; i--) update.call(this, dt); try { tick(); } catch (e) { console.error(e); } if (!cineT) B.fast = false; };
     scene.draw = function (c) { cineT = null; draw.call(this, c); B.hush = !!cineT && cineT.t < cineT.hit + 0.85; if (cineT && cineT.t > cineT.hit + 0.05) cineT = null; };
     scene.pointer = function (type, x, y) { if (cineT) { if (type === 'down') B.fast = true; return; } pointer.call(this, type, x, y); }; // a click runs the sequence at four times the speed
-    scene.key = function (e) { if (cineT) { if (e.key === ' ' || e.key === 'Enter') { B.fast = true; e.preventDefault(); } return; } if ((e.key === 'l' || e.key === 'L') && B.go) { press(); return; } if (e.key === 'Escape' && B.pop) { sfx('close'); shut(); return; } key.call(this, e); };
+    scene.key = function (e) { if (cineT) { if (e.key === ' ' || e.key === 'Enter') { B.fast = true; e.preventDefault(); } return; } if ((e.key === 'l' || e.key === 'L') && B.go && !G.ui.isBlocking()) { press(); return; } if (e.key === 'Escape' && B.pop) { sfx('close'); shut(); return; } key.call(this, e); };
     scene.exit = function () { exit.call(this); cineT = live = B.b = B.row = B.foe = B.go = B.pop = B.tip = null; };
   }
 

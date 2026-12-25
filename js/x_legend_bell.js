@@ -38,6 +38,7 @@
   const take = (id) => { if (have(id)) G.addItem(id, -G.itemCount(id)); };
   const missing = () => Object.keys(COST).filter((id) => G.itemCount(id) < COST[id]).map((id) => `${G.ITEMS[id].name} ${G.itemCount(id)}/${COST[id]}`);
   const boltMate = () => (G.S.team || []).find((m) => m.hp > 0 && G.SPECIES[m.sp] && G.SPECIES[m.sp].el.includes('bolt'));
+  (G.needMon = G.needMon || []).push(() => (step() === 4 ? [(m) => G.SPECIES[m.sp].el.includes('bolt')] : [])); // must not be released, see js/panels.js
   const bellMate = () => (G.S.team || []).find((m) => m.sp === 'legend_bell');
   function waitMs() { // a clock that was turned back must never lock the creature away
     const d = (+F().lg_bell_back || 0) - Date.now();

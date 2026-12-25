@@ -42,7 +42,7 @@
       base: { hp: 76, atk: 96, def: 110, spa: 55, spd: 66, spe: 100 },
       learn: [[1, 'rock_roll'], [1, 'rock_shard'], [18, 'rock_armor'], [26, 'rock_gravel'], [30, 'rock_quake'], [34, 'rock_canyon'], [38, 'c_focus'], [42, 'rock_boulder'], [48, 'c_rest']],
       evo: null, rate: 190, expY: 175,
-      desc: '人立而起的岩羊之王，一对琥珀晶石大角盘旋如山。荒原上的旅人只要追着它，就永远不会迷路。',
+      desc: '壮得像座小山的岩羊之王，一对琥珀巨角各盘成一整圈，肩披板岩，颔下垂着石须。它抬起前蹄一跺，迷路的旅人便知道该往哪儿走。',
       look: { body: 'quad', c1: '#8a7a68', c2: '#5c5043', c3: '#f0c868', ears: 'point', tail: 'long', horn: 3, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'dust', scale: 1 },
     },
 

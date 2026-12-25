@@ -47,7 +47,7 @@ const SP = { moss: 'moss_2a', tide: 'tide_2a', flame: 'flame_2a', bolt: 'bolt_2a
     if (mode === 'real') for (let i = 0; i < L.length; i += 4) {
       const four = L.slice(i, i + 4), pg = await battle(SP[el], 'rock_1a', four.map((m) => m.id), BG[el]);
       for (const m of four) {
-        await menu(pg); await pg.locator('.bt-menu button', { hasText: '技能' }).first().click();
+        await menu(pg); await pg.locator('.bt-menu button', { hasText: '技能' }).first().click(); await pg.waitForTimeout(250);
         // stop the animation loop at the wanted moment so that the page screenshot (with the DOM plates) is exact
         await pg.evaluate((id) => { const make = G.MoveFx.make; G.MoveFx.make = (...a) => { const fx = make(...a), draw = fx.draw; if (a[0] !== id || window.__held) return fx; let held = 0; const stop = fx.hit + Math.min(0.12, (fx.end - fx.hit) * 0.4) - (a[2] === 'stat' ? 0.05 : 0); fx.draw = (x, t, pose) => { draw(x, t, pose); if (t >= stop && !held) { held = window.__held = 1; const raf = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { window.__go = () => { window.requestAnimationFrame = raf; raf(f); }; return 0; }; } }; return fx; }; }, m.id);
         await pg.locator('.bt-menu .bt-mv', { hasText: m.name }).first().click();
@@ -69,7 +69,7 @@ const SP = { moss: 'moss_2a', tide: 'tide_2a', flame: 'flame_2a', bolt: 'bolt_2a
           if (hits && m.cat !== 'stat') events.push({ t: 'hit', side: side === 'p' ? 'f' : 'p', el: m.el, cat: m.cat, hp: 92, max: 100, amt: 8, mult: 1 });
           window.__b.act = window.__b.turn = () => events;
         }, { m, side: foe ? 'f' : 'p', hits: !!process.env.FX_HITS });
-        await pg.locator('.bt-menu button', { hasText: '技能' }).first().click(); await pg.locator('.bt-menu .bt-mv').first().click();
+        await pg.locator('.bt-menu button', { hasText: '技能' }).first().click(); await pg.waitForTimeout(250); await pg.locator('.bt-menu .bt-mv').first().click();
         let out = []; for (let k = 0; k < 120; k++) { await pg.waitForTimeout(50); if ((await pg.evaluate(() => window.__cap.out.length)) === 3) break; }
         out = await pg.evaluate(() => Promise.all(window.__cap.out)); if (out.length < 3) errs.push(m.id + ' captured ' + out.length); shots.push({ m, out });
       }

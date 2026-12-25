@@ -28,7 +28,7 @@ for (const [sp, foe, theme, variant] of PAIRS) {
   for (let i = 0; i < 400; i++) { if (await page.locator('.bt-menu button', { hasText: '技能' }).count()) break; await page.mouse.click(480, 520); await page.waitForTimeout(40); }
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(OUT, `${sp}_idle.png`) });
-  await page.locator('.bt-menu button', { hasText: '技能' }).first().click();
+  await page.locator('.bt-menu button', { hasText: '技能' }).first().click(); await page.waitForTimeout(250);
   const mv = page.locator('.bt-menu .bt-mv'); await mv.nth(Math.max(0, (await mv.count()) - 1)).click();
   for (const [k, ms] of [[1, 450], [2, 350], [3, 900]]) { await page.waitForTimeout(ms); await page.screenshot({ path: path.join(OUT, `${sp}_atk${k}.png`) }); }
   console.log('shot', sp, 'vs', foe); await page.close();

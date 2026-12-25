@@ -411,6 +411,28 @@
     G.spriteWhen(spId, () => { ctx.clearRect(0, 0, size, size); ctx.save(); try { ui.drawMonFit(ctx, spId, size, opts); } finally { ctx.restore(); } });
   };
   ui.monIconRedraw = redraw;
+  // A creature not met yet is only an outline: its first frame is enough (G.spriteStill), two at a time, and each picture is kept.
+  const outlines = new Map(), outlineQ = [];
+  let outlineBusy = 0;
+  const nextOutline = () => {
+    while (outlineBusy < 2 && outlineQ.length) {
+      const o = outlineQ.shift(); outlineBusy++;
+      const paint = () => {
+        const pic = el('canvas', { width: o.size * 2, height: o.size * 2 }), c = pic.getContext('2d');
+        c.setTransform(2, 0, 0, 2, 0, 0); ui.drawMonFit(c, o.id, o.size, { silhouette: true });
+        o.pic = pic; o.wait.splice(0).forEach((f) => f(pic));
+      };
+      G.spriteStill(o.id).then((run) => { if (run) run(paint); else if (G.spriteReady(o.id)) paint(); else G.spriteWhen(o.id, paint); })
+        .catch((e) => console.error(e)).then(() => { outlineBusy--; nextOutline(); });
+    }
+  };
+  const outline = (ctx, id, size) => {
+    const key = id + '|' + size, put = (pic) => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pic, 0, 0); ctx.restore(); };
+    let o = outlines.get(key);
+    if (o && o.pic) { put(o.pic); return; }
+    if (!o) { outlines.set(key, (o = { id, size, pic: null, wait: [] })); outlineQ.push(o); }
+    o.wait.push(put); nextOutline();
+  };
 
   // static creature portrait on a <canvas>; opts are passed to G.drawCreature (e.g. {silhouette:true})
   ui.monIcon = (spId, size, opts) => {
@@ -426,6 +448,7 @@
     const ctx = cv.getContext('2d');
     if (!ctx) return cv;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (opts.silhouette && G.spriteStill && G.SPRITE_META && G.SPRITE_META[spId] && !G.spriteReady(spId)) { outline(ctx, spId, size); return cv; }
     if (typeof G.drawCreature === 'function') {
       const scale = G.clamp((sp && sp.look && sp.look.scale) || 1, 0.6, 1.6);
       ctx.save();

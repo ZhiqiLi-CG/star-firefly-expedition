@@ -141,7 +141,7 @@
       sec('关于', [el('div', { class: 'muted', style: 'font-size:13px;line-height:1.6', text: '《星萤远征》是一款原创游戏：所有画面均由程序实时绘制，音乐与音效均由 WebAudio 合成。感谢你和萤火号一起出发！' })]),
     ]);
 
-    G.ui.modal({ title: '设置', body, wide: true, onClose: keepName, buttons: [{ label: '关闭', primary: true, onClick: (close) => close() }] });
+    G.ui.modal({ title: '设置', body, wide: true, onClose: keepName, buttons: [{ label: '关闭', onClick: (close) => close() }] });
   }
 
   G.addExtra({ id: 'settings', label: '设置', open });

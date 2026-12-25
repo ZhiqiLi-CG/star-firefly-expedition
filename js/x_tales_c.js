@@ -19,6 +19,7 @@
   const pl = () => { const w = G.worldState && G.worldState(); return w ? w.player : null; };
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const hasEl = (e) => G.S.team.some((m) => m.hp > 0 && G.SPECIES[m.sp].el.includes(e));
+  (G.needMon = G.needMon || []).push(() => { const is = (e) => (m) => G.SPECIES[m.sp].el.includes(e); return [v('w') === 1 && is('bolt'), v('h') === 3 && is('tide'), v('c') === 3 && !v('cb_volta_1') && is('bolt')].filter(Boolean); }); // must not be released, see js/panels.js
   const elMon = (e) => G.S.team.find((m) => m.hp > 0 && G.SPECIES[m.sp].el.includes(e));
 
   // lines: '说话人|内容', or plain text for the narrator

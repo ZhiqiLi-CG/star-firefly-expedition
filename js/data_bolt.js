@@ -39,7 +39,7 @@
     { id: 'bolt_2a', name: '噼啪鳗', el: ['bolt'], base: { hp: 55, atk: 60, def: 50, spa: 40, spd: 45, spe: 60 },
       learn: [[1, 'c_scratch'], [1, 'bolt_dash'], [6, 'c_quick'], [10, 'bolt_fang'], [14, 'c_focus'], [18, 'bolt_static']],
       evo: { to: 'bolt_2b', lv: 20 }, rate: 120, expY: 75,
-      desc: '在空中游来游去的琥珀色小鳗，紫色腹鳍波浪般起伏。打喷嚏时鼻孔会噼啪冒电花。',
+      desc: '在空中游来游去的琥珀色小鳗，紫色背鳍沿着脊背一路起伏，吻端翘着两根黄色电须。打喷嚏时须尖会噼啪冒电花。',
       look: { body: 'bird', c1: '#fbe38a', c2: '#a98af0', c3: '#4b2a9a', ears: 'none', tail: 'short', horn: 0, wings: 'small', pattern: 'belly', eyes: 'dot', aura: 'spark', scale: 1 } },
     { id: 'bolt_2b', name: '冠霆鳗', el: ['bolt'], base: { hp: 70, atk: 85, def: 65, spa: 55, spd: 60, spe: 80 },
       learn: [[1, 'bolt_fang'], [1, 'bolt_dash'], [20, 'bolt_quake'], [24, 'c_slam'], [28, 'bolt_cloud'], [32, 'bolt_arc'], [36, 'c_guardbreak']],

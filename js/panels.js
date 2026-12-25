@@ -292,7 +292,12 @@
 .sf-brow{display:flex;align-items:center;gap:6px;padding:6px;border-radius:8px;background:rgba(255,255,255,.05);margin-bottom:6px}
 .sf-brow .sf-mline{flex:1}
 .sf-brow.sf-faint{opacity:.6}
-.sf-bacts{display:flex;flex-direction:column;gap:4px;flex:none}
+.sf-bacts{display:grid;grid-template-columns:auto auto;gap:4px;flex:none}.sf-bacts>:first-child{grid-column:1/-1}
+.sf-bbar{display:flex;align-items:center;gap:4px;margin-bottom:6px;font-size:12px}
+.sf-bbar>span{flex:none;width:28px}
+.sf-bbar .tabs{flex:1;margin:0;padding:2px;gap:1px}
+.sf-bbar .tab{padding:2px 7px;font-size:12px}
+.sf-keep{opacity:.5}
 .sf-pick{cursor:pointer}
 .sf-why{font-size:12px;margin-top:5px}
 .sf-empty{padding:28px 10px;text-align:center}
@@ -496,7 +501,7 @@
     return openPanel('我的队伍', (w) => {
       const T = G.S.team;
       w.appendChild(h('div', { class: 'sf-head' }, [
-        h('span', { class: 'title' }, `队伍 ${T.length}/6`),
+        h('span', { class: 'title num' }, `${T.length} / 6 只`),
         h('span', { class: 'muted' }, '排在第一位的星灵会率先出战'),
       ]));
       if (!T.length) { w.appendChild(h('div', { class: 'muted sf-empty' }, '还没有星灵伙伴。')); return; }
@@ -627,7 +632,7 @@
   function bag() {
     return openPanel('背包', (w) => {
       w.appendChild(h('div', { class: 'sf-head' }, [
-        h('span', { class: 'title' }, '背包'), h('span', { class: 'sf-sp' }),
+        h('span', { class: 'sf-sp' }),
         h('span', { class: 'sf-price' }, [h('span', { class: 'sf-coin' }), `${G.S.coins} 星币`]),
       ]));
       const groups = {};
@@ -767,7 +772,7 @@
           const s = canShow(c.id);
           if (i > 0) row.appendChild(h('div', { class: 'sf-evo-arrow' }, ['Lv.' + c.lv, h('br'), '→']));
           row.appendChild(h('div', { class: 'sf-evo-node', style: c.id === spId ? { color: '#ffe36e' } : null }, [
-            creatureCanvas(c.id, 56, { silhouette: !s }), s ? G.SPECIES[c.id].name : '？？？',
+            s ? creatureCanvas(c.id, 56) : G.ui.monIcon(c.id, 56, { silhouette: true }), s ? G.SPECIES[c.id].name : '？？？',
           ]));
         });
         w.appendChild(row);
@@ -785,7 +790,6 @@
       const caughtN = all.filter((s) => G.S.caught[s.id]).length;
       const n = all.length || 1;
       w.appendChild(h('div', { class: 'sf-head' }, [
-        h('span', { class: 'title' }, '图鉴'),
         (G.codexExt || []).map((x) => btn(x.label, () => x.open())),
         h('span', null, ['已发现 ', h('b', { class: 'num' }, seenN), ` / ${all.length}`]),
         h('span', null, ['已收容 ', h('b', { class: 'num', style: { color: '#3fe0c5' } }, caughtN), ` / ${all.length}`]),
@@ -827,8 +831,57 @@
   }
 
   // ---------- box (storage) ----------
+  const owned = () => G.S.team.concat(G.S.box);
+  // the first partner: the first creature ever made in a journey; in odd saves without it, the oldest one of the three lines
+  function starter() {
+    const L = owned().filter((m) => /^(moss|tide|flame)_1/.test(m.sp)).sort((a, b) => a.uid - b.uid);
+    return L[0] || null;
+  }
+  // why `mon` may not be released ('' = it may). G.needMon: functions of the story modules, each returns the tests
+  // (mon → bool) of the creatures its current step asks for; the only one that fits has to stay.
+  function keepReason(mon) {
+    const T = G.S.team, sp = G.SPECIES[mon.sp], all = owned();
+    if (sp && (sp.legend || /^legend_/.test(sp.id))) return '传说星灵不能放生。';
+    if (sp && (sp.young || /_4[ax]$/.test(sp.id))) return '它是守护者托付给你的，只此一只，不能放生。';
+    if (mon === starter()) return '它是你的第一位搭档，不能放生。';
+    if (T.includes(mon)) {
+      if (T.length <= 1) return '队伍里至少要留下一只星灵。';
+      if (mon.hp > 0 && !T.some((m) => m !== mon && m.hp > 0)) return '队伍里至少要留下一只能战斗的星灵。';
+    }
+    for (const f of G.needMon || []) for (const ok of f()) if (ok(mon) && !all.some((m) => m !== mon && ok(m))) return '有一件正在做的任务需要它，现在不能放生。';
+    return '';
+  }
+  function release(mon) {
+    const no = keepReason(mon);
+    if (no) { sfx('error'); toast(no); return; }
+    const name = G.monName(mon), worn = (mon.pd || []).filter(Boolean).length;
+    G.ui.modal({
+      title: '放生星灵', compact: true,
+      body: [monLine(mon, 60), h('p', { class: 'ui-confirm-text', style: { marginTop: '12px' } }, `真的要放生「${name}」吗？它会回到野外，不能再找回来。${worn ? '它戴着的星佩会收回你的袋子里。' : ''}`)],
+      buttons: [
+        { label: '再想想', onClick: (close) => close() },
+        { label: '放生', danger: true, onClick: (close) => {
+          close();
+          const L = G.S.box.includes(mon) ? G.S.box : G.S.team, i = L.indexOf(mon), why = keepReason(mon);
+          if (i < 0) return;
+          if (why) { sfx('error'); toast(why); return; }
+          if (worn && G.pendants) mon.pd.forEach((p, k) => { if (p) G.pendants.unequip(mon, k); });
+          L.splice(i, 1);
+          toast(`${name} 回头看了你一眼，走进了野外`);
+          refreshAll();
+        } },
+      ],
+    });
+  }
+  const BOX_SORT = [['new', '最近', '最近收容的在前'], ['lv', '等级', '等级高的在前'], ['el', '属性', '按属性排列']];
+  let boxSort = 'new', boxEl = 'all'; // kept while the game is open
+  function boxView() {
+    const order = elOrder(), rank = (m) => { const i = order.indexOf(((G.SPECIES[m.sp] || {}).el || [])[0]); return i < 0 ? 99 : i; };
+    const cmp = { new: () => 0, lv: (a, b) => b.lv - a.lv, el: (a, b) => rank(a) - rank(b) || b.lv - a.lv }[boxSort];
+    return G.S.box.filter((m) => boxEl === 'all' || ((G.SPECIES[m.sp] || {}).el || []).includes(boxEl)).sort((a, b) => cmp(a, b) || b.uid - a.uid); // uid grows with every new creature
+  }
   function box() {
-    return openPanel('星灵仓库', (w) => {
+    return openPanel('星灵仓库', (w, m, rerender) => {
       const T = G.S.team, B = G.S.box;
       const aliveExcept = (k) => T.some((m, j) => j !== k && m.hp > 0);
       const anyAlive = () => T.some((m) => m.hp > 0);
@@ -862,6 +915,7 @@
           },
         });
       };
+      const freeBtn = (mon) => { const no = keepReason(mon); return btn('放生', () => release(mon), { title: no, cls: no ? 'sf-keep' : '' }); };
       const row = (mon, acts) => h('div', { class: 'sf-brow' + (mon.hp <= 0 ? ' sf-faint' : '') }, [monLine(mon, 44), h('div', { class: 'sf-bacts' }, acts)]);
 
       const teamList = h('div', { class: 'scroll' });
@@ -870,19 +924,29 @@
         teamList.appendChild(row(mon, [
           btn('存入 →', () => deposit(i), { disabled: !can, title: can ? '' : '队伍至少保留一只能战斗的星灵' }),
           btn('详情', () => monDetail(mon)),
+          freeBtn(mon),
         ]));
       });
       const boxList = h('div', { class: 'scroll' });
       if (!B.length) boxList.appendChild(h('div', { class: 'muted sf-empty' }, '仓库空空的。队伍满员时收容的星灵会被送到这里。'));
-      B.forEach((mon) => {
+      const els = elOrder().filter((e) => B.some((q) => ((G.SPECIES[q.sp] || {}).el || []).includes(e)));
+      if (boxEl !== 'all' && !els.includes(boxEl)) boxEl = 'all';
+      const view = boxView();
+      const tab = (on, label, title, set) => h('button', { class: 'tab' + (on ? ' on' : ''), title, onclick: () => { if (!on) { set(); rerender(); } } }, label);
+      const bar = B.length ? [
+        h('div', { class: 'sf-bbar' }, [h('span', { class: 'muted' }, '排序'), h('div', { class: 'tabs' }, BOX_SORT.map(([k, label, tip]) => tab(boxSort === k, label, tip, () => { boxSort = k; })))]),
+        h('div', { class: 'sf-bbar' }, [h('span', { class: 'muted' }, '筛选'), h('div', { class: 'tabs' }, [tab(boxEl === 'all', '全部', '', () => { boxEl = 'all'; }), els.map((e) => tab(boxEl === e, G.ELS[e] ? G.ELS[e].name : e, '', () => { boxEl = e; }))])]),
+      ] : null;
+      view.forEach((mon) => {
         boxList.appendChild(row(mon, [
           T.length < 6 ? btn('← 加入', () => withdraw(mon), { primary: true }) : btn('⇄ 交换', () => swap(mon), { primary: true }),
           btn('详情', () => monDetail(mon)),
+          freeBtn(mon),
         ]));
       });
       w.appendChild(h('div', { class: 'sf-box' }, [
         h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, `队伍 ${T.length}/6`), teamList]),
-        h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, `仓库 ${B.length}`), boxList]),
+        h('div', { class: 'sf-boxcol' }, [h('div', { class: 'sf-sec' }, boxEl === 'all' ? `仓库 ${B.length}` : `仓库 ${view.length} / ${B.length}`), bar, boxList]),
       ]));
     });
   }

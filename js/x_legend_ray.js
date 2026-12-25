@@ -30,6 +30,7 @@
   const tang = (t) => ({ s: WHO, t });
   const say = (lines, done) => G.ui.dialog(lines, { onDone: done });
   const ally = (el) => G.S.team.find((m) => m.hp > 0 && G.SPECIES[m.sp].el.includes(el));
+  (G.needMon = G.needMon || []).push(() => { const s = peek(), is = (el) => (m) => G.SPECIES[m.sp].el.includes(el); return s.step === 4 && !s.part.shell ? [is('tide')] : s.step === 6 ? [is('gale')] : []; }); // must not be released, see js/panels.js
   const count = (o) => Object.keys(o || {}).length;
   const give = (id) => { if (!G.itemCount(id)) G.addItem(id, 1); G.ui.toast(`获得了「${G.ITEMS[id].name}」`, 2600); sfx('coin'); };
   const me = () => G.sceneParams || {};

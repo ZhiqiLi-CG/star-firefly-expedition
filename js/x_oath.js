@@ -355,7 +355,7 @@
             rule ? el('div', { text: `◆${rule.name}：${rule.desc}` }) : null,
             el('div', { class: 'muted', text: '它的等级随你派出的最强星灵。' }),
           ]),
-          el('div', { class: 'oa-team' }, G.S.team.map((m) => el('button', { class: 'oa-mon' + (uids.includes(m.uid) ? ' on' : ''), title: G.monName(m), 'data-uid': m.uid, onclick: () => pick(m.uid) }, [G.ui.monIcon(m.sp, 40, m.lum ? { lum: true } : undefined), `Lv.${m.lv}`]))),
+          el('div', { class: 'oa-team' }, G.S.team.map((m) => el('button', { class: 'oa-mon' + (uids.includes(m.uid) ? ' on' : ''), title: G.monName(m), 'data-uid': m.uid, onclick: () => pick(m.uid) }, [G.ui.monIcon(m.sp, 40, { lum: !!m.lum, mark: G.markOf ? G.markOf(m) : null }), `Lv.${m.lv}`]))),
         ]),
         el('div', { class: 'oa-sum' }, [
           el('b', { class: 'oa-score', text: `${n} 分` }),
@@ -406,7 +406,7 @@
     const titles = () => (s.titles.length ? [el('p', { class: 'muted', text: '守护者会用你佩戴的称号叫你。' }), el('div', { class: 'grid3' }, s.titles.map((t) => el('button', { class: 'card' + (t === s.worn ? ' sel' : ''), style: 'cursor:pointer;color:var(--ink);font:16px var(--font-display)', text: t, onclick: () => { const q = st(); q.worn = q.worn === t ? '' : t; G.save(); sfx('click'); draw(); } })))] : [el('p', { text: '还没有称号。总分到 15 分，或者在一位守护者面前立下 15 分的誓，就会有第一个。' })]);
     function draw() { tabs.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.t === tab)); body.innerHTML = ''; body.append(...(tab === 'wall' ? wall() : tab === 'week' ? weekly() : titles())); }
     draw();
-    m = G.ui.modal({ title: '誓约石壁', wide: true, cls: 'oa-board', body: [tabs, body], buttons: [{ label: '关闭', primary: true, onClick: (c) => c() }] });
+    m = G.ui.modal({ title: '誓约石壁', wide: true, cls: 'oa-board', body: [tabs, body], buttons: [{ label: '关闭', onClick: (c) => c() }] });
     return m;
   }
   function detail(pid, leave) {

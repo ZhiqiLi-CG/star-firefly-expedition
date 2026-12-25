@@ -32,11 +32,12 @@ async function waitMenu(page, ms = 20000) { // advance messages by real clicks u
     if ((await scene(page)) !== 'battle') return 'end';
     const st = await page.evaluate(() => ({ m: document.querySelectorAll('.bt-menu button').length, p: document.querySelector('.bt-pop') && document.querySelector('.bt-pop').style.display !== 'none' }));
     if (st.m || st.p) return 'menu';
+    const no = page.locator('#ui button', { hasText: '不学' }); if (await no.count()) { await no.first().click(); await page.waitForTimeout(300); continue; } // the question about a new move
     await page.mouse.click(480, 520); await page.waitForTimeout(120);
   }
   return 'timeout';
 }
-const clickBtn = async (page, text) => { const l = page.locator('.bt-menu button', { hasText: text }).first(); await l.click({ timeout: 3000 }); };
+const clickBtn = async (page, text) => { const l = page.locator('.bt-menu button', { hasText: text }).first(); await l.click({ timeout: 3000 }); await page.waitForTimeout(250); }; // a list that has just opened takes no clicks in its first moment
 const log = async (page) => page.evaluate(() => window.__log.splice(0));
 const txt = (page) => page.evaluate(() => document.querySelector('.bt-bottom') ? document.querySelector('.bt-bottom').innerText : '');
 const plates = (page) => page.evaluate(() => [...document.querySelectorAll('.bt-pl, [class*=bt-pl]')].filter((e) => e.className.split(' ').some((c) => /^bt-pl/.test(c)) && e.querySelector('.bt-bar')).map((e) => e.innerText.replace(/\s+/g, ' ')).slice(0, 4));
@@ -45,7 +46,7 @@ const plates = (page) => page.evaluate(() => [...document.querySelectorAll('.bt-
 async function playOut(page, choose, maxTurns = 60, tag = '') {
   const L = []; let turns = 0;
   for (; turns < maxTurns; turns++) {
-    const w = await waitMenu(page, 8000);
+    const w = await waitMenu(page, 20000);
     L.push(...(await log(page)));
     if (w !== 'menu') { L.push('<<' + w + '>>'); break; }
     const forced = await page.evaluate(() => { const p = document.querySelector('.bt-pop'); return p && p.style.display !== 'none' && !document.querySelector('.bt-menu button'); });
@@ -74,7 +75,7 @@ scen.menus = async () => {
   await page.waitForTimeout(300); await shot(page, 'menu_target'); o.push('tgt:' + (await page.evaluate(() => document.querySelector('.bt-pop').innerText.replace(/\s+/g, ' '))));
   await page.keyboard.press('Escape'); await page.waitForTimeout(200); o.push('escTarget:' + (await page.evaluate(() => document.querySelector('.bt-pop').innerText.slice(0, 20))));
   await page.keyboard.press('Escape'); await page.waitForTimeout(200); o.push('esc2:' + (await menuBtns(page)));
-  await clickBtn(page, '逃跑'); o.push(await waitMenu(page)); o.push(await log(page)); o.push('scene:' + await scene(page));
+  await clickBtn(page, '逃跑'); await clickBtn(page, '确定逃跑'); o.push(await waitMenu(page)); o.push(await log(page)); o.push('scene:' + await scene(page));
   await page.close(); return o;
 };
 
@@ -109,7 +110,7 @@ scen.statusF2P = async () => { // foe inflicts statuses on player
   await page.close(); return out;
 };
 scen.movefx = async () => {
-  const page = await fresh(GIVE + MK + "G.addMon(MK('bolt_1a',30,['bolt_chain','moss_absorb','bolt_hammer','bolt_dash']));G.addMon(MK('moss_1a',30));" + WILD("[MK('rock_1a',22,['moss_stomp'])]", "{canRun:false,canCatch:false}"));
+  const page = await fresh(GIVE + MK + "G.addMon(MK('bolt_1a',30,['bolt_chain','moss_absorb','bolt_hammer','bolt_dash']));G.addMon(MK('moss_1a',30));" + WILD("[MK('rock_1a',22,['moss_stomp'],{defMul:30,atkMul:0.05})]", "{canRun:false,canCatch:false}"));
   const out = [];
   for (const m of ['连环闪', '汲取', '轰雷锤', '雷驰', '连环闪', '雷驰']) {
     const w = await waitMenu(page); if (w !== 'menu') { out.push('END'); break; }
@@ -159,7 +160,7 @@ scen.items = async () => {
     const dis = await row.evaluate((e) => e.classList.contains('dis'));
     out.push(it + ' usable:' + !dis);
     if (dis) { await page.locator('.bt-pop button', { hasText: '返回' }).click(); continue; }
-    await row.click(); await page.waitForTimeout(200);
+    await row.click(); await page.waitForTimeout(300);
     const tr = page.locator('.bt-pop .bt-row:not(.dis)'); out.push('targets:' + await tr.count() + ' ' + await page.evaluate(() => document.querySelector('.bt-pop').innerText.replace(/\s+/g, ' ').slice(0, 130)));
     await tr.first().click(); await waitMenu(page); out.push(...compact(await log(page)).filter((x) => x.length > 3 && !/要怎么做|要使用|对谁/.test(x)).slice(0, 5));
   }
@@ -254,7 +255,7 @@ scen.learn = async () => {
 scen.evoshots = async () => {
   const page = await fresh(GIVE + MK + "const sp=G.SPECIES.moss_1a;const m=MK('moss_1a',sp.evo.lv-1,['moss_vine','moss_absorb','moss_leaf','moss_spore']);G.addMon(m);m.exp=G.expFor(sp.evo.lv)-1;" + WILD("[MK('rock_1a',12,['c_tackle'])]", "{canRun:false,canCatch:false}"));
   await waitMenu(page); await useMove(page, 2); let n = 0;
-  for (let i = 0; i < 80 && (await scene(page)) === 'battle'; i++) { if (await page.locator('.bt-menu button', { hasText: '技能' }).count()) await useMove(page, 2); const tx = await txt(page); if (/升到|闪耀|进化|藤钳甲/.test(tx) || (await page.evaluate(() => window.__log.slice(-1)[0] || '')).match(/升到|闪耀|进化/)) { await shot(page, 'evo_' + n++); } await page.waitForTimeout(150); }
+  for (let i = 0; i < 400 && (await scene(page)) === 'battle'; i++) { if (await page.locator('.bt-menu button', { hasText: '技能' }).count()) await useMove(page, 2); const tx = await txt(page); if (/升到|闪耀|进化|藤钳甲/.test(tx) || (await page.evaluate(() => window.__log.slice(-1)[0] || '')).match(/升到|闪耀|进化/)) { await shot(page, 'evo_' + n++); } await page.waitForTimeout(150); }
   const lg = compact(await log(page)); await page.close(); return ['shots' + n, lg.slice(-8)];
 };
 scen.crit = async () => {

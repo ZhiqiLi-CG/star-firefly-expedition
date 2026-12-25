@@ -573,7 +573,7 @@
   }
   const curMon = () => G.S.team.find((m) => m.uid === ui.uid);
   const monList = (sub) => el('div', { class: 'sc-col sc-mons sc-scroll' }, G.S.team.map((m) => el('button', { class: 'card sc-mon' + (m.uid === ui.uid ? ' sel' : ''), onclick: () => { ui.uid = m.uid; ui.forget = null; ui.move = null; ui.msg = ''; sfx('click'); render(); } }, [
-    G.ui.monIcon(m.sp, 36, m.lum ? { lum: true } : undefined), el('div', null, [el('b', { text: G.monName(m) }), el('div', { class: 'sc-sub', text: sub(m) })])])));
+    G.ui.monIcon(m.sp, 36, { lum: !!m.lum, mark: G.markOf ? G.markOf(m) : null }), el('div', null, [el('b', { text: G.monName(m) }), el('div', { class: 'sc-sub', text: sub(m) })])])));
   // the right-hand side shared by teaching and recalling: what the move does, which of the four gives way, what changes
   function sidePanel(mon, id, extra, action) {
     const M = G.MOVES[id], known = mon.moves.map((m) => m.id), full = known.length >= 4, side = el('div', { class: 'sc-col sc-side sc-scroll' });

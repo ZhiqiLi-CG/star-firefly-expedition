@@ -56,7 +56,7 @@
       base: { hp: 85, atk: 72, def: 78, spa: 105, spd: 85, spe: 95 },
       learn: [[1, 'star_nebula'], [1, 'star_comet'], [16, 'star_pulse'], [24, 'star_siphon'], [30, 'star_orbit'], [34, 'star_veil'], [38, 'star_flare'], [42, 'star_meteor'], [48, 'star_gravity'], [55, 'star_nova']],
       evo: null, rate: 190, expY: 190,
-      desc: '戴着晶冠的滑翔龙，翼膜上横贯一条银河，尾尖是一柄水晶长矛。传说它每夜都绕星渊巡游一圈。',
+      desc: '昂然直立的紫色星龙，头顶一圈乳白翎冠，蓝色扇翼上缀满金星，尾尖是一枚乳白矛刃。传说它每夜都绕星渊巡游一圈。',
       look: { body: 'serpent', c1: '#c9d3ee', c2: '#5a4fb8', c3: '#ffd95a', ears: 'fin', tail: 'long', horn: 2, wings: 'none', pattern: 'crystal', eyes: 'sharp', aura: 'star', scale: 1 },
     },
 

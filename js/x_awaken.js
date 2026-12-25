@@ -89,7 +89,7 @@
       const mon = b.p.mon;
       if (act.t === 'awaken') { // no turn is spent: the light arrives, then the player chooses what to do
         if (!canEnter(b)) return [{ t: 'msg', text: '光还没有走到。' }];
-        const F = formFor(b), was = G.monName(mon), s = st(), short = s.seen >= 2; K.on = { F, mon, left: TURNS, sig: false }; K.used = true; K.g = 0; s.seen++; cast.enter = { F, lum: !!mon.lum, short };
+        const F = formFor(b), was = G.monName(mon), s = st(), short = s.seen >= 2; K.on = { F, mon, left: TURNS, sig: false }; K.used = true; K.g = 0; s.seen++; cast.enter = { F, lum: !!mon.lum, mark: G.markOf ? G.markOf(mon.uid) : null, short };
         return [{ t: 'msg', text: `${was} 抬起头。晚了四十年的那束光，到了。` }, { t: 'use', side: 'p', move: 'aw_enter', el: F.line, cat: 'stat' }, { t: 'snap', side: 'p', snap: b.snap('p') }, gauge()];
       }
       let slots = null, topUp = null;
@@ -206,7 +206,7 @@
   let cine = null; // {t, until} while the arrival covers the screen
   const T1 = 0.95, T2 = 2.75;
   function arrival(o, from) {
-    const F = o.F, [C, D, L, S2] = F.c, cut = o.short ? 0.9 : 0, hit = T2 - cut, end = hit + 0.65, ax = from.x, ay = from.y - (from.height == null ? from.size * 0.45 : from.height), w = (t) => (t > T1 + 0.6 ? t + cut : t); let cue = 0; const CUES = [[0, 'open'], [T1, 'levelup'], [T2, 'buff']];
+    const F = o.F, [C, D, L, S2] = F.c, cut = o.short ? 0.9 : 0, hit = T2 - cut, end = hit + 0.65, ax = from.x, ay = from.y - (from.height == null ? from.size * 0.45 : from.height), w = (t) => (t > T1 + 0.6 ? t + cut : t); let cue = 0; const CUES = [[0, 'aw_call'], [T1, 'aw_form'], [T2, 'aw_set']];
     return {
       id: 'aw_enter', own: true, ranged: true, lead: hit, hit, end,
       back(c, t0) { const t = w(t0); cine = { t: t0, until: hit }; veil(c, '#04061a', 0.86 * min(cl(t / 0.25), cl((T2 + 0.55 - t) / 0.4))); },
@@ -227,7 +227,7 @@
         for (let i = 0; i < 26; i++) { const a = i * TAU / 26 + k * 0.16, r = 1000, b = 0.055; poly(c, [[cx + cos(a) * 130, cy + sin(a) * 130], [cx + cos(a - b) * r, cy + sin(a - b) * r], [cx + cos(a + b) * r, cy + sin(a + b) * r]], rgba(i % 2 ? C : S2, i % 2 ? 0.34 : 0.2)); }
         glow(c, cx, cy, 380, C, 0.85); c.lineWidth = 7; c.strokeStyle = rgba(L, 0.9); ell(c, cx, cy, 238 * inn, 238 * inn); c.stroke(); c.lineWidth = 2; ell(c, cx, cy, 256 * inn, 256 * inn); c.stroke();
         for (let i = 0; i < 26; i++) { const z = (H(i, 1) + k * (0.28 + 0.3 * H(i, 4))) % 1, x = 960 * H(i, 2) + sin(k * 2 + i) * 14, y = 640 - 720 * z; if (F.line === 'moss') samara(c, x, y, 7 + 7 * H(i, 3), i + k, k * 8 + i, 0.9); else prop(c, F.line === 'tide' ? 'drop' : 'ember', x, y, 6 + 7 * H(i, 3), -PI / 2, { c: i % 4 ? C : S2, c2: D, c3: L }, 0.9); }
-        const zoom = 500 * (1 + 0.3 * (1 - inn)) + k * 16; fit(c, F.id, cx + 14, cy + 12, zoom, true, { t: 1, silhouette: true, alpha: 0.45 }); fit(c, F.id, cx, cy, zoom, true, { t: 1 + k, lum: o.lum });
+        const zoom = 500 * (1 + 0.3 * (1 - inn)) + k * 16; fit(c, F.id, cx + 14, cy + 12, zoom, true, { t: 1, silhouette: true, alpha: 0.45 }); fit(c, F.id, cx, cy, zoom, true, { t: 1 + k, lum: o.lum, mark: o.mark });
         const N = Array.from(F.name), x0 = 640, p = eo(seg(k, 0.12, 0.4)); c.fillStyle = rgba('#070618', 0.86); poly(c, [[1020, 334], [1020 - 450 * p, 334], [1020 - 486 * p, 474], [1020, 474]], rgba('#070618', 0.86)); poly(c, [[1020, 326], [1020 - 448 * p, 326], [1020 - 450 * p, 334], [1020, 334]], C); poly(c, [[1020, 474], [1020 - 486 * p, 474], [1020 - 488 * p, 482], [1020, 482]], S2);
         c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round'; const fs = N.length > 3 ? 72 : 88; N.forEach((ch, i) => { const q = seg(k, 0.26 + i * 0.07, 0.42 + i * 0.07); if (q <= 0) return; c.save(); c.globalAlpha = q; c.font = `${fs}px ${FONT}`; c.translate(x0 - 24 + i * fs * 1.02, 392 + 26 * (1 - eo(q))); c.fillStyle = L; c.fillText(ch, 0, 0); c.restore(); });
         c.globalAlpha = seg(k, 0.5, 0.7); c.font = `700 18px ${TEXT}`; c.fillStyle = S2; c.fillText('归光　持续三回合', x0 - 18, 448); c.restore();
@@ -236,8 +236,9 @@
     };
   }
   function leaving(o, from) { // the light rises and goes on
-    const [C, , L] = o.F.c, hit = 0.45, end = 1.15, y0 = from.y, h = 230;
+    const [C, , L] = o.F.c, hit = 0.45, end = 1.15, y0 = from.y, h = 230; let rung = false;
     return { id: 'aw_fade', own: true, ranged: true, lead: hit, hit, end, back() {}, shake: () => null, draw(c, t) {
+      if (!rung) { rung = true; sfx('aw_fade'); }
       const a = bell(cl(t / 0.8), 0.45, 0.5), g = c.createLinearGradient(0, y0 - h, 0, y0); g.addColorStop(0, rgba(L, 0)); g.addColorStop(0.5, rgba(L, 0.95 * a)); g.addColorStop(1, rgba(C, 0.7 * a)); c.fillStyle = g; ell(c, from.x, y0 - h * 0.45, from.size * 0.62, h * 0.6); c.fill();
       for (let i = 0; i < 24; i++) { const k = seg(t, 0.2 + H(i, 1) * 0.3, 0.75 + H(i, 1) * 0.4); if (k <= 0 || k >= 1) continue; const x = from.x + (H(i, 2) - 0.5) * from.size * 1.1 + 220 * ei(k), y = y0 - 170 * H(i, 3) - 330 * ei(k); ribbon(c, [[x - 26 * k, y + 40 * k], [x - 12 * k, y + 18 * k], [x, y]], 4, rgba(C, 1 - k), (s) => s); ell(c, x, y, 3.6, 3.6); c.fillStyle = rgba(L, 1 - k * 0.6); c.fill(); }
     } };
@@ -248,7 +249,7 @@
     if (id === 'aw_fade' && cast.fade) return leaving(cast.fade, from);
     const r = make0.apply(this, arguments), on = wearing();
     if (id === 'link_p' && on && r.S) r.S.a = on.F.id; // a link made while the form is on shows the form
-    if (BACK[id]) { const e = { A: { x: from.x, y: from.y - (from.height == null ? from.size * 0.44 : from.height) }, B: { x: to.x, y: to.y - (to.height == null ? to.size * 0.42 : to.height) }, gA: from.y, gB: to.y }; r.back = (c, t) => { const q = t - r.lead; if (q > 0 && q < 2.1) { c.save(); BACK[id](c, q, e); c.restore(); } }; }
+    if (BACK[id]) { let rung = false; const e = { A: { x: from.x, y: from.y - (from.height == null ? from.size * 0.44 : from.height) }, B: { x: to.x, y: to.y - (to.height == null ? to.size * 0.42 : to.height) }, gA: from.y, gB: to.y }; r.back = (c, t) => { const q = t - r.lead; if (q > 0 && !rung) { rung = true; sfx(id); } if (q > 0 && q < 2.1) { c.save(); BACK[id](c, q, e); c.restore(); } }; }
     return r;
   };
 
@@ -267,9 +268,9 @@
 .aw-beat{display:flex;justify-content:center;gap:12px;margin:12px 0;height:54px;align-items:center}.aw-beat i{display:block;height:26px;width:30px;border-radius:13px;background:rgba(255,255,255,.14)}.aw-beat i.l{width:96px}.aw-beat i.on{background:#4fc4ff}`;
   const style = () => { if (!document.getElementById('aw-style')) document.head.appendChild(el('style', { id: 'aw-style', text: CSS })); };
   const vars = (F) => `--c:${F.c[0]};--d:${F.c[1]};--l:${F.c[2]};--s:${F.c[3]}`;
-  const B = { b: null, row: null, go: null, kind: '', tip: null, pend: null, fast: false, top: '' }, layer = () => document.getElementById('ui-layer-battle');
+  const B = { b: null, row: null, go: null, kind: '', tip: null, pend: null, fast: false, rang: false }, layer = () => document.getElementById('ui-layer-battle');
   function mount() {
-    const l = layer(), b = live; Object.assign(B, { b: b && b.aw ? b : null, row: null, go: null, kind: '', tip: null, pend: null, fast: false }); cine = null; if (!l || !B.b) return; style();
+    const l = layer(), b = live; Object.assign(B, { b: b && b.aw ? b : null, row: null, go: null, kind: '', tip: null, pend: null, fast: false, rang: false }); cine = null; if (!l || !B.b) return; style();
     const mine = b.p.team.map((m) => byBase(m.sp)).filter((F) => F && (got(F.line) || b.opts.awDemo)); if (!mine.length) { B.b = null; return; } mine.forEach((F) => G.spriteWhen && G.spriteWhen(F.id, () => {})); // ready before it is needed
     const P = l.querySelector('.bt-plate.bt-p'), fill = el('div', { class: 'aw-fill' }), tag = el('b', { text: '光程' }); if (!P) return;
     B.row = el('div', { class: 'aw-row', title: '光程：打中对手、挨打都会让那束光走近一点。走满之后可以「归光」，每场一次。' }, [tag, el('div', { class: 'aw-bar' }, [fill])]); P.appendChild(B.row); P.style.top = b.link ? '313px' : '330px';
@@ -283,13 +284,13 @@
     const l = layer(), b = B.b; if (!l || !b) return; l.classList.toggle('aw-cine', !!cine);
     const link = !!(G.link && G.link.cine && G.link.cine()), open = !cine && !link && menuOpen() && !l.querySelector('.lk-pop'), kind = !open ? '' : canEnter(b) ? 'enter' : canSig(b) ? 'sig' : '';
     if (kind !== B.kind) { drop(); B.kind = kind; if (kind) { const F = kind === 'sig' ? b.aw.on.F : formFor(b), first = !peek().seen;
-      B.go = el('button', { class: 'aw-go ' + kind, style: vars(F), title: kind === 'enter' ? `归光（G）：变成${F.name}，持续 ${TURNS} 回合，不占用这一回合。${F.tell}` : `${F.move.name}（G）：${F.move.brief}。只能用一次`, 'aria-label': kind === 'enter' ? '归光（G）' : F.move.name + '（G）', onclick: (ev) => { ev.stopPropagation(); press(); } }, [el('span', {}, kind === 'enter' ? ['归光', el('small', { text: '不占回合' })] : [F.move.name, el('small', { text: '只有一次' })])]); l.appendChild(B.go); sfx(kind === 'enter' ? 'levelup' : 'open');
+      B.go = el('button', { class: 'aw-go ' + kind, style: vars(F), title: kind === 'enter' ? `归光（G）：变成${F.name}，持续 ${TURNS} 回合，不占用这一回合。${F.tell}` : `${F.move.name}（G）：${F.move.brief}。只能用一次`, 'aria-label': kind === 'enter' ? '归光（G）' : F.move.name + '（G）', onclick: (ev) => { ev.stopPropagation(); press(); } }, [el('span', {}, kind === 'enter' ? ['归光', el('small', { text: '不占回合' })] : [F.move.name, el('small', { text: '只有一次' })])]); l.appendChild(B.go); if (kind === 'sig') sfx('open'); else if (!B.rang) { B.rang = true; sfx('aw_full'); } // the bell rings once, not every turn the button comes back
       if (kind === 'enter' && first) { B.tip = el('div', { class: 'aw-tip', text: '那束光走到了！点「归光」，它会变个样子，撑三个回合。' }); l.appendChild(B.tip); } } }
-    if (B.go) { const by = !!l.querySelector('.lk-go'); B.go.classList.toggle('by', by); if (B.tip) B.tip.style.right = by ? '552px' : ''; }
+    if (B.go) { const by = !!l.querySelector('.lk-go'); B.go.classList.toggle('by', by); if (B.tip) B.tip.style.right = by ? '600px' : ''; /* clear of the tip of 联携 */ }
   }
   // battle_ui.js keeps its act() to itself, so its own move button is pressed and the turn wrapper swaps the action (same way as js/x_link.js)
   function press() {
-    const l = layer(), b = B.b, kind = B.kind; if (!l || !b || !kind || !menuOpen()) return false; drop();
+    const l = layer(), b = B.b, kind = B.kind; if (!l || !b || !kind || !menuOpen() || G.ui.isBlocking()) return false; drop();
     B.pend = { t: kind === 'enter' ? 'awaken' : 'awsig' }; l.querySelector('.bt-menu .btn.primary').click(); const mv = [...l.querySelectorAll('.bt-menu .bt-mv')].find((q) => !q.disabled); if (mv) mv.click(); B.pend = null; return true;
   }
   const scene = G.scenes && G.scenes.battle;
@@ -322,6 +323,7 @@
   }
   function reveal(k) { const F = FORMS[k]; style(); sfx('win'); G.ui.modal({ title: '归光', compact: true, body: el('div', { class: 'aw-card', style: vars(F) + ';text-align:center' }, [pic(F, 190), el('h4', { text: F.name }), el('p', { text: F.story }), el('p', { class: 'r', text: `战斗中「光程」走满时，${G.SPECIES[F.from].name}可以归光一次，持续 ${TURNS} 回合。` })]) }); }
   // The first click needs the creature in the team; the thing in the world says so when it is not there.
+  (G.needMon = G.needMon || []).push(() => (opened() ? LINES.filter((k) => !got(k)).map((k) => (m) => m.sp === FORMS[k].from) : [])); // must not be released, see js/panels.js
   const withMon = (k, f) => () => { if (teamMon(k)) f(who(k)); else say([`这里好像在等 ${G.SPECIES[FORMS[k].from].name}。带它一起来吧。`], ''); };
   const DO = {
     moss: [
@@ -400,7 +402,7 @@
   });
 
   // ================================================================ codex, detail panel, the page in the menu
-  function pic(F, size, dark) { const r = 2, cv = el('canvas', { width: size * r, height: size * r, style: `width:${size}px;height:${size}px` }), d = () => { const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, size, size); try { G.ui.drawMonFit(c, F.id, size, { t: 0, silhouette: !!dark }); } catch (e) { /* sprite not there yet */ } }; d(); if (G.spriteWhen) G.spriteWhen(F.id, d); return cv; }
+  function pic(F, size, dark) { if (dark) return G.ui.monIcon(F.id, size, { silhouette: true }); const r = 2, cv = el('canvas', { width: size * r, height: size * r, style: `width:${size}px;height:${size}px` }), d = () => { const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, size, size); try { G.ui.drawMonFit(c, F.id, size, { t: 0, silhouette: !!dark }); } catch (e) { /* sprite not there yet */ } }; d(); if (G.spriteWhen) G.spriteWhen(F.id, d); return cv; }
   const lockHint = (F) => (opened() ? F.hint : '有一份光还在路上。七位守护者都认可你之后，它才找得到这里。');
   const block = (F) => { style(); const g = got(F.line); return el('div', {}, [el('div', { class: 'sf-sec', text: '归光' }), el('div', { class: 'aw-block', style: vars(F) }, [pic(F, 84, !g), el('div', {}, [el('b', { text: g ? F.name : '？？？' }), el('div', { text: g ? F.story : lockHint(F) }), g ? el('div', { class: 'muted', text: `${TURNS} 回合，${F.tell}。专属招式「${F.move.name}」：${F.move.brief}。` }) : null].filter(Boolean))])]); };
   (G.monDetailExt = G.monDetailExt || []).push((mon) => { const F = byBase(mon.sp); return F && opened() ? block(F) : null; });

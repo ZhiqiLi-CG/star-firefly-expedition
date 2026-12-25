@@ -439,7 +439,7 @@
 
     G.ui.modal({
       title: '星灵小屋', body: wrap, wide: true,
-      buttons: [{ label: '离开', primary: true, onClick: (close) => close() }],
+      buttons: [{ label: '离开', onClick: (close) => close() }],
       onClose: () => { running = false; cancelAnimationFrame(raf); G.save(); },
     });
     raf = requestAnimationFrame(frame);

@@ -227,7 +227,7 @@
       G.ui.modal({ title: `挑战者 · ${c.name}`, body: el('div', { class: 'rv-row' }, [cv, el('div', { class: 'rv-info' }, [
         el('div', { class: 'muted', text: `${c.role}　·　${G.PLANETS[c.planet].name}挑战者 ${chBeaten(c.planet)} / ${chOf(c.planet).length}` }),
         el('div', { class: 'rv-q', text: `“${c.hi[c.hi.length - 1]}”` }),
-        el('div', { class: 'rv-team' }, foes.map((m) => { const i = el('div', { class: 'rv-ico' + (G.S.seen[m.sp] ? '' : ' sil') }); try { i.appendChild(G.ui.monIcon(m.sp, 44)); } catch (e) { /* icon not ready */ } return i; })),
+        el('div', { class: 'rv-team' }, foes.map((m) => { const i = el('div', { class: 'rv-ico' + (G.S.seen[m.sp] ? '' : ' sil') }); try { i.appendChild(G.ui.monIcon(m.sp, 44, G.S.seen[m.sp] ? undefined : { silhouette: true })); } catch (e) { /* icon not ready */ } return i; })),
         el('div', { text: `${foes.length} 只星灵，最高 Lv.${Math.max(...foes.map((m) => m.lv))}${q.w ? `　（已击败 ${q.w} 次，这次更强）` : ''}` }),
         el('div', { class: 'num', text: `获胜奖励：${chCoins(c)} 星币` + (item ? `、${G.ITEMS[item[0]].name}×${item[1]}` : '') }),
         el('div', { class: 'muted', text: '自愿切磋，不影响主线。输了没有损失，会回到萤火号修复。' }),

@@ -473,6 +473,7 @@
   // ================================================================== m2 第四个声部
   const LS = '老潜水员 螺叔', M2X = [280, 408], SH = [[436, 486], [482, 502], [582, 502], [630, 480]];
   const VOICE = [{ n: '高声部', d: '会飞的，灰扑扑的，翠原遍地都是的那种小鸟', ok: (m) => /^plain_2/.test(m.sp) }, { n: '中声部', d: '潮系的星灵，它们天生会数拍子', ok: (m) => hasEl(m, 'tide') }, { n: '低声部', d: '苔系的星灵，哼起来像树根翻身', ok: (m) => hasEl(m, 'moss') }, { n: '火声部', d: '焰系的星灵。火的声音是「噼啪」，最难合拍，也最暖和', ok: (m) => hasEl(m, 'flame') }];
+  (G.needMon = G.needMon || []).push(() => { const r = R('m2'); return r.s === 1 ? [0, 1, 2].filter((k) => !(r.v || {})[k]).map((k) => VOICE[k].ok) : r.s === 3 ? [VOICE[3].ok] : []; }); // must not be released, see js/panels.js
   let song = null; // { seq, i, mode: 'play'|'you', t, lit, round }
   const songGap = 0.62;
   function newSong(len, voices) { const s = []; while (s.length < len) { const v = G.randInt(0, voices - 1); if (s.length > 1 && s[s.length - 1] === v && s[s.length - 2] === v) continue; s.push(v); } if (voices === 4 && !s.includes(3)) s[2] = 3; return s; }

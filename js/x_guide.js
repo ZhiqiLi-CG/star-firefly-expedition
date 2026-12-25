@@ -288,7 +288,7 @@
       body.scrollTop = 0;
     };
     tabs.forEach((t, i) => bar.appendChild(E('div', { class: 'tab', text: t[0], onclick: () => show(i) })));
-    G.ui.modal({ title: '巡航员手册', wide: true, body: E('div', { class: 'guide-wrap' }, [bar, body]), buttons: [{ label: '关闭', primary: true, onClick: (close) => close() }] });
+    G.ui.modal({ title: '巡航员手册', wide: true, body: E('div', { class: 'guide-wrap' }, [bar, body]), buttons: [{ label: '关闭', onClick: (close) => close() }] });
     show(0);
   }
 

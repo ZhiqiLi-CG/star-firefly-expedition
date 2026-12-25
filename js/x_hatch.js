@@ -26,6 +26,7 @@
     { name: '相安', need: 30, coins: 600, lean: 5, x: 1, text: '两束光互不相扰，慢慢叠匀。孩子学得最像，能力偏向更多。' },
     { name: '相逐', need: 45, coins: 900, lean: 3, x: 1.5, text: '两束光你追我赶，叠得很慢。余光也因此更亮，效果是平常的 1.5 倍。' },
   ];
+  const TWO = '双属性的伙伴，两种光都算：传下的招式是它的哪种属性，就留哪种余光（都不是就留第一种）；本体只要有一种和余光相同，就是同源。';
   const ORE_N = 2;           // ores of each parent's element
   const PLAIN_COINS = 200;   // 普 has no ore of its own: coins instead
 
@@ -67,7 +68,7 @@
   const peek = () => obj(G.S && G.S.hatch) || { eggs: [], rest: {}, seen: {} };
   const has = () => !!(G.S && G.S.started && G.S.flags && (G.S.flags[OPEN] || peek().met));
   const roster = () => (G.S.team || []).concat(G.S.box || []);
-  const el1 = (sp) => { const e = G.SPECIES[sp] && G.SPECIES[sp].el; return Array.isArray(e) ? e[0] : e; };
+  const elsOf = (sp) => [].concat((G.SPECIES[sp] && G.SPECIES[sp].el) || []), el1 = (sp) => elsOf(sp)[0];
   // first form of an evolution line
   const PREV = {}; let prevN = 0;
   function rootOf(sp) {
@@ -103,21 +104,34 @@
     return { coins, ore };
   }
   const lack = (c) => { for (const id in c.ore) if (G.itemCount(id) < c.ore[id]) return `${G.ITEMS[id].name}不够`; return G.S.coins < c.coins ? '星币不够' : ''; };
-  // everything the stand can tell before the pilot decides. a: body, b: trace
-  function preview(a, b) {
-    const sp = rootOf(a.sp), be = el1(sp), te = el1(rootOf(b.sp)), k = kindOf(be, te), S = G.SPECIES[sp];
+  // Two elements, both count: the trace takes the element of the handed-on move if the parent has it (otherwise the first);
+  // the body answers with the same element if it has it (同源), otherwise with its first.
+  function lights(a, b, mv) {
+    const A = elsOf(a.sp), B = elsOf(b.sp), M = G.MOVES[mv], te = M && B.includes(M.el) ? M.el : B[0];
+    return { be: A.includes(te) ? te : A[0], te };
+  }
+  // everything the stand can tell before the pilot decides. a: body, b: trace, mv: the move to hand on
+  function preview(a, b, mv) {
+    const sp = rootOf(a.sp), { be, te } = lights(a, b, mv), k = kindOf(be, te), S = G.SPECIES[sp];
     const lv = G.clamp(Math.floor(Math.min(a.lv, b.lv) / 2), LV.min, Math.min(LV.max, S.evo ? S.evo.lv - 1 : LV.max));
     const mid = Math.round(((a.iv || 0) + (b.iv || 0)) / 2);
     return { sp, be, te, k, lv, st: bestStat(b.sp), iv: [G.clamp(mid - 3, 0, 31), G.clamp(mid + 5, 0, 31)], tr: trait(be, te, k), cost: costOf(be, te, k), need: KINDS[k].need, lum: a.lum || b.lum ? 0.1 : 0.025, moves: giftMoves(b) };
   }
   function lay(a, b, mv) {
     if (!a || !b || a === b || blocked(a) || blocked(b) || st().eggs.length >= slots()) return null;
-    const p = preview(a, b); if (!p.moves.includes(mv) || lack(p.cost)) return null;
+    const p = preview(a, b, mv); if (!p.moves.includes(mv) || lack(p.cost)) return null;
     G.S.coins -= p.cost.coins; for (const id in p.cost.ore) G.addItem(id, -p.cost.ore[id]);
     const s = st(), id3 = (m) => ({ uid: m.uid, name: G.monName(m), sp: m.sp });
     const egg = { id: (s.made += 1), sp: p.sp, lv: p.lv, iv: G.randInt(p.iv[0], p.iv[1]), nat: (Math.random() < 0.5 ? a : b).nat, lum: Math.random() < p.lum ? 1 : 0, be: p.be, te: p.te, k: p.k, st: p.st, mv, a: id3(a), b: id3(b), need: p.need, got: 0 };
     s.eggs.push(egg); s.rest[a.uid] = s.rest[b.uid] = REST; s.steps = G.S.stats.steps;
     G.save(); G.hud.refresh(); badge(true); return egg;
+  }
+  // give an egg up: its light goes back, so the parents need no rest (unless another egg of theirs is still on the way)
+  function discard(egg) {
+    const s = st(), i = s.eggs.indexOf(egg); if (i < 0) return false;
+    s.eggs.splice(i, 1);
+    for (const p of [egg.a, egg.b]) if (!s.eggs.some((e) => e.a.uid === p.uid || e.b.uid === p.uid)) delete s.rest[p.uid];
+    G.save(); badge(true); return true;
   }
   const ready = (e) => e.got >= e.need;
   function warm(e, n) {
@@ -179,8 +193,8 @@
   const draw0 = G.drawCreature, bufA = document.createElement('canvas'), bufB = document.createElement('canvas'), bufC = document.createElement('canvas');
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   const mix = (h, k) => { const n = parseInt(h.slice(1), 16), f = (s) => Math.round(((n >> s) & 255) * (1 - k) + 255 * k); return '#' + ((1 << 24) | (f(16) << 16) | (f(8) << 8) | f(0)).toString(16).slice(1); };
-  // colours of the glow: the darkest element colours are lifted so they still read as light
-  const lightOf = (e) => (e === 'shade' ? '#8f7ae0' : e === 'rock' ? '#e0a860' : e === 'gear' ? '#a9cbe6' : e === 'venom' ? '#d25cc0' : G.ELS[e].color);
+  // colours of the glow: the darkest element colours are lifted so they still read as light; 普 and 械 are grey as chips and get a hue no other trace has
+  const lightOf = (e) => (e === 'shade' ? '#8f7ae0' : e === 'rock' ? '#e0a860' : e === 'venom' ? '#d25cc0' : e === 'plain' ? '#96a62a' : e === 'gear' ? '#2f8bff' : G.ELS[e].color);
   function drawMarked(ctx, sp, x, y, size, o) {
     const S = G.SPECIES[sp], M = G.SPRITE_META && G.SPRITE_META[sp], s = (size * ((S && S.look && S.look.scale) || 1)) / 100, col = lightOf(o.mark);
     const R = (M ? M.span * 1.12 : 78) * s, cy = y - (M ? M.cy * Math.cos(M.pitch) : 45) * s, T = ctx.getTransform(), t = o.t || 0;
@@ -277,7 +291,7 @@
 .ht-pay{display:flex;align-items:center;gap:10px;flex:none}.ht-pay .c{flex:1;min-width:0;font-size:12px;color:#c9d8ec}.ht-pay .bad{color:#ff9a8a}
 .ht-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:#a9c0dc;padding:0 24px}
 .ht-eggs{display:flex;gap:12px;height:396px}.ht-egg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 16px;border-radius:14px;border:1px solid rgba(124,190,220,.3);background:rgba(16,28,62,.72);font-size:13px;text-align:center}
-.ht-egg canvas{width:176px;height:150px}.ht-egg .bar{width:100%;height:12px;flex:none}.ht-egg p{margin:0}
+.ht-egg canvas{width:176px;height:150px}.ht-egg .bar{width:100%;height:12px;flex:none}.ht-egg p{margin:0}.ht-egg{position:relative}#ui .ht-drop{position:absolute;right:10px;top:10px}
 .ht-dex{display:flex;gap:14px;font-size:13px;line-height:1.55}.ht-grid{display:grid;grid-template-columns:repeat(15,26px);grid-auto-rows:25px;gap:2px;flex:none}
 .ht-grid>*{display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px}
 #ui .ht-cell{padding:0;border:1px solid rgba(124,190,220,.16);background:rgba(20,34,72,.55);cursor:pointer;color:#fff6d0}#ui .ht-cell.on{border-color:#ffe36e}#ui .ht-cell:hover{border-color:#7cf3dc}
@@ -318,6 +332,11 @@
     };
     render(); return m;
   }
+  // the move decides which light of a two-element parent stays, so it is settled first
+  function withMove(v) {
+    const p = preview(v.a, v.b, v.mv); if (p.moves.includes(v.mv)) return p;
+    v.mv = p.moves.find((id) => G.MOVES[id].el === p.te && G.MOVES[id].pow > 0) || p.moves[0] || null; return preview(v.a, v.b, v.mv);
+  }
   function pairView(v, render, modal) {
     const all = roster(); if (!all.includes(v.a)) v.a = null; if (!all.includes(v.b)) v.b = null;
     const rank = (m) => (blocked(m) ? (unfit(m) ? 0 : 10) : 100) + bondOf(m), mons = all.slice().sort((p, q) => rank(q) - rank(p) || q.lv - p.lv);
@@ -325,12 +344,12 @@
       if (m === v.a) v.a = null; else if (m === v.b) v.b = null; else { const why = blocked(m); if (why) { sfx('error'); G.ui.toast(unfit(m) ? `${G.monName(m)}：${why}。` : bondOf(m) < BOND ? `${G.monName(m)} 和你还不够熟。去「更多玩法 · 小屋」陪陪它，好感到 Lv${BOND} 再来。` : `${G.monName(m)} 刚分过光，再赢 ${peek().rest[m.uid]} 场战斗就歇好了。`, 3200); return; } if (!v.a) v.a = m; else v.b = m; }
       sfx('click'); v.mv = null; render();
     };
-    const list = el('div', { class: 'ht-list' }, mons.map((m) => { const why = blocked(m), on = m === v.a ? '本体' : m === v.b ? '余光' : ''; return el('button', { class: 'ht-it' + (on ? ' on' : '') + (why ? ' off' : ''), 'data-uid': m.uid, onclick: () => pick(m) }, [icon(m, 40), el('div', {}, [el('b', { text: G.monName(m) }), el('small', {}, [chip(el1(m.sp)), `Lv.${m.lv}　`, why || on || `好感 ${bondOf(m)}`])])]); }));
+    const list = el('div', { class: 'ht-list' }, mons.map((m) => { const why = blocked(m), on = m === v.a ? '本体' : m === v.b ? '余光' : ''; return el('button', { class: 'ht-it' + (on ? ' on' : '') + (why ? ' off' : ''), 'data-uid': m.uid, onclick: () => pick(m) }, [icon(m, 40), el('div', {}, [el('b', { text: G.monName(m) }), el('small', {}, [elsOf(m.sp).slice(0, why ? 1 : 2).map(chip), `Lv.${m.lv}　`, why || on || `好感 ${bondOf(m)}`])])]); }));
     list.addEventListener('scroll', () => { v.top = list.scrollTop; }); setTimeout(() => { list.scrollTop = v.top; }, 0);
-    const [cv, c] = hi(536, 132), p = v.a && v.b ? preview(v.a, v.b) : null; cv.className = 'ht-cv';
+    const [cv, c] = hi(536, 132), p = v.a && v.b ? withMove(v) : null; cv.className = 'ht-cv';
     const W = 536, H = 132;
     live(cv, (t) => {
-      const ca = v.a && lightOf(el1(rootOf(v.a.sp))), cb = v.b && lightOf(el1(rootOf(v.b.sp))); hills(c, W, H, t, ca, cb);
+      const ca = v.a && lightOf(p ? p.be : el1(v.a.sp)), cb = v.b && lightOf(p ? p.te : el1(v.b.sp)); hills(c, W, H, t, ca, cb);
       [[v.a, 0.2, '本体', '孩子长得像它'], [v.b, 0.8, '余光', '孩子留着它的光']].forEach(([m, q, n, d], i) => {
         const x = W * q; c.beginPath(); c.ellipse(x, 102, 56, 11, 0, 0, TAU); c.fillStyle = 'rgba(245,238,220,.9)'; c.fill(); c.strokeStyle = '#22304f'; c.lineWidth = 2; c.stroke(); c.beginPath(); c.ellipse(x, 101, 42, 7, 0, 0, TAU); c.fillStyle = m ? mix(i ? cb : ca, 0.25) : '#8fb3b8'; c.fill();
         if (m) { const M = G.SPRITE_META && G.SPRITE_META[m.sp], bb = M && M.bb, tall = bb ? (bb[3] - bb[1]) * 2 * M.span : 90, wide = bb ? (bb[2] - bb[0]) * 2 * M.span : 90, L = G.SPECIES[m.sp].look; G.drawCreature(c, m.sp, x, 102, (Math.min(86 / tall, 130 / wide) * 100) / ((L && L.scale) || 1), { flip: !i, t: t + i, lum: !!m.lum, mark: G.markOf(m), noShadow: true }); }
@@ -342,10 +361,9 @@
     const main = el('div', { class: 'ht-main' }, [el('div', { class: 'ht-stage' }, [cv, swap])]);
     if (!p) {
       const one = v.a || v.b, n = mons.filter((m) => !blocked(m)).length;
-      main.appendChild(el('div', { class: 'ht-empty' }, [el('div', { class: 'title', text: one ? '再请一位站上来' : '请两位和你很熟的伙伴站上来' }), el('div', { text: '先选的是本体，后选的留下余光。放上之后，结果会先给你看，不满意就换。' }), n < 2 ? el('div', { style: 'color:#ffd98a', text: `能站上来的有 ${n} 位。去「更多玩法 · 小屋」抚摸、喂食、玩耍，好感到 Lv${BOND} 就行。` }) : null]));
+      main.appendChild(el('div', { class: 'ht-empty' }, [el('div', { class: 'title', text: one ? '再请一位站上来' : '请两位和你很熟的伙伴站上来' }), el('div', { text: '先选的是本体，后选的留下余光。放上之后，结果会先给你看，不满意就换。' }), el('div', { text: TWO }), n < 2 ? el('div', { style: 'color:#ffd98a', text: `能站上来的有 ${n} 位。去「更多玩法 · 小屋」抚摸、喂食、玩耍，好感到 Lv${BOND} 就行。` }) : null]));
       return el('div', { class: 'ht' }, [list, main]);
     }
-    if (!p.moves.includes(v.mv)) v.mv = p.moves.find((id) => G.MOVES[id].el === p.te && G.MOVES[id].pow > 0) || p.moves[0] || null;
     const K = KINDS[p.k], c0 = p.cost, full = st().eggs.length >= slots(), known = peek().seen[p.be + '|' + p.te], M = v.mv && G.MOVES[v.mv];
     main.appendChild(el('div', { class: 'ht-info' }, [
       el('div', { class: 'ht-tr', style: '--c:' + lightOf(p.te) }, [el('div', {}, [el('b', { text: p.tr.name }), chip(p.be), ' + ', chip(p.te), '　', kindTag(p.k), known ? null : el('span', { style: 'color:#7cf3dc', text: '没见过的余光' })]), el('div', { text: p.tr.text + '。' }), el('div', { class: 'muted', style: 'font-size:12px', text: K.text })]),
@@ -366,9 +384,15 @@
       live(cv, (T) => { c.clearRect(0, 0, 200, 170); const go = ready(e); drawEgg(c, 100, 90 - (go ? Math.abs(Math.sin(T * 5)) * 4 : 0), 42, e.be, e.te, T, k, { tilt: Math.sin(T * (go ? 9 : 1.3)) * (go ? 0.1 : 0.03), crack: go ? 0.35 : 0 }); });
       cards.push(el('div', { class: 'ht-egg' }, [cv, el('div', { class: 'title', text: `${name(e.sp)}的光卵` }), el('p', {}, [kindTag(e.k), `${e.a.name} 与 ${e.b.name}`]), el('p', { class: 'muted', text: `余光「${t.name}」　带着「${G.MOVES[e.mv] ? G.MOVES[e.mv].name : '？'}」` }),
         el('div', { class: 'bar' }, [el('div', { class: 'fill', style: `width:${Math.min(100, k * 100)}%` })]), el('p', {}, ['暖意 ', el('b', { class: 'num', text: `${Math.floor(e.got)} / ${e.need}` })]),
-        ready(e) ? el('button', { class: 'btn primary', text: '叫醒它', onclick: () => { modal.close(); scene(e); } }) : el('p', { class: 'muted', style: 'font-size:12px', text: `赢一场 +2，双亲每有一位在队伍里再 +1（现在 ${here} 位）；对手是巡航员、首领或在塔里再 +1。每走 ${STEPS} 步 +1。对手比队伍低 20 级以上，赢一场只 +1。` })]));
+        ready(e) ? el('button', { class: 'btn primary', text: '叫醒它', onclick: () => { modal.close(); scene(e); } }) : el('p', { class: 'muted', style: 'font-size:12px', text: `赢一场 +2，双亲每有一位在队伍里再 +1（现在 ${here} 位）；对手是巡航员、首领或在塔里再 +1。每走 ${STEPS} 步 +1。对手比队伍低 20 级以上，赢一场只 +1。` }),
+        el('button', { class: 'btn small ht-drop', text: '不带它了', onclick: () => askDrop(e, render) })]));
     }
     return el('div', { class: 'ht-eggs' }, cards);
+  }
+  function askDrop(e, render) {
+    G.ui.modal({ title: '把光还回去？', compact: true, body: el('p', { class: 'ui-confirm-text', text: `${name(e.sp)}的光卵会散开，光回到 ${e.a.name} 和 ${e.b.name} 身上，它们不用再歇。\n攒下的暖意（${Math.floor(e.got)} / ${e.need}）没有了，花掉的矿石和星币也不退。` }), buttons: [
+      { label: '继续带着', primary: true },
+      { label: '还回去', danger: true, onClick: (close) => { close(); if (discard(e)) { sfx('aw_fade'); G.ui.toast('光卵散成两束光，各自回去了。', 3000); } render(); } }] });
   }
   function dexView(v) {
     const seen = st().seen, n = Object.keys(seen).length, box = el('div', { class: 'ht-dex' });
@@ -458,5 +482,5 @@
     Q(4, 'ht_2', '光卵 · 第二只提篮', '孵出 3 颗光卵。暖暖正在编第二只提篮，编好就交给你。', SLOT2, () => Math.min(SLOT2, peek().born || 0), { coins: 1000, items: { capsule3: 1 } });
     Q(5, 'ht_4', '光卵 · 十种叫法', '在余光谱上点亮 10 格不同的余光。本体和余光对调，也算另一种。', 10, () => Math.min(10, kinds()), { coins: 3000, items: { capsule3: 2, remint: 2 } });
   }
-  G.hatch = { KINDS, TRACE, PLACE, BOND, REST, SLOT2, STEPS, open, dex, scene, lay, hatch, preview, blocked, unfit, trait, traitOf, kindOf, warm, winWarmth, ready, slots, rootOf, state: st, source, drawEgg };
+  G.hatch = { KINDS, TRACE, PLACE, BOND, REST, SLOT2, STEPS, open, dex, scene, lay, hatch, discard, lightOf, preview, blocked, unfit, trait, traitOf, kindOf, warm, winWarmth, ready, slots, rootOf, state: st, source, drawEgg };
 })();

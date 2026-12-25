@@ -474,7 +474,7 @@
       } else main = E('div', { class: 'lo-grid scroll' }, S[view.tab].map((q) => { const c = chapters(q), n = c.filter((x) => x.open).length, k = isKnown(q); return E('button', { class: 'card lo-card', style: `--lc:${colOf(q)}`, onclick: () => go(q) }, [G.ui.monIcon(face(q), 48, { silhouette: !k }), E('div', {}, [E('div', { class: 'n', text: k ? nameOf(q) : '？？？' }), E('div', { class: 'lo-sm t', style: 'color:var(--lc)', text: k ? titleOf(q) : '尚未相识' }), E('div', { class: 'muted lo-sm', text: `${n} / ${c.length} 章` })]), unread(q) ? E('span', { class: 'lo-new', text: '新' }) : null]); }));
       return E('div', { class: 'lo-hub' }, [head, top, main]);
     }
-    m = G.ui.modal({ title: '传记', wide: true, cls: 'lore', body: wrap, buttons: [{ label: '返回书架', onClick: () => { view.tab = view.tab || 'm'; view.q = null; draw(); } }, { label: '关闭', primary: true, onClick: (close) => close() }] });
+    m = G.ui.modal({ title: '传记', wide: true, cls: 'lore', body: wrap, buttons: [{ label: '返回书架', onClick: () => { view.tab = view.tab || 'm'; view.q = null; draw(); } }, { label: '关闭', onClick: (close) => close() }] });
     draw(); return m;
   }
   const open = (tab) => show({ tab: tab || 'm' }, true);

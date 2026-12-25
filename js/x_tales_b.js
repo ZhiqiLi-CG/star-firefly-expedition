@@ -337,6 +337,7 @@
   const RING = [398, 470];
   let hold = null; // { t0, n, x, y } while counting
   const ground = () => G.S.team.find((m) => m.hp > 0 && G.SPECIES[m.sp].el.some((e) => e === 'rock' || e === 'moss'));
+  (G.needMon = G.needMon || []).push(() => (at('v3') === 2 ? [(m) => G.SPECIES[m.sp].el.some((e) => e === 'rock' || e === 'moss')] : [])); // must not be released, see js/panels.js
   function talkChaser() {
     const s = at('v3'), N = '追电手 鸢昔';
     if (s === 0) say(['站那儿别动。……三、四、五。', '轰！听见没？那道雷离我们五里。', '我是追电手，看见闪就数，数到响。整颗星球没人比我追得近。', '你也有伙伴？正好。风还没起来，比一场，输的人替赢的人扛风筝。'], N, () => { step('v3', 1); chaserFight1(); });

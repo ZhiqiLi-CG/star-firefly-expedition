@@ -23,7 +23,7 @@
   function injectStyle() {
     if (document.getElementById('learn-style')) return;
     document.head.appendChild(el('style', { id: 'learn-style', text: `
-.ln-new{display:flex;gap:12px;align-items:center;padding:8px 12px}
+.ln-new{display:flex;gap:12px;align-items:center}.ln-new canvas{flex:none}.ln-new .card{flex:1;min-width:0}
 .ln-four{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .ln-mv{display:block;width:100%;text-align:left;font:inherit;color:inherit;padding:8px 12px;box-sizing:border-box;border-left:5px solid var(--c)!important}
 .ln-four .ln-mv{cursor:pointer}.ln-four .ln-mv.sel{outline:2px solid #ff9a8a;outline-offset:1px}
@@ -58,7 +58,7 @@
       win = G.ui.modal({
         title: `${G.monName(mon)} 想学会新技能`, wide: true, closable: false, cls: 'ln-win',
         body: [
-          card(id, null, 'div'),
+          el('div', { class: 'ln-new' }, [G.ui.monIcon(mon.sp, 64, { lum: !!mon.lum, mark: G.markOf ? G.markOf(mon) : null }), card(id, null, 'div')]),
           el('div', { class: 'ln-sub', text: '它已经记住四招了。选一招忘掉，或者四招都留着。没留下的那一招，以后可以在特训舱重新学。' }),
           el('div', { class: 'ln-four' }, cards),
         ],

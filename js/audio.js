@@ -37,6 +37,15 @@
     s.connect(f); f.connect(g); g.connect(dest || sfxBus);
     s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
   }
+  // noise that grows until dur, then stops
+  function swell(dur, vol, t, ftype, f0, f1) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = ftype;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.95); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.04);
+    s.connect(f); f.connect(g); g.connect(sfxBus);
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
   // sequence of [midi, startOffset, dur]
   function seq(notes, type, vol, slide) {
     const t = ctx.currentTime;
@@ -81,6 +90,28 @@
     win() { seq([[67, 0, 0.14], [67, 0.16, 0.14], [67, 0.32, 0.14], [72, 0.48, 0.3], [76, 0.8, 0.2], [79, 1.0, 0.6]], 'square', 0.2); },
     lose() { seq([[67, 0, 0.3], [64, 0.3, 0.3], [60, 0.6, 0.3], [55, 0.9, 0.7]], 'triangle', 0.4); },
     error() { tone(150, 0.12, 'sawtooth', 0.3); tone(130, 0.16, 'sawtooth', 0.3, ctx.currentTime + 0.13); },
+    // 归光 (js/x_awaken.js): notes of the journey tune (F A C), kept below the battle music. The three signature moves land 1.2 s in.
+    aw_full() { seq([[77, 0, 0.5], [81, 0.12, 0.5], [84, 0.24, 0.9]], 'sine', 0.1); tone(mtof(96), 0.8, 'sine', 0.03, ctx.currentTime + 0.36); },
+    aw_call() { const t = ctx.currentTime; tone(260, 0.95, 'sine', 0.1, t, 1046, null, 0.6); tone(520, 0.95, 'sine', 0.04, t, 2093, null, 0.7); swell(0.95, 0.12, t, 'bandpass', 600, 4200); },
+    aw_form() { const t = ctx.currentTime; tone(130, 0.5, 'sine', 0.2, t, 45); seq([[65, 0, 1.3], [72, 0.05, 1.3], [77, 0.1, 1.3], [81, 0.15, 1.3]], 'triangle', 0.07); noise(0.5, 0.1, t, 'highpass', 5000, 9000); },
+    aw_set() { seq([[77, 0, 0.5], [84, 0.07, 0.7]], 'triangle', 0.1); tone(110, 0.25, 'sine', 0.14, null, 55); },
+    aw_moss() { // wings of seeds, then all of them at once
+      const t = ctx.currentTime;
+      for (let i = 0; i < 12; i++) noise(0.08, 0.05 + i * 0.012, t + i * 0.1, 'bandpass', 900 + i * 160, 1600 + i * 200);
+      seq([[65, 0, 0.3], [69, 0.2, 0.3], [72, 0.4, 0.3], [77, 0.6, 0.3], [81, 0.8, 0.4]], 'triangle', 0.1);
+      noise(0.35, 0.26, t + 1.2, 'lowpass', 2600, 300); seq([[77, 1.22, 0.7], [81, 1.28, 0.7], [84, 1.34, 0.9]], 'sine', 0.07);
+    },
+    aw_tide() { // it comes from far away
+      const t = ctx.currentTime;
+      swell(1.2, 0.2, t, 'lowpass', 220, 1500); tone(58, 1.25, 'sine', 0.1, t, 110, null, 1.0);
+      noise(0.8, 0.2, t + 1.2, 'lowpass', 2400, 160); tone(120, 0.5, 'sine', 0.14, t + 1.2, 42); seq([[69, 1.3, 0.9], [74, 1.38, 0.9]], 'sine', 0.05);
+    },
+    aw_flame() { // two short calls, and the day answers
+      const t = ctx.currentTime;
+      tone(560, 0.2, 'triangle', 0.12, t + 0.05, 1120); tone(700, 0.34, 'triangle', 0.12, t + 0.32, 1400); swell(0.6, 0.12, t + 0.6, 'bandpass', 500, 3600);
+      seq([[65, 1.2, 1.1], [72, 1.2, 1.1], [77, 1.2, 1.1], [81, 1.24, 1.1], [84, 1.28, 1.2]], 'triangle', 0.055); noise(0.45, 0.16, t + 1.2, 'highpass', 3000, 7000); tone(140, 0.35, 'sine', 0.14, t + 1.2, 50);
+    },
+    aw_fade() { seq([[84, 0, 0.4], [81, 0.16, 0.4], [77, 0.32, 0.5], [72, 0.5, 0.9]], 'sine', 0.09); tone(880, 0.9, 'sine', 0.025, null, 2600, null, 0.4); },
   };
 
   // ---------- music ----------
