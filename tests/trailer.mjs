@@ -14,14 +14,45 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(h
 const OUT = path.join(root, 'demo'), TAKES = path.join(OUT, '.takes'); fs.mkdirSync(TAKES, { recursive: true });
 const arg = (n) => { const a = process.argv.find((x) => x === '--' + n || x.startsWith('--' + n + '=')); return a ? a.split('=')[1] || true : null; };
 const log = (...a) => console.log(`[${new Date().toISOString().slice(11, 19)}]`, ...a);
-const FPS = 30, BEAT = 0.5, W = 1440, H = 900, K = W / 960; // positions below are the game's own 960x600
+const FPS = 30, W = 1440, H = 900, K = W / 960; // positions below are the game's own 960x600
 
 // ---------------------------------------------------------------- music
-// One tune all the way through, written for this game: F major (I – V – vi – IV) on a flute while travelling, the relative minor on
-// brass over a sixteenth-note bass when it is a fight. Each shot names the dress it wants (`mood`); the tune starts again with each dress.
-const LEVEL = { open: -20.5, calm: -20, first: -19, journey: -18, quiet: -21, dusk: -16.8, warm: -17.8, step1: -15.3, step2: -14, climax: -10.9, ask: -20, end: -18 }; // mean loudness in dB
-function music(shots, total, file) {
-  const SR = 44100, N = Math.ceil(total * SR), L = new Float32Array(N), R = new Float32Array(N), TAU = Math.PI * 2, E8 = BEAT / 2;
+// One piece from the first frame to the last, written for this game: one clock (BAR), F major and its relative D minor, one motif (C F A – G F).
+// The picture never starts or stops the music. The score below is counted in bars and hung on the film at one point: the bar line in which
+// the returned light arrives. Hits, catches and the hatching only add a sound of their own on top.
+const BAR = 1.4205, Q = BAR / 4;
+// block: bars, section, chords (one per bar), tune ("note/quarters", 0 = rest), lead instruments, pad, pluck, bass, drums, level in dB [from, to], fill in the last bar
+const A1 = '72/1 77/1 81/2 79/1 77/3 76/1 79/1 84/2 82/1 79/3 81/1 77/1 74/2 76/1 77/3 74/1 77/1 82/2 81/1 79/3';
+const A2 = '74/1 77/1 81/2 79/1 81/3 82/1 81/1 77/2 79/1 77/3 74/1 79/1 82/2 81/1 79/1 76/2 77/6 0/2';
+const SCORE = {
+  main: { at: ['awaken', 71], blocks: [
+    { sec: '1 fight', key: 'D minor', bars: 8, ch: 'Dm Dm Bb C Dm Gm A Dm', tune: '74/1 77/1 81/2 79/1 77/3 74/1 77/1 82/2 79/1 76/3 77/1 81/1 86/2 82/1 79/3 81/1 79/1 76/1 73/1 74/4', lead: { brass: 0.085 }, pad: 0.045, pluck: 0.03, bass: 'drive', drums: 'full', db: [-15.4, -14.6] },
+    { sec: '2 opening', key: 'F major', bars: 4, ch: 'F F Bb C', tune: '0/4 72/1 77/3 0/4 74/1 79/3', lead: { bell: 0.06 }, pad: 0.05, db: [-23.5, -22] },
+    { sec: '2 opening', key: 'F major', bars: 8, ch: 'F F C C Dm Dm Bb C', tune: A1, lead: { flute: 0.12 }, pad: 0.05, pluck: 0.018, bass: 'long', db: [-21.6, -21] },
+    { sec: '2 opening', key: 'F major', bars: 8, ch: 'Dm Dm Bb Bb Gm C F F', tune: A2, lead: { flute: 0.12, bell: 0.015 }, pad: 0.05, pluck: 0.035, bass: 'long', drums: 'soft', db: [-20.8, -20], fill: 1 },
+    { sec: '3 travel', key: 'F major', bars: 8, ch: 'F F C C Dm Dm Bb C', tune: '72/1 77/1 81/1 84/1 79/1 77/1 81/2 76/1 79/1 84/1 82/1 79/3 76/1 81/1 79/1 77/1 74/1 76/1 77/2 74/1 74/1 77/1 82/1 84/1 81/1 79/3', lead: { flute: 0.12, pluck: 0.05 }, pad: 0.05, pluck: 0.045, bass: 'walk', drums: 'light', db: [-19.8, -19.3] },
+    { sec: '3 travel', key: 'F major', bars: 8, ch: 'Bb C Am Dm Bb F Gm C', tune: '77/1 82/1 86/2 84/1 82/1 79/2 81/1 84/1 88/2 86/1 84/1 81/2 82/1 81/1 77/2 81/1 79/1 77/2 79/1 82/1 81/1 79/1 76/1 79/1 84/2', lead: { flute: 0.11, pluck: 0.06 }, pad: 0.055, pluck: 0.045, bass: 'walk', drums: 'travel', db: [-19, -18.6], fill: 1 },
+    { sec: '3 travel', key: 'F major', bars: 8, ch: 'F F C C Dm Dm Bb C', tune: '84/1 89/1 93/2 91/1 89/3 88/1 91/1 96/2 94/1 91/3 93/1 89/1 86/2 88/1 89/3 86/1 89/1 94/2 93/1 91/3', under: A1, lead: { flute: 0.075, bell: 0.02 }, underLead: { pluck: 0.09, flute: 0.05 }, pad: 0.06, pluck: 0.04, bass: 'walk', drums: 'travel', db: [-18.5, -18] },
+    { sec: '3 travel', key: 'F major', bars: 4, ch: 'Dm Dm Bb Bb', tune: '74/1 77/1 81/2 79/1 81/3 82/1 81/1 77/2 79/1 77/3', lead: { flute: 0.12, pluck: 0.05 }, pad: 0.06, pluck: 0.045, bass: 'walk', drums: 'travel', db: [-18, -17.8] },
+    { sec: '3 travel', key: 'F major, turning to D minor on its dominant', bars: 2, ch: 'Gm A', tune: '79/1 82/1 79/1 77/1 76/1 73/1 76/1 81/1', lead: { flute: 0.12, brass: 0.02 }, pad: 0.065, pluck: 0.045, bass: 'walk', drums: 'travel', db: [-17.6, -16.8], fill: 1, rise: 1 },
+    { sec: '4 battle', key: 'D minor', bars: 6, ch: 'Dm Dm Bb C Dm Dm', tune: '74/1 77/1 81/2 79/1 77/3 74/1 77/1 82/2 84/1 82/1 79/2 81/1 86/1 89/2 88/1 86/3', lead: { brass: 0.075, flute: 0.03 }, pad: 0.05, pluck: 0.035, bass: 'drive', drums: 'full', db: [-15.8, -15.2] },
+    { sec: '4 battle', key: 'D minor, opening to F major', bars: 4, ch: 'Gm Bb C C', tune: '79/2 82/2 77/2 82/2 79/4 76/2 79/2', lead: { flute: 0.09, brass: 0.03 }, pad: 0.065, pluck: 0.05, bass: 'walk', drums: 'toms', db: [-16.4, -16.6] },
+    { sec: '5 returned light', key: 'F major', bars: 2, ch: 'Bb C', tune: '77/2 82/2 79/2 84/2', lead: { flute: 0.08, bell: 0.03 }, pad: 0.07, pluck: 0.05, bass: 'long', drums: 'roll', db: [-17, -15.5], rise: 2 },
+    { sec: '5 returned light', key: 'F major', bars: 6, ch: 'F C Dm Bb F F', tune: '72/1 77/1 81/2 79/1 76/1 84/2 81/1 77/1 86/2 84/1 82/1 86/1 88/1 89/6 0/2', lead: { brass: 0.085, flute: 0.07, bell: 0.02 }, octave: 1, pad: 0.07, pluck: 0.04, bass: 'drive', drums: 'full', thin: 2, db: [-11.2, -11.8] },
+    { sec: '6 ending', key: 'F major', bars: 3, ch: 'Bb Gm C', tune: '74/2 77/2 82/3 79/1 76/4', lead: { flute: 0.12 }, pad: 0.05, bass: 'long', db: [-20, -21] },
+    { sec: '6 ending', key: 'F major', bars: 4, ch: 'F Bb F F', tune: '72/1 77/1 81/2 79/1 77/3 77/8', lead: { flute: 0.1, bell: 0.05 }, pad: 0.07, bass: 'long', db: [-18.5, -20] },
+  ] },
+  short: { at: ['awaken', 9], blocks: [
+    { sec: '1 travel', key: 'F major', bars: 4, ch: 'F C Dm Bb', tune: '72/1 77/1 81/2 79/1 76/1 84/2 81/1 77/1 74/2 77/1 82/1 81/1 79/1', lead: { flute: 0.12, pluck: 0.05 }, pad: 0.05, pluck: 0.045, bass: 'walk', drums: 'light', db: [-19.5, -18.5] },
+    { sec: '1 travel', key: 'F major', bars: 2, ch: 'Gm C', tune: '79/1 82/1 86/2 84/1 82/1 79/2', lead: { flute: 0.11, bell: 0.03 }, pad: 0.06, pluck: 0.045, bass: 'walk', drums: 'travel', db: [-18, -17.5] },
+    { sec: '2 returned light', key: 'F major', bars: 2, ch: 'Bb C', tune: '77/2 82/2 79/2 84/2', lead: { flute: 0.09, brass: 0.02 }, pad: 0.07, pluck: 0.05, bass: 'walk', drums: 'roll', db: [-16.5, -15], rise: 2 },
+    { sec: '2 returned light', key: 'F major', bars: 3, ch: 'F Bb C', tune: '72/1 77/1 81/2 74/1 77/1 82/2 79/1 84/1 88/2', lead: { brass: 0.085, flute: 0.07, bell: 0.02 }, octave: 1, pad: 0.07, pluck: 0.04, bass: 'drive', drums: 'full', db: [-11.4, -11.4] },
+    { sec: '3 ending', key: 'F major', bars: 4, ch: 'F Bb F F', tune: '89/4 0/1 82/1 81/1 79/1 77/8', lead: { flute: 0.1, bell: 0.05 }, pad: 0.07, bass: 'long', db: [-16.5, -19] },
+  ] },
+};
+const CHORD = { F: [41, 53, 57, 60], C: [36, 52, 55, 60], Dm: [38, 50, 53, 57], Bb: [34, 50, 53, 58], Gm: [43, 50, 55, 58], A: [33, 49, 52, 57], Am: [45, 52, 57, 60] }; // bass, then the voices, close to each other
+function music(shots, total, file, score) {
+  const SR = 44100, N = Math.ceil(total * SR), L = new Float32Array(N), R = new Float32Array(N), TAU = Math.PI * 2;
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
   const put = (t, dur, f, pan = 0) => { const a = Math.max(0, Math.floor(t * SR)), b = Math.min(N, Math.floor((t + dur) * SR)); for (let i = a; i < b; i++) { const v = f((i - a) / SR); L[i] += v * (1 - Math.max(0, pan)); R[i] += v * (1 + Math.min(0, pan)); } };
   let seed = 7; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296) * 2 - 1;
@@ -30,8 +61,8 @@ function music(shots, total, file) {
   const snare = (t, g = 1) => put(t, 0.2, (x) => (rnd() * 0.5 + Math.sin(TAU * 190 * x) * 0.3) * Math.exp(-x * 22) * 0.5 * g);
   const hat = (t, g = 1) => { let p = 0; put(t, 0.06, (x) => { const n = rnd(), v = n - p; p = n; return v * Math.exp(-x * 70) * 0.16 * g; }, 0.3); };
   const tone = (t, dur, m, g, kind, pan = 0) => { const f = hz(m); put(t, dur, (x) => {
-    const rel = Math.min(1, (dur - x) / 0.04), p = TAU * f * x; let e, w;
-    if (kind === 'pad') { e = Math.min(1, x / 0.08) * Math.exp(-x * 0.5); w = Math.sin(p) + 0.35 * Math.sin(2 * p + 0.3) + 0.2 * Math.sin(3 * p + 1); }
+    const rel = Math.min(1, (dur - x) / (kind === 'pad' ? 0.3 : 0.04)), p = TAU * f * x; let e, w;
+    if (kind === 'pad') { e = Math.min(1, x / 0.22) * Math.exp(-x * 0.18); w = Math.sin(p) + 0.35 * Math.sin(2 * p + 0.3) + 0.2 * Math.sin(3 * p + 1); }
     else if (kind === 'bass') { e = Math.min(1, x / 0.008) * Math.exp(-x * 5); w = Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.25 * Math.sin(3 * p); }
     else if (kind === 'flute') { e = Math.min(1, x / 0.05); const v = p + 0.9 * Math.sin(TAU * 5.2 * x) * Math.min(1, x / 0.25); w = Math.sin(v) + 0.18 * Math.sin(2 * v) + 0.06 * Math.sin(3 * v) + rnd() * 0.02; }
     else if (kind === 'brass') { e = Math.min(1, x / 0.03) * (0.75 + 0.25 * Math.exp(-x * 4)); w = 0; for (let k = 1; k <= 7; k++) w += Math.sin(k * p) / k; w *= 0.7; }
@@ -41,89 +72,92 @@ function music(shots, total, file) {
   const boom = (t, g = 1) => put(t, 0.8, (x) => (Math.sin(TAU * (36 * x + 50 * (1 - Math.exp(-x * 14)) / 14)) * 0.9 + rnd() * 0.35 * Math.exp(-x * 9)) * Math.exp(-x * 5) * 0.85 * g);
   const crash = (t, g = 1) => put(t, 1.6, (x) => rnd() * Math.exp(-x * 2.6) * 0.26 * g);
   const riser = (t, dur, g = 1) => put(t, dur, (x) => { const k = x / dur; return (rnd() * 0.2 * k * k + Math.sin(TAU * (110 * x + 165 * x * x / dur)) * 0.1 * k) * g; });
-  const MAJ = [[53, 57, 60], [48, 52, 55], [50, 53, 57], [46, 50, 53]], MIN = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]];
-  const TMAJ = [[72, 0, 77, 81, 0, 79, 77, 0], [76, 0, 72, 76, 0, 79, 76, 0], [74, 0, 77, 81, 0, 84, 81, 0], [77, 0, 74, 70, 0, 74, 77, 0]]; // eighth notes, 0 = rest
-  const TMIN = [[74, 0, 77, 81, 0, 79, 77, 0], [74, 0, 70, 74, 0, 77, 74, 0], [72, 0, 77, 81, 0, 84, 81, 0], [79, 0, 76, 72, 0, 76, 79, 0]];
-  const len = (row, pos, E8) => { let n = 1; while (pos + n < 8 && !row[pos + n]) n++; return n * E8; };
-  const secs = []; for (const s of shots) { const q = secs[secs.length - 1], minor = /dusk|step|climax/.test(s.mood); if (q && q.mood === s.mood) q.b = s.at + s.len; else secs.push({ mood: s.mood, a: s.at, b: s.at + s.len, from: q && q.minor === minor && minor && /step|climax/.test(q.mood) && /step|climax/.test(s.mood) ? q.from : s.at, minor }); }
-  const hush = shots.filter((s) => s.hush).map((s) => [s.at + s.len - s.hush, s.at + s.len]), muted = (t) => hush.some(([a, b]) => t >= a - 0.01 && t < b - 0.01);
-  for (const s of secs) { const slow = /open|calm|ask/.test(s.mood) ? 1.8 : 1, bar8 = E8 * slow, bars = Math.max(1, Math.round((s.b - s.a) / (bar8 * 4)) / 2); s.e8 = (s.b - s.a) / (bars * 8); }
-  for (const s of secs) for (let t = s.a, E8 = s.e8, BEAT = 2 * s.e8; t < s.b - 0.01; t += E8) {
-    if (muted(t)) continue; const e = Math.round((t - s.a) / E8), bar = Math.floor(e / 8), pos = e % 8, m = s.mood, ch = (s.minor ? MIN : MAJ)[bar % 4], row = (s.minor ? TMIN : TMAJ)[bar % 4], tn = row[pos], arp = ch[[0, 1, 2, 1, 0, 2, 1, 2][pos]] + 24;
-    const pad = { open: 0.05, calm: 0.05, first: 0.05, journey: 0.06, quiet: 0.055, dusk: 0.06, warm: 0.055, step1: 0.045, step2: 0.05, climax: 0.06, ask: 0.03 }[m]; if (m === 'end') continue;
-    if (pos % 2 === 0) ch.forEach((n, i) => tone(t, BEAT * 1.05, n + 12, pad, 'pad', i === 0 ? 0 : i === 1 ? 0.4 : -0.4));
-    if (/open|calm|first|journey|quiet|ask/.test(m) && tn) tone(t, Math.min(len(row, pos, E8) * 0.96, s.b - t), tn, m === 'ask' ? 0.13 : 0.12, 'flute', 0.1);
-    if (/open|calm|first|journey/.test(m)) tone(t, 0.22, arp, 0.045, 'pluck', pos % 2 ? 0.5 : -0.5);
-    if (m === 'calm' && pos === 0) tone(t, 1.6, ch[0] - 12, 0.12, 'bass');
-    if (m === 'first') { if (pos === 0 || pos === 5) tone(t, 0.6, ch[0] - 12, 0.13, 'bass'); if (pos === 0) kick(t, 0.3); if (pos % 2) hat(t, 0.3); }
-    if (m === 'journey') { if (pos === 0) tone(t, 0.9, ch[0] - 12, 0.17, 'bass'); if (pos === 4) tone(t, 0.9, ch[2] - 12, 0.13, 'bass'); if (pos === 0 || pos === 4) kick(t, 0.45); if (pos === 2 || pos === 6) snare(t, 0.22); if (pos % 2) hat(t, 0.5); }
-    if (m === 'quiet' && pos === 0) tone(t, 1.6, ch[0] + 24, 0.05, 'bell', -0.3);
-    if (m === 'dusk') { if (pos === 0 || pos === 3 || pos === 6) tom(t, pos ? 0.6 : 0.95); if (pos % 2 === 0) tone(t, 0.3, ch[0] - 12, 0.15, 'bass'); tone(t, 0.2, arp - 12, 0.05, 'pluck', pos % 2 ? 0.5 : -0.5); if (tn) tone(t, len(row, pos, E8) * 0.94, tn - 12, 0.07, 'flute', 0.1); hat(t, 0.45); }
-    if (m === 'warm') { if (tn) { tone(t, 0.5, tn, 0.1, 'pluck', 0.15); tone(t, 1, tn + 12, 0.03, 'bell', -0.3); } tone(t, 0.16, arp, 0.04, 'pluck', pos % 2 ? 0.5 : -0.5); if (pos === 0 || pos === 5) tone(t, 0.5, ch[0] - 12, 0.15, 'bass'); if (pos === 0) kick(t, 0.4); }
-    if (/step|climax/.test(m)) {
-      const k = m === 'step1' ? 0 : m === 'step2' ? 1 : 2; tone(t, 0.12, ch[0] - 12, 0.17, 'bass'); if (k) tone(t + E8 / 2, 0.12, ch[0] - (pos % 4 === 3 ? 5 : 0), 0.13, 'bass');
-      if (pos % (k ? 2 : 4) === 0) kick(t, 1); if (pos === 2 || pos === 6) snare(t, k ? 1 : 0.7); hat(t, 1); if (k) hat(t + E8 / 2, 0.6); tone(t, 0.2, arp, 0.035, 'pluck', pos % 2 ? 0.5 : -0.5);
-      if (tn) { tone(t, len(row, pos, E8) * 0.94, tn - 12, k ? 0.085 : 0.05, 'brass', -0.1); if (k > 1) tone(t, len(row, pos, E8) * 0.94, tn, 0.05, 'brass', 0.25); } if (k > 1 && pos === 0) tone(t, BEAT * 4, ch[2] + 24, 0.035, 'flute', -0.3);
-    }
+  // the one clock: every note of the film is counted from bar 1
+  const pin = shots.find((s) => s.take.startsWith(score.at[0])), zero = pin.at + pin.form - (score.at[1] - 1) * BAR, T = (bar, q = 0) => zero + bar * BAR + q * Q; // bar 0 = the first bar
+  const hush = shots.map((s, i) => s.black && [s.at + s.len - s.hush, shots[i + 1].at - 0.03]).find(Boolean), mute = (t) => hush && t >= hush[0] && t < hush[1];
+  const note = (t, ...a) => { if (t >= -0.02 && t < total && !mute(t)) tone(Math.max(0, t), ...a); }, on = (t, f, ...a) => { if (t >= 0 && t < total && !mute(t)) f(t, ...a); };
+  const blocks = []; let b0 = 0; for (const b of score.blocks) { blocks.push({ ...b, b0, ch: b.ch.split(' ') }); b0 += b.bars; }
+  const chordAt = (t) => { const n = (t - zero) / BAR, b = blocks.find((q) => n < q.b0 + q.bars) || blocks[blocks.length - 1]; return CHORD[b.ch[Math.max(0, Math.min(b.bars - 1, Math.floor(n - b.b0)))]]; };
+  [-1.5, -1, -0.5].forEach((q, k) => on(T(0, q), tom, 0.4 + k * 0.2)); // a short pick-up into bar 1
+  for (const b of blocks) {
+    const sing = (tune, lead) => { let q = 0; for (const w of tune.split(' ')) { const [m, d] = w.split('/').map(Number); if (m) for (const k in lead) { const g = lead[k], t = T(b.b0, q); note(t, k === 'bell' ? 1.8 : k === 'pluck' ? 0.6 : d * Q * 0.97 + 0.03, k === 'bell' ? m + 12 : k === 'brass' ? m - 12 : m, g, k, k === 'flute' ? 0.1 : k === 'brass' ? -0.1 : -0.25); if (b.octave && k === 'brass') note(t, d * Q * 0.97, m, g * 0.55, 'brass', 0.25); } q += d; } if (q !== b.bars * 4) throw new Error(`score: ${b.sec} has ${q} quarters for ${b.bars} bars`); };
+    sing(b.tune, b.lead); if (b.under) sing(b.under, b.underLead);
+    b.ch.forEach((name, i) => {
+      const [root, ...v] = CHORD[name], lo = root > 40 ? root : root + 12, bar = b.b0 + i, last = i === b.bars - 1, still = b.thin && i >= b.bars - b.thin, x = (p) => T(bar, p / 2), next = b.ch[i + 1] === name;
+      if (i && b.ch[i - 1] === name) { /* the pad of the bar before is still sounding */ } else { let n = 1; while (b.ch[i + n] === name) n++; v.forEach((m, k) => note(x(0), n * BAR + 0.22, m + 12, b.pad, 'pad', [0, 0.4, -0.4][k])); }
+      if (still) { if (i === b.bars - b.thin) { on(x(0), kick, 1); note(x(0), 2.4, lo, 0.16, 'bass'); } return; } // the chord rings, the band has stopped
+      if (b.pluck) for (let p = 0; p < 8; p++) note(x(p), 0.24, v[[0, 1, 2, 1, 0, 2, 1, 2][p]] + 24, b.pluck * (p % 2 ? 0.8 : 1), 'pluck', p % 2 ? 0.5 : -0.5);
+      if (b.bass === 'long') note(x(0), BAR, lo, 0.1, 'bass');
+      if (b.bass === 'walk') for (const [p, up, g] of [[0, 0, 0.16], [3, 0, 0.09], [4, 7, 0.12], [6, next ? 0 : 7, 0.09]]) note(x(p), 0.5, up ? (lo < 48 ? lo + 7 : lo - 5) : lo, g, 'bass');
+      if (b.bass === 'drive') for (let p = 0; p < 8; p++) note(x(p), 0.17, lo + (p === 6 ? (lo < 48 ? 7 : -5) : 0), p % 2 ? 0.12 : 0.17, 'bass');
+      const D = b.drums, roll = b.fill && last;
+      if (D === 'soft') { on(x(0), kick, 0.22); if (i >= 4) [2, 4, 6].forEach((p) => on(x(p), hat, 0.35)); }
+      if (D === 'light') { on(x(0), kick, 0.4); on(x(4), snare, 0.12); [2, 4, 6].forEach((p) => on(x(p), hat, 0.5)); }
+      if (D === 'travel') { on(x(0), kick, 0.5); on(x(5), kick, 0.28); if (!roll) on(x(4), snare, 0.26); for (let p = 1; p < 8; p++) on(x(p), hat, p % 2 ? 0.3 : 0.55); }
+      if (D === 'toms') { [0, 3, 6].forEach((p, k) => on(x(p), tom, [0.9, 0.5, 0.6][k])); for (let p = 0; p < 8; p += 2) on(x(p), hat, 0.45); if (i > 1) on(x(4), snare, 0.22); }
+      if (D === 'full') { [0, 3, 4].forEach((p, k) => on(x(p), kick, [1, 0.6, 0.85][k])); [2, 6].forEach((p) => on(x(p), snare, 0.85)); for (let p = 0; p < 8; p++) on(x(p), hat, p % 2 ? 0.6 : 1); }
+      if (D === 'roll') { [0, 3, 4].forEach((p) => on(x(p), kick, last ? 0.7 : 0.5)); for (let p = 0; p < (last ? 7 : 8); p++) { on(x(p), tom, (last ? 0.55 : 0.3) + p * 0.04); if (last) on(x(p), snare, 0.3 + p * 0.09); on(x(p), hat, 0.5); } }
+      if (roll) { [4, 5, 6, 6.5, 7, 7.5].forEach((p, k) => on(x(p), k % 2 ? snare : tom, 0.2 + k * 0.07)); [0, 1, 2, 3].forEach((k) => note(x(4 + k), 0.3, v[k % 3] + 24 + (k > 2 ? 12 : 0), 0.05, 'pluck', 0.3)); } // a fill that climbs into the next section
+    });
+    if (b.rise) riser(T(b.b0 + b.bars - b.rise), b.rise * BAR, 0.45 + 0.2 * b.rise);
   }
-  // each dress to its level
-  const g = secs.map((s) => { const a = Math.floor(s.a * SR), b = Math.min(N, Math.floor(s.b * SR)); if (s.mood === 'end') return 1; let q = 0, n = 0; for (let i = a; i < b; i++) { const v = L[i] * L[i] + R[i] * R[i]; if (v > 1e-7) { q += v / 2; n++; } } return 10 ** (LEVEL[s.mood] / 20) / Math.sqrt(q / Math.max(1, n)); });
-  secs.forEach((s, j) => { const a = Math.floor(s.a * SR), b = Math.min(N, Math.floor(s.b * SR)); for (let i = a; i < b; i++) { const w = Math.min(1, (i - a) / (0.03 * SR)), v = j ? g[j - 1] + (g[j] - g[j - 1]) * w : g[j]; L[i] *= v; R[i] *= v; } });
-  // accents: a boom on every hit, a small bell figure when something good happens, a tick on every click
-  for (const s of shots) { const loud = 10 ** ((LEVEL[s.mood] + 15) / 20);
-    for (const h of s.hit || []) { boom(s.at + h, Math.min(0.95, 0.62 * loud)); if (/step2|climax/.test(s.mood)) crash(s.at + h, 0.6); }
-    for (const b of s.bell || []) [77, 81, 84, 89].forEach((m, i) => tone(s.at + b + i * 0.07, 1.4, m, 0.075, 'bell', i % 2 ? 0.4 : -0.4));
-    for (const k of s.tick || []) put(s.at + k, 0.05, (x) => Math.sin(TAU * 1500 * x) * Math.exp(-x * 90) * 0.22);
-    if (s.rise) riser(s.at + s.len - (s.hush || 0) - s.rise, s.rise, 0.9); }
-  const end = secs.find((s) => s.mood === 'end'); if (end) { [41, 48, 53, 57, 60, 65, 69].forEach((m, i) => tone(end.a, total - end.a, m, 0.11, 'pad', (i % 3 - 1) * 0.4)); [[72, 0], [77, 0.5], [81, 1]].forEach(([m, d]) => tone(end.a + d, d === 1 ? 1.8 : 0.5, m, 0.12, 'flute', 0.1)); tone(end.a, 2.5, 77, 0.05, 'bell'); }
+  // levels: each block is brought to its level, and the gain moves over the last bar before a block, never in a step (only the arrival of the light is quick)
+  const pts = blocks.flatMap((b) => { const a = Math.max(0, Math.floor(T(b.b0) * SR)), z = Math.min(N, Math.floor(T(b.b0 + b.bars) * SR)); let q = 0, n = 0; for (let i = a; i < z; i++) { const v = L[i] * L[i] + R[i] * R[i]; if (v > 1e-7) { q += v / 2; n++; } } const own = 10 * Math.log10(q / Math.max(1, n)); return [[T(b.b0), b.db[0] - own], [T(b.b0 + b.bars) - (b.db[1] < -12 && blocks[blocks.indexOf(b) + 1]?.db[0] > -12 ? 0.05 : BAR * 0.75), b.db[1] - own]]; });
+  let pi = 0; const target = (t) => { const b = blocks.find((q) => t < T(q.b0 + q.bars)) || blocks[blocks.length - 1]; return b.db[0]; };
+  for (let i = 0; i < N; i++) { const t = i / SR; while (pi < pts.length - 2 && t >= pts[pi + 1][0]) pi++; const [t0, d0] = pts[pi], [t1, d1] = pts[pi + 1], k = Math.min(1, Math.max(0, (t - t0) / (t1 - t0))); let g = 10 ** ((d0 + (d1 - d0) * k) / 20); if (hush && t > hush[0] - 0.05 && t < hush[1]) g *= Math.max(0, 1 - (t - hush[0] + 0.05) / 0.5); L[i] *= g; R[i] *= g; }
+  // accents on top of the running music: a boom on every hit, a small bell figure (notes of the chord that is sounding) when something good happens, a tick on every click
+  for (const s of shots) {
+    for (const h of s.hit || []) { const loud = 10 ** ((target(s.at + h) + 15) / 20); boom(s.at + h, Math.min(0.95, 0.62 * loud)); if (loud > 0.9) crash(s.at + h, 0.6); }
+    for (const b of s.bell || []) { const v = chordAt(s.at + b).slice(1); [v[0] + 24, v[1] + 24, v[2] + 24, v[0] + 36].forEach((m, i) => tone(s.at + b + i * 0.07, 1.4, m, 0.07, 'bell', i % 2 ? 0.4 : -0.4)); }
+    for (const k of s.tick || []) put(s.at + k, 0.05, (x) => Math.sin(TAU * 1500 * x) * Math.exp(-x * 90) * 0.22); }
   const buf = Buffer.alloc(44 + N * 4), fadeA = total - 0.9, soft = (v) => (Math.abs(v) < 0.42 ? v : Math.sign(v) * (0.42 + 0.24 * Math.tanh((Math.abs(v) - 0.42) / 0.24)));
   buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
   for (let i = 0; i < N; i++) { const t = i / SR, f = Math.min(1, t / 0.03) * Math.min(1, Math.max(0, (total - t) / (total - fadeA))); buf.writeInt16LE(Math.round(soft(L[i]) * f * 27500), 44 + i * 4); buf.writeInt16LE(Math.round(soft(R[i]) * f * 27500), 46 + i * 4); }
   fs.writeFileSync(file, buf);
+  const secs = []; for (const b of blocks) { const q = secs[secs.length - 1]; if (q && q.section === b.sec) q.bars += b.bars; else secs.push({ section: b.sec, from: +T(b.b0).toFixed(3), bar: b.b0 + 1, bars: b.bars, key: b.key }); } return { bar_seconds: BAR, bpm: +(240 / BAR).toFixed(2), first_bar_at: +zero.toFixed(3), sections: secs };
 }
 // ---------------------------------------------------------------- the two cuts
-// t take · a where the piece starts in the take (from its marks) · n seconds · mood dress of the music · k shot number in the storyboard
-// hit, bell, tick: seconds in the take where a boom, a bell figure, a click belong. Everything sits on the half-second grid (quarter seconds in the fights).
+// t take · a where the piece starts in the take (from its marks) · n seconds · k shot number in the storyboard
 // t take · a, b where the piece starts and ends in the take (from its marks): a piece ends when its action is over and has rested
-// x the way in: 'mix' a short dissolve, 'dip' through black, none = a cut · mood dress of the music · k shot number
+// x the way in: 'mix' a short dissolve, 'dip' through black, none = a cut · k shot number
 // black: seconds of black after the piece (its last 0.45 s fade out)
 // hit, bell, tick: seconds in the take where a boom, a bell figure, a click belong · cap [text, from, to (negative = before the end), style, height %]
 // a move's name in the cold open: from just before it starts until just after it lands, under our creature or over the foe, in the colour of its element
 const move = (name, i, style, after = 0.4) => [name, (m) => m['fx' + i] - (i === 1 ? 0.4 : 0.24), (m) => m['hit' + i] + after, 'mv-' + style, style.startsWith('our') ? 85.5 : 11];
 const MAIN = [
   // the cold open: one fight, five blows, then black and silence before the title (the two pieces are one take, the join is not seen)
-  { k: 'A1', name: '冷开场：周天蛟四分一度，赤脉熔王爆焰，三环合度，熔岩', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, mood: 'step1', hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4], cap: [move('四分一度', 1, 'our-plain', 1.35), move('爆炎', 2, 'foe-flame'), move('三环合度', 3, 'our-star'), move('熔岩涌', 4, 'foe-flame', 0.65)] },
-  { k: 'A2', name: '冷开场：最后一口气，引力坍缩', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 2.45, black: 0.95, mood: 'step2', hit: (m) => m.hit5, hush: 1.6, cap: [move('引力坍缩', 5, 'our-star')] },
-  { k: '01', name: '片头菜单：新的旅程', t: 'n_title', x: 'mix', a: () => 0, b: (m) => m.go + 0.5, mood: 'open', tick: (m) => m.go },
-  { k: '02', name: '接个人', t: 'n_talk', x: 'dip', a: () => 0, b: (m, l) => l, mood: 'open' },
-  { k: '03', name: '选第一位搭档', t: 'starter', x: 'mix', a: () => 0, b: (m) => m.yes + 0.3, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.5, -0.9, 'play', 8]] },
-  { k: '04', name: '舰桥，星图，选翠原星出发', t: 'n_ship', x: 'mix', a: () => 0.3, b: (m) => m.fly + 0.8, mood: 'calm', tick: (m) => m.planet },
-  { k: '05', name: '着陆，走路，遇见第一只野生星灵', t: 'n_ship', x: 'mix', a: (m) => m.land + 0.1, b: (m) => m.menu, mood: 'calm', tick: (m) => m.meet, cap: [['走近它', (m) => m.there + 0.1, (m) => m.battle - 0.05, 'play', 90]] },
-  { k: '06', name: '第一场战斗：技能，招式，命中', t: 'n_ship', a: (m) => m.menu, b: (m) => m.hit + 0.75, mood: 'first', tick: (m) => m.click, hit: (m) => m.hit, cap: [['先削弱', 0.5, -0.5, 'play', 14]] },
-  { k: '07', name: '背包，胶囊，收容成功', t: 'n_ship', x: 'mix', a: (m) => m.bag - 0.9, b: (m) => m.caught + 0.9, mood: 'first', tick: (m) => m.throw, bell: (m) => m.caught - 0.7, cap: [['再收容', 0.5, 3.6, 'play', 14]] },
-  { k: '08', name: '新伙伴排到队首', t: 'n_team', x: 'mix', a: () => 0, b: (m) => m.first + 1.1, mood: 'journey', tick: (m) => m.first },
-  { k: '09', name: '它循着脚印刨出东西', t: 'n_dig', x: 'mix', a: (m) => m.go - 1, b: (m) => m.done + 1.1, mood: 'journey', bell: (m) => m.hit, cap: [['带它去探路', 0.5, 3.4, 'play', 14]] },
+  { k: 'A1', name: '冷开场：周天蛟四分一度，赤脉熔王爆焰，三环合度，熔岩', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4], cap: [move('四分一度', 1, 'our-plain', 1.35), move('爆炎', 2, 'foe-flame'), move('三环合度', 3, 'our-star'), move('熔岩涌', 4, 'foe-flame', 0.65)] },
+  { k: 'A2', name: '冷开场：最后一口气，引力坍缩', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 2.45, black: 0.95, hit: (m) => m.hit5, hush: 1.6, cap: [move('引力坍缩', 5, 'our-star')] },
+  { k: '01', name: '片头菜单：新的旅程', t: 'n_title', x: 'mix', a: () => 0, b: (m) => m.go + 0.5, tick: (m) => m.go },
+  { k: '02', name: '接个人', t: 'n_talk', x: 'dip', a: () => 0, b: (m, l) => l },
+  { k: '03', name: '选第一位搭档', t: 'starter', x: 'mix', a: () => 0, b: (m) => m.yes + 0.3, tick: (m) => m.pick, cap: [['你会选哪只？', 0.5, -0.9, 'play', 8]] },
+  { k: '04', name: '舰桥，星图，选翠原星出发', t: 'n_ship', x: 'mix', a: () => 0.3, b: (m) => m.fly + 0.8, tick: (m) => m.planet },
+  { k: '05', name: '着陆，走路，遇见第一只野生星灵', t: 'n_ship', x: 'mix', a: (m) => m.land + 0.1, b: (m) => m.menu, tick: (m) => m.meet, cap: [['走近它', (m) => m.there + 0.1, (m) => m.battle - 0.05, 'play', 90]] },
+  { k: '06', name: '第一场战斗：技能，招式，命中', t: 'n_ship', a: (m) => m.menu, b: (m) => m.hit + 0.75, tick: (m) => m.click, hit: (m) => m.hit, cap: [['先削弱', 0.5, -0.5, 'play', 14]] },
+  { k: '07', name: '背包，胶囊，收容成功', t: 'n_ship', x: 'mix', a: (m) => m.bag - 0.9, b: (m) => m.caught + 0.9, tick: (m) => m.throw, bell: (m) => m.caught - 0.7, cap: [['再收容', 0.5, 3.6, 'play', 14]] },
+  { k: '08', name: '新伙伴排到队首', t: 'n_team', x: 'mix', a: () => 0, b: (m) => m.first + 1.1, tick: (m) => m.first },
+  { k: '09', name: '它循着脚印刨出东西', t: 'n_dig', x: 'mix', a: (m) => m.go - 1, b: (m) => m.done + 1.1, bell: (m) => m.hit, cap: [['带它去探路', 0.5, 3.4, 'play', 14]] },
   // further on
-  { k: '11', name: '云鲸从头顶过去', t: 'whale', x: 'dip', a: () => 0.1, b: () => 4.3, mood: 'journey', cap: [['穹风星', 0.6, 3.4, 'name', 88]] },
-  { k: '15', name: '分光台：两位伙伴，中间一颗光卵', t: 'hatch', x: 'mix', a: () => 0.1, b: (m) => m.egg, mood: 'warm', tick: (m) => m.pair, cap: [['两束光，叠出一只新的', (m) => m.pair + 0.3, -0.3, 'play', 7]] },
-  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.1, b: () => 4.35, mood: 'warm', bell: () => 1.75 },
-  { k: '14', name: '图鉴停在曜炎狐：最初那只小狐狸的样子一路变过来', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 3.2, mood: 'warm', tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
-  { k: '16', name: '坠日', t: 'twin', x: 'dip', a: () => 0.1, b: () => 3.7, mood: 'dusk', cap: [['炽岩星', 0.6, 3.4, 'name', 88]] },
-  { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.3, mood: 'step1', tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
-  { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, mood: 'dusk', tick: (m) => m.pick, cap: [['下一站：星渊', 0.5, -0.3, 'story', 9]] },
-  { k: '21', name: '归光：四十年前出发的光', t: 'awaken', x: 'dip', a: () => 0.2, b: (m) => m.form, mood: 'dusk', tick: (m) => m.press, rise: 1.6, hush: 0.25, cap: [['你最初选的那只', 0.6, (m) => m.press + 0.85, 'name', 50]] },
-  { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + 0.5, mood: 'climax', bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
-  { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back - 0.1, mood: 'ask', cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
-  { k: '23', name: '片名', t: 'title', x: 'mix', a: (m) => m.back, b: (m) => m.back + 5.3, mood: 'end', cap: [['免费，无需下载', 1.1, 3.15, 'play', 74], ['点开就能玩', 3.2, 5.3, 'play', 74]] },
+  { k: '11', name: '云鲸从头顶过去', t: 'whale', x: 'dip', a: () => 0.1, b: () => 4.3, cap: [['穹风星', 0.6, 3.4, 'name', 88]] },
+  { k: '15', name: '分光台：两位伙伴，中间一颗光卵', t: 'hatch', x: 'mix', a: () => 0.1, b: (m) => m.egg, tick: (m) => m.pair, cap: [['两束光，叠出一只新的', (m) => m.pair + 0.3, -0.3, 'play', 7]] },
+  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.1, b: () => 4.35, bell: () => 1.75 },
+  { k: '14', name: '图鉴停在曜炎狐：最初那只小狐狸的样子一路变过来', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 3.2, tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
+  { k: '16', name: '坠日', t: 'twin', x: 'dip', a: () => 0.1, b: () => 3.7, cap: [['炽岩星', 0.6, 3.4, 'name', 88]] },
+  { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.3, tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
+  { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, tick: (m) => m.pick, cap: [['下一站：星渊', 0.5, -0.3, 'story', 9]] },
+  { k: '21', name: '归光：四十年前出发的光', t: 'awaken', x: 'dip', a: () => 0.8, b: (m) => m.form, tick: (m) => m.press },
+  { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + 0.5, bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
+  { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back - 0.1, cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
+  { k: '23', name: '片名', t: 'title', x: 'mix', a: (m) => m.back, b: (m) => m.back + 5.3, cap: [['免费，无需下载', 1.1, 3.15, 'play', 74], ['点开就能玩', 3.2, 5.3, 'play', 74]] },
 ];
 const SHORT = [
-  { k: '1', name: '选第一位搭档', t: 'starter', a: (m) => m.pick - 1.9, b: (m) => m.pick + 0.6, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.2, -0.1, 'play', 8]] },
-  { k: '2', name: '它的招式命中', t: 'n_ship', x: 'mix', a: (m) => m.hit - 0.9, b: (m) => m.hit + 1.1, mood: 'journey', hit: (m) => m.hit },
-  { k: '3', name: '收容成功', t: 'n_ship', x: 'mix', a: (m) => m.caught - 1.4, b: (m) => m.caught + 0.95, mood: 'journey', bell: (m) => m.caught - 0.7 },
-  { k: '4', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.45, b: () => 3.2, mood: 'journey', bell: () => 1.75, cap: [['两束光，叠出一只新的', 0.35, -0.1, 'play', 6]] },
-  { k: '5', name: '归光：四十年前出发的光', t: 'awaken', x: 'mix', a: (m) => m.press - 1.15, b: (m) => m.sigmenu, mood: 'step2', tick: (m) => m.press, bell: (m) => m.form + 0.05, cap: [['你最初选的那只', 0.25, (m) => m.arr, 'name', 50]] },
-  { k: '6', name: '把天叫亮', t: 'awaken', a: (m) => m.fx + 0.25, b: (m) => m.hit + 1.5, mood: 'climax', hit: (m) => m.hit },
-  { k: '7', name: '片名', t: 'title', x: 'dip', a: (m) => m.back + 0.3, b: (m) => m.back + 4.35, mood: 'end', cap: [['免费，无需下载', 0.6, 3.9, 'play', 72], ['点开就能玩', 1.6, 3.9, 'play', 84]] },
+  { k: '1', name: '选第一位搭档', t: 'starter', a: (m) => m.pick - 1.9, b: (m) => m.pick + 0.6, tick: (m) => m.pick, cap: [['你会选哪只？', 0.2, -0.1, 'play', 8]] },
+  { k: '2', name: '它的招式命中', t: 'n_ship', x: 'mix', a: (m) => m.hit - 1.1, b: (m) => m.hit + 0.7, hit: (m) => m.hit },
+  { k: '3', name: '收容成功', t: 'n_ship', x: 'mix', a: (m) => m.caught - 1.6, b: (m) => m.caught + 0.95, bell: (m) => m.caught - 0.7 },
+  { k: '4', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.45, b: () => 3.2, bell: () => 1.75, cap: [['两束光，叠出一只新的', 0.35, -0.1, 'play', 6]] },
+  { k: '5', name: '归光：四十年前出发的光', t: 'awaken', x: 'mix', a: (m) => m.press - 1.15, b: (m) => m.sigmenu, tick: (m) => m.press, bell: (m) => m.form + 0.05 },
+  { k: '6', name: '把天叫亮', t: 'awaken', a: (m) => m.fx + 0.25, b: (m) => m.hit + 1.5, hit: (m) => m.hit },
+  { k: '7', name: '片名', t: 'title', x: 'dip', a: (m) => m.back + 0.3, b: (m) => m.back + 4.35, cap: [['免费，无需下载', 0.6, 3.9, 'play', 72], ['点开就能玩', 1.6, 3.9, 'play', 84]] },
 ];
 const capFile = (text, style) => path.join(TAKES, `cap_${style}_${[...text].map((c) => c.codePointAt(0).toString(16)).join('').slice(0, 80)}.png`);
 const capList = () => { const m = new Map(); for (const s of [...MAIN, ...SHORT]) for (const [text, , , style] of s.cap || []) m.set(capFile(text, style), [text, style]); return m; };
@@ -151,16 +185,16 @@ function cut(list, out) {
     let n; const { marks: m, len } = marks[s.t] = marks[s.t] || JSON.parse(fs.readFileSync(path.join(TAKES, s.t + '.json'), 'utf8')), a = fr(Math.max(0, s.a(m, len))), over = i && s.x ? fr(MIX[s.x]) : 0, at = fr(t - over), rel = (f) => (f ? [f(m)].flat().map((v) => +Math.max(0, v - a).toFixed(3)) : undefined);
     if (s.b(m, len) > len + 0.02) log(`  ${s.k} ${s.name}: the take ends ${(s.b(m, len) - len).toFixed(2)} s too early`);
     n = fr(Math.min(len, s.b(m, len)) - a); const when = (v) => at + (typeof v === 'function' ? v(m) - a : v < 0 ? n + v : v);
-    const film = n; n = fr(n + (s.black || 0)); t = at + n; return { shot: s.k, label: s.name, at: +at.toFixed(3), len: n, in: s.x || 'cut', over, take: s.t, from: a, mood: s.mood, hit: rel(s.hit), bell: rel(s.bell), tick: rel(s.tick), hush: s.hush, rise: s.rise, film, black: s.black, caps: (s.cap || []).map(([text, b, e, style, y]) => ({ text: text.replace(/<.*?>/g, ''), from: when(b), to: when(e), style, y, file: capFile(text, style) })) };
+    const film = n; n = fr(n + (s.black || 0)); t = at + n; return { shot: s.k, label: s.name, at: +at.toFixed(3), len: n, in: s.x || 'cut', over, take: s.t, from: a, form: m.form == null ? undefined : m.form - a, hit: rel(s.hit), bell: rel(s.bell), tick: rel(s.tick), hush: s.hush, film, black: s.black, caps: (s.cap || []).map(([text, b, e, style, y]) => ({ text: text.replace(/<.*?>/g, ''), from: when(b), to: when(e), style, y, file: capFile(text, style) })) };
   });
-  const total = t, wav = path.join(TAKES, 'music.wav'), input = [], g = []; music(shots, total, wav);
+  const total = t, wav = path.join(TAKES, 'music.wav'), input = [], g = []; const played = music(shots, total, wav, SCORE[list === MAIN ? 'main' : 'short']);
   shots.forEach((s, i) => { input.push('-ss', s.from.toFixed(3), '-t', (s.film + 0.2).toFixed(3), '-i', path.join(TAKES, s.take + '.mp4')); g.push(`[${i}:v]fps=${FPS},trim=end_frame=${Math.round(s.film * FPS)},setpts=PTS-STARTPTS${s.black ? `,fade=t=out:st=${(s.film - 0.45).toFixed(3)}:d=0.45,tpad=stop_duration=${s.black}:color=black,trim=end_frame=${Math.round(s.len * FPS)}` : ''},settb=AVTB[v${i}]`); if (i) g.push(`[${i > 1 ? 'j' + (i - 1) : 'v0'}][v${i}]${s.over ? `xfade=transition=${s.in === 'dip' ? 'fadeblack' : 'fade'}:duration=${s.over.toFixed(4)}:offset=${s.at.toFixed(4)}` : 'concat=n=2:v=1:a=0'},fps=${FPS},settb=AVTB[j${i}]`); });
   g.push(`[j${shots.length - 1}]fade=t=in:st=0:d=0.3,fade=t=out:st=${(total - 0.7).toFixed(2)}:d=0.7[c0]`);
   let n = shots.length, c = 0; for (const s of shots) for (const q of s.caps) { input.push('-itsoffset', q.from.toFixed(3), '-loop', '1', '-framerate', String(FPS), '-t', (q.to - q.from).toFixed(3), '-i', q.file); const d = q.style.startsWith('mv-') ? 0.15 : 0.25; g.push(`[${n}:v]format=rgba,fade=t=in:st=${q.from.toFixed(3)}:d=${d}:alpha=1,fade=t=out:st=${(q.to - d - 0.05).toFixed(3)}:d=${d}:alpha=1[k${c}]`, `[c${c}][k${c}]overlay=eof_action=pass:x=0:y=${Math.round((q.y / 100) * H - H / 2)}:enable='between(t,${q.from.toFixed(3)},${(q.to - 0.05).toFixed(3)})'[c${++c}]`); n++; }
   input.push('-i', wav);
   execFileSync('nice', ['ffmpeg', '-loglevel', 'error', '-y', ...input, '-filter_complex', g.join(';'), '-map', `[c${c}]`, '-map', `${n}:a`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', total > 60 ? '1450k' : '2750k', '-bufsize', '6000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(2), '-movflags', '+faststart', '-threads', '6', path.join(OUT, out)], { stdio: 'inherit' });
   log(out, total.toFixed(2), 's', (fs.statSync(path.join(OUT, out)).size / 1e6).toFixed(1), 'MB'); shots.forEach((s) => log(`  ${s.at.toFixed(2).padStart(6)}  +${s.len.toFixed(2)}  ${s.in.padEnd(3)} ${s.shot} ${s.label}${s.caps.map((q) => `  「${q.text}」${(q.to - q.from).toFixed(1)}s`).join('')}`));
-  return { file: out, total, shots: shots.map(({ caps, ...s }) => ({ ...s, captions: caps.map(({ text, from, to }) => ({ text, from: +from.toFixed(2), to: +to.toFixed(2) })) })) };
+  return { file: out, total, music: played, shots: shots.map(({ caps, form, ...s }) => ({ ...s, captions: caps.map(({ text, from, to }) => ({ text, from: +from.toFixed(2), to: +to.toFixed(2) })) })) };
 }
 function cutAll() {
   const f = path.join(OUT, 'trailer_shots.json'); let old = {}; try { old = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { /* first cut */ }
