@@ -107,6 +107,10 @@ await gev(() => {
   for (const id of pick) G.addMon(G.makeMon(id, 30));
   for (const id of ids.slice(0, 60)) { G.S.seen && (G.S.seen[id] = 1); G.S.caught && (G.S.caught[id] = 1); }
   for (const k of Object.keys(G.ITEMS).slice(0, 12)) G.S.bag && (G.S.bag[k] = 3);
+  // a veteran's flags, so that every feature panel opens
+  G.S.flags.ship_intro = 1; (G.allPlanets ? G.allPlanets() : G.PLANET_ORDER).forEach((p) => { G.S.flags['boss_' + p] = 1; G.S.flags['young_' + p] = 1; });
+  G.S.stats = G.S.stats || {}; G.S.stats.wins = 20;
+  const t0 = G.ui.toast; G.ui.toast = () => {}; setTimeout(() => { G.ui.toast = t0; }, 4000); // the medal toasts of a made-up save would cover the panels
   G.go('ship', { room: 'bridge' });
 });
 await wait(1200); await closeAll(); await audit('02_ship');
@@ -125,8 +129,14 @@ for (const id of extras) {
   await audit('04_extra_' + id); await closeAll();
   if ((await gev(() => G.sceneName)) !== 'ship' || id === 'rift') { await gev(() => { try { G.go('ship', { room: 'bridge' }); } catch (e) { console.error('back to ship after ' + id + ': ' + e.message); } }); await wait(700); await closeAll(); }
 }
+// panels that the extras only walk the player to
+for (const [name, fn] of [['hatch', () => G.hatch.open()], ['scores_recall', () => G.scores.open('recall')], ['oath', () => G.oath.swear ? G.extras.find((x) => x.id === 'oath') && G.extras.find((x) => x.id === 'oath').open() : null]]) {
+  await gev((src) => { try { (0, eval)('(' + src + ')')(); } catch (e) { console.error('panel: ' + e.message); } }, fn.toString());
+  await audit('04_panel_' + name); await closeAll();
+}
 // star map and one planet
 await gev(() => { try { G.go('starmap'); } catch (e) { console.error('starmap: ' + e.message); } }); await wait(900); await audit('05_starmap');
+for (const [i, [x, y]] of [[436, 90], [371, 250], [105, 228]].entries()) { await page.mouse.click(x, y); await wait(500); await audit('05_starmap_card_' + i); await closeAll(); }
 await gev(() => { try { G.go('world', { planet: G.PLANET_ORDER[0] }); } catch (e) { console.error('world: ' + e.message); } }); await wait(1500); await closeAll(); await audit('06_world');
 // a wild battle, played for a few turns through the real buttons
 await gev(() => {
@@ -139,6 +149,7 @@ const clickBtn = (re) => gev((src) => { const re = new RegExp(src, 'i'); const b
 console.log('battle buttons:', (await texts()).join(' | ').slice(0, 300));
 for (let turn = 0; turn < 4 && (await gev(() => G.sceneName)) === 'battle'; turn++) {
   for (let k = 0; k < 14; k++) { if ((await texts()).length >= 3) break; await page.mouse.click(480, 520); await wait(350); }
+  if (turn === 0 && (await clickBtn(/^bag$/))) { await wait(500); await audit('07_battle_bag'); await clickBtn(/back|close|cancel/); await wait(300); }
   if (!(await clickBtn(/fight|attack|move/))) { console.log('no fight button; buttons:', (await texts()).join(' | ').slice(0, 300)); break; }
   await wait(500); await audit('07_battle_moves_' + turn);
   const ms = await texts(); console.log('turn', turn, 'buttons:', ms.join(' | ').slice(0, 300));

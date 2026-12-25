@@ -763,7 +763,7 @@
         { label: LL('再看看', 'Not Yet'), onClick: (close) => close() },
       ]
       : [{ label: LL('知道了', 'Got It'), onClick: (close) => close() }];
-    G.ui.modal({ title: p.name, body: el('div', { class: 'shp-card' }, rows), buttons });
+    G.ui.modal({ title: p.name.charAt(0).toUpperCase() + p.name.slice(1), body: el('div', { class: 'shp-card' }, rows), buttons });
   }
 
   function startWarp(id) {
@@ -890,7 +890,7 @@
     ctx.fillText(pn, q.x, ly);
     ctx.font = `12px ${FONT_B}`;
     ctx.fillStyle = unlocked ? TEAL : '#6c7390';
-    const sub = (q.outer ? LL('外环 · ', unlocked ? 'Outer Ring · ' : '') : '') + (unlocked ? lvText(p) : q.outer ? LL(`先过${prevPlanetName(p)}`, `After ${prevPlanetName(p)}`) : LL('未开放', 'Locked'));
+    const sub = (q.outer ? LL('外环 · ', '') : '') + (unlocked ? lvText(p) : q.outer ? LL(`先过${prevPlanetName(p)}`, `After ${prevPlanetName(p)}`) : LL('未开放', 'Locked'));
     ctx.strokeText(sub, q.x, ly + 20);
     ctx.fillText(sub, q.x, ly + 20);
     ctx.restore();

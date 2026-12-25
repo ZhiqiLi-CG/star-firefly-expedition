@@ -537,7 +537,7 @@
   // the engine's own capture formula at this moment, in words
   function odds(item) {
     const p = G.catchChance(b.foe(), item.mult || 1, b.catchFails || 0);
-    return p < 0.25 ? [LL('很难', 'Unlikely'), 'low'] : p < 0.65 ? [LL('有机会', 'Fair chance'), 'mid'] : [LL('很有把握', 'Good chance'), ''];
+    return p < 0.25 ? [LL('很难', 'Unlikely'), 'low'] : p < 0.65 ? [LL('有机会', 'Fair'), 'mid'] : [LL('很有把握', 'Good'), ''];
   }
   function openBag() {
     if (!dom || !b) return;
@@ -556,7 +556,7 @@
       const info = h('div', 'info');
       info.appendChild(h('div', 't1', it.item.name));
       let desc = it.item.brief || it.item.desc || ''; // the row is narrow, and a touch screen shows no hover text
-      if (!it.usable) desc = isBall ? LL('这场不能用胶囊', 'No capsules in this battle') : LL('现在用不上', 'No use right now');
+      if (!it.usable) desc = isBall ? LL('这场不能用胶囊', 'Not allowed here') : LL('现在用不上', 'No use now');
       if (isBall && it.usable) {
         const o = odds(it.item);
         const s = h('span', 'bt-odds ' + o[1], o[0]); s.title = LL('按对手现在的体力和状态估计的收容把握', 'Estimated from the foe\'s current HP and status');

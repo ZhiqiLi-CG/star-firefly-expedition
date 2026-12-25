@@ -510,8 +510,8 @@
         grid.appendChild(h('div', { class: 'card' + (mon.hp <= 0 ? ' dim' : '') + (i === 0 ? ' sel' : '') }, [
           monLine(mon, 60, i === 0 ? h('span', { class: 'badge sf-leadb' }, LL('首发', 'Lead')) : null),
           h('div', { class: 'sf-acts' }, [
-            i ? btn(LL('设为首发', 'Set as Lead'), () => moveInTeam(i, 0)) : null, // the first one has nowhere to go up to
-            i ? btn(LL('上移', 'Move Up'), () => moveInTeam(i, i - 1)) : null,
+            i ? btn(LL('设为首发', 'Set Lead'), () => moveInTeam(i, 0)) : null, // the first one has nowhere to go up to
+            i ? btn(LL('上移', 'Up'), () => moveInTeam(i, i - 1)) : null,
             btn(LL('详情', 'Details'), () => monDetail(mon)),
             btn(LL('使用道具', 'Use Item'), () => itemsFor(mon)),
           ]),

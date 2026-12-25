@@ -716,3 +716,8 @@ button.card:active { transform: translateY(1px); box-shadow: var(--edge); }
 html.lang-en #ui, html.lang-en #ui * { overflow-wrap: break-word !important; word-break: normal !important; }
 html.lang-en #ui .tt-btn { letter-spacing: 2px; }
 html.lang-en #ui .train-stat { grid-template-columns: 62px 1fr 1fr 1fr; }
+html.lang-en #ui .sk-top button.tab { font-size: 10.5px !important; }
+html.lang-en #ui .sf-hud-goal { font-size: 12px; line-height: 14px; max-height: 28px; }
+html.lang-en #ui .bt-odds { white-space: nowrap; }
+html.lang-en #ui .ht-it { font-size: 12px; }
+html.lang-en #ui .ht-it small { font-size: 11px; }

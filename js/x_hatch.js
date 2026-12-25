@@ -87,7 +87,7 @@
   }
   function blocked(m) {
     const u = unfit(m); if (u) return u;
-    if (bondOf(m) < BOND) return LL(`小屋好感 ${bondOf(m)}/${BOND}`, `Cabin Bond ${bondOf(m)}/${BOND}`);
+    if (bondOf(m) < BOND) return LL(`小屋好感 ${bondOf(m)}/${BOND}`, `Bond ${bondOf(m)}/${BOND}`);
     const r = peek().rest && peek().rest[m.uid]; if (r > 0) return LL(`歇光中，再赢 ${r} 场`, `Resting, ${r} win${r === 1 ? '' : 's'} to go`);
     return '';
   }
