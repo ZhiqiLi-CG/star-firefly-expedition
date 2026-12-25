@@ -1,6 +1,6 @@
 // Trailer recorder and cutter for 星萤远征.
 //   node tests/trailer.mjs                 record every take, then cut both films
-//   node tests/trailer.mjs --only=ice,whale   record these takes again, then cut
+//   node tests/trailer.mjs --only=cub,whale   record these takes again, then cut
 //   node tests/trailer.mjs --cut-only [--short | --main]
 //   --no-cut records only; --only=captions draws the captions again after a text change
 //   → demo/trailer.mp4 (main, 122 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
@@ -88,10 +88,12 @@ function music(shots, total, file) {
 // x the way in: 'mix' a short dissolve, 'dip' through black, none = a cut · mood dress of the music · k shot number
 // black: seconds of black after the piece (its last 0.45 s fade out)
 // hit, bell, tick: seconds in the take where a boom, a bell figure, a click belong · cap [text, from, to (negative = before the end), style, height %]
+// a move's name in the cold open: from just before it starts until just after it lands, under our creature or over the foe, in the colour of its element
+const move = (name, i, style, after = 0.4) => [name, (m) => m['fx' + i] - (i === 1 ? 0.4 : 0.24), (m) => m['hit' + i] + after, 'mv-' + style, style.startsWith('our') ? 85.5 : 11];
 const MAIN = [
   // the cold open: one fight, five blows, then black and silence before the title (the two pieces are one take, the join is not seen)
-  { k: 'A1', name: '冷开场：周天蛟四分一度，赤脉熔王爆焰，三环合度，熔岩', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, mood: 'step1', hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4] },
-  { k: 'A2', name: '冷开场：最后一口气，引力坍缩', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 2.45, black: 0.95, mood: 'step2', hit: (m) => m.hit5, hush: 1.6 },
+  { k: 'A1', name: '冷开场：周天蛟四分一度，赤脉熔王爆焰，三环合度，熔岩', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, mood: 'step1', hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4], cap: [move('四分一度', 1, 'our-plain', 1.35), move('爆炎', 2, 'foe-flame'), move('三环合度', 3, 'our-star'), move('熔岩涌', 4, 'foe-flame', 0.65)] },
+  { k: 'A2', name: '冷开场：最后一口气，引力坍缩', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 2.45, black: 0.95, mood: 'step2', hit: (m) => m.hit5, hush: 1.6, cap: [move('引力坍缩', 5, 'our-star')] },
   { k: '01', name: '片头菜单：新的旅程', t: 'n_title', x: 'mix', a: () => 0, b: (m) => m.go + 0.5, mood: 'open', tick: (m) => m.go },
   { k: '02', name: '接个人', t: 'n_talk', x: 'dip', a: () => 0, b: (m, l) => l, mood: 'open' },
   { k: '03', name: '选第一位搭档', t: 'starter', x: 'mix', a: () => 0, b: (m) => m.yes + 0.3, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.5, -0.9, 'play', 8]] },
@@ -102,10 +104,9 @@ const MAIN = [
   { k: '08', name: '新伙伴排到队首', t: 'n_team', x: 'mix', a: () => 0, b: (m) => m.first + 1.1, mood: 'journey', tick: (m) => m.first },
   { k: '09', name: '它循着脚印刨出东西', t: 'n_dig', x: 'mix', a: (m) => m.go - 1, b: (m) => m.done + 1.1, mood: 'journey', bell: (m) => m.hit, cap: [['带它去探路', 0.5, 3.4, 'play', 14]] },
   // further on
-  { k: '10', name: '冰桥：结冰，走过去', t: 'ice', x: 'dip', a: () => 0.2, b: (m) => m.bank + 0.6, mood: 'journey', bell: (m) => m.across },
   { k: '11', name: '云鲸从头顶过去', t: 'whale', x: 'dip', a: () => 0.1, b: () => 4.3, mood: 'journey', cap: [['穹风星', 0.6, 3.4, 'name', 88]] },
   { k: '15', name: '分光台：两位伙伴，中间一颗光卵', t: 'hatch', x: 'mix', a: () => 0.1, b: (m) => m.egg, mood: 'warm', tick: (m) => m.pair, cap: [['两束光，叠出一只新的', (m) => m.pair + 0.3, -0.3, 'play', 7]] },
-  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.55, b: () => 3.4, mood: 'warm', bell: () => 1.75 },
+  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.1, b: () => 2.76, mood: 'warm', bell: () => 1.75 },
   { k: '12', name: '捧星岩崽', t: 'cub', x: 'mix', a: (m) => m.hit - 1.5, b: (m) => m.hit + 1.35, mood: 'warm', cap: [['捧星岩崽', 0.35, -0.3, 'name', 87]] },
   { k: '14', name: '图鉴停在捧星岩崽', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 1.7, mood: 'warm', tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
   { k: '16', name: '坠日', t: 'twin', x: 'dip', a: () => 0.1, b: () => 3.7, mood: 'dusk', cap: [['炽岩星', 0.6, 3.4, 'name', 88]] },
@@ -156,7 +157,7 @@ function cut(list, out) {
   const total = t, wav = path.join(TAKES, 'music.wav'), input = [], g = []; music(shots, total, wav);
   shots.forEach((s, i) => { input.push('-ss', s.from.toFixed(3), '-t', (s.film + 0.2).toFixed(3), '-i', path.join(TAKES, s.take + '.mp4')); g.push(`[${i}:v]fps=${FPS},trim=end_frame=${Math.round(s.film * FPS)},setpts=PTS-STARTPTS${s.black ? `,fade=t=out:st=${(s.film - 0.45).toFixed(3)}:d=0.45,tpad=stop_duration=${s.black}:color=black,trim=end_frame=${Math.round(s.len * FPS)}` : ''},settb=AVTB[v${i}]`); if (i) g.push(`[${i > 1 ? 'j' + (i - 1) : 'v0'}][v${i}]${s.over ? `xfade=transition=${s.in === 'dip' ? 'fadeblack' : 'fade'}:duration=${s.over.toFixed(4)}:offset=${s.at.toFixed(4)}` : 'concat=n=2:v=1:a=0'},fps=${FPS},settb=AVTB[j${i}]`); });
   g.push(`[j${shots.length - 1}]fade=t=in:st=0:d=0.3,fade=t=out:st=${(total - 0.7).toFixed(2)}:d=0.7[c0]`);
-  let n = shots.length, c = 0; for (const s of shots) for (const q of s.caps) { input.push('-itsoffset', q.from.toFixed(3), '-loop', '1', '-framerate', String(FPS), '-t', (q.to - q.from).toFixed(3), '-i', q.file); const d = 0.25; g.push(`[${n}:v]format=rgba,fade=t=in:st=${q.from.toFixed(3)}:d=${d}:alpha=1,fade=t=out:st=${(q.to - d - 0.05).toFixed(3)}:d=${d}:alpha=1[k${c}]`, `[c${c}][k${c}]overlay=eof_action=pass:x=0:y=${Math.round((q.y / 100) * H - H / 2)}:enable='between(t,${q.from.toFixed(3)},${(q.to - 0.05).toFixed(3)})'[c${++c}]`); n++; }
+  let n = shots.length, c = 0; for (const s of shots) for (const q of s.caps) { input.push('-itsoffset', q.from.toFixed(3), '-loop', '1', '-framerate', String(FPS), '-t', (q.to - q.from).toFixed(3), '-i', q.file); const d = q.style.startsWith('mv-') ? 0.15 : 0.25; g.push(`[${n}:v]format=rgba,fade=t=in:st=${q.from.toFixed(3)}:d=${d}:alpha=1,fade=t=out:st=${(q.to - d - 0.05).toFixed(3)}:d=${d}:alpha=1[k${c}]`, `[c${c}][k${c}]overlay=eof_action=pass:x=0:y=${Math.round((q.y / 100) * H - H / 2)}:enable='between(t,${q.from.toFixed(3)},${(q.to - 0.05).toFixed(3)})'[c${++c}]`); n++; }
   input.push('-i', wav);
   execFileSync('nice', ['ffmpeg', '-loglevel', 'error', '-y', ...input, '-filter_complex', g.join(';'), '-map', `[c${c}]`, '-map', `${n}:a`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', total > 60 ? '1450k' : '2750k', '-bufsize', '6000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(2), '-movflags', '+faststart', '-threads', '6', path.join(OUT, out)], { stdio: 'inherit' });
   log(out, total.toFixed(2), 's', (fs.statSync(path.join(OUT, out)).size / 1e6).toFixed(1), 'MB'); shots.forEach((s) => log(`  ${s.at.toFixed(2).padStart(6)}  +${s.len.toFixed(2)}  ${s.in.padEnd(3)} ${s.shot} ${s.label}${s.caps.map((q) => `  「${q.text}」${(q.to - q.from).toFixed(1)}s`).join('')}`));
@@ -219,10 +220,10 @@ const roll = (name) => { const file = path.join(TAKES, name + '.mp4'); take = { 
 const mark = (k, dt = 0) => { if (take) take.marks[k] = +(take.n / FPS + dt).toFixed(3); };
 const stop = async () => { const t = take; take = null; await new Promise((r) => { t.ff.on('close', r); t.ff.stdin.end(); }); fs.writeFileSync(t.file.replace('.mp4', '.json'), JSON.stringify({ len: +(t.n / FPS).toFixed(3), marks: t.marks })); log('take', t.name, (t.n / FPS).toFixed(2) + 's', JSON.stringify(t.marks)); };
 const cursor = (on) => ev((on) => { let e = document.getElementById('tr-cur'); if (!e) { e = document.createElement('div'); e.id = 'tr-cur'; e.innerHTML = '<svg width="52" height="58" viewBox="0 0 38 42"><path d="M5 3 L5 31 L12.5 25 L17.5 37 L23.5 34.4 L18.4 23 L28.5 22.4 Z" fill="#fff6d8" stroke="#1a2348" stroke-width="3" stroke-linejoin="round"/></svg>'; document.body.appendChild(e); } e.style.opacity = on ? 1 : 0; }, on);
-const place = async (x, y) => { mouse = { x, y }; await page.mouse.move(x * K, y * K); await ev(([x, y]) => { const e = document.getElementById('tr-cur'), m = window.__cam.out || window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } if (e) e.style.transform = `translate(${x - 4}px,${y - 3}px)`; }, [x * K, y * K]); };
+const place = async (x, y) => { mouse = { x, y }; await page.mouse.move(x * K, y * K); await ev(([x, y]) => { const e = document.getElementById('tr-cur'), m = window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } if (e) e.style.transform = `translate(${x - 4}px,${y - 3}px)`; }, [x * K, y * K]); };
 // a hand: eases in and out on a slightly bent path, rests on the button before it clicks
 const glide = async (x, y, sec = 0.6) => { const a = mouse, n = Math.max(1, Math.round(sec * FPS)), dx = x - a.x, dy = y - a.y, bend = 0.07 * (dx > 0 ? -1 : 1); for (let i = 1; i <= n; i++) { const k = i / n, e = k * k * k * (k * (6 * k - 15) + 10), w = Math.sin(Math.PI * e) * bend; await place(a.x + dx * e - dy * w, a.y + dy * e + dx * w); await frame(); } };
-const tap = async () => { await ev(([x, y]) => { const r = document.createElement('i'), m = window.__cam.out || window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } r.className = 'tr-tap'; r.style.left = x + 'px'; r.style.top = y + 'px'; if (document.getElementById('tr-cur')) document.body.appendChild(r); setTimeout(() => r.remove(), 500); }, [mouse.x * K, mouse.y * K]); await page.mouse.down(); await page.mouse.up(); };
+const tap = async () => { await ev(([x, y]) => { const r = document.createElement('i'), m = window.__cam; if (!m.ui) { x = (x * m.z + m.x * 1.5); y = (y * m.z + m.y * 1.5); } r.className = 'tr-tap'; r.style.left = x + 'px'; r.style.top = y + 'px'; if (document.getElementById('tr-cur')) document.body.appendChild(r); setTimeout(() => r.remove(), 500); }, [mouse.x * K, mouse.y * K]); await page.mouse.down(); await page.mouse.up(); };
 // middle of the first visible element that matches a selector and a text
 const spot = (sel, text = '', nth = 0) => ev(({ sel, text, nth, K }) => { const L = [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden' && (e.innerText || '').includes(text); }), e = L[nth]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: (r.x + r.width / 2) / K, y: (r.y + r.height / 2) / K, w: r.width / K, h: r.height / K }; }, { sel, text, nth, K });
 const until = async (f, a, max = 20) => { for (let t = 0; t < max; t += 1 / FPS) { const v = await ev(f, a); if (v) return v; await frame(); } log('  waited in vain', String(f).slice(0, 80)); return null; };
@@ -230,7 +231,7 @@ const go = async (p, sec = 0.65, rest = 0.35) => { if (!p) throw new Error('noth
 
 const CSS = `#tr-cur{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .tr-tap{position:fixed;z-index:99998;width:14px;height:14px;margin:-7px;border-radius:50%;border:4px solid #ffe27a;pointer-events:none;animation:trtap .42s ease-out forwards}@keyframes trtap{to{transform:scale(4.6);opacity:0}}
-.ui-toast,.ui-toasts{display:none!important}.ui-dialog-text{font-size:26px!important}.ui-dialog-name{font-size:19px!important}.tr-off{visibility:hidden!important}`;
+@keyframes ui-pop{from{opacity:0}}.ui-toast,.ui-toasts{display:none!important}.ui-dialog-text{font-size:26px!important}.ui-dialog-name{font-size:19px!important}.tr-off{visibility:hidden!important}`;
 // the stage canvas gets the pixels of the film instead of 960x600, so lines stay clean when the film is 1440x900
 const sharp = () => ev((k) => {
   const cv = G.canvas, c = G.ctx, set = c.setTransform.bind(c), get = c.getTransform.bind(c); cv.width = 960 * k; cv.height = 600 * k; cv.style.width = '960px'; cv.style.height = '600px';
@@ -252,12 +253,8 @@ async function open(o = {}) {
     for (const [sp, lv] of o.team || [['star_1c', 60]]) G.addMon(G.makeMon(sp, lv)); G.save = () => true;
   }, o);
 }
-// the game itself moves closer while a companion works on the ground; here the picture stays still: the outer camera takes the difference back
-const still = () => ev(() => {
-  const R = G.follow.run(), w = window.__cam, o = w.out = { z: w.z, x: w.x, y: w.y, ui: false }; let v = R.cam; const cl = (n, a, b) => Math.max(a, Math.min(b, n)), io = (k) => (k <= 0.01 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
-  Object.defineProperty(R, 'cam', { configurable: true, get: () => v, set: (n) => { v = n; const s = R.last || (R.act && R.act.s), z = 1 + 0.42 * io(v), cx = cl(s ? s.x : 480, 480 / z, 960 - 480 / z), cy = cl(s ? s.y - 46 : 300, 300 / z, 600 - 300 / z); w.z = o.z / z; w.x = o.x - w.z * (480 - cx * z); w.y = o.y - w.z * (300 - cy * z); } });
-});
-const bare = (on = true) => ev((on) => { document.getElementById('ui').style.visibility = on ? 'hidden' : ''; }, on); // world shots without the top bar and the chips
+// the game itself moves closer and dims the edges while a companion works on the ground; for the film that lean-in is held at its very start, so the picture stays still
+const still = () => ev(() => { const R = G.follow.run(); let v = R.cam; Object.defineProperty(R, 'cam', { configurable: true, get: () => Math.min(v, 0.0102), set: (n) => { v = n; } }); });
 const quiet = () => ev(() => { window.__each = () => { const R = G.follow.run(); if (R && R.pal) { R.pal.talk = null; } if (R) R.card = null; }; }); // no speech bubbles, no note cards
 const tidy = (keep = '') => ev((keep) => { const st = G.worldState(); let v = st.lab; Object.defineProperty(st, 'lab', { configurable: true, get: () => v, set: (n) => { for (const k in n) if (!(keep && n[k].kind === keep)) n[k].a = 0; v = n; } }); }, keep);
 const clearSky = (pid) => ev((pid) => { const s = G.sky.state(); for (let i = 0; i < 4000 && G.sky.now(pid); i++) s.clock += 5; }, pid); // wait for ordinary weather
@@ -278,22 +275,14 @@ async function skyTake(name, pid, id, pal, area, from, to, sec) {
   await open({ team: [[pal, 30]] }); await quiet(); await bare(); await ev(({ pid, area, from }) => G.go('world', { planet: pid, area: G.PLANETS[pid].areas[area].id, x: from[0], y: from[1] }), { pid, area, from }); await hold(0.2);
   await ev(({ pid, id }) => { G.sky.demo(pid, id, { card: false, stay: true }); const R = G.follow.run(); if (R) R.st.banner = 99; const w = G.sky.now(pid); if (w) G.sky.state().done[pid] = w.p.id + ':' + Math.round(w.a); }, { pid, id }); await ev(() => { const f = G.fx.text; G.fx.text = (x, y, t, ...a) => (/它出来了/.test(t) ? null : f(x, y, t, ...a)); }); await tidy(); await cam(1.2, 560, 300); await settle(6); roll(name); await hold(0.4); await place(to[0], to[1]); await tap(); await hold(sec); await stop();
 }
+// a portrait: the creature keeps its standing pose and its place, only the move plays
 async function portrait(name, sp, mv, foe, area, z = 1.75, cx = 300, cy = 330) {
   await open({ team: [[sp, 50]] }); await clearSky(area.split('_')[0]); await battle({ moves: [[mv]], foe, flv: 60, fmoves: ['c_harden'], area }); await ev((mv) => { G.MOVES[mv].acc = 100; }, mv); await watchFx(); await settle(0.3); await menu(); await hold(0.8);
-  let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await tap(); await hold(0.4); p = await spot('.bt-mv'); await place(p.x, p.y); await strip(); await cam(z * 0.95, cx + 8, cy - 3); await hold(0.2); roll(name); await hold(0.9); await page.mouse.down(); await page.mouse.up(); const f = await fxOf(mv); mark('fx', -f.el); mark('hit', f.hit - f.el); await hold(2.3); await stop();
+  let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await tap(); await hold(0.4); p = await spot('.bt-mv'); await place(p.x, p.y); await strip(); await ev((sp) => { const d = G.drawCreature; let at; G.drawCreature = function (c, id, x, y, size, o) { if (id !== sp) return d.apply(this, arguments); at = at || [x, y]; return d.call(this, c, id, at[0], at[1], size, { ...o, groundY: at[1], clip: '', clipP: 0, squash: 0, lean: 0 }); }; Object.assign(G.drawCreature, d); const mk = G.MoveFx.make; G.MoveFx.make = (...a) => { const fx = mk(...a); if (fx) fx.shake = () => null; return fx; }; }, sp); await cam(z * 0.95, cx + 8, cy - 3); await hold(0.2); roll(name); await hold(0.9); await page.mouse.down(); await page.mouse.up(); const f = await fxOf(mv); mark('fx', -f.el); mark('hit', f.hit - f.el); await hold(2.3); await stop();
 }
 
 // ---------------------------------------------------------------- the takes
 const TAKE = {
-  // water between the pilot and the frost creature; it freezes the pond, the pilot walks over
-  async ice() {
-    await open({ team: [['flame_1b', 30]] }); await clearSky('verda'); await bare();
-    await ev(() => G.follow.demo('verda', 'verda_2', 'frost_1a', { spot: 0, wait: 0.75, auto: true })); await ev(() => { const st = G.follow.run().st; st.c.wild.length = 0; const s = G.follow.SPOTS.verda_2[0], q = st.T.nav.nearest(s.x - s.rx - 18, s.y + 4, st.player); window.__each = () => { const R = G.follow.run(); if (!R || !R.pal) return; R.pal.talk = null; R.card = null; if (!R.act && !window.__freed) { R.pal.x = q.x; R.pal.y = q.y; R.pal.dir = 1; R.pal.trail = []; R.pal.em = null; } }; });
-    await tidy(); await cam(1.6, 432, 470); await still(); await settle(0.1); roll('ice'); mark('start');
-    await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go'); mark('act'); await until(() => G.follow.run().act && G.follow.run().act.hit); mark('hit');
-    await until(() => G.follow.run().act && G.follow.run().act.k > 0.62); mark('across'); await until(() => !G.follow.run().act); mark('ice');
-    await ev(() => { window.__freed = 1; }); await place(286, 512); await tap(); await hold(0.2); mark('walk'); await hold(0.95); await place(270, 505); await tap(); await hold(1.2); mark('bank'); await hold(1.2); await stop();
-  },
   // a new player, from the title screen on: one save, nothing given, the real order and the real levels
   async fresh() {
     await open({ raw: 1 }); await cursor(true); await ev(() => { G.save = () => true; G.on('scene', (e) => { if (e.name === 'battle' || e.name === 'starmap') { window.__camGo = null; Object.assign(window.__cam, { z: 1, x: 0, y: 0 }); } }); }); await settle(1.5);
@@ -320,7 +309,7 @@ const TAKE = {
     await hold(0.5); await go(await spot('.bt-menu button', '背包')); mark('bag'); await hold(0.7); await go(await spot('.bt-row', '萤光胶囊'), 0.65); mark('throw'); await until(() => /收容了|挣脱|逃/.test((document.querySelector('.bt-msg') || {}).innerText || ''), null, 12); mark('caught'); log('  ', await ev(() => document.querySelector('.bt-msg').innerText)); await hold(2); await stop();
     for (let i = 0; i < 60 && (await ev(() => G.sceneName)) !== 'world'; i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); } await hold(0.6); for (let i = 0; i < 30 && await line(); i++) { await page.mouse.click(480 * K, 540 * K); await hold(0.15); }
     // the team: the new one goes first
-    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await hold(0.9); await go(await spot('.ui-back button', '设为首发'), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
+    await ev(() => { const st = G.worldState(); st.c.wild.length = 0; st.c.pending = []; st.player.x = 450; st.player.y = 480; st.target = null; st.banner = 99; }); await tidy(); await hold(1.5); await settle(0.3); await cam(1.8, 370, 480); await ev(() => { window.__cam.ui = true; }); await place(560, 200); roll('n_team'); await hold(0.4); await go(await spot('#ui button', '队伍'), 0.6); mark('open'); await hold(0.9); await go(await spot('.ui-back button', '设为首发'), 0.7); mark('first'); await hold(1.3); await stop(); await cam(1);
     p = await spot('.ui-back button', '关闭'); await page.mouse.click(p.x * K, p.y * K); await hold(1.2); await settle(0.2);
     // and it finds the way: a trail only a creature like this can follow
     await cam(1.8, 370, 480); await still(); await place(430, 440); roll('n_dig'); await hold(0.5); await go({ x: 328, y: 508 }, 0.6); mark('go'); await until(() => G.follow.run().act && G.follow.run().act.ph !== 'go', null, 8); mark('act'); await until(() => { const a = G.follow.run().act; return a && G.t - a.t >= a.beat - 0.04; }, null, 5); await tap(); await frame(); mark('hit'); await until(() => !G.follow.run().act, null, 8); mark('done'); await hold(1.6); await stop();
@@ -350,6 +339,7 @@ const TAKE = {
   async awaken() {
     await open({ team: [] }); await cursor(true); await ev(() => { const start = G.startBattle; let o; G.startBattle = (q) => { o = q; }; G.awaken.demo('flame', 'shade_4x'); G.startBattle = start; const f = o.foes[0]; f.defMul = 1; f.atkMul = 0.4; f.moves = [{ id: 'c_harden', pp: 30 }]; f.hp = 70; // the end of a long fight
       o.backdrop = { theme: 'nebula', variant: 2 }; Object.assign(o, { kind: 'wild', name: '' }); G.awaken.state().seen = 1; G.startBattle(o); });
+    await ev(() => { const f = G.ui.drawMonFit; G.ui.drawMonFit = (c, sp, size, o) => { if (size < 500 || size > 660) return f(c, sp, size, o); const d = (size - 500) / 2; c.save(); c.translate(d, d); try { return f(c, sp, 500, o); } finally { c.restore(); } }; }); // the picture on the name card keeps one size
     await watchFx(); await settle(0.4); await menu(); await until(() => G.awaken.ready() === 'enter', null, 8); await hold(1); await ev(() => __vt.seed(3)); await place(590, 420); roll('awaken'); mark('open'); await hold(1.1); await go(await spot('.aw-go'), 0.75, 0.4); mark('press');
     let f = await fxOf('aw_enter'); mark('arr', -f.el); mark('form', 0.95 - f.el); mark('on', f.hit - f.el); await until(() => G.awaken.ready() === 'sig', null, 12); mark('sigmenu'); await hold(0.35); await go(await spot('.aw-go'), 0.55, 0.35); mark('sig');
     f = await fxOf('aw_flame'); mark('fx', -f.el); const at = await ev((d) => performance.now() / 1000 + d, f.hit - f.el), t = (h) => until((h) => performance.now() / 1000 >= h, h); await ev(() => { const l = document.getElementById('ui'); l.style.transition = 'opacity .25s'; l.style.opacity = 0; }); await cursor(false); await t(at - 0.3); slow = 2.5; await t(at); mark('hit'); await t(at + 0.6); slow = 1; await until(() => /倒下|失去/.test((document.querySelector('.bt-msg') || {}).textContent || ''), null, 6); mark('gone'); await hold(2); await stop();
@@ -360,7 +350,8 @@ const TAKE = {
     await ev(() => G.hatch.open('pair')); await settle(0.4); const uid = await ev(() => G.S.team.map((m) => m.uid)), it = (i) => spot(`.ht-it[data-uid="${uid[i]}"]`); let p = await it(0); await page.mouse.click(p.x * K, p.y * K); await hold(0.2); await cam(1.06, 480, 300, 0, true); p = await it(1); await place(p.x + 60, p.y + 120); await settle(0.4);
     roll('hatch'); await hold(0.4); await go(await it(1), 0.5, 0.3); mark('pair'); await hold(0.35); await hold(2.4); mark('egg'); await stop(); await cam(1.06, 480, 300, 0, true);
     p = await spot('#ui button', '叠一次光'); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
-    log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => G.hatch.scene(G.S.hatch.eggs[0])); await cam(1.12, 480, 290, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
+    log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => { const d = G.drawCreature; let full = 0; G.drawCreature = function (c, id, x, y, size, o) { if (!o || o.hurt == null || y !== 290) return d.apply(this, arguments); if (!full) { const g = Math.min(1, (o.t - 4.1) / 0.7) - 1; full = size / Math.max(0.1, 1 + 2.7 * g ** 3 + 1.7 * g ** 2); } return d.call(this, c, id, x, y, full, o); }; Object.assign(G.drawCreature, d); }); // it stands in the light at its full size from the start
+    await ev(() => G.hatch.scene(G.S.hatch.eggs[0])); await cam(1.06, 480, 300, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
   },
   // the cold open: one whole fight of three turns, the same framing throughout; only the menu and message panel is hidden, the health plates stay
   async duo() {
@@ -379,7 +370,9 @@ const TAKE = {
     await open({ raw: 1 }); await ev(() => { document.body.innerHTML = '<div id="cap"></div>'; document.documentElement.style.background = document.body.style.background = 'transparent'; const c = document.createElement('style'); c.textContent = `#cap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;paint-order:stroke fill}
 #cap.play{font:400 76px "ZCOOL KuaiLe","Noto Sans SC";letter-spacing:5px;color:#fff6dc;-webkit-text-stroke:13px #131a3a;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45))}#cap b{font-weight:400;color:#ffd451;font-size:96px;margin-right:12px}
 #cap.name{font:400 58px "ZCOOL KuaiLe","Noto Sans SC";letter-spacing:9px;color:#ffe9a6;-webkit-text-stroke:11px #131a3a;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
-#cap.story{font:500 62px "Noto Sans SC";letter-spacing:17px;color:#eef4ff;-webkit-text-stroke:5px rgba(8,12,34,.55);filter:drop-shadow(0 0 16px rgba(8,12,34,.9))}`; document.head.appendChild(c); });
+#cap.story{font:500 62px "Noto Sans SC";letter-spacing:17px;color:#eef4ff;-webkit-text-stroke:5px rgba(8,12,34,.55);filter:drop-shadow(0 0 16px rgba(8,12,34,.9))}
+#cap[class^=mv]{font:400 84px "ZCOOL KuaiLe","Noto Sans SC";letter-spacing:8px;-webkit-text-stroke:13px #131a3a;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45))}#cap[class^=mv-our]{transform:translateX(-330px)}#cap[class^=mv-foe]{transform:translateX(300px)}
+` + ['plain', 'star', 'flame'].map((el) => `#cap[class$=${el}]{color:color-mix(in srgb,${G.ELS[el].color} 62%,#fff)}`).join(''); document.head.appendChild(c); });
     for (const [file, [text, style]] of capList()) { await ev(([t, s]) => { const e = document.getElementById('cap'); e.className = s; e.innerHTML = t; }, [text, style]); await page.screenshot({ path: file, omitBackground: true }); } log('captions', capList().size);
   },
   // the ship alone, then the camera draws back to the game's own title
