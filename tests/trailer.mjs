@@ -3,7 +3,7 @@
 //   node tests/trailer.mjs --only=ice,whale   record these takes again, then cut
 //   node tests/trailer.mjs --cut-only [--short | --main]
 //   --no-cut records only; --only=captions draws the captions again after a text change
-//   → demo/trailer.mp4 (main, 112 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
+//   → demo/trailer.mp4 (main, 122 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
 // The page runs on a stepped clock: timers, animation frames and CSS animations advance 1/30 s, then the picture is taken.
 // So a take is smooth and has the same timing on a busy machine. Everything seen is the real game, driven by real mouse and
 // key input; the pointer is drawn into the page because a headless browser does not show one.
@@ -86,10 +86,13 @@ function music(shots, total, file) {
 // hit, bell, tick: seconds in the take where a boom, a bell figure, a click belong. Everything sits on the half-second grid (quarter seconds in the fights).
 // t take · a, b where the piece starts and ends in the take (from its marks): a piece ends when its action is over and has rested
 // x the way in: 'mix' a short dissolve, 'dip' through black, none = a cut · mood dress of the music · k shot number
+// black: seconds of black after the piece (its last 0.45 s fade out)
 // hit, bell, tick: seconds in the take where a boom, a bell figure, a click belong · cap [text, from, to (negative = before the end), style, height %]
 const MAIN = [
-  // the first minutes of a new save
-  { k: '01', name: '片头菜单：新的旅程', t: 'n_title', a: () => 0, b: (m) => m.go + 0.75, mood: 'open', tick: (m) => m.go },
+  // the cold open: one fight, five blows, then black and silence before the title (the two pieces are one take, the join is not seen)
+  { k: 'A1', name: '冷开场：电弧斩，裂川反击，雷暴云，长冬将至', t: 'duo', a: (m) => m.fx1 - 0.45, b: (m) => m.fx5 - 0.25, mood: 'step1', hit: (m) => [m.hit1, m.hit2, m.hit3, m.hit4] },
+  { k: 'A2', name: '冷开场：最后一口气，万钧雷霆', t: 'duo', a: (m) => m.fx5 - 0.25, b: (m) => m.hit5 + 1.9, black: 0.95, mood: 'step2', hit: (m) => m.hit5, hush: 1.4 },
+  { k: '01', name: '片头菜单：新的旅程', t: 'n_title', x: 'mix', a: () => 0, b: (m) => m.go + 0.5, mood: 'open', tick: (m) => m.go },
   { k: '02', name: '接个人', t: 'n_talk', x: 'dip', a: () => 0, b: (m, l) => l, mood: 'open' },
   { k: '03', name: '选第一位搭档', t: 'starter', x: 'mix', a: () => 0, b: (m) => m.yes + 0.3, mood: 'calm', tick: (m) => m.pick, cap: [['你会选哪只？', 0.5, -0.9, 'play', 8]] },
   { k: '04', name: '舰桥，星图，选翠原星出发', t: 'n_ship', x: 'mix', a: () => 0.3, b: (m) => m.fly + 0.8, mood: 'calm', tick: (m) => m.planet },
@@ -107,7 +110,7 @@ const MAIN = [
   { k: '14', name: '图鉴停在捧星岩崽', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 1.7, mood: 'warm', tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
   { k: '16', name: '坠日', t: 'twin', x: 'dip', a: () => 0.1, b: () => 3.7, mood: 'dusk', cap: [['炽岩星', 0.6, 3.4, 'name', 88]] },
   { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.3, mood: 'step1', tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
-  { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, mood: 'dusk', tick: (m) => m.pick, cap: [['去星渊，接个人。', 0.5, -0.3, 'story', 9]] },
+  { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, mood: 'dusk', tick: (m) => m.pick, cap: [['下一站：星渊', 0.5, -0.3, 'story', 9]] },
   { k: '21', name: '归光：四十年前出发的光', t: 'awaken', x: 'dip', a: () => 0.2, b: (m) => m.form, mood: 'dusk', tick: (m) => m.press, rise: 1.6, hush: 0.25, cap: [['你最初选的那只', 0.6, (m) => m.press + 0.85, 'name', 50]] },
   { k: '21', name: '衔昼狐，把天叫亮，对手倒下', t: 'awaken', a: (m) => m.form, b: (m) => m.gone + 0.5, mood: 'climax', bell: (m) => m.form + 0.05, tick: (m) => m.sig, hit: (m) => m.hit },
   { k: '22', name: '飞船独自航行', t: 'title', x: 'dip', a: () => 0.1, b: (m) => m.back, mood: 'ask', cap: [['迟到的光', 0.6, 2.7, 'story', 84], ['还来得及吗？', 2.8, -0.1, 'story', 84]] },
@@ -129,6 +132,7 @@ const MIX = { mix: 0.35, dip: 0.4 };
 // No action lies between them: every move, shake and hit of the take stays whole.
 const SOFT = 0.2, WAITS = {
   n_ship: (m) => [[m.battle + 1.17, m.battle + 1.32], [m.battle + 2.07, m.battle + 2.27], [m.click + 0.55, m.click + 0.7], [m.throw + 0.53, m.throw + 1.18]],
+  duo: (m) => [1, 2, 3, 4].map((i) => [m['hit' + i] + 0.95, m['fx' + (i + 1)] - 0.3]),
   duel: (m) => [[m.foe - 0.38, m.foe - 0.13], [m.foehit + 0.96, m.foehit + 1.26]],
   awaken: (m) => [[m.sig + 0.6, m.sig + 0.75]],
 };
@@ -144,17 +148,17 @@ function tight(name) { // the take without those waits, with its marks moved
 }
 function cut(list, out) {
   const fr = (x) => Math.round(x * FPS) / FPS, marks = {}; let t = 0; const shots = list.map((s) => ({ ...s, t: tight(s.t) })).map((s, i) => {
-    const { marks: m, len } = marks[s.t] = marks[s.t] || JSON.parse(fs.readFileSync(path.join(TAKES, s.t + '.json'), 'utf8')), a = fr(Math.max(0, s.a(m, len))), n = fr(Math.min(len, s.b(m, len)) - a), over = i && s.x ? fr(MIX[s.x]) : 0, at = fr(t - over), rel = (f) => (f ? [f(m)].flat().map((v) => +Math.max(0, v - a).toFixed(3)) : undefined);
+    let n; const { marks: m, len } = marks[s.t] = marks[s.t] || JSON.parse(fs.readFileSync(path.join(TAKES, s.t + '.json'), 'utf8')), a = fr(Math.max(0, s.a(m, len))), over = i && s.x ? fr(MIX[s.x]) : 0, at = fr(t - over), rel = (f) => (f ? [f(m)].flat().map((v) => +Math.max(0, v - a).toFixed(3)) : undefined);
     if (s.b(m, len) > len + 0.02) log(`  ${s.k} ${s.name}: the take ends ${(s.b(m, len) - len).toFixed(2)} s too early`);
-    const when = (v) => at + (typeof v === 'function' ? v(m) - a : v < 0 ? n + v : v);
-    t = at + n; return { shot: s.k, label: s.name, at: +at.toFixed(3), len: n, in: s.x || 'cut', over, take: s.t, from: a, mood: s.mood, hit: rel(s.hit), bell: rel(s.bell), tick: rel(s.tick), hush: s.hush, rise: s.rise, caps: (s.cap || []).map(([text, b, e, style, y]) => ({ text: text.replace(/<.*?>/g, ''), from: when(b), to: when(e), style, y, file: capFile(text, style) })) };
+    n = fr(Math.min(len, s.b(m, len)) - a); const when = (v) => at + (typeof v === 'function' ? v(m) - a : v < 0 ? n + v : v);
+    const film = n; n = fr(n + (s.black || 0)); t = at + n; return { shot: s.k, label: s.name, at: +at.toFixed(3), len: n, in: s.x || 'cut', over, take: s.t, from: a, mood: s.mood, hit: rel(s.hit), bell: rel(s.bell), tick: rel(s.tick), hush: s.hush, rise: s.rise, film, black: s.black, caps: (s.cap || []).map(([text, b, e, style, y]) => ({ text: text.replace(/<.*?>/g, ''), from: when(b), to: when(e), style, y, file: capFile(text, style) })) };
   });
   const total = t, wav = path.join(TAKES, 'music.wav'), input = [], g = []; music(shots, total, wav);
-  shots.forEach((s, i) => { input.push('-ss', s.from.toFixed(3), '-t', (s.len + 0.2).toFixed(3), '-i', path.join(TAKES, s.take + '.mp4')); g.push(`[${i}:v]fps=${FPS},trim=end_frame=${Math.round(s.len * FPS)},setpts=PTS-STARTPTS,settb=AVTB[v${i}]`); if (i) g.push(`[${i > 1 ? 'j' + (i - 1) : 'v0'}][v${i}]${s.over ? `xfade=transition=${s.in === 'dip' ? 'fadeblack' : 'fade'}:duration=${s.over.toFixed(4)}:offset=${s.at.toFixed(4)}` : 'concat=n=2:v=1:a=0'},fps=${FPS},settb=AVTB[j${i}]`); });
+  shots.forEach((s, i) => { input.push('-ss', s.from.toFixed(3), '-t', (s.film + 0.2).toFixed(3), '-i', path.join(TAKES, s.take + '.mp4')); g.push(`[${i}:v]fps=${FPS},trim=end_frame=${Math.round(s.film * FPS)},setpts=PTS-STARTPTS${s.black ? `,fade=t=out:st=${(s.film - 0.45).toFixed(3)}:d=0.45,tpad=stop_duration=${s.black}:color=black,trim=end_frame=${Math.round(s.len * FPS)}` : ''},settb=AVTB[v${i}]`); if (i) g.push(`[${i > 1 ? 'j' + (i - 1) : 'v0'}][v${i}]${s.over ? `xfade=transition=${s.in === 'dip' ? 'fadeblack' : 'fade'}:duration=${s.over.toFixed(4)}:offset=${s.at.toFixed(4)}` : 'concat=n=2:v=1:a=0'},fps=${FPS},settb=AVTB[j${i}]`); });
   g.push(`[j${shots.length - 1}]fade=t=in:st=0:d=0.3,fade=t=out:st=${(total - 0.7).toFixed(2)}:d=0.7[c0]`);
   let n = shots.length, c = 0; for (const s of shots) for (const q of s.caps) { input.push('-itsoffset', q.from.toFixed(3), '-loop', '1', '-framerate', String(FPS), '-t', (q.to - q.from).toFixed(3), '-i', q.file); const d = 0.25; g.push(`[${n}:v]format=rgba,fade=t=in:st=${q.from.toFixed(3)}:d=${d}:alpha=1,fade=t=out:st=${(q.to - d - 0.05).toFixed(3)}:d=${d}:alpha=1[k${c}]`, `[c${c}][k${c}]overlay=eof_action=pass:x=0:y=${Math.round((q.y / 100) * H - H / 2)}:enable='between(t,${q.from.toFixed(3)},${(q.to - 0.05).toFixed(3)})'[c${++c}]`); n++; }
   input.push('-i', wav);
-  execFileSync('nice', ['ffmpeg', '-loglevel', 'error', '-y', ...input, '-filter_complex', g.join(';'), '-map', `[c${c}]`, '-map', `${n}:a`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', total > 60 ? '1560k' : '2750k', '-bufsize', '6000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(2), '-movflags', '+faststart', '-threads', '6', path.join(OUT, out)], { stdio: 'inherit' });
+  execFileSync('nice', ['ffmpeg', '-loglevel', 'error', '-y', ...input, '-filter_complex', g.join(';'), '-map', `[c${c}]`, '-map', `${n}:a`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', total > 60 ? '1450k' : '2750k', '-bufsize', '6000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(2), '-movflags', '+faststart', '-threads', '6', path.join(OUT, out)], { stdio: 'inherit' });
   log(out, total.toFixed(2), 's', (fs.statSync(path.join(OUT, out)).size / 1e6).toFixed(1), 'MB'); shots.forEach((s) => log(`  ${s.at.toFixed(2).padStart(6)}  +${s.len.toFixed(2)}  ${s.in.padEnd(3)} ${s.shot} ${s.label}${s.caps.map((q) => `  「${q.text}」${(q.to - q.from).toFixed(1)}s`).join('')}`));
   return { file: out, total, shots: shots.map(({ caps, ...s }) => ({ ...s, captions: caps.map(({ text, from, to }) => ({ text, from: +from.toFixed(2), to: +to.toFixed(2) })) })) };
 }
@@ -162,7 +166,8 @@ function cutAll() {
   const f = path.join(OUT, 'trailer_shots.json'); let old = {}; try { old = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { /* first cut */ }
   const o = { main: old.main, short: old.short }; if (!arg('short')) o.main = cut(MAIN, 'trailer.mp4'); if (!arg('main')) o.short = cut(SHORT, 'trailer_short.mp4'); fs.writeFileSync(f, JSON.stringify(o, null, 1));
 }
-if (arg('cut-only')) { cutAll(); process.exit(0); }
+const undrawn = [...capList().keys()].some((f) => !fs.existsSync(f)); // a changed caption text has no picture yet: the page draws it first
+if (arg('cut-only') && !undrawn) { cutAll(); process.exit(0); }
 
 // ---------------------------------------------------------------- browser + server
 const pw = require(path.join(os.homedir(), 'sunny_town/tests/node_modules/playwright-core'));
@@ -352,6 +357,18 @@ const TAKE = {
     p = await spot('#ui button', '叠一次光'); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
     log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => G.hatch.scene(G.S.hatch.eggs[0])); await cam(1.12, 480, 290, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
   },
+  // the cold open: one whole fight of three turns, the same framing throughout; only the menu and message panel is hidden, the health plates stay
+  async duo() {
+    await open({ team: [['bolt_1c', 72]] }); await clearSky('umbra'); await battle({ moves: [['bolt_arc', 'bolt_storm', 'bolt_wrath']], foe: 'frost_1c', flv: 62, fmoves: ['frost_rift'], bd: await ev(() => G.PLANETS.umbra.areas[2].backdrop) });
+    await ev(() => { for (const id of ['bolt_arc', 'bolt_storm', 'bolt_wrath', 'frost_rift', 'frost_longnight']) G.MOVES[id].acc = 100; G.sceneParams.foes[0].iv = 0; const c = document.createElement('style'); c.textContent = '.bt-bottom,.bt-pop{opacity:0!important}'; document.head.appendChild(c); });
+    await watchFx(); await settle(0.3); await menu(); await hold(1); let n = 0; const T = [['电弧斩', 'bolt_arc', 'frost_rift', 1.9, 1], ['雷暴云', 'bolt_storm', 'frost_longnight', 2.4, 1.9], ['万钧雷霆', 'bolt_wrath', '', 1, 1]];
+    roll('duo'); await hold(0.2);
+    for (const [name, mine, theirs, def, atk] of T) {
+      await menu(); await ev(({ theirs, def, atk }) => { const f = G.sceneParams.foes[0]; f.defMul = def; f.atkMul = atk; if (theirs) f.moves = [{ id: theirs, pp: 9 }]; }, { theirs, def, atk });
+      let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up(); await hold(0.5); p = await spot('.bt-mv', name); await place(p.x, p.y); await page.mouse.down(); await page.mouse.up();
+      for (const id of [mine, theirs]) if (id) { const f = await fxOf(id); n++; mark('fx' + n, -f.el); mark('hit' + n, f.hit - f.el); await hold(1.2); log('  ', id, await ev(() => [G.S.team[0], G.sceneParams.foes[0]].map((m) => m.hp + '/' + G.statsOf(m).hp + (m.status || '')).join('  '))); }
+    } await hold(2.6); await stop();
+  },
   // captions, drawn in the page with the game's own fonts
   async captions() {
     await open({ raw: 1 }); await ev(() => { document.body.innerHTML = '<div id="cap"></div>'; document.documentElement.style.background = document.body.style.background = 'transparent'; const c = document.createElement('style'); c.textContent = `#cap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;paint-order:stroke fill}
@@ -363,5 +380,5 @@ const TAKE = {
   // the ship alone, then the camera draws back to the game's own title
   async title() { await open({ raw: 1 }); await bare(); await cam(2.5, 480, 344); await hold(2); roll('title'); await hold(0.2); await cam(2.25, 480, 357, 4.8); await hold(4.9); mark('back'); await cam(1, 480, 300, 1.2); await hold(6); await stop(); },
 };
-const only = arg('only'); if (typeof only === 'string' || !arg('cut-only')) for (const n of typeof only === 'string' ? only.split(',') : Object.keys(TAKE)) { try { await TAKE[n](); } catch (e) { log('take', n, 'failed:', String(e.stack || e).slice(0, 300)); if (take) await stop(); } }
+const only = arg('only') || (arg('cut-only') && undrawn ? 'captions' : null); if (typeof only === 'string' || !arg('cut-only')) for (const n of typeof only === 'string' ? only.split(',') : Object.keys(TAKE)) { try { await TAKE[n](); } catch (e) { log('take', n, 'failed:', String(e.stack || e).slice(0, 300)); if (take) await stop(); } }
 log('page errors', JSON.stringify(errs)); await browser.close(); srv.close(); if (!arg('no-cut')) cutAll();
