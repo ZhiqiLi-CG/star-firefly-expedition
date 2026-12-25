@@ -91,7 +91,7 @@
       }
     };
   });
-  G.spriteReady = (id) => !store[id] || store[id].ready || store[id].state === 3;
+  G.spriteReady = (id) => !!(still && still.id === id) || !store[id] || store[id].ready || store[id].state === 3;
   G.spriteWhen = (id, fn) => { const e = store[id]; if (!e || e.ready) return; e.wait.push(fn); load(id); };
   G.spritesReady = () => true;
 })();
