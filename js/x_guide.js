@@ -270,7 +270,7 @@
       const price = it.price != null ? it.price + ' 币' : it.sell != null ? '售 ' + it.sell + ' 币' : '—';
       t.appendChild(E('tr', {}, [
         E('td', { text: it.name }), E('td', { text: KIND_NAME[it.kind] || it.kind }), E('td', { class: 'num', text: price }),
-        E('td', { text: it.desc || '' + (it.mult ? '（收容倍率 ×' + it.mult + '）' : '') }),
+        E('td', { text: (it.desc || '') + (it.mult ? '（收容倍率 ×' + it.mult + '）' : '') }),
       ]));
     });
     return E('div', {}, [t]);

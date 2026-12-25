@@ -20,7 +20,9 @@
 .bt-plate.bt-f{left:24px;top:26px}
 .bt-plate.bt-p{right:24px;top:346px;width:340px}
 .bt-pl-top{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.bt-name{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:21px;letter-spacing:1px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.bt-name{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:21px;letter-spacing:1px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bt-name.long{font-size:17px;letter-spacing:0;line-height:28px}
+.bt-pl-top>:not(.bt-name){flex:none}
 .bt-lv{font-size:13px;color:#ffe680;font-weight:700}
 .bt-chips{display:inline-flex;gap:3px}
 .bt-chips .chip{font-size:11px;padding:1px 6px}
@@ -48,6 +50,9 @@
 .bt-rule::before{content:"◆ ";color:#ffb347}
 .bt-rule i{font-style:normal;font-weight:400;color:#ffd0a0;margin-left:4px}
 .bt-shield{color:#d8f4ff;background:rgba(120,190,255,.18);border:1px solid rgba(160,215,255,.6);cursor:default}
+.bt-abrow{flex-wrap:wrap}
+.bt-stage{font-size:11px;line-height:16px;padding:0 5px;border-radius:8px;font-weight:700;color:#10142a;background:#7fe8c8;white-space:nowrap}
+.bt-stage.down{background:#a9b8ff}
 .bt-pulse{animation:btPulse .9s ease-out}
 @keyframes btPulse{0%{box-shadow:0 0 0 0 rgba(255,230,120,.9);transform:scale(1.18)}100%{box-shadow:0 0 0 8px rgba(255,230,120,0);transform:scale(1)}}
 .bt-bottom{position:absolute;left:12px;right:12px;bottom:10px;height:118px;display:flex;gap:10px;padding:10px;box-sizing:border-box;
@@ -71,6 +76,26 @@
 .bt-hint.bad{color:#d7deea;background:rgba(150,165,190,.35)}
 .bt-pop{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:540px;max-height:392px;overflow-y:auto;padding:14px 16px;
   box-sizing:border-box;border-radius:16px;background:rgba(8,14,34,.96);border:1px solid rgba(127,255,212,.45);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:5}
+/* the lists take the place of the message bar: both creatures and both plates stay in view while choosing */
+#ui .bt-pop{left:12px;right:12px;top:auto;bottom:10px;transform:none;width:auto;height:118px;max-height:none;overflow:visible;padding:8px 10px;display:flex;gap:10px}
+#ui .bt-pop h3{position:absolute;left:14px;bottom:100%;margin:0 0 3px;padding:2px 12px;font-size:16px;line-height:20px;border-radius:9px;background:rgba(8,14,34,.88)}
+.bt-pop h3 small{font:12px "Noto Sans SC",sans-serif;color:#cfe0f5;margin-left:8px}
+.bt-list{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px 7px;height:100%;overflow-y:auto}
+.bt-list>.muted{grid-column:1 / -1;align-self:center}
+#ui .bt-pop .bt-row{margin:0;min-width:0;min-height:30px;padding:0 9px;gap:8px;overflow:hidden}
+.bt-pop .bt-row .t1{font-size:14px;gap:5px;white-space:nowrap}
+.bt-pop .bt-row .t2{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-pop .bt-row .hpr{display:flex;align-items:center;gap:7px;margin-top:2px}.bt-pop .bt-row .hpr .bt-bar{margin:0;flex:0 0 74px}
+.bt-pop .bt-row.it .info{display:flex;align-items:center;gap:8px}.bt-pop .bt-row.it .t2{flex:1;min-width:0}
+.bt-odds{font-size:12px;font-weight:700;line-height:17px;padding:0 7px;border-radius:8px;color:#10142a;background:#7fe8c8}.bt-odds.mid{background:#ffe066}.bt-odds.low{background:#ff9f8f}
+#ui .bt-pop .bt-popfoot{position:static;margin:0;padding:0;border:0;background:none;flex:0 0 66px;display:flex}
+#ui .bt-pop .bt-popfoot .btn{width:100%;height:100%;padding:0}
+/* a menu that would cost the turn wakes up in a quarter of a second: it is dim until it listens */
+.bt-arm{animation:btArm var(--arm,.24s) ease-in}
+@keyframes btArm{0%{opacity:.25}85%{opacity:.5}100%{opacity:1}}
+.bt-msg.info{font-size:14px!important;line-height:1.45}
+.bt-msg.info.long{font-size:13px!important;line-height:1.4}
+.bt-info{display:block;color:#ffe680;font-size:12.5px}
 .bt-pop h3{margin:0 0 10px;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;font-size:22px;color:#ffe680}
 .bt-row{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.05);
   border:1px solid transparent;cursor:pointer}
@@ -90,7 +115,7 @@
   let b = null, opts = {}, layer = null, dom = null, disp = null;
   let alive = false, busy = true, ended = false, menuMode = 'none';
   let timers = [], tweens = [], moveFx = [], capsule = null, evo = null, msg = null, flash = 0;
-  let stars = null, hitStop = 0, poseTime = 0;
+  let stars = null, hitStop = 0, poseTime = 0, menuAt = 0, trained = false;
 
   // ---------------- small helpers ----------------
   const sfx = (n) => { try { G.audio.sfx(n); } catch (e) { /* ignore */ } };
@@ -140,7 +165,7 @@
   }
   const blankDisp = () => ({
     uid: 0, sp: null, lum: 0, name: '', lv: 1, hp: 0, max: 1, status: null, els: [], frac: 0,
-    ab: null, rule: null, ruleState: null, shield: 0,
+    ab: null, rule: null, ruleState: null, shield: 0, st: {},
     hpShown: 0, expShown: 0, visible: false, alpha: 1, scale: 1, dx: 0, dy: 0, hurt: 0, flash: 0, shake: 0, evoHide: false,
     action: null, reaction: null, idleStart: null,
     _hp: -1, _exp: -1,
@@ -197,7 +222,7 @@
     const abRow = h('div', 'bt-abrow');
     const ab = tagEl('bt-ab'), rule = tagEl('bt-rule'), shield = h('span', 'bt-shield');
     root.appendChild(abRow);
-    return { root, name, lv, chips, st, dots, fill, hpNum, expFill, abRow, ab, rule, shield };
+    return { root, name, lv, chips, st, dots, fill, hpNum, expFill, abRow, ab, rule, shield, stage: {} };
   }
   function tagEl(cls) {
     const e = h('span', cls);
@@ -248,11 +273,13 @@
       const n = d.foeCount || 1;
       if (n > 1) for (let i = 0; i < n; i++) pl.dots.appendChild(h('span', 'bt-dot' + (i < d.foeIdx ? ' down' : '')));
     }
+    pl.name.classList.remove('long'); if (pl.name.scrollWidth > pl.name.clientWidth) pl.name.classList.add('long'); // a long nickname next to two elements and a status
     renderTags(side);
     d._hp = -1; d._exp = -1;
     renderBars(side);
   }
 
+  const STAGE = { atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速', acc: '命中' }; // short names on the plate
   function renderTags(side) {
     if (!dom) return;
     const d = disp[side], pl = dom.plate[side];
@@ -276,10 +303,23 @@
       kids.push(pl.shield);
     }
     // only touch the DOM when the set of tags changed, so a running pulse animation is not cut off
+    for (const k of Object.keys(STAGE)) {
+      const n = (d.st && d.st[k]) || 0;
+      if (!n) continue;
+      const s = pl.stage[k] || (pl.stage[k] = h('span', 'bt-stage'));
+      s.textContent = STAGE[k] + (n > 0 ? '↑' : '↓') + Math.abs(n); s.classList.toggle('down', n < 0);
+      s.title = `${G.Battle.STAT_NAMES[k]}${n > 0 ? '提高' : '降低'}了 ${Math.abs(n)} 级，换下场后恢复`;
+      kids.push(s);
+    }
     const cur = Array.from(pl.abRow.children);
     if (cur.length !== kids.length || cur.some((c, i) => c !== kids[i])) {
       pl.abRow.innerHTML = '';
       kids.forEach((k) => pl.abRow.appendChild(k));
+      if (side === 'p') { // a second row of tags lifts the plate instead of sliding under the message bar
+        pl.root.style.marginTop = '';
+        const over = pl.root.offsetTop + pl.root.offsetHeight - 468;
+        if (over > 0) pl.root.style.marginTop = -over + 'px';
+      }
     }
   }
 
@@ -290,7 +330,6 @@
     if (hpR !== d._hp) {
       d._hp = hpR;
       const f = d.max > 0 ? G.clamp(d.hpShown / d.max, 0, 1) : 0;
-      d._f = f; try { if (G.audio.level) G.audio.level(disp.p._f < 0.3 || disp.f._f < 0.3); } catch (e) { /* ignore */ }
       pl.fill.style.width = (f * 100).toFixed(1) + '%';
       pl.fill.style.background = hpColor(f);
       if (pl.hpNum) pl.hpNum.textContent = `${hpR} / ${d.max}`;
@@ -301,6 +340,11 @@
     }
   }
 
+  // the band thickens when a creature on the field is nearly down (an empty plate does not count)
+  function tension() {
+    const low = (d) => d.visible && d.max > 0 && d.hpShown / d.max < 0.3;
+    try { if (G.audio.level) G.audio.level(low(disp.p) || low(disp.f)); } catch (e) { /* ignore */ }
+  }
   function showPlate(side, on) { if (dom) dom.plate[side].root.classList.toggle('off', !on); }
 
   // ---------------- message box ----------------
@@ -312,12 +356,14 @@
   }
   function renderMsg() {
     if (!dom || !msg) return;
+    dom.msgBox.classList.remove('info');
     dom.msgText.textContent = msg.full.slice(0, Math.floor(msg.n));
     dom.more.style.display = msg.done ? '' : 'none';
   }
   function setPrompt(text) {
     msg = null;
     if (!dom) return;
+    dom.msgBox.classList.remove('info');
     dom.msgText.textContent = text;
     dom.more.style.display = 'none';
   }
@@ -333,12 +379,18 @@
     if (!dom) return;
     dom.menu.innerHTML = '';
     dom.bottom.classList.remove('wide');
+    menuAt = performance.now();
   }
+  // A choice that spends the turn and has just appeared under the cursor ignores the click meant for what was there before
+  // (also the second half of a slow double click). It is drawn dim for that moment (.bt-arm). 技能 / 星灵 / 背包 answer at once.
+  const ARM = 240;
+  const tooSoon = (ev, ms) => { const age = performance.now() - menuAt; return ev.isTrusted && (age < (ms || ARM) || (ev.detail > 1 && age < 600)); };
+  function arm(e, ms) { e.classList.remove('bt-arm'); void e.offsetWidth; e.style.setProperty('--arm', (ms || ARM) / 1000 + 's'); e.classList.add('bt-arm'); }
   function closePop() { if (dom) { dom.pop.style.display = 'none'; dom.pop.innerHTML = ''; } }
   function btn(label, cls, onClick, disabled) {
     const e = h('button', 'btn ' + (cls || ''), label);
     if (disabled) e.disabled = true;
-    e.addEventListener('click', (ev) => { ev.stopPropagation(); if (!e.disabled) onClick(); });
+    e.addEventListener('click', (ev) => { ev.stopPropagation(); if (!e.disabled && !(menuMode !== 'main' && tooSoon(ev))) onClick(ev); });
     return e;
   }
 
@@ -351,8 +403,32 @@
       btn('技能', 'primary', () => { sfx('click'); showMoves(); }),
       btn('星灵', '', () => { sfx('open'); openSwitch(false); }),
       btn('背包', '', () => { sfx('open'); openBag(); }),
-      btn('逃跑', 'danger', () => act({ t: 'run' }), !b.canRun()),
+      btn('逃跑', 'danger', (ev) => { if (tooSoon(ev, 350)) return; sfx('click'); askRun(); }, !b.canRun()),
     );
+    dom.menu.classList.remove('bt-arm');
+    if (b.canRun()) arm(dom.menu.lastChild, 350);
+  }
+
+  // running away takes a second, different spot: where 逃跑 was is now the way back
+  function askRun() {
+    if (!dom || !b) return;
+    menuMode = 'run';
+    closePop(); clearMenu();
+    setPrompt('确定逃跑？');
+    dom.menu.append(
+      btn('确定逃跑', 'danger', () => act({ t: 'run' })),
+      btn('继续战斗', '', () => { sfx('close'); showMain(); }),
+    );
+    arm(dom.menu);
+  }
+
+  // what a move does, in the message area
+  function showMove(M) {
+    if (!dom || menuMode !== 'moves') return;
+    msg = null; dom.more.style.display = 'none';
+    dom.msgBox.classList.add('info'); dom.msgBox.classList.toggle('long', (M.desc || '').length > 44);
+    dom.msgText.textContent = '';
+    dom.msgText.append(h('span', 'bt-info', `${M.cat === 'phys' ? '物理' : M.cat === 'spec' ? '特殊' : '变化'} · 威力 ${M.pow || '—'} · 命中 ${M.acc || '必中'}`), M.desc || M.name);
   }
 
   function showMoves() {
@@ -372,9 +448,18 @@
       mon.moves.forEach((ref, i) => {
         const M = G.MOVES[ref.id];
         if (!M) return;
-        const e = btn('', 'bt-mv', () => act({ t: 'move', i }), ref.pp <= 0);
+        // mouse and keys: hovering / focusing shows the description, a click uses the move. Touch: first tap shows, second tap uses.
+        let via = '';
+        const e = btn('', 'bt-mv', () => {
+          if (via === 'touch' && !e.classList.contains('sel')) {
+            dom.menu.querySelectorAll('.bt-mv.sel').forEach((o) => o.classList.remove('sel'));
+            e.classList.add('sel'); sfx('click'); showMove(M);
+          } else act({ t: 'move', i });
+        }, ref.pp <= 0);
+        e.addEventListener('pointerdown', (ev) => { via = ev.pointerType; });
+        e.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') showMove(M); });
+        e.addEventListener('focus', () => { if (e.matches(':focus-visible')) showMove(M); });
         e.style.setProperty('--c', elColor(M.el));
-        e.title = M.desc || '';
         const nmEl = h('div', 'nm', M.name);
         const meta = h('div', 'meta');
         if (M.el && G.ELS[M.el]) meta.appendChild(chip(M.el));
@@ -389,12 +474,19 @@
     }
     const back = btn('返回', 'small bt-back', () => { sfx('close'); showMain(); });
     dom.menu.appendChild(back);
+    arm(dom.menu);
   }
 
-  function popOpen(title) {
+  function popOpen(title, sub) {
     dom.pop.innerHTML = '';
     dom.pop.style.display = '';
-    dom.pop.appendChild(h('h3', null, title));
+    const head = h('h3', null, title);
+    if (sub) head.appendChild(h('small', null, sub));
+    dom.pop.appendChild(head);
+    menuAt = performance.now();
+    dom.list = h('div', 'bt-list');
+    dom.pop.appendChild(dom.list);
+    arm(dom.list);
     return dom.pop;
   }
   function popFoot(label, fn) {
@@ -404,7 +496,7 @@
   }
   function monRow(mon, i, enabled, note, onPick) {
     const row = h('div', 'bt-row' + (enabled ? '' : ' dis'));
-    row.appendChild(monIcon(mon.sp, 44, mon.lum));
+    row.appendChild(monIcon(mon.sp, 40, mon.lum));
     const info = h('div', 'info');
     const t1 = h('div', 't1');
     t1.appendChild(h('span', null, G.monName(mon)));
@@ -415,10 +507,11 @@
     if (S) { const s = h('span', 'badge bt-st', S.name); s.style.background = S.color; t1.appendChild(s); }
     info.appendChild(t1);
     const mx = G.statsOf(mon).hp;
-    info.appendChild(hpBar(mon.hp, mx));
-    info.appendChild(h('div', 't2', `HP ${mon.hp} / ${mx}` + (note ? ' · ' + note : '')));
+    const hpr = h('div', 'hpr');
+    hpr.append(hpBar(mon.hp, mx), h('div', 't2', `${mon.hp} / ${mx}` + (note ? ' · ' + note : '')));
+    info.appendChild(hpr);
     row.appendChild(info);
-    if (enabled) row.addEventListener('click', (e) => { e.stopPropagation(); onPick(i); });
+    if (enabled) row.addEventListener('click', (e) => { e.stopPropagation(); if (!tooSoon(e)) onPick(i); });
     return row;
   }
 
@@ -427,18 +520,24 @@
     menuMode = forced ? 'forced' : 'switch';
     clearMenu();
     setPrompt(forced ? '选择下一只出战的星灵。' : '要换上哪只星灵？（会消耗本回合）');
-    popOpen(forced ? '派出下一只星灵' : '更换星灵');
-    G.S.team.forEach((mon, i) => {
+    popOpen(forced ? '派出下一只星灵' : '更换星灵', forced ? '' : '会消耗本回合');
+    // those that can step in come first; within each half the team order stays
+    const rows = G.S.team.map((mon, i) => ({ mon, i, ok: b.canSwitchTo(i) }));
+    rows.filter((r) => r.ok).concat(rows.filter((r) => !r.ok)).forEach(({ mon, i, ok }) => {
       const isActive = mon === b.active();
-      const ok = b.canSwitchTo(i);
       const note = mon.hp <= 0 ? '无法战斗' : isActive ? '战斗中' : '';
-      dom.pop.appendChild(monRow(mon, i, ok, note, (idx) => {
+      dom.list.appendChild(monRow(mon, i, ok, note, (idx) => {
         if (forced) { sfx('click'); closePop(); play(b.chooseSwitch(idx)); } else act({ t: 'switch', i: idx });
       }));
     });
     if (!forced) popFoot('返回', () => { sfx('close'); showMain(); });
   }
 
+  // the engine's own capture formula at this moment, in words
+  function odds(item) {
+    const p = G.catchChance(b.foe(), item.mult || 1, b.catchFails || 0);
+    return p < 0.25 ? ['很难', 'low'] : p < 0.65 ? ['有机会', 'mid'] : ['很有把握', ''];
+  }
   function openBag() {
     if (!dom || !b) return;
     menuMode = 'bag';
@@ -449,24 +548,30 @@
     if (!list.length) dom.pop.appendChild(h('div', 'muted', '背包里没有能在战斗中使用的道具。'));
     for (const it of list) {
       const isBall = it.item.kind === 'ball';
-      const row = h('div', 'bt-row' + (it.usable ? '' : ' dis'));
+      const row = h('div', 'bt-row it' + (it.usable ? '' : ' dis'));
       const icon = h('div');
-      icon.style.cssText = `width:30px;height:30px;border-radius:50%;flex:0 0 auto;background:${isBall ? (CAPSULE_COL[it.id] || '#3fe0c5') : it.item.kind === 'revive' ? '#ffd84a' : it.item.kind === 'pp' ? '#7fb8ff' : it.item.kind === 'cure' ? '#c69cff' : '#5fe08a'};box-shadow:0 0 10px rgba(255,255,255,.25)`;
+      icon.style.cssText = `width:20px;height:20px;border-radius:50%;flex:0 0 auto;background:${isBall ? (CAPSULE_COL[it.id] || '#3fe0c5') : it.item.kind === 'revive' ? '#ffd84a' : it.item.kind === 'pp' ? '#7fb8ff' : it.item.kind === 'cure' ? '#c69cff' : '#5fe08a'};box-shadow:0 0 10px rgba(255,255,255,.25)`;
       row.appendChild(icon);
       const info = h('div', 'info');
       info.appendChild(h('div', 't1', it.item.name));
-      let desc = it.item.desc || '';
-      if (!it.usable) desc = isBall ? '这场战斗不能使用胶囊。' : '现在没有可以使用的对象。';
-      info.appendChild(h('div', 't2', desc));
+      let desc = it.item.brief || it.item.desc || ''; // the row is narrow, and a touch screen shows no hover text
+      if (!it.usable) desc = isBall ? '这场不能用胶囊' : '现在用不上';
+      if (isBall && it.usable) {
+        const o = odds(it.item);
+        const s = h('span', 'bt-odds ' + o[1], o[0]); s.title = '按对手现在的体力和状态估计的收容把握';
+        info.appendChild(s);
+      } else info.appendChild(h('div', 't2', desc));
+      row.title = it.usable ? it.item.desc || '' : desc;
       row.append(info, h('span', 'cnt', '×' + it.n));
       if (it.usable) {
         row.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (tooSoon(e)) return;
           if (isBall) act({ t: 'item', id: it.id });
           else { sfx('click'); openTarget(it.id); }
         });
       }
-      dom.pop.appendChild(row);
+      dom.list.appendChild(row);
     }
     popFoot('返回', () => { sfx('close'); showMain(); });
   }
@@ -477,7 +582,7 @@
     popOpen(`对谁使用${item.name}？`);
     G.S.team.forEach((mon, i) => {
       const ok = b.canUseItemOn(id, mon);
-      dom.pop.appendChild(monRow(mon, i, ok, mon === b.active() ? '战斗中' : '', (idx) => act({ t: 'item', id, target: idx })));
+      dom.list.appendChild(monRow(mon, i, ok, mon === b.active() ? '战斗中' : '', (idx) => act({ t: 'item', id, target: idx })));
     });
     popFoot('返回', () => { sfx('close'); openBag(); });
   }
@@ -499,6 +604,7 @@
     busy = true;
     menuMode = 'none';
     closePop(); clearMenu();
+    trained = false;
     try {
       for (const e of events) {
         if (!alive) return;
@@ -506,6 +612,7 @@
       }
     } catch (err) { console.error(err); }
     if (!alive) return;
+    if (trained && disp.p.visible && b.active() && b.active().hp > 0) applySnap('p', b.snap('p')); // points earned during the turn
     busy = false;
     if (b.over) finish();
     else if (b.needSwitch) openSwitch(true);
@@ -540,12 +647,13 @@
       case 'exp': return animExp(e);
       case 'lv': return animLv(e);
       case 'learn': sfx('buff'); return undefined;
+      case 'choose': return choose(e);
       case 'evolve': return animEvolve(e);
-      case 'snap': applySnap(e.side, e.snap); return undefined;
+      case 'snap': applySnap(e.side, e.side === 'p' ? freshMax(e.snap) : e.snap); return undefined;
       case 'ability': return animAbility(e);
       case 'shield': return animShield(e);
       case 'coins': sfx('coin'); try { G.hud.refresh(); } catch (er) { /* ignore */ } return undefined;
-      case 'emit': G.emit(e.name, e.data); return undefined;
+      case 'emit': G.emit(e.name, e.data); if (e.name === 'defeat') trained = true; return undefined;
       case 'flee': sfx('warp'); await tween(disp.p, 'dx', -260, 0.45, easeIn); disp.p.visible = false; return undefined;
       case 'end':
         if (e.result && e.result.win) { sfx('win'); G.fx.burst(POS.f.x, POS.f.y - 80, '#ffe066', 24); }
@@ -553,6 +661,21 @@
         return wait(0.25);
       default: return undefined;
     }
+  }
+
+  // a beaten foe trains the lead when its defeat is played, after the engine wrote the snapshot: use the max HP of now
+  function freshMax(s) {
+    const m = b.active();
+    if (!trained || !m || m.uid !== s.uid || m.lv !== s.lv) return s;
+    const max = b.maxHp(m);
+    return Object.assign({}, s, { max, hp: s.hp > 0 ? Math.min(max, s.hp + max - s.max) : s.hp });
+  }
+  // four moves known: the player picks the one to forget, or keeps all four
+  async function choose(e) {
+    const m = G.S.team.find((v) => v.uid === e.uid);
+    if (!m || !G.learn) return;
+    const text = await G.learn.ask(m, e.move);
+    if (text) { sfx('buff'); await say(text); }
   }
 
   function applySnap(side, s) {
@@ -591,13 +714,20 @@
 
   // Use the sprite's opaque extent. A young creature occupies only a fraction
   // of its evolution line's square, so a fixed muzzle would float above it.
+  const P_TALL = 262; // the tallest the player's creature may stand: its head stays under the foe's plate
+  function sizeOf(side, sp) {
+    const size = POS[side].size, m = G.SPRITE_META?.[sp];
+    if (side !== 'p' || !m?.bb) return size;
+    const tall = (m.cy * Math.cos(m.pitch) + m.span - 2 * m.span * m.bb[1]) * size * (G.SPECIES[sp]?.look?.scale || 1) / 100;
+    return tall > P_TALL ? size * P_TALL / tall : size;
+  }
   function spot(side) {
-    const pos = POS[side], sp = disp[side].sp, m = G.SPRITE_META?.[sp];
-    if (!m?.bb) return { ...pos, reach: pos.size * 0.38, height: pos.size * 0.55 };
+    const sp = disp[side].sp, m = G.SPRITE_META?.[sp], pos = { ...POS[side], size: sizeOf(side, sp) };
+    if (!m?.bb) return { ...pos, reach: pos.size * 0.38, height: pos.size * 0.55, tall: pos.size };
     const scale = pos.size * (G.SPECIES[sp]?.look?.scale || 1) / 100;
     const top = m.cy * Math.cos(m.pitch) + m.span;
     const high = (top - 2 * m.span * m.bb[1]) * scale, low = (top - 2 * m.span * m.bb[3]) * scale;
-    return { ...pos, reach: (0.5 - m.bb[0]) * 2 * m.span * scale, height: lerp(low, high, 0.52), fly: low > scale * 8 };
+    return { ...pos, reach: (0.5 - m.bb[0]) * 2 * m.span * scale, height: lerp(low, high, 0.52), tall: high, fly: low > scale * 8 };
   }
 
   const smooth = (v) => { const k = G.clamp(v, 0, 1); return k * k * (3 - 2 * k); };
@@ -673,6 +803,15 @@
     await tween(d, 'dx', 0, 0.18);
   }
 
+  // a number colour that reads on any backdrop: the element's hue, lifted until it is bright (fx.text adds a dark outline)
+  function readable(col) {
+    const c = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16));
+    if (c.some(Number.isNaN)) return col;
+    const lum = (v) => v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11;
+    let k = 0; const at = () => c.map((v) => Math.round(v + (255 - v) * k));
+    while (k < 1 && lum(at()) < 185) k += 0.05;
+    return `rgb(${at().join(',')})`;
+  }
   async function animHit(e) {
     const d = disp[e.side], target = spot(e.side);
     const c = { x: target.x, y: target.y - target.height };
@@ -684,7 +823,7 @@
     const col = elColor(e.el);
     G.fx.burst(c.x, c.y, col, e.crit ? 24 : 14);
     if (e.mult > 1) G.fx.burst(c.x, c.y, '#ffffff', 8);
-    G.fx.text(c.x + G.rand(-18, 18), c.y - POS[e.side].size * 0.35, (e.crit ? '暴击 ' : '') + '-' + e.amt, col);
+    G.fx.text(c.x + G.rand(-18, 18), c.y - POS[e.side].size * 0.35, (e.crit ? '会心一击 ' : '') + '-' + e.amt, readable(col));
     await wait(0.5);
   }
 
@@ -701,7 +840,7 @@
       sfx('hit');
       d.flash = 0.35; d.shake = 0.5;
       G.fx.burst(c.x, c.y, col, 10);
-      G.fx.text(c.x, c.y - POS[e.side].size * 0.35, String(e.amt), col);
+      G.fx.text(c.x, c.y - POS[e.side].size * 0.35, String(e.amt), readable(col));
     }
     await wait(0.45);
   }
@@ -724,24 +863,27 @@
     const c = center(e.side);
     const up = e.n > 0;
     sfx(up ? 'buff' : 'debuff');
+    const d = disp[e.side];
+    d.st = Object.assign({}, d.st); d.st[e.stat] = G.clamp((d.st[e.stat] || 0) + e.n, -6, 6);
+    renderTags(e.side);
     const col = up ? '#7fffd4' : '#7f9cff';
     G.fx.burst(c.x, c.y + (up ? 20 : -20), col, 12);
     G.fx.text(c.x, c.y - 46, (up ? '▲ ' : '▼ ') + G.Battle.STAT_NAMES[e.stat], col);
-    const d = disp[e.side];
     await tween(d, 'dy', up ? -10 : 6, 0.12);
     await tween(d, 'dy', 0, 0.16);
   }
 
   // a 特性 / 首领机制 triggered: pulse its tag, float its name; the engine's next msg explains it
   async function animAbility(e) {
-    const d = disp[e.side], c = center(e.side);
+    const d = disp[e.side], at = spot(e.side), go = motion(e.side);
+    const c = { x: at.x + go.dx, y: at.y + go.dy - at.height }, top = at.y + go.dy - at.tall; // where it is now, not its platform
     if (e.rule && e.state != null) d.ruleState = e.state;
     renderTags(e.side);
     if (dom) pulse(e.rule ? dom.plate[e.side].rule : dom.plate[e.side].ab);
     sfx('buff');
     const col = e.rule ? '#ffb347' : '#9ff7e4';
     G.fx.burst(c.x, c.y - 10, col, 10);
-    G.fx.text(c.x, c.y - POS[e.side].size * 0.62, `【${e.name}】`, col);
+    G.fx.text(G.clamp(c.x, 90, G.W - 90), Math.max(e.side === 'p' ? 175 : 75, top - 4), `【${e.name}】`, col);
     await wait(0.12);
   }
 
@@ -856,8 +998,19 @@
   }
 
   async function animEvolve(e) {
-    const d = disp.p;
-    evo = { from: e.from, to: e.to, t: 0, dur: 2.6 };
+    const d = disp.p, mon = G.S.team.find((m) => m.uid === e.uid), lum = !!(mon && mon.lum);
+    if (!e.active || !d.visible) { // a creature that is not on the field: its own picture over the dimmed scene, then its new form
+      evo = { from: e.from, to: e.to, t: 0, dur: 2.6, off: true, lum };
+      sfx('evolve');
+      await wait(2.6);
+      flash = 0.6;
+      G.fx.burst(OFF.x, OFF.y - 90, '#fff6b0', 30); G.fx.burst(OFF.x, OFF.y - 90, '#7fffd4', 20);
+      evo.done = true;
+      await wait(1.5);
+      evo = null;
+      return;
+    }
+    evo = { from: e.from, to: e.to, t: 0, dur: 2.6, lum };
     d.evoHide = true;
     sfx('evolve');
     await wait(2.6);
@@ -870,8 +1023,7 @@
     if (e.active) {
       d.sp = e.to;
       d.els = G.Battle.elsOf({ sp: e.to });
-      const sp = G.SPECIES[e.to];
-      if (sp && !(b.active() && b.active().nick)) d.name = sp.name;
+      if (mon) d.name = G.monName(mon);
       renderPlate('p');
     }
     await wait(0.35);
@@ -952,7 +1104,7 @@
   }
 
   function drawMon(ctx, side) {
-    const d = disp[side], pos = POS[side];
+    const d = disp[side], pos = { ...POS[side], size: sizeOf(side, d.sp) };
     if (!d.visible || !d.sp || d.alpha <= 0.01) return;
     if (side === 'p' && d.evoHide) return;
     const sx = Math.sin(G.t * 80) * 7 * d.shake;
@@ -1023,9 +1175,18 @@
     }
   }
 
+  const OFF = { x: 480, y: 420, size: 170 }; // where a bench creature is shown
   function drawEvolution(ctx) {
-    const pos = POS.p, k = G.clamp(evo.t / evo.dur, 0, 1);
+    const pos = evo.off ? OFF : { ...POS.p, size: sizeOf('p', evo.to) }, k = G.clamp(evo.t / evo.dur, 0, 1);
     const cx = pos.x, cy = pos.y - pos.size * 0.5;
+    if (evo.off) {
+      const names = G.SPECIES[evo.from].name + (evo.done ? ' → ' + G.SPECIES[evo.to].name : '');
+      ctx.save(); ctx.globalAlpha = Math.min(1, evo.t * 4);
+      ctx.fillStyle = 'rgba(6,10,30,0.72)'; ctx.fillRect(-20, -20, G.W + 40, G.H + 40);
+      ctx.font = '26px "ZCOOL KuaiLe","Noto Sans SC",sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 5; ctx.strokeStyle = '#141a33'; ctx.strokeText(names, pos.x, 60); ctx.fillStyle = '#ffe680'; ctx.fillText(names, pos.x, 60);
+      ctx.restore();
+    }
     ctx.save();
     const glowR = 90 + 40 * k;
     const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
@@ -1042,7 +1203,7 @@
     // alternate old / new silhouettes, faster and faster
     const phase = k * k * 26;
     const showNew = k > 0.9 || (k > 0.15 && Math.sin(phase * Math.PI) < 0);
-    drawCreatureSafe(ctx, showNew ? evo.to : evo.from, pos.x, pos.y, pos.size, { flip: true, t: G.t, alpha: 1, hurt: k > 0.9 ? 1 - (k - 0.9) * 6 : 1 });
+    drawCreatureSafe(ctx, showNew ? evo.to : evo.from, pos.x, pos.y, pos.size, { flip: true, t: G.t, alpha: 1, lum: evo.lum, hurt: evo.done ? 0 : evo.off && k < 0.15 ? k * 6 : k > 0.9 ? 1 - (k - 0.9) * 6 : 1 });
   }
 
   // ---------------- scene ----------------
@@ -1112,6 +1273,7 @@
         }
         renderBars(s);
       }
+      tension();
     },
 
     draw(ctx) {
@@ -1122,19 +1284,15 @@
         const s = m.fx.shake(m.t);
         if (s) { ctx.translate(G.W / 2 + s.x, G.H / 2 + s.y); ctx.scale(s.z, s.z); ctx.translate(-G.W / 2, -G.H / 2); }
       }
-      if (opts.backdrop && G.drawBackdrop) {
-        try { G.drawBackdrop(ctx, opts.backdrop, t); } catch (e) { drawArena(ctx, t); }
-      } else drawArena(ctx, t);
-      // soft shade to make the arena pop
-      const sh = ctx.createLinearGradient(0, 380, 0, G.H);
-      sh.addColorStop(0, 'rgba(5,9,24,0)'); sh.addColorStop(1, 'rgba(5,9,24,0.55)');
-      ctx.fillStyle = sh; ctx.fillRect(0, 380, G.W, G.H - 380);
-      drawPlatform(ctx, POS.f, t);
-      drawPlatform(ctx, POS.p, t);
+      // the set: painting of the place, platforms, ambient motion (js/battle_stage.js)
+      let staged = false;
+      if (G.BattleStage) { try { G.BattleStage.draw(ctx, opts, POS, t); staged = true; } catch (e) { console.error('battle stage', e); } }
+      if (!staged) { drawArena(ctx, t); drawPlatform(ctx, POS.f, t); drawPlatform(ctx, POS.p, t); }
       for (const m of moveFx) m.fx.back(ctx, m.t);
       drawMon(ctx, 'f');
       if (capsule) drawCapsule(ctx);
       drawMon(ctx, 'p');
+      if (staged) G.BattleStage.front(ctx, t);
       if (evo) drawEvolution(ctx);
       for (const m of moveFx) m.fx.draw(ctx, m.t, motion(m.side));
       ctx.restore();
@@ -1153,7 +1311,7 @@
       if (k === ' ' || k === 'Enter') {
         if (busy) { advance(); e.preventDefault(); }
       } else if (k === 'Escape') {
-        if (!busy && (menuMode === 'moves' || menuMode === 'switch' || menuMode === 'bag' || menuMode === 'target')) back();
+        if (!busy && (menuMode === 'moves' || menuMode === 'run' || menuMode === 'switch' || menuMode === 'bag' || menuMode === 'target')) back();
       } else if (/^[1-4]$/.test(k) && !busy && menuMode === 'moves' && b) {
         const i = Number(k) - 1, ref = b.active().moves[i];
         if (b.hasUsableMoves() && ref && ref.pp > 0 && G.MOVES[ref.id]) act({ t: 'move', i });

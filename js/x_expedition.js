@@ -1,6 +1,7 @@
 // Extra: 星灵派遣 (expedition) — send storage-box mons on real-time timed missions.
 (function () {
   const ID = 'expedition';
+  const FULL = '三个派遣槽位都已占用';
   const DURS = [
     { ms: 3 * 60 * 1000, label: '3 分钟', coin: 1, ore: 1, cap: 0.15, pot: 0.2, exp: 1 },
     { ms: 15 * 60 * 1000, label: '15 分钟', coin: 5, ore: 3, cap: 0.4, pot: 0.5, exp: 5 },
@@ -52,9 +53,11 @@
 .expedition-planet{padding:8px 10px;margin-bottom:8px}
 .expedition-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .expedition-row .btn{flex:1;min-width:96px;font-size:12px;padding:4px 6px;line-height:1.3}
+.expedition-job{display:block;flex:1;min-width:0;white-space:normal}.expedition-job b{white-space:nowrap}
 .expedition-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .expedition-pick .card{cursor:pointer;display:flex;gap:8px;align-items:center;padding:6px 8px}
 .expedition-match{color:#ffd95a}
+.expedition-full{margin-bottom:8px;padding:5px 10px;border-radius:8px;font-size:13px;color:#ffe28a;background:rgba(255,212,81,.12);border:1px solid rgba(255,212,81,.4)}
 .expedition-empty{padding:26px 14px;text-align:center;line-height:1.8}
 `;
     document.head.appendChild(s);
@@ -84,7 +87,7 @@
       return E('div', { class: 'card expedition-slot' }, [
         G.ui.monIcon(sl.mon.sp, 46, sl.mon.lum ? { lum: true } : undefined),
         E('div', { class: 'info' }, [
-          E('div', {}, [E('b', { text: G.monName(sl.mon) }), ' Lv' + sl.mon.lv + ' → ' + pl.name + '（' + d.label + '）' + (m ? ' ' : '')]),
+          E('div', {}, [E('b', { text: G.monName(sl.mon) }), ' Lv' + sl.mon.lv + ' → ' + pl.name, E('span', { style: 'white-space:nowrap', text: '（' + d.label + '）' })]),
           m ? E('span', { class: 'expedition-match', text: '属性契合 +50% 收获' }) : E('span', { class: 'muted', text: sp ? '' : '' }),
           text,
           E('div', { class: 'bar' }, [fill]),
@@ -176,7 +179,7 @@
 
     function start(mon, planetId, di) {
       const idx = S.slots.findIndex((s) => !s);
-      if (idx < 0) { G.ui.toast('三个派遣槽位都已占用。'); return; }
+      if (idx < 0) { G.ui.toast(FULL + '。'); return; }
       const bi = G.S.box.indexOf(mon);
       if (bi < 0) return;
       G.S.box.splice(bi, 1);
@@ -203,7 +206,8 @@
             const oreName = (G.ITEMS['ore_' + pl.el] || { name: '矿物' }).name;
             row.appendChild(E('button', {
               class: 'btn', disabled: !freeSlot || G.S.box.length === 0 ? true : null,
-              html: '<b>' + d.label + '</b><br>' + b.coins + ' 星币 · ' + oreName + '×' + b.ore + '<br>经验 ' + b.exp + ' · 胶囊/喷雾几率',
+              title: !freeSlot ? FULL : G.S.box.length === 0 ? '仓库里没有可派遣的星灵' : null,
+              html: '<span class="expedition-job"><b>' + d.label + '</b><br>' + b.coins + ' 星币<br>' + oreName + '×' + b.ore + '<br>经验 ' + b.exp + '<br>或有胶囊、喷雾</span>',
               onclick: () => { picking = { planet: pid, dur: di }; render(); },
             }));
           });
@@ -264,6 +268,7 @@
         } else if (G.S.box.length === 0) {
           right.appendChild(E('div', { class: 'muted', text: '仓库已空：没有更多可派遣的星灵。' }));
         }
+        if (S.slots.every((s) => s)) right.appendChild(E('div', { class: 'expedition-full', text: FULL + '。等一队回来，或者召回一队，再派新的。' }));
         right.appendChild(boardNode());
       }
       wrap.appendChild(left); wrap.appendChild(right);

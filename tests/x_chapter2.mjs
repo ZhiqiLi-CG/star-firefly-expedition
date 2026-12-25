@@ -70,17 +70,19 @@ async function play() {
     ['m_launch', 'm_firstwin', 'm_firstcatch'].concat(G.PLANET_ORDER.map((p) => 'm_boss_' + p)).forEach((q) => { S.quests[q] = { p: 1, done: 1, at: 1 }; });
     delete S.c2_state; G.save();
   });
-  await T.reload(); await T.page.addScriptTag({ url: '/js/x_chapter2.js' });
+  await T.reload(); // index.html loads the module; adding it again here would put two copies of everything in the world
   check(await T.ev(() => !G.S.c2_state && !!G.S.flags.boss_nebula), 'old save loaded without chapter state');
   await T.ev(() => { // battles: real entry and exit through startBattle/endBattle, the turns themselves are settled at once
     window.__b = []; window.__lose = 0; const go = G.go;
     G.go = function (n, p) { go.call(G, n, p); if (n === 'battle') { window.__b.push({ name: p.name || '野生', kind: p.kind, foes: p.foes.map((f) => f.sp + ':' + f.lv) }); if (!window.__real) setTimeout(() => { const lose = window.__lose > 0; if (lose) { window.__lose--; G.S.team.forEach((m) => { m.hp = 0; }); } G.endBattle({ win: !lose, ran: false, caught: null }); }, 60); } };
     G.go('ship', { room: 'bridge' });
   });
+  // the walking companion (js/x_follow.js) and passing sky events (js/x_sky.js) stand at random places and are not part of the chapter
+  await T.ev(() => { G.worldExt.forEach((f, i) => { G.worldExt[i] = (...a) => (f(...a) || []).filter((e) => e && e.id !== 'fw_pal' && e.id !== 'sky_ev'); }); });
   const st = () => T.ev(() => JSON.parse(JSON.stringify(G.S.c2_state || {})));
   const scene = () => T.ev(() => G.sceneName);
-  // press through dialogues; every other overlay is left to the caller
-  const talk = async (ms = 900) => { let idle = 0, seen = ''; while (idle < ms) { const d = await T.ev(() => { const e = [...document.querySelectorAll('#ui .ui-dialog')].pop(); return e ? e.innerText : null; }); if (d) { idle = 0; seen += d + '\n'; await T.page.keyboard.press('Space'); await wait(40); } else { idle += 60; await wait(60); } } return seen; };
+  // press through dialogues; every other overlay is left to the caller, except the music sheet js/x_scores.js hands over after some won battles
+  const talk = async (ms = 900) => { let idle = 0, seen = ''; while (idle < ms) { if (await T.ev(() => !!document.querySelector('#ui .sc-got'))) { await T.click('收好'); idle = 0; continue; } const d = await T.ev(() => { const e = [...document.querySelectorAll('#ui .ui-dialog')].pop(); return e ? e.innerText : null; }); if (d) { idle = 0; seen += d + '\n'; await T.page.keyboard.press('Space'); await wait(40); } else { idle += 60; await wait(60); } } return seen; };
   const until = async (f, ms = 9000, a) => { for (let i = 0; i < ms / 100; i++) { if (await T.ev(f, a)) return true; await wait(100); } return false; };
   const goArea = async (p, a, x, y) => { await T.ev(([p, a, x, y]) => G.go('world', { planet: p, area: a, x, y }), [p, a, x, y]); await wait(250); };
   const click = (x, y) => T.page.mouse.click(x, y);
@@ -110,7 +112,7 @@ async function play() {
   // --- marea: song (last part backwards), with one mistake
   await resident('marea', 1); await goArea('marea', 'marea_1', 470, 500); await wait(300); await shot('song');
   for (let r = 0; r < 3; r++) {
-    await click(400, 460); await until(() => G.chapter2.song.mode === 'input', 14000); if (r === 0) await shot('song_input');
+    { const q = await T.ev(() => G.chapter2.BELLS[1]); await click(q[0], q[1] - 30); } await until(() => G.chapter2.song.mode === 'input', 14000); if (r === 0) await shot('song_input');
     let seq = await T.ev(() => G.chapter2.song.seq); if (r === 2) seq = seq.slice().reverse();
     if (r === 1) { const w = (seq[0] + 1) % 4, q = await T.ev((w) => G.chapter2.BELLS[w], w); await click(q[0], q[1] - 30); check(await until(() => G.chapter2.song.mode === 'play', 6000), 'a wrong note replays the song'); await until(() => G.chapter2.song.mode === 'input', 14000); }
     for (const i of seq) { const p0 = await T.ev(() => G.chapter2.song.pos + ':' + G.S.c2_state.p.marea.n), q = await T.ev((i) => G.chapter2.BELLS[i], i); await click(q[0], q[1] - 30); await until((p) => G.chapter2.song.pos + ':' + G.S.c2_state.p.marea.n !== p, 7000, p0); }
@@ -148,10 +150,10 @@ async function play() {
     await wait(300);
   }
   await wait(900); check((await st()).p.aeris.s === 2, 'the moth is caught in all three areas on foot', hops + ' clicks'); await resident('aeris', 5); await rematch('aeris');
-  await T.ev(() => G.go('ship', { room: 'hangar' })); await until(() => !!document.querySelector('.ui-dialog'), 5000); await talk(); check((await st()).call === 2, 'wave three open');
+  await T.ev(() => G.go('ship', { room: 'hangar' })); await until(() => !!document.querySelector('.ui-dialog'), 5000); await talk(); check((await st()).call === 2 && (await st()).shore === 1, 'wave three open'); await goArea('nebula', 'nebula_1', 430, 460); check(await until(() => /季临/.test((document.querySelector('.ui-dialog') || {}).innerText || '') || /数过有多少盏灯/.test((document.querySelector('.ui-dialog') || {getAttribute: () => ''}).getAttribute('aria-label') || ''), 6000), '季临 calls on the first arrival at 星渊'); await talk(); check((await st()).shore === 2, 'and only once');
 
   // --- nebula: mirror
-  await resident('nebula', 1); await goArea('nebula', 'nebula_2', 330, 460); await wait(200); await shot('mirror'); await visit(225, 438); await talk(400);
+  await resident('nebula', 1); await goArea('nebula', 'nebula_2', 430, 460); await wait(200); await shot('mirror'); await visit(335, 436); await talk(400);
   for (const f of [() => G.monName(G.S.team[0]), () => '千年苔王', () => G.S.name]) { await T.click(await T.ev(f), { exact: true, wait: 350 }); } await talk(1500); check((await st()).p.nebula.s === 2, 'yesterday beaten', JSON.stringify(await T.ev(() => window.__b[window.__b.length - 1].foes))); await resident('nebula', 5); await rematch('nebula');
 
   // --- the dream, with a defeat on layer two, then the ending
@@ -167,7 +169,7 @@ async function play() {
   // --- every awakened spot, a real battle screen, reload
   for (const a of await T.ev(() => Object.keys(G.chapter2.SPOT))) { await T.ev((a) => { const [x, y] = G.chapter2.SPOT[a]; G.go('world', { planet: a.split('_')[0], area: a, x: x + 90, y }); }, a); await wait(260); await shot('spot_' + a); }
   await T.ev(() => { window.__real = 1; const o = G.chapter2.finalFoes(2, 'volta'); G.startBattle(Object.assign({ canCatch: false, canRun: false, backdrop: { theme: 'nebula', variant: 2, seed: 3 } }, o)); }); await wait(4500); await shot('final_battle');
-  await T.reload(); await T.page.addScriptTag({ url: '/js/x_chapter2.js' }); check(await T.ev(() => G.S.flags.c2_done === 1 && G.S.c2_state.name === '小晚'), 'state survives a reload');
+  await T.reload(); check(await T.ev(() => G.S.flags.c2_done === 1 && G.S.c2_state.name === '小晚'), 'state survives a reload');
   // a new game sees nothing of the chapter
   await T.ev(() => { G.S = G.newState(); G.S.started = true; G.S.flags.ship_intro = 1; G.S.team = [G.makeMon('moss_1a', 5)]; G.go('ship', { room: 'bridge' }); }); await wait(2200); check(await T.ev(() => !document.querySelector('.ui-dialog') && !G.S.c2_state && G.quests.current().title === '初次着陆'), 'a new game is untouched');
   console.log('errs', T.errs); check(!T.errs.length, 'no page errors'); await T.close();

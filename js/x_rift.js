@@ -4,7 +4,8 @@
 // Entry: the crack in the hangar wall (G.shipExt), 更多玩法 → 裂隙 (G.extras), or G.rift.open(). G.rift.demo() opens a map mid-run.
 // State: G.S.rift (missing = never entered) = { best, clears, runs, board, seen, titles, title, lamp, bottle, n, run|null }
 //   run = { d, seed, mods, team (copies), bag, light, boons {id: 1|2}, map, at, path, pend, purse, st, omen, threads }
-// How a fight works: for its duration G.S.team / G.S.bag are the copies and the run's own kit (`swap`); saving writes the real ones.
+// How a fight works: for its duration G.S is a sealed copy of the save (`seal`) that holds the copies and the run's own kit; saving
+// writes the real one, and whatever other modules count, unlock or pay during the fight is thrown away with the sealed copy.
 // Boons, keepers and elite traits are hook objects of the same form as ABILITY_FX in js/battle.js, handed over through G.battleExt.
 // The rules part (above "screens") touches no DOM, so tests/x_rift.mjs can simulate whole runs in node.
 (function () {
@@ -506,17 +507,27 @@
   }
 
   // ================================================================ battles: borrowed team and kit, given back afterwards
-  let swap = null, onStage = null; // onStage: the run whose fight is on
-  const give2 = () => { if (!swap) return; G.S.team = swap.team; G.S.bag = swap.bag; swap = null; };
+  let swap = null, onStage = null; // swap: { real, box, run } while a fight is on; onStage: the run whose fight is on
+  // `started` is off in the sealed copy: quests, medals, bonds and notes only watch a game that has started. The link gauge and the
+  // links already tried belong to the run (run.lk). Shared with the real save: G.S.rift, and the sound switch.
+  function seal(run) {
+    const real = G.S, box = clone(Object.assign({}, real, { team: [], bag: {}, rift: null })), k = run.lk || { g: 0, seen: [] };
+    box.team = run.team; box.bag = run.bag; box.rift = real.rift; box.started = false;
+    const l = box.link && typeof box.link === 'object' ? box.link : (box.link = {}); l.g = k.g; if (!l.seen || typeof l.seen !== 'object') l.seen = {}; k.seen.forEach((id) => { l.seen[id] = l.seen[id] || 1; });
+    swap = { real, box, run }; G.S = box;
+  }
+  const give2 = () => { if (!swap) return; const { real, box, run } = swap, old = (real.link && real.link.seen) || {}; run.lk = { g: box.link.g || 0, seen: Object.keys(box.link.seen || {}).filter((id) => !old[id]) }; real.sound = box.sound; if (G.S === box) G.S = real; swap = null; };
   const save0 = G.save;
-  G.save = () => { if (!swap) return save0(); const t = G.S.team, b = G.S.bag; G.S.team = swap.team; G.S.bag = swap.bag; try { return save0(); } finally { G.S.team = t; G.S.bag = b; } };
+  G.save = () => { if (!swap) return save0(); const s = G.S; swap.real.sound = s.sound; G.S = swap.real; try { return save0(); } finally { G.S = s; } };
   G.on('scene', (d) => { if (swap && d.name !== 'battle') give2(); });
   const end0 = G.endBattle;
   G.endBattle = (r) => { // the engine's rest after a won fight does not apply to copies, and a lost run has its own farewell
     if (!swap || !onStage) return end0(r);
-    const run = onStage, keep = clone(run.team), toast = G.ui.toast;
-    G.ui.toast = (t, ...a) => (/全队失去战斗能力/.test(t) ? null : toast(t, ...a));
-    run.after = keep; try { return end0(r); } finally { G.ui.toast = toast; }
+    const run = onStage, go = G.go, emit = G.emit;
+    run.after = clone(run.team); if (!G.teamAlive()) run.team.forEach(G.healMon); // back to the rift, not to the ship's sickbay
+    G.go = (...a) => { G.go = go; give2(); return go(...a); }; // the real save is back before the next scene looks at it
+    G.emit = (n, d) => (n === 'battleEnd' ? undefined : emit(n, d)); // daily tasks, bonds, medals … do not hear of it
+    try { return end0(r); } finally { G.go = go; G.emit = emit; }
   };
   const commit = (run) => { if (run && !run.demo) st().run = run; G.save(); };
   function beginFight(run) {
@@ -527,7 +538,7 @@
       onStage = null; give2(); if (run.after) { run.team = run.after; delete run.after; } delete run.pre;
       if (r && r.win) { const got = won(run, o.foes.length); commit(run); got.how = o.rift.how; if (G.sceneName !== 'rift') G.go('rift', {}); play(run, got); } else over(run, 'lost');
     };
-    onStage = run; swap = { team: G.S.team, bag: G.S.bag }; G.S.team = run.team; G.S.bag = run.bag;
+    onStage = run; seal(run);
     G.startBattle(o);
     if (G.sceneName !== 'battle') { give2(); onStage = null; }
   }
@@ -747,21 +758,25 @@
     if (document.getElementById('rf-css')) return;
     document.head.appendChild(E('style', { id: 'rf-css', text: `
 #ui-layer-rift{font-family:var(--font-body);color:#eaf0ff}
-#ui:has(.rf-sum)>.ui-toasts,#ui:has(.rf-lob)>.ui-toasts{top:auto;bottom:10px;flex-direction:column-reverse}
+/* notices: at the end of a run bottom right; at the gate in the gap under the five depths; on the map top left, beside the titles and above the cards */
+#ui:has(.rf-sum):not(:has(>.ui-back))>.ui-toasts{top:auto;bottom:10px;flex-direction:column-reverse}
+#ui:has(.rf-lob):not(:has(>.ui-back))>.ui-toasts{top:404px;right:auto;left:20px;width:240px;align-items:flex-start}
+#ui:has(.rf-bot):not(:has(>.ui-back))>.ui-toasts{top:58px;right:auto;left:8px;width:280px;align-items:flex-start}
+#ui:has(.rf-lob,.rf-bot):not(:has(>.ui-back))>.ui-toasts>.ui-toast{font-size:13px;padding:6px 12px 6px 10px}
 .rf-top{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(7,10,26,.72);border-bottom:2px solid rgba(255,255,255,.08)}
 .rf-top h3{margin:0!important;font-size:24px;letter-spacing:2px;color:#fff!important}.rf-top .sp{flex:1}
 .rf-pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rf-pill i{font-style:normal;color:#ffe28a}.rf-mod{font-size:12px;padding:0 9px;height:22px;background:rgba(255,122,99,.2);color:#ffb7a6;cursor:help}
 .rf-bot{position:absolute;left:0;right:0;bottom:0;height:134px;display:flex;gap:12px;padding:10px 14px;background:rgba(7,10,26,.86);border-top:2px solid rgba(255,255,255,.1)}
-.rf-team{display:flex;gap:7px}.rf-mon{width:98px;padding:5px 7px;border-radius:12px;background:#17204a;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;text-align:center}
-.rf-mon .nm{max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rf-mon .bar{width:100%;height:7px}.rf-mon.down{opacity:.5}.rf-mon.can{border-color:#ffd451;cursor:pointer}.rf-mon .st{font-size:11px;color:#ffb7a6}
+.rf-team{display:flex;gap:7px}.rf-mon{width:112px;padding:5px 5px;border-radius:12px;background:#17204a;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;text-align:center}
+.rf-mon .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rf-mon .bar{width:100%;height:7px}.rf-mon.down{opacity:.5}.rf-mon.can{border-color:#ffd451;cursor:pointer}.rf-mon .st{font-size:11px;color:#ffb7a6}
 .rf-kit{width:132px;display:flex;flex-direction:column;gap:5px}.rf-kit .h,.rf-boons .h{font-size:12px;color:#a9b6dd}.rf-kit button{display:flex;justify-content:space-between;width:100%;border:0;border-radius:9px;background:#1d2858;color:#eaf0ff;font-size:12.5px;padding:3px 9px;min-height:23px;cursor:pointer}.rf-kit button:hover,.rf-kit button.on{background:#33438a}.rf-kit button.on{box-shadow:0 0 0 2px #ffd451}
 .rf-boons{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:6px}
 .rf-fam{position:relative;border-radius:11px;padding:3px 8px 3px 11px;background:#141c40;overflow:hidden;display:flex;flex-direction:column;min-width:0}.rf-fam::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
 .rf-fam.r1{background:color-mix(in srgb,var(--c) 17%,#141c40)}.rf-fam.r2{background:color-mix(in srgb,var(--c) 32%,#141c40);box-shadow:inset 0 0 0 1.5px var(--c)}
 .rf-fam .t{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--c);font-weight:700;cursor:help}.rf-pip{width:8px;height:8px;transform:rotate(45deg);background:rgba(255,255,255,.13);border-radius:1px}.rf-pip.on{background:var(--c)}.rf-pip.k{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
 .rf-gems{display:flex;gap:1px;flex:1;align-items:center}.rf-gem{cursor:help;flex:none}
-.rf-tip{position:absolute;width:218px;padding:9px 12px;border-radius:13px;background:rgba(10,14,36,.96);border:2px solid var(--c,#5fe0d0);font-size:13px;line-height:1.5;pointer-events:none;z-index:8}.rf-tip b{font:18px var(--font-display);color:var(--c,#fff)}.rf-tip .m{color:#a9b6dd;font-size:12px}.rf-tip .go{color:#ffe28a;font-weight:700;margin-top:2px}.rf-foes{display:flex;gap:6px;align-items:center;margin:3px 0}
+.rf-tip{position:absolute;width:218px;padding:9px 12px;border-radius:13px;background:rgba(10,14,36,.96);border:2px solid var(--c,#5fe0d0);font-size:13px;line-height:1.5;z-index:8}.rf-tip b{font:18px var(--font-display);color:var(--c,#fff)}.rf-tip .m{color:#a9b6dd;font-size:12px}.rf-tip .go{color:#ffe28a;font-weight:700;margin-top:2px}.rf-foes{display:flex;gap:6px;align-items:center;margin:3px 0}
 .rf-veil{position:absolute;inset:52px 0 134px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,8,22,.62);animation:rfin .25s}
 @keyframes rfin{from{opacity:0}}@keyframes rfup{from{opacity:0;transform:translateY(34px) scale(.94)}}
 .rf-veil:has(.rf-shop){gap:7px}.rf-veil h2{margin:0!important;font-size:28px;letter-spacing:3px;color:#fff!important}.rf-sub{font-size:14px;color:#c6d0f2;min-height:20px}.rf-sub b{color:#ffe28a}
@@ -772,12 +787,13 @@
 .rf-box{width:660px;max-height:392px;padding:18px 20px;border-radius:20px;background:#131b3f;display:flex;gap:18px;animation:rfup .35s both;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}.rf-box .r{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px;justify-content:center}.rf-box p{margin:0!important;line-height:1.7;font-size:15px}.rf-art{flex:none;border-radius:16px;background:#0c1230}
 .rf-opt{display:flex;flex-direction:column;gap:1px;text-align:left;width:100%;border:0;border-radius:13px;padding:8px 13px;background:#22306b;color:#fff;cursor:pointer;font:17px/1.3 var(--font-display)}.rf-opt span{font:12.5px/1.45 var(--font-body);color:#bccaf3}.rf-opt:hover:not(:disabled){background:#31438f}.rf-opt:disabled{opacity:.42;cursor:not-allowed}
 .rf-shop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:760px}.rf-good{border:0;border-radius:14px;background:#1a2450;color:#eaf0ff;padding:6px 9px;min-height:132px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:1px;font:12.5px/1.3 var(--font-body);cursor:pointer}.rf-good b{font:16px var(--font-display)}.rf-good .tx{flex:1;text-align:center;color:#c6d0f2}.rf-good .pr{color:#ffe28a;font-weight:700;font-size:14px}.rf-good:hover:not(:disabled){background:#2a3878}.rf-good:disabled{opacity:.4;cursor:not-allowed}
-.rf-flash{position:absolute;left:0;right:0;top:188px;padding:12px 0 16px;background:rgba(6,8,22,.82);border-top:2px solid var(--c);border-bottom:2px solid var(--c);text-align:center;font:44px var(--font-display);letter-spacing:8px;color:var(--c);pointer-events:none;animation:rfres 1.7s both;z-index:9}.rf-flash div{font:15px var(--font-body);letter-spacing:1px;color:#fff;margin-top:6px}@keyframes rfres{0%{opacity:0;transform:scale(1.7)}18%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
-.rf-fly{position:absolute;z-index:10;transition:all .55s cubic-bezier(.5,-.2,.5,1);pointer-events:none}
-.rf-got{position:absolute;left:0;right:0;top:66px;text-align:center;font:18px var(--font-display);color:#ffe28a;pointer-events:none;animation:rfres 2.2s both}
+.rf-flash{position:absolute;left:0;right:0;top:188px;padding:12px 0 16px;background:rgba(6,8,22,.82);border-top:2px solid var(--c);border-bottom:2px solid var(--c);text-align:center;font:44px var(--font-display);letter-spacing:8px;color:var(--c);animation:rfres 1.7s both;z-index:9}.rf-flash div{font:15px var(--font-body);letter-spacing:1px;color:#fff;margin-top:6px}@keyframes rfres{0%{opacity:0;transform:scale(1.7)}18%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.rf-fly{position:absolute;z-index:10;transition:all .55s cubic-bezier(.5,-.2,.5,1)}
+#ui>.layer>.rf-tip,#ui>.layer>.rf-flash,#ui>.layer>.rf-fly,#ui>.layer>.rf-got{pointer-events:none} /* style.css gives every child of a layer its clicks back; these only show something */
+.rf-got{position:absolute;left:0;right:0;top:66px;text-align:center;font:18px var(--font-display);color:#ffe28a;animation:rfres 2.2s both}
 .rf-lob{position:absolute;inset:52px 0 0;display:flex;gap:12px;padding:12px 14px}.rf-lob .pane{border-radius:18px;background:rgba(12,17,42,.88);padding:11px 12px;display:flex;flex-direction:column;gap:7px;min-height:0}.rf-lob h4{margin:0!important;font-size:18px;color:#fff!important}
 .rf-dep{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;border-radius:13px;padding:7px 10px;background:#1a2450;color:#eaf0ff;cursor:pointer;border-left:5px solid var(--c);font:12px/1.4 var(--font-body)}.rf-dep b{font:19px/1.2 var(--font-display);color:#fff;display:block}.rf-dep.on{background:#2b3a80;box-shadow:inset 0 0 0 2px var(--c)}.rf-dep:disabled{opacity:.42;cursor:not-allowed}
-.rf-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow-y:auto;padding:2px;align-content:start}.rf-pk{border:0;border-radius:11px;background:#1a2450;color:#eaf0ff;padding:4px 2px;font:11.5px/1.3 var(--font-body);display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0}.rf-pk .nm{max-width:72px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rf-pk.on{background:#33438a;box-shadow:inset 0 0 0 2px #ffd451}
+.rf-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow-y:auto;padding:2px;align-content:start}.rf-pk{border:0;border-radius:11px;background:#1a2450;color:#eaf0ff;padding:4px 2px;font:11.5px/1.3 var(--font-body);display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0}.rf-pk .nm{max-width:100%;padding:0 2px;line-height:1.2;text-align:center;overflow-wrap:anywhere}.rf-pk.on{background:#33438a;box-shadow:inset 0 0 0 2px #ffd451}
 .rf-m{display:flex;align-items:center;gap:8px;width:100%;border:0;text-align:left;border-radius:10px;padding:5px 9px;background:#1a2450;color:#eaf0ff;cursor:pointer;font:12px/1.35 var(--font-body)}.rf-m b{font:16px var(--font-display);min-width:36px}.rf-m span{flex:1}.rf-m em{font-style:normal;color:#ffe28a;font-weight:700}.rf-m.on{background:#6b2f3e;box-shadow:inset 0 0 0 2px #ff7a63}.rf-m:disabled{opacity:.42;cursor:not-allowed}
 .rf-spec{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}.rf-sp{display:flex;flex-direction:column;align-items:center;font-size:12px;cursor:help}
 .rf-rec{display:flex;align-items:center;gap:9px;border-radius:12px;background:#1a2450;padding:5px 11px;font-size:13px}.rf-rec .sc{font:22px var(--font-display);color:#ffe28a;width:70px;text-align:right}
@@ -812,7 +828,8 @@
       E('h3', { text: DEPTHS[run.d].name }), E('span', { class: 'rf-pill', text: `${Math.min(col(run), run.map.length)} / ${run.map.length} 步` }),
       ...run.mods.map((id) => E('span', { class: 'rf-pill rf-mod', title: MB[id].d, text: MB[id].n })), run.omen ? E('span', { class: 'rf-pill rf-mod', style: 'background:rgba(255,212,81,.2);color:#ffe28a', title: '下一场战斗对手伤害 +15%，赢了得到 45 隙光', text: '护送中' }) : null,
       E('span', { class: 'sp' }), E('span', { class: 'rf-pill', title: '隙光：只在这次巡航里使用' }, [E('i', { text: '◆' }), E('span', { class: 'rf-light', text: run.light })]), E('span', { class: 'rf-pill', title: '回到萤火号时带走的星币' }, [E('i', { text: '星币' }), String(run.purse)]),
-      btn('怎么玩', help), btn('收灯离开', () => leave(run), 'danger')]));
+      btn('怎么玩', help), Object.assign(btn('先回萤火号，下次继续', pause, 'rf-pause'), { title: '巡航原样留着（Esc）' }), btn('收灯离开', () => leave(run), 'danger')]));
+    { const top = l.querySelector('.rf-top'); if (top.scrollWidth > top.clientWidth) top.querySelector('.rf-pause').textContent = '先回去'; } // many troubles, little room
     const kit = Object.keys(run.bag).filter((id) => G.ITEMS[id]), can = (id, m) => { const it = G.ITEMS[id]; return it.kind === 'heal' ? m.hp > 0 && m.hp < mx(m) : it.kind === 'revive' ? m.hp <= 0 : it.kind === 'cure' ? m.hp > 0 && !!m.status : m.moves.some((v) => v.pp < G.MOVES[v.id].pp); };
     if (kitSel && !run.bag[kitSel]) kitSel = null;
     const team = E('div', { class: 'rf-team' }, run.team.map((m) => { const ok = kitSel && can(kitSel, m); return E('div', { class: 'rf-mon' + (m.hp > 0 ? '' : ' down') + (ok ? ' can' : ''), 'data-uid': m.uid, onclick: () => { if (ok && useKit(run, kitSel, m)) { sfx('heal'); commit(run); hud(run); resume(run); } } }, [G.ui.monIcon(m.sp, 48, m.lum ? { lum: true } : undefined), E('div', { class: 'nm', text: G.monName(m) }), G.ui.hpBar(m.hp, mx(m)), E('div', { class: 'st', style: m.status || m.hp <= 0 ? '' : 'color:#a9b6dd', text: m.hp <= 0 ? '倒下了' : m.status ? G.Battle.STATUS[m.status].name : `${m.hp} / ${mx(m)}` })]); }));
@@ -823,8 +840,10 @@
     l.appendChild(E('div', { class: 'rf-bot' }, [team, bag, fams])); return l;
   }
   const help = () => G.ui.modal({ title: '怎么在裂隙里走', body: E('div', { class: 'col', style: 'gap:6px;line-height:1.75' }, [
-    '沿着亮起的线，一步一步走到最右边的守门者面前。走过的路不能回头。', '进来的是伙伴们的映像：等级、模样都照这一层来。它们的伤和异常会一直带着走，出去以后，真正的伙伴毫发无伤。',
-    '每赢一场，挑一枚裂光。裂光分六族，同族两枚、四枚会共鸣；有些裂光要两族各有两枚才会出现。', `隙光可以在行商那里花，也可以花 ${THREAD} 点牵一条线，走到没有路的邻近节点。`, '伙伴全部倒下，巡航就结束，带回六成星币。随时可以收灯离开，带回八成。'].map((t) => E('div', { text: '· ' + t }))), buttons: [{ label: '知道了', primary: true, onClick: (c) => c() }] });
+    '沿着亮起的线，一步一步走到最右边的守门者面前。走过的路不能回头。', '光只记得模样，所以进来的是伙伴们的映像：等级、模样都照这一层来。它们的伤和异常会一直带着走，出去以后，真正的伙伴毫发无伤。',
+    '每赢一场，挑一枚裂光。裂光分六族，同族两枚、四枚会共鸣；有些裂光要两族各有两枚才会出现。', `隙光可以在行商那里花，也可以花 ${THREAD} 点牵一条线，走到没有路的邻近节点。`, '累了就点「先回萤火号，下次继续」，或者按 Esc：这次巡航原样留着，再点机库的裂隙就接着走。', '伙伴全部倒下，巡航就结束，带回六成星币。收灯离开也会结束巡航，带回八成。'].map((t) => E('div', { text: '· ' + t }))), buttons: [{ label: '知道了', primary: true, onClick: (c) => c() }] });
+  // back to the ship with the run as it is; it is saved after every step, so nothing is lost and nothing is paid
+  const pause = () => { if (V.land) V.land(); if (V.busy || V.mode !== 'map' || G.ui.isBlocking()) return; sfx('close'); G.save(); home(); };
   const leave = (run) => { if (V.walk) return; G.ui.confirm(`现在收灯，带回 ${Math.round(run.purse * 0.8)} 星币（八成）。这次巡航就到这里？`, () => over(run, 'leave')); };
 
   // after any change: show what is waiting, or let the player choose a way
@@ -847,7 +866,7 @@
       const card = E('button', { class: 'rf-card', 'data-id': o.id, style: `--c:${c};animation-delay:${k * 0.09}s`, onclick: () => {
         if (V.busy) return; V.busy = true; sfx('buff'); const s = G.scale || 1, B = G.canvas.getBoundingClientRect(), g = card.querySelector('.rf-gem').getBoundingClientRect(), t = layer().querySelector(`.rf-fam[data-f=${f}] .rf-gems`).getBoundingClientRect();
         const fly = gem(o.id, o.l, 74); fly.classList.add('rf-fly'); fly.style.left = (g.left - B.left) / s + 'px'; fly.style.top = (g.top - B.top) / s + 'px'; layer().appendChild(fly); clearVeil(); void fly.offsetWidth; fly.style.left = (t.left - B.left) / s + 10 + 'px'; fly.style.top = (t.top - B.top) / s - 16 + 'px'; fly.style.transform = 'scale(.42)';
-        setTimeout(() => { V.busy = false; const lit = take(run, o.id, o.l); done(); lightUp(run, lit); }, 560); } }, [
+        const land = () => { if (V.land !== land) return; V.land = null; V.busy = false; const lit = take(run, o.id, o.l); done(); lightUp(run, lit); }; V.land = land; setTimeout(land, 560); } }, [
         o.l > 1 ? E('span', { class: 'rf-lv', text: up2 ? '磨亮它' : '磨亮' }) : null, gem(o.id, o.l, 74), E('div', { class: 'nm', text: b.n }), E('div', { class: 'fm', text: b.f.map((q) => FAM[q].n).join(' × ') }), E('div', { class: 'tx', text: text(o.id, o.l) }),
         E('div', { class: 'rs' + (nx === 2 || nx === 4 ? ' hit' : ''), text: up2 ? `现在：${text(o.id, 1)}` : nx === 2 || nx === 4 ? `点亮${FAM[f].n}${nx === 4 ? '四重' : '二重'}共鸣！` : `${FAM[f].n} ${n} 枚 → ${nx} 枚` })]); return card; });
     return E('div', { class: 'rf-cards n' + cards.length }, cards);
@@ -885,7 +904,7 @@
         E('b', { text: b ? BY[o.id].n : o.t === 'heal' ? '热汤' : o.t === 'polish' ? '磨石' : itemName(o.id) }), E('div', { class: 'tx', text: b ? text(o.id, o.l) : o.t === 'heal' ? '全队恢复 30% 体力' : o.t === 'polish' ? '挑一枚裂光磨亮' : G.ITEMS[o.id].desc }), E('div', { class: 'pr', text: o.sold ? '卖掉了' : have ? '已经有了' : `◆ ${pr}` })]); })), btn('继续走', () => { run.pend = null; commit(run); show(run); }, 'primary')]);
   }
   // only seen after a reload in the middle of a fight: the fight starts over from its first turn
-  function battleView(run) { if (run.pre) { run.team = clone(run.pre.team); run.bag = clone(run.pre.bag); run.light = run.pre.light; delete run.pre; hud(run); } veil([E('h2', { text: '对手还在前面' }), E('div', { class: 'rf-sub', text: '上一次在战斗里停下了。这一场从头开始。' }), btn('迎上去', () => beginFight(run), 'primary')]); }
+  function battleView(run) { if (run.pre) { run.team = clone(run.pre.team); run.bag = clone(run.pre.bag); run.light = run.pre.light; delete run.pre; hud(run); } veil([E('div', { class: 'rf-box', style: 'width:400px;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box' }, [E('h2', { text: '对手还在前面' }), E('div', { class: 'rf-sub', text: '上一次在战斗里停下了。这一场从头开始。' }), btn('迎上去', () => beginFight(run), 'primary')])]); }
 
   // ---------- the end of a run ----------
   function sumView(o) {
@@ -928,14 +947,14 @@
   const hit = (x, y) => { const run = V.run; if (!run || V.mode !== 'map' || V.walk || run.pend) return null; const pick = choices(run), n = run.map.length - 1; if (Math.abs(x - KX) < 74 && y > 180 && y < 400) return { c: n, i: 0, ok: pick.length && col(run) === n ? { i: 0, cost: 0 } : null }; let best = null, bd = 25; run.map.forEach((cl, c) => { if (c < n) cl.forEach((_, i) => { const p = posOf(run, c, i), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = { c, i }; } }); }); if (!best) return null; const q = best.c === col(run) && pick.find((z) => z.i === best.i); return Object.assign(best, { ok: q || null, cost: q ? q.cost : 0 }); };
   function aim(h) { const same = V.hover && h && V.hover.c === h.c && V.hover.i === h.i; if (same) return; if (!h && !V.hover) return; V.hover = h; if (G.canvas) G.canvas.style.cursor = h && h.ok ? 'pointer' : ''; if (!h) { tip(null); return; } const p = h.c === V.run.map.length - 1 ? { x: KX - 60, y: KY } : posOf(V.run, h.c, h.i), nd = V.run.map[h.c][h.i]; tip(nodeTip(V.run, h.c, h.i, h.ok), p.x, p.y, nodeCol(nd, nd.k)); }
   G.scenes.rift = {
-    enter(p) { css(); V.layer = null; V.walk = null; V.busy = false; V.hover = null; V.ring = null; V.flash = Math.max(V.flash, 0.4); G.hud.hide(); G.audio.music('tower'); const s = st(); if (p && p.sum) { const o = p.sum; p.sum = null; sumView(o); } else if (p && p.run) { const r = p.run; p.run = null; show(r); } else if (onStage) { wipe(); V.mode = 'map'; V.run = onStage; } else if (p && p.go && s.run) show(s.run); else lobby(p && p.tab); },
+    enter(p) { css(); V.layer = null; V.walk = null; V.busy = false; V.land = null; V.hover = null; V.ring = null; V.flash = Math.max(V.flash, 0.4); G.hud.hide(); G.audio.music('tower'); const s = st(); if (p && p.sum) { const o = p.sum; p.sum = null; sumView(o); } else if (p && p.run) { const r = p.run; p.run = null; show(r); } else if (onStage) { wipe(); V.mode = 'map'; V.run = onStage; } else if (p && p.go && s.run) show(s.run); else lobby(p && p.tab); },
     exit() { G.ui.removeLayer('rift'); V.layer = null; anims = []; tipEl = null; if (G.canvas) G.canvas.style.cursor = ''; },
     update(dt) { V.t += dt; V.flash = Math.max(0, V.flash - dt * 1.7); if (V.ring && (V.ring.t += dt) > 1.1) V.ring = null; const w = V.walk; if (w && (w.t += dt) >= w.dur) w.then();
       for (const a of anims) if (a.n.isConnected) { a.c.setTransform(2, 0, 0, 2, 0, 0); a.c.clearRect(0, 0, a.w, a.h); a.c.save(); a.c.translate(a.w / 2, a.h / 2); a.draw(a.c, V.t); a.c.restore(); } },
     draw(ctx) { const t = V.t; if (V.mode === 'map' && V.run) drawMap(ctx, t); else { drawGorge(ctx, V.d, t, 0.3); const K = KEEPERS[V.d]; if (V.mode === 'lobby' && V.tab !== 'go') { ctx.save(); ctx.globalAlpha = 0.5; G.drawCreature(ctx, K.sp, 480, 470, 260, { t, noShadow: true }); ctx.restore(); } }
       if (V.flash > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, V.flash); ctx.fillStyle = V.mode === 'map' && V.run ? DEPTHS[V.run.d].c[2] : '#eaf3ff'; ctx.fillRect(0, 0, G.W, G.H); ctx.restore(); } },
-    pointer(type, x, y) { if (G.ui.isBlocking() || V.mode !== 'map') return; const h = hit(x, y); if (type === 'move') aim(h); else if (type === 'down') { const same = h && V.hover && V.hover.c === h.c && V.hover.i === h.i; if (h && h.ok && same) walkTo(h.i); else aim(h); } }, // a tap without a mouse first shows what is there
-    key(e) { if (e.key === 'Escape' && V.mode === 'lobby' && !G.ui.isBlocking()) home(); },
+    pointer(type, x, y) { if (G.ui.isBlocking() || V.mode !== 'map') return; if (type === 'down' && V.land) V.land(); /* do not wait for the flying gem */ const h = hit(x, y); if (type === 'move') V.at = [x, y]; else if (type === 'down' && h && V.at && Math.hypot(V.at[0] - x, V.at[1] - y) < 3) V.hover = h; /* a mouse was resting there already */ if (type === 'move') aim(h); else if (type === 'down') { const same = h && V.hover && V.hover.c === h.c && V.hover.i === h.i; if (h && h.ok && same) walkTo(h.i); else aim(h); } }, // a tap without a mouse first shows what is there
+    key(e) { if (e.key !== 'Escape' || e.defaultPrevented || G.ui.isBlocking()) return; if (V.mode === 'lobby') home(); else if (V.mode === 'map') pause(); },
   };
 
   // what is at stake, shown during a rift fight
@@ -961,7 +980,7 @@
   if (G.addExtra) G.addExtra({ id: 'rift', label: '裂隙巡航', hint: '走岔路，攒裂光，去见守门者', open });
   if (G.quests && G.quests.add) {
     const Q = (id, req, title, desc, goal, value, reward) => G.quests.add({ id: 'rf_' + id, tag: '裂隙', req: [req], title, desc, goal, value, reward }), n = () => peek().n || EMPTY.n, won1 = () => DEPTHS.filter((q) => cleared(q.id) > 0).length;
-    Q('q1', 'm_boss_verda', '机库里的一道缝', '机库试炼之塔旁边的空气裂开了一道缝，里面有风。挑三位伙伴的映像，走进去看看。走多远都算。', 1, () => Math.min(1, peek().board ? peek().board.length : 0), { coins: 300, items: { potion2: 2 } });
+    Q('q1', 'm_boss_verda', '机库里的一道缝', '机库试炼之塔旁边的空气裂开了一道缝，里面像有人敲门，两下轻，一下重。挑三位伙伴的映像，走进去看看。走多远都算。', 1, () => Math.min(1, peek().board ? peek().board.length : 0), { coins: 300, items: { potion2: 2 } });
     Q('q2', 'rf_q1', '叩门', '走通浅隙，见到那扇没有门后的门。它每第三个回合会敲得特别重。', 1, () => Math.min(1, cleared(0)), { coins: 600, items: { capsule2: 3 } });
     Q('q3', 'rf_q2', '两种光一起响', '在一次巡航里，让两族裂光同时达到四重共鸣。', 2, () => Math.min(2, n().res), { coins: 1500, items: { notes: 2 } });
     Q('q4', 'rf_q2', '自己牵的路', '用隙光牵五条地图上没有的线。', 5, () => Math.min(5, n().bent), { coins: 800, items: { battery: 2 } });

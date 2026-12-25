@@ -15,7 +15,7 @@
   const GROW = { nature: 1, ev: 1, evreset: 1 }; // 培养 items: bag group 'grow'
   const KIND_NAME = { heal: '回复道具', cure: '状态道具', revive: '唤醒道具', pp: '能量道具', grow: '培养', ball: '收容胶囊', ore: '矿物', other: '其他' };
   const USABLE = { heal: 1, cure: 1, revive: 1, pp: 1, nature: 1, ev: 1, evreset: 1 };
-  const DEFAULT_EL_ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'frost', 'brawl', 'shade', 'gear', 'venom', 'chime'];
+  const DEFAULT_EL_ORDER = ['moss', 'tide', 'flame', 'bolt', 'rock', 'gale', 'star', 'frost', 'brawl', 'shade', 'gear', 'venom', 'chime', 'plain'];
 
   // ---------- small DOM helpers ----------
   // wrapper over G.ui.el that drops empty attrs/children and flattens child arrays
@@ -94,6 +94,37 @@
     } catch (e) { console.error(e); }
     ctx.restore();
     return c;
+  }
+  // Portraits for the codex grid: a card gets its picture when it comes near the visible part of the list, two at a time,
+  // from the first frame only. Finished pictures are kept, so another tab or a second visit shows them at once.
+  const thumbs = new Map();
+  function lazyPortraits(size, list) {
+    const jobs = new Map(), queue = new Set();
+    let busy = 0;
+    const put = (j, pic) => { j.ctx.save(); j.ctx.setTransform(1, 0, 0, 1, 0, 0); j.ctx.drawImage(pic, 0, 0); j.ctx.restore(); };
+    const next = () => {
+      while (busy < 2 && queue.size) {
+        const j = queue.values().next().value; queue.delete(j);
+        busy++;
+        G.spriteStill(j.id).then((run) => new Promise((done) => requestAnimationFrame(() => {
+          let pic = null;
+          const draw = () => { pic = creatureCanvas(j.id, size, { silhouette: j.sil }); };
+          if (run) { run(draw); thumbs.set(j.key, pic); } else draw(); // without the single frame: the usual way, drawn again when loaded
+          if (run) put(j, pic); else j.c.replaceWith(pic);
+          io.unobserve(j.c); jobs.delete(j.c); done();
+        }))).catch((e) => console.error(e)).then(() => { busy--; next(); });
+      }
+    };
+    const io = new IntersectionObserver((L) => {
+      L.forEach((e) => { const j = jobs.get(e.target); if (!j) return; if (e.isIntersecting) queue.add(j); else queue.delete(j); });
+      next();
+    }, { root: list, rootMargin: '140px 0px' });
+    return (id, sil) => {
+      if (!(G.SPRITE_META && G.SPRITE_META[id]) || !G.spriteStill) return creatureCanvas(id, size, { silhouette: sil });
+      const { c, ctx } = hiCanvas(size, 'sf-cv'), j = { id, sil, c, ctx, key: id + (sil ? '|s' : '') };
+      if (thumbs.has(j.key)) put(j, thumbs.get(j.key)); else { jobs.set(c, j); io.observe(c); }
+      return c;
+    };
   }
   function icon(spId, size, lum) {
     const o = lum ? { lum: true } : undefined; // luminous individuals show their own colours
@@ -175,8 +206,11 @@
 .sf-hud-coinbox.bump{transform:scale(1.18)}
 .sf-coin{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#f2c832 55%,#b8901a);
   box-shadow:0 0 6px rgba(242,200,50,.7)}
-.sf-hud-hint{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fe9dc;font-size:13px;cursor:pointer;opacity:.9}
-.sf-hud-hint:hover{opacity:1;text-decoration:underline}
+.sf-hud-hint{flex:1;min-width:0;height:32px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 9px 0 6px;border-radius:9px;font-size:13px;cursor:pointer;transition:background-color .14s,border-color .14s}
+.sf-hud-hint[hidden]{display:none}
+.sf-hud-tag{flex:none;padding:0 6px;border-radius:6px;background:#ffd23f;color:#3a2600;font-size:11px;font-weight:700;line-height:18px}
+.sf-hud-goal{flex:1;min-width:0;max-height:30px;line-height:15px;overflow:hidden;overflow-wrap:anywhere}
+.sf-hud-go{flex:none;font-size:12px;opacity:.85}
 .sf-hud-btns{display:flex;gap:4px;flex:none}
 .sf-pan{min-width:0}
 .sf-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
@@ -200,6 +234,8 @@
 .sf-exptxt{font-size:11px;margin-top:2px}
 .sf-rename{display:flex;gap:6px;align-items:center;margin-top:6px}
 .sf-input{background:rgba(0,0,0,.35);border:1px solid rgba(90,240,210,.45);border-radius:6px;color:#e8f4ff;padding:4px 8px;font:inherit;font-size:13px;width:110px;outline:none}
+#ui .sf-rename .sf-input{flex:1;min-width:0;width:auto;padding:4px 8px;font-size:15px}
+.sf-namehint{font-size:12px;margin-top:3px;text-align:left}.sf-namehint.over{color:#ffb08a}
 .sf-input:focus{border-color:#ffe36e;box-shadow:0 0 0 2px rgba(255,227,110,.2)}
 .sf-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
 .sf-stat{display:grid;grid-template-columns:44px 34px 1fr 30px;align-items:center;gap:6px;font-size:13px}
@@ -240,6 +276,8 @@
 .sf-cx.unseen{cursor:default;opacity:.7}
 .sf-cx.unseen:hover{transform:none;border-color:rgba(255,255,255,.08)}
 .sf-cx-no{font-size:10px;opacity:.6;position:absolute;left:6px;top:3px}
+.sf-cx-pre{position:absolute;right:4px;top:4px;padding:0 5px;border-radius:5px;font-size:11px;line-height:16px;background:#33457a;color:#cfe0ff}
+.sf-cxnote{font-size:12px;margin:-4px 0 8px}
 .sf-cx-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sf-ball{position:absolute;right:6px;top:5px;width:8px;height:13px;border-radius:4px;border:1px solid #0b1630;
   background:radial-gradient(circle at 50% 50%,#f6fff0 0 18%,#3fe0c5 46%,#14224a 78%);box-shadow:0 0 6px rgba(63,224,197,.85)}
@@ -466,8 +504,8 @@
         grid.appendChild(h('div', { class: 'card' + (mon.hp <= 0 ? ' dim' : '') + (i === 0 ? ' sel' : '') }, [
           monLine(mon, 60, i === 0 ? h('span', { class: 'badge sf-leadb' }, '首发') : null),
           h('div', { class: 'sf-acts' }, [
-            btn('设为首发', () => moveInTeam(i, 0), { disabled: i === 0 }),
-            btn('上移', () => moveInTeam(i, i - 1), { disabled: i === 0 }),
+            i ? btn('设为首发', () => moveInTeam(i, 0)) : null, // the first one has nowhere to go up to
+            i ? btn('上移', () => moveInTeam(i, i - 1)) : null,
             btn('详情', () => monDetail(mon)),
             btn('使用道具', () => itemsFor(mon)),
           ]),
@@ -479,7 +517,9 @@
 
   // ---------- mon detail ----------
   function monDetail(mon) {
+    let pendingName = null;
     return openPanel('星灵详情', (w) => {
+      if (pendingName) { const f = pendingName; pendingName = null; f(); } // drawn again while a name is being typed
       const sp = G.SPECIES[mon.sp];
       if (!sp) { w.appendChild(h('div', { class: 'muted' }, '未知的星灵。')); return; }
       const st = G.statsOf(mon);
@@ -487,14 +527,26 @@
       const atMax = mon.lv >= 100;
       const lo = G.expFor(mon.lv), hi = G.expFor(mon.lv + 1);
       const pct = atMax ? 100 : ((mon.exp - lo) / (hi - lo)) * 100;
-      const inp = h('input', { id: 'sf-rename-' + mon.uid, class: 'sf-input', type: 'text', maxlength: '8', placeholder: sp.name, autocomplete: 'off' });
+      const inp = h('input', { id: 'sf-rename-' + mon.uid, class: 'sf-input', type: 'text', placeholder: sp.name, autocomplete: 'off', 'aria-label': '昵称，最多 8 个字' });
       inp.value = mon.nick || '';
-      const saveName = () => {
-        const v = inp.value.trim().slice(0, 8);
-        mon.nick = v === sp.name ? '' : v;
+      const nameHint = h('div', { class: 'muted sf-namehint' }, '');
+      const count = (over) => { nameHint.classList.toggle('over', !!over); nameHint.textContent = over ? '最多 8 个字，多出的没有写进去' : `昵称 ${Array.from(inp.value).length} / 8 个字`; };
+      const trim = () => { const c = Array.from(inp.value), over = c.length > 8; if (over) inp.value = c.slice(0, 8).join(''); count(over); };
+      count();
+      // a typed name is kept however the player leaves the box: 保存, Enter, another button, or closing the panel
+      const keepName = () => {
+        const v = Array.from(inp.value.trim()).slice(0, 8).join(''), nick = v === sp.name ? '' : v;
+        if (nick === (mon.nick || '')) return;
+        mon.nick = nick;
         toast(mon.nick ? `已改名为「${mon.nick}」` : `已恢复原名「${sp.name}」`);
-        refreshAll();
+        const nm = w.querySelector('.sf-dname'); if (nm) nm.textContent = G.monName(mon);
+        if (G.S.started) G.save();
       };
+      const saveName = () => { keepName(); refreshAll(); };
+      pendingName = keepName;
+      inp.addEventListener('blur', keepName);
+      inp.addEventListener('input', (e) => { if (!e.isComposing) trim(); });
+      inp.addEventListener('compositionend', trim);
       inp.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') e.stopPropagation();
         if (e.key === 'Enter') saveName();
@@ -514,7 +566,7 @@
           barFill(pct, 'bar exp'),
           h('div', { class: 'muted sf-exptxt' }, atMax ? '已达到最高等级' : `经验 ${mon.exp - lo}/${hi - lo} · 还需 ${hi - mon.exp} 升级`),
         ]),
-        h('div', { class: 'sf-rename' }, [inp, btn('保存', saveName, { primary: true })]),
+        h('div', { class: 'sf-wide' }, [h('div', { class: 'sf-rename' }, [inp, btn('保存', saveName, { primary: true })]), nameHint]),
         G.lore ? G.lore.button({ mon }) : null,
       ]);
 
@@ -567,7 +619,7 @@
           `到达 Lv.${sp.evo.lv} 时会进化为「${canShow(to.id) ? to.name : '？？？'}」`));
       }
       w.appendChild(h('div', { class: 'sf-detail' }, [left, right]));
-    });
+    }, { onClose: () => { if (pendingName) pendingName(); } });
   }
 
   // ---------- bag ----------
@@ -691,7 +743,7 @@
           h('div', { class: 'muted num' }, '#' + pad3(no || 0)),
           h('div', { class: 'sf-dname' }, sp.name),
           h('div', { class: 'sf-chips' }, [sp.el.map((e) => G.ui.elChip(e)), (G.codexExt || []).map((x) => btn(x.label, () => x.open(spId))), h('span', { class: 'badge' }, rarity(sp)),
-            caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, '已收服') : h('span', { class: 'muted', style: { fontSize: '12px' } }, isSeen(spId) ? '仅遇见' : '预览 · 尚未遇见')]),
+            caught ? h('span', { class: 'badge', style: { color: '#3fe0c5' } }, '已收容') : h('span', { class: 'muted', style: { fontSize: '12px' } }, isSeen(spId) ? '仅遇见' : '预告 · 尚未遇见')]),
           h('div', { class: 'sf-desc' }, sp.desc || ''),
           G.lore ? G.lore.button({ sp: spId }) : null,
           spAb ? h('div', { class: 'sf-desc', title: spAb.desc }, [h('span', { class: 'muted' }, '特性 '), h('b', { style: { color: '#ffe36e' } }, spAb.name)]) : null,
@@ -704,7 +756,7 @@
           h('span', { class: 'muted' }, label), h('span', { class: 'num' }, sp.base[k]),
           h('div', { class: 'sf-sbar' }, [h('i', { style: { width: Math.min(100, (sp.base[k] / 160) * 100) + '%', background: col } })]),
         ]))));
-      } else w.appendChild(h('div', { class: 'muted' }, '收服后可查看种族能力。'));
+      } else w.appendChild(h('div', { class: 'muted' }, '收容后可查看种族能力。'));
       const chain = evoChain(spId);
       w.appendChild(h('div', { class: 'sf-sec' }, '进化'));
       if (chain.length < 2) w.appendChild(h('div', { class: 'muted' }, '这种星灵不会进化。'));
@@ -734,9 +786,10 @@
         h('span', { class: 'title' }, '图鉴'),
         (G.codexExt || []).map((x) => btn(x.label, () => x.open())),
         h('span', null, ['已发现 ', h('b', { class: 'num' }, seenN), ` / ${all.length}`]),
-        h('span', null, ['已收服 ', h('b', { class: 'num', style: { color: '#3fe0c5' } }, caughtN), ` / ${all.length}`]),
-        h('div', { class: 'sf-prog', title: `收服进度 ${Math.round((caughtN / n) * 100)}%` }, [h('i', { style: { width: (caughtN / n) * 100 + '%' } })]),
+        h('span', null, ['已收容 ', h('b', { class: 'num', style: { color: '#3fe0c5' } }, caughtN), ` / ${all.length}`]),
+        h('div', { class: 'sf-prog', title: `收容进度 ${Math.round((caughtN / n) * 100)}%` }, [h('i', { style: { width: (caughtN / n) * 100 + '%' } })]),
       ]));
+      if (all.some((s) => !isSeen(s.id) && isPreview(s.id))) w.appendChild(h('div', { class: 'muted sf-cxnote' }, '带「预告」标记的，是船上资料库里的画像：你还没有遇见它们，所以不计入「已发现」。'));
       const order = elOrder().filter((e) => all.some((s) => s.el && s.el[0] === e));
       const tab = (key, label) => h('div', {
         class: 'tab' + (filterEl === key ? ' on' : ''),
@@ -745,14 +798,14 @@
       w.appendChild(h('div', { class: 'tabs', style: { marginBottom: '10px' } }, [
         tab('all', '全部'), order.map((e) => tab(e, (G.ELS[e] ? G.ELS[e].name : e) + '系')),
       ]));
-      const grid = h('div', { class: 'sf-cxgrid' });
+      const grid = h('div', { class: 'sf-cxgrid' }), list = h('div', { class: 'scroll' }, [grid]), portrait = lazyPortraits(64, list);
       all.forEach((sp, idx) => {
         if (filterEl !== 'all' && !(sp.el && sp.el[0] === filterEl)) return;
         const met = isSeen(sp.id), seen = met || isPreview(sp.id), caught = !!G.S.caught[sp.id];
         grid.appendChild(h('div', {
           class: 'sf-cx' + (seen ? '' : ' unseen'),
-          style: seen && !met ? { opacity: 0.82 } : null,
-          title: seen ? sp.name + (met ? '' : '（预览，尚未遇见）') : '尚未遇见',
+          style: seen && !met ? { opacity: 0.72 } : null,
+          title: seen ? sp.name + (met ? '' : '（预告，尚未遇见）') : '尚未遇见',
           onclick: () => {
             if (!seen) { toast('再往前探索几颗星球，就能看到它的资料。'); return; }
             sfx('click');
@@ -760,13 +813,14 @@
           },
         }, [
           h('span', { class: 'sf-cx-no num' }, '#' + pad3(idx + 1)),
-          caught ? h('span', { class: 'sf-ball', title: '已收服' }) : null,
-          creatureCanvas(sp.id, 64, { silhouette: !seen }),
+          caught ? h('span', { class: 'sf-ball', title: '已收容' }) : null,
+          seen && !met ? h('span', { class: 'sf-cx-pre' }, '预告') : null,
+          portrait(sp.id, !seen),
           h('div', { class: 'sf-cx-name' }, seen ? sp.name : '？？？'),
         ]));
       });
       if (!all.length) grid.appendChild(h('div', { class: 'muted' }, '图鉴数据尚未加载。'));
-      w.appendChild(h('div', { class: 'scroll' }, [grid]));
+      w.appendChild(list);
     });
   }
 
@@ -817,7 +871,7 @@
         ]));
       });
       const boxList = h('div', { class: 'scroll' });
-      if (!B.length) boxList.appendChild(h('div', { class: 'muted sf-empty' }, '仓库空空的。队伍满员时收服的星灵会被送到这里。'));
+      if (!B.length) boxList.appendChild(h('div', { class: 'muted sf-empty' }, '仓库空空的。队伍满员时收容的星灵会被送到这里。'));
       B.forEach((mon) => {
         boxList.appendChild(row(mon, [
           T.length < 6 ? btn('← 加入', () => withdraw(mon), { primary: true }) : btn('⇄ 交换', () => swap(mon), { primary: true }),
@@ -929,7 +983,9 @@
     hudEls.name = h('span', null, '');
     hudEls.coins = h('span', { class: 'num' }, '0');
     hudEls.coinBox = h('div', { class: 'sf-hud-coinbox', title: '星币' }, [h('span', { class: 'sf-coin' }), hudEls.coins]);
-    hudEls.hint = h('div', { class: 'sf-hud-hint', onclick: () => { sfx('click'); openQuests(); } }, '');
+    hudEls.tag = h('span', { class: 'sf-hud-tag' }, '主线'); hudEls.goal = h('span', { class: 'sf-hud-goal' }, '');
+    hudEls.hint = h('div', { class: 'sf-hud-hint', role: 'button', title: '点击查看任务日志', onclick: () => { sfx('click'); openQuests(); } }, [hudEls.tag, hudEls.goal, h('span', { class: 'sf-hud-go' }, '详情 ›')]);
+    hudEls.said = null;
     hudEls.sound = btn('声音', () => {
       const r = G.audio.toggle();
       const on = typeof r === 'boolean' ? r : !!G.S.sound;
@@ -984,8 +1040,14 @@
       lastCoins = S.coins;
       let q = null;
       try { q = G.quests && G.quests.current ? G.quests.current() : null; } catch (e) { q = null; }
-      const hint = q && q.title ? '◆ ' + q.title + (q.desc ? '：' + q.desc : '') : '';
-      if (hudEls.hint.textContent !== hint) { hudEls.hint.textContent = hint; hudEls.hint.title = hint ? '点击查看任务日志' : ''; }
+      // the current goal, never cut: its short form if it has one, else title and text, and only the title if that is too long for two lines
+      const g = hudEls.goal, long = q && q.title ? q.short || q.title + (q.desc ? '：' + q.desc : '') : '';
+      hudEls.hint.hidden = !long;
+      if (hudEls.said !== long || g.scrollHeight > g.clientHeight + 2) {
+        hudEls.said = long; hudEls.tag.textContent = q && q.done ? '自由' : q && q.c2 ? '第二章' : '主线';
+        g.textContent = long;
+        if (g.scrollHeight > g.clientHeight + 2) g.textContent = q.title.replace(/^第二章 · /, '');
+      }
       const snd = S.sound ? '声音 开' : '声音 关';
       if (hudEls.sound.textContent !== snd) hudEls.sound.textContent = snd;
     },

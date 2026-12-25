@@ -98,7 +98,7 @@
     { id: 'ebb', lv: 18, els: ['rock'], body: ['fin', 'shell'], ...hide('marea_3', 'hum', [468, 520]), hint: '海沟对岸有一处地面在响。站到旁边，别动，听它说完。' },
     { id: 'wick', lv: 20, els: ['star', 'bolt'], body: ['wing', 'coil'], ...hide('pyra_1', 'mound', [800, 420]), hint: '营地东头有一堆还温着的灰，多拨几下。' },
     { id: 'flame_fang', lv: 25, els: ['brawl', 'bolt'], body: ['claw'], ...hide('pyra_3', 'seal', [300, 470], { need: 'tide', shell: '#ff7a35' }), hint: '火山口里有一张谱烧得通红，得有潮系的伙伴替它降温。' },
-    { id: 'rod', lv: 25, els: ['rock', 'gear'], body: ['horn', 'claw'], ...hide('volta_1', 'hum', [352, 456]), hint: '避雷港三根铜柱前的空地，雷声之间还有一个声音。站着别动，等雷停。' },
+    { id: 'rod', lv: 25, els: ['rock', 'gear'], body: ['horn', 'claw'], ...hide('volta_1', 'hum', [262, 436]), hint: '避雷港三根铜柱前的空地，雷声之间还有一个声音。站着别动，等雷停。' },
     { id: 'bolt_arc', lv: 28, els: ['star', 'gale'], body: ['coil', 'wing'], ...hide('volta_2', 'shelf', [240, 356]), hint: '积云回廊的高台上。三根铜针，从低敲到高。' },
     { id: 'ballast', lv: 31, els: ['brawl', 'gear', 'tide'], body: ['shell'], ...hide('terron_1', 'mound', [420, 470]), hint: '赭石营中间有一堆不像自然塌下来的碎石。' },
     { id: 'rock_gem', lv: 36, els: ['star', 'frost', 'flame'], ...hide('terron_3', 'trail', [610, 520], { trail: [[180, 430], [430, 470]] }), hint: '裂层遗迹里飘着一个会躲人的音符，追它三次。' },

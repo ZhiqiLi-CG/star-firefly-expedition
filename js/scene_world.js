@@ -241,20 +241,21 @@
       }
       if (msgs.length) { toast(msgs.join('　')); G.hud.refresh(); }
       G.emit('talk', { npc: npc.id, name: npc.name, planet: planetId, area: areaId });
+      if (msgs.length) G.save();
     });
   }
 
   const FRIENDLY = [
-    '你和伙伴们的羁绊让我心服口服。这片土地就交给你守护了。',
-    '风吹过的时候，我还会想起那场对决。下次再来切磋吧！',
-    '更远的星球上有更强的对手，带着这份勇气出发吧。',
+    '灯亮着呢。这里有我，你去忙你的。',
+    '风吹过的时候，我还会想起那天。什么时候再来比一场？',
+    '下次来不用带礼物。把那几位伙伴带来就行。',
   ];
 
   function talkBoss() {
     const b = st.area.boss;
     st.player.dir = b.x >= st.player.x ? 1 : -1;
     if (G.S.flags[b.flag]) { say([G.pick(FRIENDLY)], b.name); return; }
-    const intro = b.intro && b.intro.length ? b.intro : ['想要通过这里，就先让我看看你们的力量！'];
+    const intro = b.intro && b.intro.length ? b.intro : ['路在我身后。想过去，先陪我打一场。'];
     say(intro, b.name, startBoss);
   }
 
@@ -275,10 +276,10 @@
         G.hud.refresh();
         G.audio.sfx('coin');
         const next = G.PLANET_ORDER.map((id) => G.PLANETS[id]).find((p) => p && p.unlock === b.flag);
-        const lines = [`${b.name}认可了你们的实力！获得 ${coins} 星币。`];
-        if (next) lines.push(`通往「${next.name}」的航线已经解锁！回到萤火号，在舰桥的星图上出发吧。`);
+        const lines = [`${b.name}认可了你们，把灯重新拧亮了。获得 ${coins} 星币。`];
+        if (next) lines.push(`光顺着溪流往外走，照出了通往「${next.name}」的航线！回到萤火号，在舰桥的星图上出发吧。`);
         else if ((G.OUTER_PLANETS || []).includes(b.flag.slice(5))) lines.push('外环上又多了一盏为你亮着的灯。回萤火号看看，它似乎有什么想托付给你。');
-        else lines.push('所有星球的守护首领都认可了你！去萤火号机库挑战试炼之塔，看看你们能爬多高吧。');
+        else lines.push('所有星球的守护首领都认可了你！回船上来吧，大家都趴在窗边看呢。');
         say(lines, '萤火号通讯');
       },
     });
@@ -305,6 +306,7 @@
     G.fx.text(o.x, o.y - 34, '+1 ' + itemName(o.item), '#ffe27a');
     if (G.fx.burst) G.fx.burst(o.x, o.y - 12, '#ffe27a', 10);
     G.audio.sfx('ore');
+    G.save();
   }
 
   const oreReady = (i) => G.t >= st.c.ores[i].at;
@@ -346,7 +348,7 @@
     if (r < 0.5 || (always && r < 0.8)) { G.addItem(ore, 1); G.emit('ore', { item: ore }); G.fx.text(x, y, '+1 ' + itemName(ore), '#ffe27a'); G.audio.sfx('ore'); }
     else if (r < 0.56) { const id = G.pick(['potion', 'capsule']); G.addItem(id, 1); G.fx.text(x, y, '+1 ' + itemName(id), '#9ff4c8'); G.audio.sfx('coin'); }
     else if (r < 0.82 || always) { const n = G.randInt(8, 18) + 4 * G.planetRank(st.planet.id); G.S.coins += n; G.fx.text(x, y, `+${n} 星币`, '#ffd23f'); G.audio.sfx('coin'); }
-    G.hud.refresh();
+    G.hud.refresh(); G.save();
   }
 
   // three sounding things per middle area: struck from the lowest to the highest note they open the crystal gate of the shelf
@@ -442,7 +444,7 @@
 
   // Content modules add their own things to an area (story characters, clue objects, hidden creatures):
   //   G.worldExt.push((planetId, areaId, area) => [{ id, x, y, hw, h, label, mark, draw(ctx, t, hover), onClick() }])
-  // The list is asked for every frame, so an entry appears or disappears with the module's own state.
+  // low: true = lowest click priority (see hitTest). The list is asked for every frame, so an entry appears or disappears with the module's own state.
   G.worldExt = G.worldExt || [];
   function extEnts() {
     const out = [];
@@ -450,21 +452,77 @@
     for (const f of G.worldExt) { try { const l = f(st.planet.id, st.area.id, st.area) || []; for (const e of l) if (e) out.push(e); } catch (err) { console.error(err); } }
     return out;
   }
+  // What is under the cursor. A thing is its body, its name label with the marker, and the sign floating above it; what is
+  // drawn on top (labels, signs) comes first. Where bodies overlap, the nearest centre wins, small things before big ones.
   function hitTest(x, y) {
-    let best = null, bestY = -Infinity;
-    const consider = (kind, ref, rx, ry, hw, h) => {
-      if (Math.abs(x - rx) <= hw && y >= ry - h && y <= ry + 12 && ry > bestY) { best = { kind, ref }; bestY = ry; }
+    const a = st.area, ext = extEnts(), body = [], top = [];
+    const add = (kind, ref, rx, ry, hw, h) => {
+      if (hw >= 1 && Math.abs(x - rx) <= hw && y >= ry - h && y <= ry + 12) body.push({ kind, ref, x: rx, y: ry, d: Math.hypot(x - rx, y - ry + h / 2) * (hw + h / 2) });
     };
-    const a = st.area;
-    (a.exits || []).forEach((ex) => consider('exit', ex, ex.x, ex.y, 38, 92));
-    (a.ores || []).forEach((o, i) => { if (oreReady(i)) consider('ore', i, o.x, o.y, 22, 40); });
-    (a.npcs || []).forEach((n) => consider('npc', n, n.x, n.y, 26, 72));
-    extEnts().forEach((e) => consider('ext', e, e.x, e.y, e.hw || 26, e.h || 72));
-    if (a.boss) { const s = bossSize(); consider('boss', a.boss, a.boss.x, a.boss.y, Math.max(30, s * 0.45), s + 10); }
-    for (const w of st.c.wild) { const s = WILD_SIZE * spScale(w.sp); consider('wild', w, w.x, w.y, Math.max(22, s * 0.5), s + 8 + w.alt); }
-    if (best) return best;
+    const over = (kind, ref, b) => {
+      if (ref && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) top.push({ kind, ref, d: Math.abs(x - (b[0] + b[2]) / 2) / (b[2] - b[0]) + Math.abs(y - (b[1] + b[3]) / 2) / (b[3] - b[1]) });
+    };
+    (a.exits || []).forEach((ex) => { add('exit', ex, ex.x, ex.y, 38, 92); over('exit', ex, exitLabel(ex)); });
+    (a.ores || []).forEach((o, i) => { if (oreReady(i)) add('ore', i, o.x, o.y, 22, 40); });
+    (a.npcs || []).forEach((n) => add('npc', n, n.x, n.y, 26, 72));
+    ext.forEach((e) => { add('ext', e, e.x, e.y, e.hw || 26, e.h || 72); const s = signOf(e); if (s) over('ext', e, s); });
+    if (a.boss) { const s = bossSize(); add('boss', a.boss, a.boss.x, a.boss.y, Math.max(30, s * 0.45), s + 10); }
+    for (const w of st.c.wild) { const s = WILD_SIZE * spScale(w.sp); add('wild', w, w.x, w.y, Math.max(22, s * 0.5), s + 8 + w.alt); }
+    for (const key in st.lab) {
+      const l = st.lab[key];
+      if (l.a < 0.4 || !l.box) continue;
+      if (l.kind !== 'ext') { if (l.kind !== 'wild' || st.c.wild.includes(l.ref)) over(l.kind, l.ref, l.box); continue; }
+      const e = ext.find((q) => q.id === l.ref);
+      if (!e) continue;
+      if ((e.hw || 26) >= 1) over('ext', e, l.box);
+      else { const n = (a.npcs || []).find((q) => Math.abs(q.x - e.x) <= 40 && Math.abs(q.y - e.y) <= 4); if (n) over('npc', n, l.box); } // a sign some module hangs above a resident
+    }
+    const least = (l) => l.reduce((m, q) => (!m || q.d < m.d ? q : m), null);
+    let q = least(top);
+    // an entry with low: true (the walking companion) gives way to every other thing under the pointer, and to scenery standing in front of it
+    const low = (u) => u.kind === 'ext' && u.ref.low, high = body.filter((u) => !low(u));
+    if (!q && !high.length && body.length) { const e = TR.hit(st.T, x, y); if (e && e.k !== 'patch' && e.k !== 'liq' && e.y > Math.max(...body.map((u) => u.y))) return { kind: 'prop', ref: e }; }
+    if (high.length) body.splice(0, body.length, ...high);
+    if (!q) q = least(body.filter((u) => !body.some((v) => v !== u && v.y > u.y && v.y - u.y <= 8 && Math.abs(v.x - u.x) <= 6))); // placed on the same spot on purpose: the front one takes the click
+    if (q) return { kind: q.kind, ref: q.ref };
     const e = TR.hit(st.T, x, y);
     return e ? { kind: 'prop', ref: e } : null;
+  }
+  const exitName = (ex) => ex.label || (ex.to === 'ship' ? '返回萤火号' : areaName(ex.to));
+  const exitLabel = (ex) => { const w = textW(exitName(ex), `700 14px ${FONT}`) / 2 + 12; return [ex.x - w, ex.y - 111, ex.x + w, ex.y - 85]; };
+  // the sign a companion spot (js/x_follow.js) floats above itself while the pilot is near; other modules may give e.sign = [x0, y0, x1, y1]
+  const signOf = (e) => e.sign || (e.live && e.label && !('mark' in e) ? [e.x - 17, e.y - e.h - 53, e.x + 17, e.y - e.h - 16] : null);
+
+  // ---------- the main story's next stop in this area: {kind, ref} or null ----------
+  function mainStop() {
+    const q = G.quests && G.quests.current ? G.quests.current() : null, a = st.area;
+    if (!q || q.done || !q.id) return null;
+    if (q.id === 'm_firstwin' || q.id === 'm_firstcatch') {
+      const l = st.c.wild.filter((w) => !w.exp), old = st.main && st.main.kind === 'wild' && l.includes(st.main.ref) ? st.main.ref : null, p = st.player;
+      const w = old || l.sort((u, v) => dist(u.x, u.y, p.x, p.y) - dist(v.x, v.y, p.x, p.y))[0];
+      return w ? { kind: 'wild', ref: w } : null;
+    }
+    const m = /^m_boss_(.+)$/.exec(q.id);
+    if (!m) return null;
+    const exitTo = (id) => { const ex = (a.exits || []).find((e) => e.to === id); return ex ? { kind: 'exit', ref: ex } : null; };
+    if (m[1] !== st.planet.id) {
+      if (exitTo('ship')) return exitTo('ship');
+    } else if (a.boss) return { kind: 'boss', ref: a.boss };
+    // the first exit of the shortest way through this planet's areas
+    const goal = (ar) => (m[1] === st.planet.id ? !!ar.boss : (ar.exits || []).some((e) => e.to === 'ship')), seen = { [a.id]: 1 };
+    let line = (a.exits || []).map((e) => [e.to, e.to]);
+    while (line.length) {
+      const next = [];
+      for (const [id, first] of line) {
+        const ar = st.planet.areas.find((v) => v.id === id);
+        if (!ar || seen[id]) continue;
+        seen[id] = 1;
+        if (goal(ar)) return exitTo(first);
+        (ar.exits || []).forEach((e) => next.push([e.to, first]));
+      }
+      line = next;
+    }
+    return null;
   }
 
   // ---------- scene ----------
@@ -481,7 +539,7 @@
         path: [], parts: [], anim: {}, tasks: [], shy: {}, seq: 0,
         player: { x: 0, y: 0, dir: 1 }, moving: false, target: null, intent: null, marker: null,
         armed: false, leaving: false, walked: 0, stepN: 0,
-        banner: params.resume ? 99 : 0, hint: '', hintT: 0, hover: null,
+        banner: params.resume ? 99 : 0, hint: '', hintT: 0, hover: null, lab: {}, main: null,
       };
       const p = st.player, w = st.walk;
 
@@ -582,6 +640,7 @@
             if (!st.target || dist(p.x, p.y, it.ref.x, it.ref.y) < REACH_WILD) { startWild(it.ref); return; }
           } else if (!st.target) {
             st.intent = null;
+            if ((st.area.exits || []).some((e) => dist(p.x, p.y, e.x, e.y) < EXIT_ARM_DIST)) st.armed = false; // came for something else beside the gate
             if (it.kind === 'npc') talkNpc(it.ref);
             else if (it.kind === 'ext') { try { it.ref.onClick && it.ref.onClick(); } catch (err) { console.error(err); } }
             else if (it.kind === 'boss') talkBoss();
@@ -605,7 +664,7 @@
         if (d < nd) { nd = d; nearest = ex; }
       }
       if (!st.armed && nd > EXIT_ARM_DIST) st.armed = true;
-      if (st.armed && !blk && nearest && nd < EXIT_DIST) { takeExit(nearest); return; }
+      if (st.armed && !blk && !st.intent && nearest && nd < EXIT_DIST) { takeExit(nearest); return; }
 
       // battles start only when the player clicks a wild creature and walks up to it; walking past one does nothing
 
@@ -619,6 +678,7 @@
         try {
           const q = G.quests && typeof G.quests.current === 'function' ? G.quests.current() : null;
           if (q && q.title) st.hint = q.title;
+          st.main = mainStop();
         } catch (e) { /* quests not ready */ }
       }
       if (st.marker) st.marker.t += dt;
@@ -693,7 +753,7 @@
       const gate = st.T.L.ledge && st.T.L.ledge.find((l) => l.gate);
       if (gate) sprites.push({ y: gate.y + 24, draw: () => TR.drawGate(ctx, st.T, t) });
       (a.exits || []).forEach((ex) => {
-        const label = ex.label || (ex.to === 'ship' ? '返回萤火号' : areaName(ex.to));
+        const label = exitName(ex);
         sprites.push({ y: ex.y, draw: () => { if (G.drawPortal) G.drawPortal(ctx, ex.x, ex.y, t, label); } });
       });
       (a.ores || []).forEach((o, i) => {
@@ -708,20 +768,16 @@
       (a.npcs || []).forEach((n) => {
         sprites.push({ y: n.y, draw: () => { if (G.drawNPC) G.drawNPC(ctx, n.kind, n.x, n.y, t); } });
         const giftLeft = n.gift && !G.S.flags['npc_' + n.id];
-        labels.push(() => {
-          pill(ctx, n.name, n.x, n.y - 80, { size: 12, color: '#fff7d6', border: isHover('npc', n) ? '#ffe27a' : null });
-          if (giftLeft) bubble(ctx, n.x + 18, n.y - 100 + Math.sin(t * 4) * 3, '!', '#ffd23f');
-          else if (n.heal) bubble(ctx, n.x + 18, n.y - 100 + Math.sin(t * 3) * 2, '+', '#6fe3a1');
-        });
+        labels.push({ key: 'n' + n.id, kind: 'npc', ref: n, x: n.x, y: n.y - 80, foot: n.y, text: n.name, size: 12, color: '#fff7d6', hover: isHover('npc', n),
+          mark: giftLeft ? '!' : n.heal ? '+' : '', markColor: giftLeft ? '#ffd23f' : '#6fe3a1', pri: giftLeft || n.heal ? 60 : 45 });
       });
       extEnts().forEach((e) => {
         const hov = !!(st.hover && st.hover.kind === 'ext' && st.hover.ref.id === e.id);
         sprites.push({ y: e.y, draw: () => { try { e.draw && e.draw(ctx, t, hov); } catch (err) { console.error(err); } } });
-        labels.push(() => {
-          const top = e.y - (e.h || 72) - 8;
-          if (e.label) pill(ctx, e.label, e.x, top, { size: 12, color: '#fff7d6', border: hov ? '#ffe27a' : null });
-          if (e.mark) bubble(ctx, e.x + 18, top - 20 + Math.sin(t * 4) * 3, e.mark, e.markColor || '#ffd23f');
-        });
+        if (!e.label && !e.mark) return;
+        const top = e.y - (e.h || 72) - 8;
+        labels.push({ key: 'e' + e.id, kind: 'ext', ref: e.id, x: e.label ? e.x : e.x + 18, y: e.label ? top : top - 20, foot: e.y, text: e.label || '', size: 12, color: '#fff7d6', hover: hov,
+          mark: e.mark || '', markColor: e.markColor || '#ffd23f', main: e.mark === '★', pri: e.mark ? 60 : 50 }); // ★: the second chapter's next stop
       });
       if (a.boss) {
         const b = a.boss, beaten = !!G.S.flags[b.flag], size = beaten ? BOSS_CALM_SIZE : BOSS_SIZE;
@@ -730,12 +786,11 @@
           if (!beaten) drawAura(ctx, b.x, b.y, size * sc, col, t);
           if (G.drawCreature) G.drawCreature(ctx, b.sp, b.x, b.y, size, { flip: p.x > b.x, t: t * (beaten ? 0.6 : 1) });
         } });
-        labels.push(() => {
-          const top = b.y - size * sc - 22;
-          if (beaten) pill(ctx, b.name, b.x, top, { size: 12, color: '#d9f7ea', border: isHover('boss', b) ? '#ffe27a' : null });
-          else pill(ctx, `首领 · ${b.name}  Lv.${b.lv}`, b.x, top, { size: 14, bold: true, color: '#fff1c2', bg: 'rgba(60,14,30,0.78)', border: col });
-        });
+        labels.push(Object.assign({ key: 'boss', kind: 'boss', ref: b, x: b.x, y: b.y - size * sc - 22, foot: b.y, hover: isHover('boss', b), pri: 80 },
+          beaten ? { text: b.name, size: 12, color: '#d9f7ea' } : { text: `首领 · ${b.name}  Lv.${b.lv}`, size: 14, bold: true, color: '#fff1c2', bg: 'rgba(60,14,30,0.78)', border: col }));
       }
+      const away = (w) => dist(w.x, w.y, p.x, p.y) - (st.lab['w' + w.id] ? 30 : 0);
+      const near3 = st.c.wild.filter((w) => away(w) < 260).sort((u, v) => away(u) - away(v)).slice(0, 3);
       for (const w of st.c.wild) {
         const sc = spScale(w.sp), top = w.y - w.alt - WILD_SIZE * sc;
         const alpha = G.clamp((t - w.born) / 0.6, 0, 1) * (w.exp && !(st.intent && st.intent.ref === w) ? G.clamp((w.exp - t) / 1.2, 0, 1) : 1);
@@ -759,14 +814,12 @@
           }
           if (w.lum) drawLumAura(ctx, w.x, w.y - w.alt - WILD_SIZE * sc * 0.45, WILD_SIZE * sc, t + w.ph, alpha, false);
         } });
-        labels.push(() => {
-          const hov = isHover('wild', w), seen = G.S.seen[w.sp] && G.SPECIES[w.sp];
-          const text = hov && seen ? `${w.lum ? '辉光·' : ''}${G.SPECIES[w.sp].name} Lv.${w.lv}` : `Lv.${w.lv}`;
-          ctx.save(); ctx.globalAlpha = alpha;
-          pill(ctx, text, w.x, top - 12, { size: 11, color: w.rare ? '#ffe9a8' : '#e8f4ff', border: hov ? '#ffe27a' : w.rare ? '#c79af0' : null });
-          if (st.intent && st.intent.ref === w) bubble(ctx, w.x + 16, top - 32, '!', '#ff8a5c');
-          ctx.restore();
-        });
+        const hov = isHover('wild', w), seen = G.S.seen[w.sp] && G.SPECIES[w.sp], aimed = !!(st.intent && st.intent.ref === w);
+        // levels are written over the few creatures nearest to the pilot, over rare ones, and over the one pointed at
+        if (hov || aimed || w.rare || w.lum || near3.includes(w) || (st.main && st.main.ref === w)) {
+          labels.push({ key: 'w' + w.id, kind: 'wild', ref: w, x: w.x, y: top - 12, size: 11, alpha, hover: hov, color: w.rare ? '#ffe9a8' : '#e8f4ff', border: w.rare ? '#c79af0' : null,
+            text: hov && seen ? `${w.lum ? '辉光·' : ''}${G.SPECIES[w.sp].name} Lv.${w.lv}` : `Lv.${w.lv}`, mark: aimed ? '!' : '', markColor: '#ff8a5c', pri: w.rare || w.lum ? 30 : 20 });
+        }
       }
       sprites.push({ y: p.y + 0.01, draw: () => {
         if (G.drawPlayer) G.drawPlayer(ctx, p.x, p.y, { dir: p.dir, moving: st.moving, t });
@@ -777,9 +830,9 @@
       TR.drawParts(ctx, st.parts);
       if (st.hover && st.hover.kind === 'prop') {
         const e = st.hover.ref, h = TR.HGT[e.k], m = G.mouse || e;
-        if (!(c.props[e.key] && c.props[e.key].broken > t)) labels.push(() => pill(ctx, TR.ACT[e.act].v, h ? e.x : m.x, h ? e.y - h[1] * e.s - 12 : m.y - 26, { size: 12, color: '#fff7d6', border: '#ffe27a' }));
+        if (!(c.props[e.key] && c.props[e.key].broken > t)) labels.push({ key: 'prop', kind: 'prop', ref: null, x: h ? e.x : m.x, y: h ? e.y - h[1] * e.s - 12 : m.y - 26, foot: 0, text: TR.ACT[e.act].v, size: 12, color: '#fff7d6', hover: true, pri: 10 });
       }
-      for (const l of labels) l();
+      drawLabels(ctx, labels, t);
 
       drawInfo(ctx);
       drawBanner(ctx);
@@ -819,12 +872,100 @@
     ctx.restore();
   }
 
+  // ---------- labels ----------
+  const widths = {};
+  function textW(text, font) {
+    const k = font + text;
+    if (widths[k] == null) { const c = G.ctx; c.save(); c.font = font; widths[k] = c.measureText(text).width; c.restore(); }
+    return widths[k];
+  }
+  const cover = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+
+  // All labels of a frame are placed together, the important ones first: each takes the free place nearest to its owner, clear of
+  // the gates, the pilot, other people's faces and the labels already placed. One without a free place leaves only its marker;
+  // its name comes back when the pointer is on the owner. st.lab keeps where each label is, for the next frame and for clicks.
+  function drawLabels(ctx, list, t) {
+    const a = st.area, p = st.player, solid = [], soft = [[p.x - 15, p.y - 62, p.x + 15, p.y - 4, 0.5, '']], main = st.main;
+    (a.exits || []).forEach((ex) => {
+      solid.push(exitLabel(ex)); soft.push([ex.x - 34, ex.y - 86, ex.x + 34, ex.y - 2, 0.8, '']);
+      if (main && main.ref === ex) solid.push([ex.x - 28, ex.y - 142, ex.x + 28, ex.y - 110]);
+    });
+    solid.push([10, 48, 10 + (st.infoW || 130), 92]);
+    (a.npcs || []).forEach((n) => soft.push([n.x - 15, n.y - 68, n.x + 15, n.y - 30, 0.4, 'n' + n.id]));
+    extEnts().forEach((e) => { const s = signOf(e); if (s) solid.push(s); if ((e.hw || 26) >= 16 && e.draw && e.x > 0 && (e.h || 72) >= 60) soft.push([e.x - 15, e.y - (e.h || 72) + 4, e.x + 15, e.y - 30, 0.4, 'e' + e.id]); 
+      else if ((e.hw || 26) >= 12 && e.h && e.h < 60 && e.x > 0) soft.push([e.x - Math.min(e.hw || 26, 24), e.y - e.h, e.x + Math.min(e.hw || 26, 24), e.y, 0.7, 'e' + e.id]); }); // small things on the ground stay in sight
+    (a.ores || []).forEach((o, i) => { if (oreReady(i)) soft.push([o.x - 14, o.y - 34, o.x + 14, o.y, 0.5, '']); });
+    for (const l of list) {
+      if (main && main.ref === l.ref && l.ref) l.main = true;
+      if (l.main) l.pri = 100;
+      l.w = l.text ? textW(l.text, `${l.bold ? '700 ' : ''}${l.size}px ${FONT}`) + 14 : 0; l.h = l.size + 8;
+      l.old = st.lab[l.key];
+    }
+    list.sort((u, v) => v.pri - u.pri || (u.key < v.key ? -1 : 1));
+    const now = {};
+    for (const l of list) {
+      const boxAt = (dx, dy, bare) => { // the marker sits at the left end of the name
+        const w2 = bare ? 0 : l.w / 2, x = G.clamp(l.x + dx, w2 + 6 + (l.mark ? 18 : 0), G.W - w2 - 6), y = Math.max(l.y + dy, 54);
+        const b = bare || !l.w ? [x - 10, y - 10, x + 10, y + 10] : [x - w2 - (l.mark && !l.main ? 17 : 0), y - l.h / 2, x + w2, y + l.h / 2];
+        if (l.main) { b[1] -= 28; b[0] = Math.min(b[0], x - 25); b[2] = Math.max(b[2], x + 25); }
+        return { x, y, b };
+      };
+      const cost = (o) => {
+        let hard = 0, c = 0; const g = [o.b[0] - 2, o.b[1] - 2, o.b[2] + 2, o.b[3] + 2];
+        for (const q of solid) hard += cover(g, q);
+        for (const q of soft) if (q[5] !== l.key) c += cover(g, q) * q[4] * 0.2;
+        return [hard, c + hard];
+      };
+      const far = l.w / 2 + 20, foot = l.foot ? l.foot + 15 - l.y : 0;
+      const spots = l.kind === 'prop' ? [[0, 0]] : l.kind === 'wild' ? [[0, 0], [0, -12], [-20, -2], [20, -2], [0, -23]]
+        : [[0, 0], [0, -12], [0, -22], [-18, 0], [18, 0], [-32, 0], [32, 0], [-32, -14], [32, -14], [0, -34], [-far, 8], [far, 8]].concat(foot ? [[0, foot], [-24, foot], [24, foot]] : []);
+      let best = null;
+      for (const [dx, dy] of spots) {
+        const o = boxAt(dx, dy), [hard, c] = cost(o), v = c + Math.abs(dx) * 0.7 + Math.abs(dy) * 0.6 + (dy === foot && foot ? 4 - Math.abs(dy) * 0.42 : 0) - (l.old && l.old.dx === dx && l.old.dy === dy ? 9 : 0);
+        if (!best || v < best.v) best = { v, hard, dx, dy, o };
+      }
+      const size = (best.o.b[2] - best.o.b[0]) * (best.o.b[3] - best.o.b[1]);
+      const fits = best.hard < size * 0.08 || l.kind === 'boss' || l.main, bare = !fits && !l.hover && !!l.mark, show = fits || l.hover || bare;
+      const o = bare ? boxAt(0, 0, true) : best.o, s = l.old && l.old.a > 0.05 ? l.old : { x: o.x - l.x, y: o.y - l.y, a: 0 }, k = 0.22;
+      // the place is kept relative to the owner, so a label glides to a new place but never lags behind a walking creature
+      const m = now[l.key] = { kind: l.kind, ref: l.ref, dx: best.dx, dy: best.dy, bare, x: s.x + (o.x - l.x - s.x) * k, y: s.y + (o.y - l.y - s.y) * k, a: s.a + ((show ? 1 : 0) - s.a) * k };
+      const mx = l.x + m.x - o.x, my = l.y + m.y - o.y;
+      m.box = l.kind === 'prop' ? null : [o.b[0] + mx, o.b[1] + my, o.b[2] + mx, o.b[3] + my];
+      if (show && l.kind !== 'prop') solid.push(o.b);
+    }
+    st.lab = now;
+    for (const l of list.slice().reverse().sort((u, v) => (u.hover ? 1 : 0) - (v.hover ? 1 : 0))) {
+      const m = now[l.key], x = l.x + m.x, y = l.y + m.y;
+      if (m.a < 0.03) continue;
+      ctx.save(); ctx.globalAlpha = m.a * (l.alpha == null ? 1 : l.alpha);
+      if (l.w && !m.bare) pill(ctx, l.text, x, y, { size: l.size, bold: l.bold, color: l.color, bg: l.hover && l.kind !== 'boss' ? 'rgba(8,16,40,0.94)' : l.bg, border: l.main ? '#ffd23f' : l.hover ? '#ffe27a' : l.border });
+      if (l.main) mainFlag(ctx, x, l.w && !m.bare ? y - l.h / 2 - 4 : y + 8, t);
+      else if (l.mark) bubble(ctx, l.w && !m.bare ? x - l.w / 2 - 7 : x, y, l.mark, l.markColor);
+      ctx.restore();
+    }
+    if (main && main.kind === 'exit') mainFlag(ctx, main.ref.x, main.ref.y - 113, t);
+  }
+
+  // the main story's marker: a golden flag, unlike the small round markers of everything else
+  function mainFlag(ctx, x, y, t) {
+    y -= 3 + Math.abs(Math.sin(t * 3)) * 4;
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,210,63,0.9)'; ctx.shadowBlur = 10 + 5 * Math.sin(t * 3);
+    ctx.fillStyle = '#ffd23f'; rr(ctx, x - 24, y - 24, 48, 19, 6); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y - 6); ctx.lineTo(x, y + 1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff6cf'; ctx.lineWidth = 1.4; rr(ctx, x - 24, y - 24, 48, 19, 6); ctx.stroke();
+    ctx.fillStyle = '#3a2600'; ctx.font = `700 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('◆ 主线', x, y - 14);
+    ctx.restore();
+  }
+
   function bubble(ctx, x, y, ch, color) {
     ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2);
-    ctx.fillStyle = color; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(10,18,44,0.85)'; ctx.stroke();
-    ctx.fillStyle = '#1a1030'; ctx.font = `700 13px ${FONT}`;
+    ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(12,20,48,0.95)'; ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = color; ctx.stroke();
+    ctx.fillStyle = color; ctx.font = `700 12px ${FONT}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(ch, x, y + 1);
     ctx.restore();
@@ -901,6 +1042,7 @@
       w = Math.max(w, ctx.measureText(hint).width);
     }
     const h = hint ? 44 : 26;
+    st.infoW = w + 22;
     rr(ctx, 10, 48, w + 22, h, 10);
     ctx.fillStyle = 'rgba(8,16,40,0.62)'; ctx.fill();
     ctx.strokeStyle = 'rgba(127,240,216,0.35)'; ctx.lineWidth = 1; ctx.stroke();

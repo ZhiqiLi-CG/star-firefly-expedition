@@ -36,7 +36,8 @@ async function fight(tag, mayLose) { // the battle itself really runs (AI foes, 
   for (let i = 0; i < 420; i++) {
     if ((await T.ev(() => G.sceneName)) !== 'battle') break;
     const l = await T.ev(() => [...document.querySelectorAll('#ui button')].filter((b) => b.offsetWidth && !b.disabled && b.getBoundingClientRect().y > 100).map((b) => b.innerText.trim())), mv = l.find((x) => /PP/.test(x));
-    if (await P.getByText('派出下一只星灵').count()) { const y = [147, 228, 304][await T.ev(() => G.S.team.findIndex((m) => m.hp > 0))]; await T.clickXY(480, y || 228, 400); continue; }
+    if (await P.getByText('派出下一只星灵').count()) { const r = P.locator('.bt-pop .bt-row:not(.dis)').first(); if (await r.count()) await r.click(); await wait(400); continue; }
+    if (l.includes('不学')) { await T.click('不学', { wait: 400 }); continue; } // the "learn a new move" question
     if (mv) await T.click(mv.split('\n')[0], { wait: 200 }); else if (l.includes('技能')) await T.click('技能', { exact: true, wait: 120 }); else { const k = l.find((x) => /继续|确定|离开|下一/.test(x)); if (k) await T.click(k, { wait: 200 }); else await T.clickXY(480, 520, 150); }
   } const at = await T.ev(() => G.sceneName); ok(at === 'world' || (mayLose && at === 'ship'), tag + ' ended in ' + at); await wait(300);
 }
@@ -75,8 +76,10 @@ const RUN = {
   },
   async t1() {
     await boot(); await go('terron_1'); await spot(620, 480); await wait(3300); await shot('t1_0'); await tap('tb_mate'); await read(); await step('t1', 1); await go('terron_2'); await spot(520, 575); await wait(200); await shot('t1_stones'); await tap('tb_stone0'); await read(); await step('t1', 1); await tap('tb_stone1'); await read(); await step('t1', 2);
-    const f = () => T.ev(() => { const r = G.talesB.runtime().fol, p = G.worldState().player; return r && { a: r.area, x: r.x, y: r.y, c: r.curled, lead: r.lead, d: Math.hypot(r.x - p.x, r.y - p.y) }; }), walk = async (x, y, ms) => { await T.ev(() => { G.worldState().c.wild = []; }); await P.mouse.click(x, y); await gt(ms); };
-    await walk(600, 540, 1600); await walk(604, 420, 1500); await shot('t1_follow'); await walk(140, 430, 3400); let q = await f(); ok(q.c, 'rolls up when left behind ' + Math.round(q.d)); await shot('t1_curled'); await walk(q.x - 30, q.y + 14, 3000); await wait(300); q = await f(); ok(!q.c, 'follows again');
+    const f = () => T.ev(() => { const r = G.talesB.runtime().fol, p = G.worldState().player; return r && { a: r.area, x: r.x, y: r.y, c: r.curled, lead: r.lead, d: Math.hypot(r.x - p.x, r.y - p.y) }; }), walk = async (x, y, ms) => { // a click on bare ground, at or near the wanted point: other modules put clickable things in these areas too
+      await T.ev(() => { G.worldState().c.wild = []; }); let at = [x, y]; for (const [dx, dy] of [[0, 0], [0, 22], [0, -22], [30, 0], [-30, 0], [0, 44], [0, -44], [60, 20], [-60, 20], [0, 70]]) { const q = [x + dx, Math.min(570, y + dy)]; await P.mouse.move(q[0], q[1]); await wait(60); if (await T.ev(() => { const h = G.worldState().hover; return !h || h.ref.id === 'tb_walker'; })) { at = q; break; } }
+      await P.mouse.click(at[0], at[1]); await gt(ms); };
+    await walk(600, 540, 1600); await walk(604, 420, 1500); await shot('t1_follow'); await walk(140, 430, 3400); let q = await f(); ok(q.c, 'rolls up when left behind ' + Math.round(q.d)); await shot('t1_curled'); await walk(q.x, q.y - 14, 3000); await wait(300); q = await f(); ok(!q.c, 'follows again');
     for (let i = 0; i < 14 && (await f()).a === 'terron_2'; i++) { const p = await T.ev(() => G.worldState().player.x); if (p > 200) await walk(Math.max(180, p - 130), 488, 1900); else await walk(76, 420, 2000); } q = await f(); ok(q.a === 'terron_1' && (await T.ev(() => G.worldState().area.id)) === 'terron_1', 'came along to terron_1'); await shot('t1_home');
     for (const x of [780, 740]) { await walk(x, 480, 2600); } await shot('t1_mate'); await tap('tb_mate'); await read(); await step('t1', 3); await says('t1');
     await go('terron_3'); await wait(300); await shot('t1_lead'); let n = 0; for (let i = 0; i < 60 && (await S('t1')).s === 3; i++) { if (await T.ev(() => G.ui.isBlocking())) { await shot('t1_stop' + n++); await read(); continue; } q = await f(); if (q && q.d > 70) await T.ev((q) => { const st = G.worldState(); st.c.wild = []; }, q); if (q) await walk(q.x - 35, Math.min(565, q.y + 12), 700); }

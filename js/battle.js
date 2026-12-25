@@ -6,10 +6,11 @@
 //   hit{side,amt,hp,max,mult,crit,el,cat} · hp{side,hp,max,amt,kind} · status{side,s} · stage{side,stat,n} ·
 //   zzz{side} · faint{side} · itemfx{side,id,active} · throw{item} · shake{n} · capture{ok} ·
 //   exp{uid,active,n,frac} · lv{uid,active,lv,more} · learn{uid,active,move} · evolve{uid,active,from,to} ·
+//   choose{uid,active,move} (four moves known: the player picks what to forget, js/learn_ui.js) ·
 //   snap{side,snap} · coins{n} · emit{name,data} · flee{} · needSwitch{} · end{result,how} ·
 //   ability{side,id,name,rule,state} (a 特性 / 首领机制 triggered; always followed by a msg) ·
 //   shield{side,left,gain,absorbed} (a damage-absorbing barrier appeared / absorbed damage)
-// side: 'p' (player) | 'f' (foe). snap: {uid,sp,name,lv,hp,max,status,els,ab,shield,rule,ruleState,(frac|foeIdx,foeCount)}.
+// side: 'p' (player) | 'f' (foe). snap: {uid,sp,name,lv,hp,max,status,st,els,ab,shield,rule,ruleState,(frac|foeIdx,foeCount)}.
 (function () {
   const G = window.G;
 
@@ -308,7 +309,7 @@
     }
     const stateOf = (side, s) => (s.fx.state ? s.fx.state(kit(side, s)) || '' : null);
     const tellOf = (side, s) => {
-      const t = s.fx.tell;
+      const t = s.def.tell || s.fx.tell; // an ability may bring its own line (G.ABILITIES[id].tell)
       return typeof t === 'function' ? t(kit(side, s)) : t || '';
     };
     function abEvent(side, s) {
@@ -337,7 +338,7 @@
       const nv = fx[hook]({ mon: m, def: a }, n);
       if (nv !== n) {
         if (m === P.mon) out({ t: 'ability', side: 'p', id: a.id, name: a.name, rule: false, state: null });
-        say(`${nm(m)} 的【${a.name}】发动了！${fx.tell || ''}`);
+        say(`${nm(m)} 的【${a.name}】发动了！${a.tell || fx.tell || ''}`);
       }
       return nv;
     }
@@ -416,7 +417,7 @@
     function snap(side) {
       const m = side.mon, ab = abilityOf(m);
       const s = {
-        uid: m.uid, sp: m.sp, lum: m.lum ? 1 : 0, name: nm(m), lv: m.lv, hp: m.hp, max: maxHp(m), status: m.status, els: elsOf(m),
+        uid: m.uid, sp: m.sp, lum: m.lum ? 1 : 0, name: nm(m), lv: m.lv, hp: m.hp, max: maxHp(m), status: m.status, st: Object.assign({}, side.st), els: elsOf(m),
         ab: ab ? { id: ab.id, name: ab.name, desc: ab.desc } : null, shield: side.shield || 0, rule: null, ruleState: null,
       };
       const r = ruleOf(side);
@@ -435,7 +436,8 @@
       return Math.floor(G.statsOf(m).spe * stageMult(side.st.spe) * (m.status === 'para' ? 0.5 : 1));
     }
 
-    function sendOut(side, i) {
+    // `text`: the entry message, told before the abilities that act on entry
+    function sendOut(side, i, text) {
       side.idx = i; side.mon = side.team[i]; side.st = freshStages(); side.flinch = false; side.captured = false; side.downUid = null;
       side.shield = 0; side.shieldName = ''; side.mem = {};
       const m = side.mon;
@@ -448,6 +450,7 @@
         part.add(m.uid);
       }
       out({ t: 'send', side: side.key, snap: snap(side) });
+      if (text) say(text);
       if (started) fire(side, 'enter');
     }
 
@@ -514,26 +517,31 @@
       const bench = P.team.filter((m) => !part.has(m.uid) && m.hp > 0 && m.lv < 100);
       if (bench.length) {
         const share = Math.max(1, Math.floor(total * 0.5));
-        let ups = 0;
-        for (const m of bench) ups += G.gainExp(m, share).filter((e) => e.t === 'lv').length;
-        say(ups ? `后排的伙伴也分到了 ${share} 点经验值，有伙伴升级了！` : `后排的伙伴也分到了 ${share} 点经验值。`);
+        say(`后排的伙伴也分到了 ${share} 点经验值。`);
+        for (const m of bench) { const sp = m.sp; growth(m, sp, G.gainExp(m, share), true); }
       }
     }
 
     function giveExp(m, n) {
       if (m.lv >= 100) return;
-      const active = m === P.mon;
-      let sp = m.sp;
-      const label = () => m.nick || (G.SPECIES[sp] ? G.SPECIES[sp].name : '星灵');
-      const name0 = label();
+      const active = m === P.mon, sp0 = m.sp, name0 = nm(m);
       const res = G.gainExp(m, n);
       const lvls = res.filter((e) => e.t === 'lv').length;
       out({ t: 'exp', uid: m.uid, active, n, frac: lvls ? 1 : expFrac(m) });
       say(`${name0} 获得了 ${n} 点经验值！`);
-      let seen = 0;
+      growth(m, sp0, res, false);
+      if (active) out({ t: 'snap', side: 'p', snap: snap(P) });
+    }
+
+    // tells what G.gainExp did: levels (a bench creature: only the last one), moves, evolution
+    function growth(m, sp0, res, bench) {
+      const active = m === P.mon, lvls = res.filter((e) => e.t === 'lv').length;
+      let sp = sp0, seen = 0;
+      const label = () => G.monName({ nick: m.nick, lum: m.lum, sp });
       for (const e of res) {
         if (e.t === 'lv') {
           seen++;
+          if (bench && seen < lvls) continue;
           out({ t: 'lv', uid: m.uid, active, lv: e.lv, more: seen < lvls });
           say(`${label()} 升到了 Lv.${e.lv}！`);
         } else if (e.t === 'learn') {
@@ -543,6 +551,9 @@
             const fg = G.MOVES[e.forgot] ? G.MOVES[e.forgot].name : e.forgot;
             say(`${label()} 忘记了「${fg}」，学会了新技能「${mv}」！`);
           } else say(`${label()} 学会了新技能「${mv}」！`);
+        } else if (e.t === 'pend') {
+          say(`${label()} 想学会新技能「${G.MOVES[e.move].name}」，可是已经记住四招了。`);
+          out({ t: 'choose', uid: m.uid, active, move: e.move });
         } else if (e.t === 'evolve') {
           say(`咦？${label()} 的身体闪耀起来了……`);
           out({ t: 'evolve', uid: m.uid, active, from: e.from, to: e.to });
@@ -551,15 +562,14 @@
           sp = e.to;
         }
       }
-      if (active) out({ t: 'snap', side: 'p', snap: snap(P) });
     }
 
     function coinReward() {
       let n = 0;
       for (const m of b.defeated) {
         if (kind === 'boss') n += 150 + m.lv * 12;
-        else if (kind === 'tower') n += 40 + m.lv * 6;
-        else if (kind === 'trainer') n += 30 + m.lv * 5;
+        else if (kind === 'tower') n += 10 + m.lv;
+        else if (kind === 'trainer') n += 20 + m.lv * 2;
         else n += 6 + m.lv * 2 + G.randInt(0, 5);
       }
       if (n > 0) { // one coin ability counts, however many holders the team has
@@ -665,7 +675,9 @@
         ref.pp = Math.max(0, ref.pp - 1);
       }
       say(`${an} 使用了「${M.name}」！`);
-      out({ t: 'use', side: A.key, move: M.id, el: M.el, cat: M.cat });
+      const use = out({ t: 'use', side: A.key, move: M.id, el: M.el, cat: M.cat });
+      // abilities that shape this move are told between its name and its effect
+      const tellFirst = (notes, said) => { const n = ev.length; announceNotes(notes, said); const add = ev.splice(n); ev.splice(ev.indexOf(use), 0, ...add); };
 
       const fx = M.fx || [];
       const dmgMove = isDamaging(M);
@@ -681,7 +693,7 @@
           say(dmgMove ? `${an} 的攻击没有命中！` : `${an} 的「${M.name}」没有奏效！`);
           return;
         }
-        if (roll >= base) announceNotes(accNotes); // the ability turned a miss into a hit
+        if (roll >= base) tellFirst(accNotes); // the ability turned a miss into a hit
       }
 
       if (dmgMove) {
@@ -696,10 +708,11 @@
           const critNotes = [];
           const critRate = fold(A, 'critRate', baseCrit, critNotes);
           const cr = Math.random(), crit = cr < critRate;
-          if (crit && cr >= baseCrit) announceNotes(critNotes, said); // the ability made this a crit
+          const tell = h ? announceNotes : tellFirst; // later hits: right before the hit they change
+          if (crit && cr >= baseCrit) tell(critNotes, said); // the ability made this a crit
           const modNotes = [];
           const r = damage(A, D, M, crit, null, modNotes);
-          announceNotes(modNotes, said);
+          tell(modNotes, said);
           mult = r.mult;
           let dmg = absorbShield(D, r.dmg);
           const endNotes = [];
@@ -819,8 +832,7 @@
       } else if (action.t === 'switch') {
         say(`回来吧，${nm(P.mon)}！`);
         out({ t: 'recall', side: 'p' });
-        sendOut(P, action.i);
-        say(`去吧，${nm(P.mon)}！`);
+        sendOut(P, action.i, `去吧，${nm(P.team[action.i])}！`);
       } else if (action.t === 'item') {
         useItem(action.id, action.target);
       } else if (action.t === 'run') {
@@ -918,8 +930,8 @@
         const next = nextFoeIndex();
         if (next < 0) { finish(F.captured ? 'caught' : teamAlive ? 'win' : 'lose'); return; }
         if (!teamAlive) { finish('lose'); return; }
-        sendOut(F, next);
-        say(kind === 'wild' ? `又一只野生的 ${nm(F.mon)} 出现了！` : `对手派出了 ${nm(F.mon)}（Lv.${F.mon.lv}）！`);
+        const nx = F.team[next];
+        sendOut(F, next, kind === 'wild' ? `又一只野生的 ${nm(nx)} 出现了！` : `对手派出了 ${nm(nx)}（Lv.${nx.lv}）！`);
       }
       if (P.mon.hp <= 0) {
         if (!teamAlive) { finish('lose'); return; }

@@ -227,7 +227,7 @@
     // ---- tab 3: exp ----
     function buildExp(panel, mon) {
       // daily cap: training tops up a team, it must not replace exploring (5 sessions a day for the whole crew)
-      const day = new Date().toISOString().slice(0, 10);
+      const now = new Date(), two = (n) => String(n).padStart(2, '0'), day = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()); // the player's own day
       const quota = (G.S.trainExp && G.S.trainExp.day === day) ? G.S.trainExp : (G.S.trainExp = { day, n: 0 });
       const left = Math.max(0, 5 - quota.n);
       panel.appendChild(ui.el('div', { class: 'muted', text: '花费星币进行高强度训练，获得经验。等级越高，费用越高。今日还可特训 ' + left + ' 次（每天 5 次）。' }));
@@ -250,6 +250,8 @@
               else if (e.t === 'learn') {
                 const mv = G.MOVES[e.move];
                 lines.push('学会了「' + (mv ? mv.name : e.move) + '」' + (e.forgot && G.MOVES[e.forgot] ? '，遗忘了「' + G.MOVES[e.forgot].name + '」' : '') + '。');
+              } else if (e.t === 'pend') {
+                lines.push('想学会「' + (G.MOVES[e.move] ? G.MOVES[e.move].name : e.move) + '」，由你决定要不要换掉一招。');
               } else if (e.t === 'evolve') {
                 big = true;
                 lines.push('进化！' + G.SPECIES[e.from].name + ' → ' + G.SPECIES[e.to].name);
@@ -258,6 +260,7 @@
             st.results = lines.concat(st.results).slice(0, 30);
             sfx(big ? 'evolve' : ev.length ? 'levelup' : 'coin');
             afterChange();
+            if (mon.pend && G.learn) G.learn.run().then(() => { if (body.isConnected) { st.pickUid = null; render(); } });
           },
         });
         if (why) b.disabled = true;

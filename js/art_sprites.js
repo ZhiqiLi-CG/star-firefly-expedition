@@ -26,6 +26,19 @@
     } catch (err) { /* tainted canvas (file://): keep the normal colours */ }
     return c;
   };
+  // The first frame alone, decoded off the main thread: a whole strip is 28 frames wide, too much for a page of small portraits.
+  // Resolves to a function that runs `draw` with that frame standing in for the strip, or to null (no sprite, or files opened without a server).
+  let still = null;
+  G.spriteStill = async (id) => {
+    const m = META[id]; if (!m || !window.createImageBitmap || !window.fetch) return null;
+    try {
+      const r = await fetch('assets/creatures/' + id + '.png'); if (!r.ok) return null;
+      const b = await r.blob(), v = new DataView(await b.slice(16, 24).arrayBuffer()); // width and height in the PNG header
+      const w = v.getUint32(0) / ((m.fr || 1) + (m.afr || 0) + (m.cfr || 0));
+      const img = await createImageBitmap(b, 0, 0, Math.round(w), v.getUint32(4));
+      return (draw) => { still = { id, img }; try { draw(); } finally { still = null; img.close(); } };
+    } catch (e) { return null; }
+  };
   const load = (id) => {
     const e = store[id]; if (e.state) return; e.state = 1; e.img = new Image();
     e.img.onload = () => { e.ready = true; e.state = 2; const w = e.wait; e.wait = []; w.forEach((f) => { try { f(); } catch (x) { console.error(x); } }); };
@@ -35,6 +48,12 @@
   Object.keys(META).forEach((id) => {
     const e = store[id] = { img: null, ready: false, state: 0, sil: null, white: null, wait: [] };
     G.ART[id] = function (ctx, K) {
+      if (still && still.id === id) { // one frame decoded on its own (see G.spriteStill)
+        const q = META[id], d = q.span * 2;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(K.mode === 'sil' ? tint(still.img, '#141a33') : still.img, 0, 0, still.img.width, still.img.height, -q.span, -(q.span + q.cy * Math.cos(q.pitch)), d, d);
+        return;
+      }
       if (!e.ready) { load(id); return; }
       const m = META[id], src = K.mode === 'sil' ? (e.sil || (e.sil = tint(e.img, '#141a33'))) : K.mode === 'white' ? (e.white || (e.white = tint(e.img, '#ffffff'))) : G.artLum ? (e.lum || (e.lum = lumCanvas(e.img, id))) : e.img;
       const side = m.span * 2, top = -(m.span + m.cy * Math.cos(m.pitch)), fr = m.fr || 1, fw = src.width / (fr + (m.afr || 0) + (m.cfr || 0));

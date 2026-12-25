@@ -262,7 +262,7 @@
         return [
           `${G.S.name}，舰桥一切正常，引擎随时可以点火。`,
           np ? `根据星图，下一站推荐去「${np.name}」，推荐等级 ${lvText(np)}。`
-            : '七颗星球的首领都已被你击败了！去机库的试炼之塔挑战更高的楼层吧。',
+            : '七颗星球的灯都亮了。想接着练，机库的试炼之塔还有更高的楼层。',
           '走到发光的星图控制台前，就能选择目的地。',
         ];
       },
@@ -301,6 +301,7 @@
       id: 'ship_mechanic', name: '机械师 小铆', kind: 'kid', x: 150, y: 474,
       lines: () => [
         `试炼之塔目前的最高纪录：第 ${(G.S.tower && G.S.tower.best) || 0} 层。`,
+        '塔是第一任领航员装的，一层收着一段旧光，里面的对手都是从前的。',
         '塔里每层之间不会恢复体力，觉得吃力就见好就收哦。',
         '出舱口连着星图，想出发就从那里走！',
       ],
@@ -308,10 +309,10 @@
   };
 
   const INTRO = () => [
-    `欢迎登上萤火号，${G.S.name}！我是舰长岑曜。`,
+    `${G.S.name}，外套先挂着，船上不冷。我带你认认路。`,
     '舰桥的星图控制台能带你前往七颗星球；医疗舱的修复舱可以免费治好星灵。',
     '研究室管理星灵仓库和图鉴；补给站能买胶囊和药剂；机库里有出舱口和试炼之塔。',
-    '点击地面走动，点击发光的标记使用设施。底部导航条和两侧的舱门都能切换舱室。祝你旅途闪亮！',
+    '点击地面走动，点击发光的标记使用设施。底部导航条和两侧的舱门都能切换舱室。茶在补给站，自己倒。',
   ];
 
   const sh = { room: 'bridge', p: null, params: null, pending: null, hover: null, time: 0, fade: 0, click: null, introAt: null };
@@ -381,7 +382,8 @@
 
   function showIntro() {
     G.setFlag('ship_intro');
-    if (G.ui.dialog) G.ui.dialog(INTRO(), { speaker: CAPTAIN });
+    const then = G.afterWelcome; G.afterWelcome = null; // a new pilot: the captain's first briefing follows the welcome (js/quests.js)
+    if (G.ui.dialog) G.ui.dialog(INTRO(), { speaker: CAPTAIN, onDone: then });
   }
 
   function buildNav() {
@@ -669,6 +671,29 @@
     sm.ids.forEach((id) => { if (sm.scale[id] == null) sm.scale[id] = 1; });
   }
 
+  // the star the pilot named at the end of chapter two (js/x_chapter2.js): a small lamp between the seven, with its name
+  const NAMED = { x: 578, y: 226 };
+  const namedStar = () => { const c = G.S.c2_state; return G.S.flags.c2_done ? (c && c.name) || '晚灯' : ''; };
+  const onNamed = (x, y) => !!namedStar() && Math.abs(x - NAMED.x) < 40 && y > NAMED.y - 24 && y < NAMED.y + 48;
+  function drawNamed(ctx, t) {
+    const name = namedStar(); if (!name) return;
+    const { x, y } = NAMED, hot = sm.hover === '#named', p = 0.5 + 0.5 * Math.sin(t * 1.6);
+    ctx.save();
+    const g = ctx.createRadialGradient(x, y, 1, x, y, 30 + 5 * p);
+    g.addColorStop(0, 'rgba(255,226,160,0.8)'); g.addColorStop(1, 'rgba(255,159,110,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 36, 0, TAU); ctx.fill();
+    for (let i = 0; i < 7; i++) { // one mote from each of the seven, slowly circling
+      const a = t * 0.35 + (i / 7) * TAU, q = G.PLANETS[G.PLANET_ORDER[i]];
+      ctx.fillStyle = q ? planetColor(q) : GOLD; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 19, y + Math.sin(a) * 8, 1.8, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = '#fffbe8'; ctx.strokeStyle = hot ? GOLD : '#ff9f6e'; ctx.lineWidth = hot ? 2.4 : 1.6;
+    ctx.beginPath(); ctx.arc(x, y, 6.5 + p, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,22,0.85)';
+    ctx.font = `bold ${hot ? 16 : 15}px ${FONT_B}`; ctx.fillStyle = '#ffe9b0'; ctx.strokeText(name, x, y + 14); ctx.fillText(name, x, y + 14);
+    ctx.font = `12px ${FONT_B}`; ctx.fillStyle = TEAL; ctx.strokeText('第八盏灯', x, y + 33); ctx.fillText('第八盏灯', x, y + 33);
+    ctx.restore();
+  }
+
   function planetAt(x, y) {
     for (const id of sm.ids) {
       const q = sm.pos[id], r = q.r * (sm.scale[id] || 1);
@@ -951,6 +976,7 @@
         ctx.restore();
       }
       drawRoute(ctx, t);
+      drawNamed(ctx, t);
       const target = nextPlanet();
       for (const id of sm.ids) drawPlanet(ctx, id, t, target && target.id === id);
 
@@ -1004,6 +1030,11 @@
     pointer(type, x, y) {
       if (sm.warp || blocking()) { sm.hover = null; setCursor(''); return; }
       const id = planetAt(x, y);
+      if (!id && onNamed(x, y)) {
+        sm.hover = '#named'; setCursor('pointer');
+        if (type === 'down') { sfx('click'); G.ui.dialog([`「${namedStar()}」一闪一闪，亮得很稳。`, '它太小，船靠不过去。想看它，去星渊的诞生之环。'], { speaker: '星图' }); }
+        return;
+      }
       if (type === 'move') {
         sm.hover = id;
         setCursor(id ? 'pointer' : '');

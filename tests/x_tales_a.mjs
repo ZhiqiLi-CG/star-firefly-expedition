@@ -23,7 +23,7 @@ async function talk() {
     s += d + '\n'; await T.page.keyboard.press('Space'); await wait(25);
   } return s;
 }
-const ents = () => T.ev(() => { const w = G.worldState(); if (!w) return []; const o = []; G.worldExt.forEach((f) => o.push(...(f(w.planet.id, w.area.id, w.area) || []))); return o.filter((e) => e.x > 0).map((e) => ({ id: e.id, x: e.x, y: e.y, h: e.h, hw: e.hw, label: e.label, mark: e.mark })); });
+const ents = () => T.ev(() => { const w = G.worldState(); if (!w) return []; const o = []; G.worldExt.forEach((f) => o.push(...(f(w.planet.id, w.area.id, w.area) || []))); return o.filter((e) => e && e.x > 0).map((e) => ({ id: e.id, x: e.x, y: e.y, h: e.h, hw: e.hw, label: e.label, mark: e.mark })); });
 // a real click on an entry, then wait until the player has walked up
 async function tap(id, up) {
   const e = (await ents()).find((v) => v.id === 'ta_' + id); if (!e) { ok(false, 'entry missing ' + id); return ''; }

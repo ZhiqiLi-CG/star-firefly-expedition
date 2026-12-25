@@ -84,7 +84,12 @@
 
   ui.isBlocking = () => stack.length > 0;
 
+  // two dialogues are never open at once: one asked for during another waits here until the screen is free again
+  const talkQ = [];
+  const nextTalk = () => { if (!stack.length && talkQ.length) talkQ.shift()(); };
+
   ui.clear = () => {
+    talkQ.length = 0;
     stack.splice(0).forEach((en) => safe(en.kill));
     if (document.activeElement && root().contains(document.activeElement)) document.activeElement.blur();
   };
@@ -101,7 +106,7 @@
 
     const body = el('div', { class: 'ui-modal-body' });
     // mark the body while more content waits below, so the css can fade its bottom edge as a scroll hint
-    const more = () => body.classList.toggle('more', body.scrollHeight - body.scrollTop - body.clientHeight > 6);
+    const more = () => { body.classList.toggle('more', body.scrollHeight - body.scrollTop - body.clientHeight > 6); dock(); };
     body.addEventListener('scroll', more, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(more).observe(body);
     if (window.MutationObserver) new MutationObserver(more).observe(body, { childList: true, subtree: true });
@@ -142,6 +147,7 @@
       sfx('close');
       restoreFocus(prev, prevByKeyboard);
       if (o.onClose) safe(o.onClose);
+      dock(); nextTalk();
     }
 
     stack.push(entry);
@@ -182,6 +188,16 @@
     if (!lines.length) {
       if (onDone) setTimeout(() => safe(onDone), 0);
       return { close() {}, advance() {}, root: null };
+    }
+    if (stack.some((en) => en.type === 'dialog')) {
+      let live = null;
+      const open = () => { live = ui.dialog(lines, opts); };
+      talkQ.push(open);
+      return {
+        close(callDone) { if (live) { live.close(callDone); return; } const i = talkQ.indexOf(open); if (i >= 0) { talkQ.splice(i, 1); if (callDone) safe(onDone); } },
+        advance() { if (live) live.advance(); },
+        get root() { return live && live.root; },
+      };
     }
 
     const prev = document.activeElement;
@@ -243,6 +259,7 @@
       wrap.remove();
       restoreFocus(prev, prevByKeyboard);
       if (callDone && onDone) safe(onDone);
+      nextTalk();
     }
     function advance() {
       if (closed) return;
@@ -302,32 +319,50 @@
   let toastBox = null;
   // notices raised during a battle wait until it is over, so they never cover the fight; { now: true } shows at once
   const held = [], waiting = [];
-  let heldHook = false;
-  ui.toast = (text, ms, opts) => {
-    if (G.sceneName === 'battle' && !(opts && opts.now)) {
-      held.push([text, ms]);
-      if (!heldHook && G.on) {
-        heldHook = true;
-        G.on('scene', (e) => { if (e.name !== 'battle') held.splice(0).slice(-4).forEach(([t, m], i) => setTimeout(() => ui.toast(t, m), 500 + i * 350)); });
-      }
-      return null;
+  const fighting = () => G.sceneName === 'battle';
+  // while a panel is open, or the full-screen rift pages, there is room for one notice only
+  const room = () => (stack.some((en) => en.type === 'modal') || document.querySelector('#ui .rf-lob, #ui .rf-bot') ? 1 : 2);
+  const pump = () => { while (waiting.length && !fighting() && (!toastBox || toastBox.children.length < room())) waiting.shift()(); };
+  // With a panel open the notice goes where no panel has a button: above the panel, or, if the panel fills the screen,
+  // on its title bar between the title and the close button.
+  function dock() {
+    const t = toastBox && toastBox.isConnected && toastBox.lastChild, en = stack.filter((q) => q.type === 'modal').pop();
+    if (!t || !en) return;
+    const box = root().getBoundingClientRect(), k = box.width / G.W || 1, at = (n) => { const r = n.getBoundingClientRect(); return { l: (r.left - box.left) / k, t: (r.top - box.top) / k, r: (r.right - box.left) / k, b: (r.bottom - box.top) / k }; };
+    const p = { t: en.panel.offsetTop }, title = en.panel.querySelector('.ui-modal-title'), x = en.panel.querySelector('.ui-x'), set = (l, w) => { toastBox.style.setProperty('--dock-x', l + 'px'); toastBox.style.setProperty('--dock-w', w + 'px'); };
+    set(200, 560);
+    let y = p.t - t.offsetHeight - 8;
+    if (y < 4 && title) {
+      const g = document.createRange(); g.selectNodeContents(title);
+      const l = title.textContent ? at(g).r + 14 : at(en.panel).l + 20, r = (x ? at(x).l : at(en.panel).r) - 10, h = en.panel.querySelector('.ui-modal-head');
+      set(l, Math.max(180, r - l)); y = p.t + h.offsetTop + h.offsetHeight / 2 - t.offsetHeight / 2;
     }
+    toastBox.style.setProperty('--dock-y', Math.max(4, y) + 'px');
+  }
+  // after the battle: what was already waiting, then what the battle held back (the newest eight), two at a time
+  if (G.on) G.on('scene', (e) => {
+    if (e.name === 'battle') return;
+    setTimeout(() => { if (fighting()) return; held.splice(0).forEach(([t, m]) => ui.toast(t, m, { queue: true })); pump(); }, 500);
+  });
+  ui.toast = (text, ms, opts) => {
+    const now = !!(opts && opts.now);
+    if (fighting() && !now) { held.push([text, ms]); if (held.length > 8) held.shift(); return null; }
     const dur = ms == null ? 2200 : ms;
     if (!toastBox || !toastBox.isConnected) {
       toastBox = el('div', { class: 'ui-toasts', role: 'status', 'aria-live': 'polite' });
       root().appendChild(toastBox);
     }
     const t = el('div', { class: 'ui-toast', text: String(text == null ? '' : text) });
-    // at most two on screen; the rest wait their turn (the newest eight are kept)
+    // at most two on screen; the rest wait their turn (the newest twelve are kept)
     const show = () => {
-      t._at = Date.now(); toastBox.appendChild(t);
+      t._at = Date.now(); toastBox.appendChild(t); dock();
       setTimeout(() => {
         t.classList.add('out');
-        setTimeout(() => { t.remove(); const n = waiting.shift(); if (n) n(); }, 280);
+        setTimeout(() => { t.remove(); pump(); }, 280);
       }, dur);
     };
     // two at a time; a newer notice pushes out one that has already been read for a moment, so a reply to a click shows at once
-    if (toastBox.children.length >= 2) { const o = toastBox.firstChild; if (o && Date.now() - (o._at || 0) > 700 && !waiting.length) { o.remove(); show(); } else { waiting.push(show); while (waiting.length > 8) waiting.shift(); } } else show();
+    if (toastBox.children.length >= room()) { const o = toastBox.firstChild; if (o && ((Date.now() - (o._at || 0) > 700 && !waiting.length && !(opts && opts.queue)) || (now && fighting()))) { o.remove(); show(); } else { waiting.push(show); while (waiting.length > 12) waiting.shift(); } } else show();
     return t;
   };
 

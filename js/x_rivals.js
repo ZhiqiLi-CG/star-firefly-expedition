@@ -58,7 +58,7 @@
     { planet: 'terron', area: 'terron_3', x: 876, y: 352, lv: 39, mates: [['plain_2', -1], ['star_3', -1], ['tide_3', 0]], coins: 1200, item: ['revive', 2], place: '裂层遗迹' },
     { planet: 'aeris', area: 'aeris_2', x: 468, y: 560, lv: 45, mates: [['plain_2', -1], ['star_3', -1], ['tide_3', -1]], coins: 1600, item: ['potion3', 1], place: '浮岛长廊' },
     { planet: 'nebula', area: 'nebula_1', x: 876, y: 464, lv: 51, mates: [['plain_2', -1], ['star_3', -1], ['tide_3', -1]], coins: 2000, item: ['potion3', 2], place: '微光渡口' },
-    { planet: 'nebula', area: 'nebula_3', x: 170, y: 354, lv: 54, mates: [['plain_2', -1], ['tide_3', -1], ['star_3', -2], ['moss_3', -1]], coins: 4000, item: ['capsule3', 5], place: '诞生之环' },
+    { planet: 'nebula', area: 'nebula_3', x: 218, y: 405, lv: 54, mates: [['plain_2', -1], ['tide_3', -1], ['star_3', -2], ['moss_3', -1]], coins: 4000, item: ['capsule3', 5], place: '诞生之环' },
   ];
   // pre / win: normal course of the journey.  late / lateWin: the player had already lit 星渊 before meeting her (old saves)
   const TALK = [
@@ -159,7 +159,7 @@
     { id: 'ash', planet: 'pyra', area: 'pyra_3', x: 900, y: 552, name: '墨绡', role: '灰画师', team: [['flame_3', 23], ['star_3', 22], ['flame_2', 23]], item: ['capsule2', 2],
       hi: ['火山灰是最好的颜料。只是画完要赶在下一次喷发前收笔。', '你的队伍颜色很多。让我取几笔。'], win: '这幅我留着。角落里那团亮的，是你。', lose: '构图乱了。退远一点再看看。',
       look: { skin: 0, hair: 'long', hc: '#d9d2de', top: '#5a4a5c', coat: 1, pants: '#33293a', trim: '#ff7a52', hat: 'none', prop: 'brush' } },
-    { id: 'courier', planet: 'volta', area: 'volta_1', x: 732, y: 352, name: '陆八站', role: '跑电单的', team: [['gale_2', 22], ['plain_2', 21], ['bolt_2', 22]], item: ['battery', 1],
+    { id: 'courier', planet: 'volta', area: 'volta_1', x: 744, y: 352, name: '陆八站', role: '跑电单的', team: [['gale_2', 22], ['plain_2', 21], ['bolt_2', 22]], item: ['battery', 1],
       hi: ['七颗星球我都送货，外加一站图上没有的，叫尾灯站，所以叫八站。那儿没人签收，我每年还是跑一趟。', '下一单还有四分钟。够打一场！'], win: '四分零一秒。……我第一次超时，签收吧。', lose: '准时送达！收件人：你，内容：一场败仗。',
       look: { skin: 1, hair: 'short', hc: '#23283c', top: '#f2c832', pants: '#343a5c', trim: '#2a2f4c', hat: 'cap', hatc: '#f2c832', prop: 'parcel' } },
     { id: 'thunder', planet: 'volta', area: 'volta_2', x: 372, y: 356, name: '聂沉', role: '听雷人', team: [['bolt_3', 28], ['rock_2', 29], ['bolt_1', 28]], item: ['potion2', 1],
@@ -245,11 +245,11 @@
   const LUO = '骆铆', WEN = '温吞', TI = '阿嚏', N = '旁白';
   const CREW = [
     { planet: 'marea', area: 'marea_2', x: 852, y: 552, team: [['rock_2', 11], ['flame_2', 11], ['bolt_3', 11]], coins: 500, item: ['capsule2', 2], label: '拆航标的三个人' },
-    { planet: 'volta', area: 'volta_1', x: 704, y: 554, team: [['flame_2', 23], ['bolt_3', 23], ['rock_2', 23]], coins: 900, item: ['battery', 2], label: '避雷护符 · 三百一枚' },
+    { planet: 'volta', area: 'volta_1', x: 660, y: 560, team: [['flame_2', 23], ['bolt_3', 23], ['rock_2', 23]], coins: 900, item: ['battery', 2], label: '避雷护符 · 三百一枚' },
     { planet: 'volta', area: 'volta_3', x: 756, y: 544, team: [['bolt_2', 28], ['bolt_1', 28], ['bolt_2', 29]], coins: 1200, item: ['revive', 2], label: '卡住的漏勺号' },
-    { planet: 'aeris', area: 'aeris_1', x: 204, y: 560, team: [['gale_1', 39], ['gale_2', 39], ['gale_3', 39], ['gale_2', 39]], coins: 2000, item: ['potion3', 2], label: '漏勺号的大灯' },
+    { planet: 'aeris', area: 'aeris_1', x: 326, y: 576, team: [['gale_1', 39], ['gale_2', 39], ['gale_3', 39], ['gale_2', 39]], coins: 2000, item: ['potion3', 2], label: '漏勺号的大灯' },
   ];
-  const PINS = [['volta_1', 348, 536], ['volta_2', 228, 536], ['volta_2', 716, 502]];
+  const PINS = [['volta_1', 420, 560], ['volta_2', 228, 536], ['volta_2', 716, 502]];
   const crewTeam = (i) => CREW[i].team.map(([l, lv]) => mon(l, lv));
   const nPins = () => Object.keys(st().crew.pins).length;
   function crewDone(i) { const c = st().crew; c.s = i + 1; c.met = 0; c.at = wins(); reward(CREW[i].coins, CREW[i].item); }

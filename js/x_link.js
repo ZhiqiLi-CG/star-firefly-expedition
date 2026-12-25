@@ -304,7 +304,7 @@
     if (j >= 0) ev[j].text = `${key === 'p' ? '' : '对手的 '}${c.na} 与 ${c.nb} 联携——「${M.name}」！`;
     if (key === 'p') {
       const S = st(), k = c.pair.key, first = !S.seen[k]; S.seen[k] = (S.seen[k] || 0) + 1;
-      if (first && !c.pair.side) {
+      if (first && !c.pair.side && !(b.opts && b.opts.rift)) { // inside a rift nothing is paid or written into the book
         const coins = c.pair.same ? 60 : 150; G.S.coins += coins;
         const e = ev.findIndex((q, n) => n > i && (q.t === 'faint' || q.t === 'end' || q.t === 'use')); let at = e < 0 ? ev.length : e;
         if (e >= 0 && ev[e].t === 'use') while (at > i + 1 && ev[at - 1].t === 'msg') at--;
@@ -751,7 +751,7 @@
 
   // ================================================================ battle screen
   const el = (...a) => G.ui.el(...a), CSS = `
-#ui-layer-battle.lk-cine>*{opacity:0!important;transition:opacity .16s;pointer-events:none!important}
+#ui-layer-battle.lk-cine>*,#ui:has(#ui-layer-battle.lk-cine)>.layer>*{opacity:0!important;transition:opacity .16s;pointer-events:none!important} /* the signs of other layers (sky, rift) leave the picture as well */
 .lk-row{display:flex;align-items:center;gap:8px;margin-top:5px;position:relative}.lk-row b{font-size:11px;color:#ffe680;white-space:nowrap}
 .lk-bar{position:relative;flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.13);overflow:hidden}.lk-fill{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#3fe3cf,#ffd451);transition:width .5s}
 .lk-bar i{position:absolute;top:0;bottom:0;width:2px;background:rgba(9,16,38,.75)}.lk-row.full .lk-fill{background:#ffd451;animation:lkGlow .7s infinite alternate}@keyframes lkGlow{to{background:#fff6c8}}
@@ -759,13 +759,15 @@
 .lk-foe .lk-fill{background:#e0607a}.lk-foe.full b{color:#ff9db0}.lk-foe.full .lk-fill{background:#ff4a6a}
 .lk-go{position:absolute;right:408px;bottom:22px;width:134px;height:94px;border:0;padding:0;background:none;cursor:pointer;z-index:4;pointer-events:auto;animation:lkIn .35s cubic-bezier(.2,1.7,.5,1)}
 .lk-go span{position:absolute;inset:0;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);display:grid;place-items:center;font:34px ${FONT};color:#2a1a4a;letter-spacing:4px;padding-left:4px;background:linear-gradient(90deg,var(--a) 0 50%,var(--b) 50%) bottom/100% 11px no-repeat,repeating-linear-gradient(112deg,#ffc02e 0 15px,#ffd451 15px 34px)}
-.lk-tipb{position:absolute;right:378px;bottom:134px;width:212px;padding:9px 13px;border-radius:12px;background:#ffd451;color:#1a1400;font-size:14px;line-height:1.5;font-weight:700;z-index:4;animation:lkBob 1s infinite alternate ease-in-out}.lk-tipb::after{content:'';position:absolute;left:46%;bottom:-9px;border:solid transparent;border-width:10px 9px 0;border-top-color:#ffd451}@keyframes lkBob{to{transform:translateY(-6px)}}
+.lk-tipb{position:absolute;right:378px;bottom:134px;width:212px;padding:9px 13px;border-radius:12px;background:#ffd451;color:#1a1400;font-size:14px;line-height:1.5;font-weight:700;z-index:4;pointer-events:none!important;animation:lkBob 1s infinite alternate ease-in-out}.lk-tipb::after{content:'';position:absolute;left:46%;bottom:-9px;border:solid transparent;border-width:10px 9px 0;border-top-color:#ffd451}@keyframes lkBob{to{transform:translateY(-6px)}}
 .lk-go:hover span{color:#000;transform:scale(1.05)}.lk-go:focus-visible{outline:3px solid #fff}@keyframes lkIn{from{transform:scale(.3) rotate(-14deg);opacity:0}}
-.lk-pop{position:absolute!important;left:50%;top:40px;transform:translateX(-50%);width:640px;max-height:424px;overflow-y:auto;padding:14px 16px!important;z-index:6;pointer-events:auto;background:rgba(8,14,34,.97)!important}
-.lk-pop h3{margin:0 0 4px!important;font-size:22px}.lk-pop .lk-tip{font-size:12.5px;opacity:.75;margin-bottom:8px}
-.lk-it{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;padding:7px 12px 7px 8px;margin-bottom:6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);border-left:7px solid var(--a);border-right:7px solid var(--b);background:rgba(255,255,255,.05);cursor:pointer}
+/* same place and size as the battle lists (js/battle_ui.js .bt-pop): both creatures stay in view while choosing */
+.lk-pop{position:absolute!important;left:12px;right:12px;bottom:10px;height:118px;box-sizing:border-box;display:flex;gap:10px;padding:8px 10px!important;z-index:6;pointer-events:auto;background:rgba(8,14,34,.97)!important}
+.lk-hd{position:absolute;left:14px;right:14px;bottom:100%;margin-bottom:3px;display:flex;align-items:flex-end;gap:8px;pointer-events:none}.lk-hd>*{border-radius:9px;background:rgba(8,14,34,.88);padding:2px 12px!important}.lk-pop h3{margin:0!important;font-size:16px;line-height:20px;white-space:nowrap;flex:none}.lk-pop .lk-tip{font-size:12.5px;line-height:18px;color:#dfe9f8;min-width:0}.lk-back{flex:0 0 66px;padding:0!important}
+.lk-list{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px 7px;height:100%}
+.lk-it{display:flex;gap:8px;align-items:center;min-width:0;min-height:0;overflow:hidden;text-align:left;font:inherit;color:inherit;padding:0 8px 0 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);border-left:7px solid var(--a);border-right:7px solid var(--b);background:rgba(255,255,255,.05);cursor:pointer}
 .lk-it:hover,.lk-it:focus-visible{background:rgba(255,212,81,.15);outline:none}.lk-it[disabled]{opacity:.42;cursor:default}
-.lk-it .tx{flex:1;min-width:0}.lk-it .n{font:23px ${FONT};color:#ffe89a;line-height:1.2}.lk-it .n small{font:12px "Noto Sans SC",sans-serif;color:#cfe0f5;margin-left:9px}.lk-it .d{font-size:12.5px;line-height:1.5;opacity:.9;margin-top:2px}
+.lk-it .tx{flex:1;min-width:0}.lk-it .n{font:18px ${FONT};color:#ffe89a;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk-it .n small{font:12px "Noto Sans SC",sans-serif;color:#cfe0f5;margin-left:7px}.lk-it .d{font-size:12px;line-height:17px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk-list.few .lk-it .d{white-space:normal}.lk-list.few .lk-it .n small{display:block;margin:0;line-height:17px;overflow:hidden;text-overflow:ellipsis}
 .lk-hint{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:8px;vertical-align:3px;font-family:"Noto Sans SC",sans-serif}.lk-hint.g{color:#1a1400;background:#ffe066}.lk-hint.b{background:rgba(150,165,190,.35)}
 .lk-wrap{display:grid;grid-template-columns:448px minmax(0,1fr);gap:16px;font-size:13px}.lk-grid{display:grid;grid-template-columns:repeat(15,28px);gap:2px;align-content:start}
 .lk-h{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;font:16px ${FONT};color:#10142a}.lk-h.on{outline:2px solid #fff}
@@ -805,11 +807,13 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
   function press() { const b = B.b; if (!b || !canLink(b, 'p')) return; st().tut = 1; if (B.tip) { B.tip.remove(); B.tip = null; } if (B.pop) { shut(); return; } const list = partners(b, 'p'); if (b.opts.linkDemo && list.length === 1) { fire(list[0].m); return; } sfx('open'); choose(b); }
   const powText = (p) => { const m = /multi:(\d)/.exec(p.fx); return `威力 ${p.pow}${m ? '×' + m[1] : ''}`; };
   function choose(b) {
-    const me = b.p.mon, foe = b.f.mon, rows = b.p.team.filter((m) => m !== me).map((m) => {
+    const RULE = '占用这一回合；每位伙伴每场只应一次。伤害按两个系里更有利的那个算。', tip = el('div', { class: 'lk-tip', text: RULE }), hint = (e, text) => { for (const n of ['pointerenter', 'focus']) e.addEventListener(n, () => { tip.textContent = text; }); for (const n of ['pointerleave', 'blur']) e.addEventListener(n, () => { tip.textContent = RULE; }); return e; };
+    const me = b.p.mon, foe = b.f.mon, rank = (m) => (m.hp <= 0 ? 2 : b.link.p.called.has(m.uid) ? 1 : 0), rows = b.p.team.filter((m) => m !== me).sort((p, q) => rank(p) - rank(q)).map((m) => {
       const p = pairFor(me.sp, m.sp), k = known(p.key) || p.side, called = b.link.p.called.has(m.uid), x = G.typeMult(bestEl(p, me, foe), G.Battle.elsOf(foe)), ea = elA(me.sp, p), eb = other(p, ea);
-      return el('button', { class: 'lk-it', disabled: !(m.hp > 0 && !called), style: `--a:${G.ELS[ea].color};--b:${G.ELS[eb].color}`, onclick: (e) => { e.stopPropagation(); fire(m); } }, [G.ui.monIcon(m.sp, 52, m.lum ? { lum: true } : undefined), el('div', { class: 'tx' }, [el('div', { class: 'n' }, [k ? p.name : '？？？', el('small', { text: `${elName(ea)}×${elName(eb)} · ${G.monName(m)} Lv.${m.lv}${m.hp <= 0 ? ' · 无法战斗' : called ? ' · 这场已经应过了' : ''}` }), x > 1 ? el('span', { class: 'lk-hint g', text: '克制' }) : x < 1 ? el('span', { class: 'lk-hint b', text: '抵抗' }) : null]), el('div', { class: 'd', text: k ? `${powText(p)}。${describe(p)}` : `还没试过。${p.line}` })])]);
+      const note = m.hp <= 0 ? '无法战斗' : called ? '已应过' : '', full = k ? `${powText(p)}。${describe(p)}` : `还没试过。${p.line}`;
+      return hint(el('button', { class: 'lk-it', disabled: !(m.hp > 0 && !called), style: `--a:${G.ELS[ea].color};--b:${G.ELS[eb].color}`, onclick: (e) => { e.stopPropagation(); fire(m); } }, [G.ui.monIcon(m.sp, 40, m.lum ? { lum: true } : undefined), el('div', { class: 'tx' }, [el('div', { class: 'n' }, [k ? p.name : '？？？', x > 1 ? el('span', { class: 'lk-hint g', text: '克制' }) : x < 1 ? el('span', { class: 'lk-hint b', text: '抵抗' }) : null, el('small', { text: `${G.monName(m)} ${note || 'Lv.' + m.lv}` })]), el('div', { class: 'd', text: full })])]), `${elName(ea)}×${elName(eb)}「${k ? p.name : '？？？'}」${full}`);
     });
-    B.pop = el('div', { class: 'panel lk-pop' }, [el('h3', { text: `${G.monName(me)} 要叫谁？` }), el('div', { class: 'lk-tip', text: '联携占用这一回合。伤害按两个系里更有利的那个算；每位伙伴每场只应一次。' }), ...rows, el('div', { style: 'text-align:right;margin-top:4px' }, [el('button', { class: 'btn small', text: '返回', onclick: () => { sfx('close'); shut(); } })])]);
+    B.pop = el('div', { class: 'panel lk-pop' }, [el('div', { class: 'lk-hd' }, [el('h3', { text: `${G.monName(me)} 要叫谁？` }), tip]), el('div', { class: 'lk-list' + (rows.length <= 3 ? ' few' : '') }, rows), el('button', { class: 'btn small lk-back', text: '返回', onclick: () => { sfx('close'); shut(); } })]);
     B.pop.addEventListener('pointerdown', (e) => e.stopPropagation()); layer().appendChild(B.pop);
   }
   // hand the link to the battle screen. battle_ui.js keeps its act() to itself, so its own move button is pressed and the turn wrapper swaps the action.
@@ -821,6 +825,7 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
   if (scene) {
     const { enter, update, draw, key, exit, pointer } = scene;
     scene.enter = function (o) { live = null; enter.call(this, o); try { if (live) { const t = live.turn; live.turn = (a) => t(B.pend ? { t: 'link', mate: B.pend } : a); } mount(); } catch (e) { console.error(e); } };
+    G.link.cine = () => !!cineT || !!B.hush; // the cut-in is on: other modules keep their own pictures off the screen
     scene.update = function (dt) { for (let i = cineT && B.fast ? 4 : 1; i > 0; i--) update.call(this, dt); try { tick(); } catch (e) { console.error(e); } if (!cineT) B.fast = false; };
     scene.draw = function (c) { cineT = null; draw.call(this, c); B.hush = !!cineT && cineT.t < cineT.hit + 0.85; if (cineT && cineT.t > cineT.hit + 0.05) cineT = null; };
     scene.pointer = function (type, x, y) { if (cineT) { if (type === 'down') B.fast = true; return; } pointer.call(this, type, x, y); }; // a click runs the sequence at four times the speed
@@ -862,7 +867,7 @@ button.lk-c:hover{transform:scale(1.15)}.lk-c.on{outline:2.5px solid #ffd451}.lk
     c.save(); c.translate(AT.x, AT.y); c.lineJoin = 'round'; ell(c, 0, 2, 50, 13); c.fillStyle = 'rgba(8,10,30,.35)'; c.fill(); c.beginPath(); c.moveTo(-40, -26); c.lineTo(-28, 0); c.quadraticCurveTo(0, 10, 28, 0); c.lineTo(40, -26); c.closePath(); c.fillStyle = '#2f4368'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke(); c.fillStyle = '#4a648f'; c.fillRect(-9, -20, 18, 18); ell(c, 0, -28, 42, 12); c.fillStyle = '#e9dcc0'; c.fill(); c.stroke(); ell(c, 0, -28, 31, 8); c.fillStyle = '#16284f'; c.fill(); c.stroke();
     const p = LIST[(Math.floor(t / 3) * 7) % LIST.length], a = G.ELS[p.main].color, b = G.ELS[p.sec].color, w = abs(cos(t * 1.1)) * 18 + 4; glow(c, 0, -62, hot ? 60 : 46, a, 0.55); for (const [s, m, rx] of [[-1, a, 23 - w * 0.5], [1, b, w]]) { c.strokeStyle = INK; c.lineWidth = 8; ell(c, s * 11, -62 + sin(t * 2 + s) * 2, rx, 21, s * 0.3); c.stroke(); c.strokeStyle = m; c.lineWidth = 4.6; c.stroke(); } c.restore();
   }
-  function visit() { if (peek().met) { book(); return; } const who = '岑曜舰长'; G.ui.dialog(['桌上浮着两只圆环，转着转着就穿到了一起。', { s: who, t: '双环台。老一辈巡航员用它记两只星灵一起出手的招式。' }, { s: who, t: '打架别总使同一招。换着来，伙伴们看得起劲，联携槽就涨得快。满了就喊后排一声。' }, { s: who, t: '谁和谁搭会出什么，看它们的属性。谱上只留了一句提示，剩下的你自己试。' }], { onDone: () => book() }); }
+  function visit() { if (peek().met) { book(); return; } const who = '岑曜舰长'; G.ui.dialog(['桌上浮着两只圆环，转着转着就穿到了一起。', { s: who, t: '双环台。老一辈说，光本来是一束。两只星灵站得近了，光自己会想起来。这上头记的就是那些招式。' }, { s: who, t: '打架别总使同一招。换着来，伙伴们看得起劲，联携槽就涨得快。满了就喊后排一声。' }, { s: who, t: '谁和谁搭会出什么，看它们的属性。谱上只留了一句提示，剩下的你自己试。' }], { onDone: () => book() }); }
   G.shipExt = G.shipExt || [];
   G.shipExt.push((room) => (room === 'bridge' && G.S.started && opened() ? [{ id: 'lk_table', x: AT.x, y: AT.y, hw: 42, h: 90, label: '双环台', mark: peek().met ? null : '!', draw: (c, t, h) => drawTable(c, t, h), onClick: visit }] : []));
   if (G.addExtra) G.addExtra({ id: 'link', label: '联携', hint: '两只星灵一起出手的招式谱', open: () => (opened() ? visit() : G.ui.toast('得到澜海星守护者的认可之后，伙伴们才学得会联携。')) });

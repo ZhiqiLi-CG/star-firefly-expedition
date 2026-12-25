@@ -21,12 +21,12 @@
     const st = document.createElement('style');
     st.id = 'mining-style';
     st.textContent = `
-.mining-wrap{position:relative;width:760px;max-width:100%;margin:0 auto}
+.mining-wrap{position:relative;width:640px;max-width:100%;margin:0 auto}
 .mining-cv{display:block;width:100%;border-radius:14px;border:3px solid #6b5a8e;background:#1d1830;cursor:crosshair;touch-action:none}
 .mining-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:14px}
 .mining-top .bar{flex:1;height:14px}
 .mining-bot{display:flex;align-items:center;gap:10px;margin-top:8px;justify-content:space-between;font-size:13px}
-.mining-loot{flex:1;min-height:20px}
+.mining-loot{min-height:20px;text-align:right}.mining-top .btn{min-height:32px;padding:4px 16px}
 .mining-sum{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(14,10,28,.78);border-radius:14px}
 .mining-sum .mining-card{background:#2b2347;border:3px solid #f2c832;border-radius:16px;padding:16px 26px;min-width:320px;text-align:center}
 .mining-sum h3{margin:0 0 8px;font-size:22px}
@@ -105,11 +105,11 @@
     const lootTxt = el('div', { class: 'mining-loot', text: '' });
     const hintTxt = el('span', { class: 'mining-hint', text: '数字 = 周围 8 格内的矿石数量；深色硬岩要敲 2 下。' });
     const wrap = el('div', { class: 'mining-wrap' }, [cv]);
-    const againBtn = el('button', { class: 'btn primary', text: '再来一局' });
+    const againBtn = el('button', { class: 'btn primary', text: '开始钻探' });
     const endBtn = el('button', { class: 'btn small', text: '提前结算' });
-    const top = el('div', { class: 'mining-top' }, [el('span', { text: '钻头能量' }), el('div', { class: 'bar' }, [energyFill]), energyTxt, remTxt]);
-    const bot = el('div', { class: 'mining-bot' }, [lootTxt, endBtn, againBtn]);
-    const body = el('div', {}, [top, wrap, bot, el('div', { style: 'margin-top:6px' }, [hintTxt])]);
+    const top = el('div', { class: 'mining-top' }, [el('span', { text: '钻头能量' }), el('div', { class: 'bar' }, [energyFill]), energyTxt, remTxt, endBtn, againBtn]);
+    const bot = el('div', { class: 'mining-bot' }, [hintTxt, lootTxt]); // the buttons sit above the field, so nothing has to be scrolled to
+    const body = el('div', {}, [top, wrap, bot]);
 
     let started = false;
     let grid = genGrid(), energy = ENERGY, active = false, ended = false, closed = false;
@@ -123,7 +123,7 @@
       if (loot.coins) bits.push('🪙 ' + loot.coins);
       Object.keys(loot.items).forEach((id) => bits.push((G.ITEMS[id] ? G.ITEMS[id].name : id) + '×' + loot.items[id]));
       lootTxt.textContent = active || ended ? '战利品：' + (bits.length ? bits.join('  ') : '暂无') : '';
-      endBtn.disabled = !active;
+      endBtn.disabled = !active; endBtn.style.visibility = active ? '' : 'hidden'; // nothing to settle outside a round
       againBtn.disabled = remaining() <= 0 || active;
       againBtn.textContent = remaining() <= 0 ? '今日已用完' : (started ? '再来一局' : '开始钻探');
     }
@@ -380,7 +380,7 @@
       if (!active && !ended) {
         ctx.fillStyle = 'rgba(14,10,28,.7)'; ctx.fillRect(0, 0, CVW, CVH);
         ctx.fillStyle = '#ffd54a'; ctx.font = '26px "ZCOOL KuaiLe","Noto Sans SC",sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(remaining() > 0 ? '点击「再来一局」开始采矿' : '今天的采矿次数用完啦，明天再来吧', CVW / 2, CVH / 2);
+        ctx.fillText(remaining() > 0 ? '点击「开始钻探」，敲开岩层' : '今天的采矿次数用完啦，明天再来吧', CVW / 2, CVH / 2);
       }
     }
 

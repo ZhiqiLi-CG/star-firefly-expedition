@@ -75,7 +75,7 @@
   const blossom = (c, x, y, s, k) => { c.save(); c.translate(x, y); c.scale(s, s); for (let i = 0; i < 5; i++) { c.save(); c.rotate((i - 2) * 0.62 * k); oval(c, 0, 13, 5.5, 13, i % 2 ? '#ffd9ec' : '#fff2f8'); c.restore(); } disc(c, 0, 4, 5, '#ffe27a'); c.restore(); };
   V.verda_root = {
     deep: 1, tint: [[0, 'rgba(6,34,50,0.62)'], [0.6, 'rgba(8,52,52,0.4)'], [1, 'rgba(8,40,40,0.44)']], bit: () => bake('blos', 60, 60, (c) => { c.drawImage(glow('#ffd9ec', 28), 2, 2); blossom(c, 30, 16, 1.05, 1); }),
-    gnd(c, t) { const g = glow('#a8ffb0', 60); ROOTS.forEach((o, i) => { if (o.d) return; const e = o.p[9]; al(c, 0.34 + 0.14 * sin(t * 1.3 + i)); c.drawImage(g, e[0] - 90, 400 + (i % 3) * 50, 180, 54); }); },
+    gnd(c, t) { V.verda_root.hang(c, t); const g = glow('#a8ffb0', 60); ROOTS.forEach((o, i) => { if (o.d) return; const e = o.p[9]; al(c, 0.34 + 0.14 * sin(t * 1.3 + i)); c.drawImage(g, e[0] - 90, 400 + (i % 3) * 50, 180, 54); }); },
     hang(c, t) {
       const m = bake('roots', 960, 420, (c) => { const line = (col, k, ox) => ROOTS.forEach((o) => { c.strokeStyle = col; for (let i = 1; i < 10; i++) { c.lineWidth = Math.max(1.2, o.w * (1 - i / 12) * k); c.beginPath(); c.moveTo(o.p[i - 1][0] + ox, o.p[i - 1][1]); c.lineTo(o.p[i][0] + ox, o.p[i][1]); c.stroke(); } }); line('#0f3a34', 1.35, 0); line('#3f8f5a', 1, 0); line('#8fe08a', 0.42, -1.6); });
       const y0 = (1 - cl(K * 1.4)) * -260; c.save(); c.translate(sin(t * 0.3) * 3, y0); c.globalAlpha = 1; c.drawImage(m, 0, 0); const g = glow('#d8ffb0', 14), h = glow('#ffd9ec', 38);
@@ -83,7 +83,7 @@
       ROOTS.forEach((o, i) => { if (o.d < 1) return; const e = o.p[9], k = 0.55 + 0.45 * sin(t * 0.9 + i * 1.3); al(c, 0.75); blit(c, h, e[0], e[1] + 10); al(c, 1); blossom(c, e[0], e[1] - 2, o.d === 1 ? 1 : 0.72, k); });
       c.restore();
     },
-    air(c, t) { V.verda_root.hang(c, t); c.fillStyle = '#ffd9ec'; for (let i = 0; i < 26; i++) { const y = 150 + fr(r(i) + t * 0.07) * 470, x = r(i + 30) * 960 + sin(t + i) * 26; al(c, 0.9); c.save(); c.translate(x, y); c.rotate(t + i); c.beginPath(); c.ellipse(0, 0, 5.5, 2.6, 0, 0, TAU); c.fill(); c.restore(); }
+    air(c, t) { c.fillStyle = '#ffd9ec'; for (let i = 0; i < 26; i++) { const y = 150 + fr(r(i) + t * 0.07) * 470, x = r(i + 30) * 960 + sin(t + i) * 26; al(c, 0.9); c.save(); c.translate(x, y); c.rotate(t + i); c.beginPath(); c.ellipse(0, 0, 5.5, 2.6, 0, 0, TAU); c.fill(); c.restore(); }
     },
   };
   // ---------------- 澜海星
@@ -700,6 +700,7 @@
     const run = (on) => { arm(o, n.p, on); start0(o); if (G.sceneName !== 'battle') B = null; }, a = w.area;
     if (o.kind === 'wild' && o.canCatch && !o.name && o.backdrop === a.backdrop && (o.foes || []).every((m) => /_[123][abc]$/.test(m.sp))) return run(true);
     if (o.kind === 'boss' && a.boss && o.name === a.boss.name && !G.S.flags[a.boss.flag]) { // the guardian of the story: only if the player wants it
+      if (!G.PLANET_ORDER.some((id) => G.PLANETS[id].areas.some((v) => v.boss && G.S.flags[v.boss.flag]))) return run(false); // the very first guardian: no extra question
       const end = o.onEnd; let m = null;
       m = G.ui.modal({ title: '天象正盛', compact: true, cls: 'sk-ask', body: E('div', {}, [E('p', {}, [`${o.name}抬头看了看天。此刻是「`, E('b', { style: 'color:' + n.p.col, text: n.p.name }), '」。']), E('p', { class: 'sk-eff', text: effText(n.p) + '。双方都一样。' }), E('p', { class: 'muted', text: '平常迎战：天象不影响这一场，和平时完全相同。天象下迎战：按上面的规则打，胜利后多得 3 枚天痕。' })]), buttons: [
         { label: '天象下迎战', onClick: (c) => { c(); o.onEnd = (res) => { if (end) end(res); if (res && res.win) { st().mark += 3; G.ui.toast('在天象下赢得了认可，获得天痕 ×3'); G.save(); } }; run(true); } }, { label: '平常迎战', primary: true, onClick: (c) => { c(); run(false); } }] });
@@ -714,9 +715,12 @@
   let ev = null; // { key, w, area, x, y, phase: 'idle' | 'run' | 'guest' | 'over', ... }
   const free = (w, o) => { // a place to stand, reachable, clear of exits and people
     const nav = w.T.nav, a = w.area, W = w.walk, p = w.player; let best = null, bs = -1e9;
-    for (let i = 0; i < 60; i++) {
+    // a marker or a guest is clicked (box 32 x 92): it also keeps off everything else that takes clicks there, ores above all
+    const fw = o.ents && G.follow && G.follow.SPOTS ? G.follow.SPOTS[a.id] || [] : [], box = o.ents ? (a.ores || []).map((e) => ({ x: e.x, y: e.y, hw: 22, h: 40 })).concat((a.npcs || []).map((e) => ({ x: e.x, y: e.y, hw: 26, h: 72 })), fw.map((e) => ({ x: e.x, y: e.y, hw: e.pool ? 36 : e.hw, h: 90 }))) : [];
+    for (let i = 0; i < (o.ents ? 240 : 60); i++) {
       const x = G.rand(Math.max(70, W.x0), Math.min(890, W.x1)), y = G.rand(Math.max(372, W.y0), Math.min(556, W.y1)); if (!nav.free(x, y) || !nav.same(p, { x, y })) continue;
       let s = 0; for (const e of a.exits || []) s = Math.min(s, Math.hypot(e.x - x, (e.y - y) * 1.3) - 96); for (const e of a.npcs || []) s = Math.min(s, Math.hypot(e.x - x, e.y - y) - 52); if (a.boss) s = Math.min(s, Math.hypot(a.boss.x - x, a.boss.y - y) - 120); if (o.ents) for (const e of w.T.ents) s = Math.min(s, Math.hypot(e.x - x, e.y - y) - 46);
+      for (const e of box) s = Math.min(s, Math.max(Math.abs(e.x - x) - e.hw - 38, e.y - e.h - y - 18, y - 98 - e.y - 12) * 3);
       s *= 6; if (o.from) { const d = Math.hypot(o.from.x - x, o.from.y - y); s -= Math.max(0, o.min - d) * 2 + Math.max(0, d - o.max) * 2; } for (const q of o.apart || []) s -= Math.max(0, (o.gap || 130) - Math.hypot(q.x - x, q.y - y)) * 3;
       s += Math.random() * 20; if (s > bs) { bs = s; best = { x, y }; }
     }
@@ -724,12 +728,15 @@
   };
   const occ = (w) => w.p.id + ':' + Math.round(w.a);
   const doneHere = (pid, w) => st().done[pid] === occ(w);
+  // Dialogues, timed story games and scenes about to be told come first: no banner and no new event until they have been over for a moment.
+  let calm = 9; const story = () => G.ui.isBlocking() || (G.storyBusy || []).some((f) => { try { return f(); } catch (e) { return false; } });
+  const hush = () => calm < 1.2;
   function evTick(dt) {
     const w = world(); if (!w || !awake()) { ev = null; return; }
     const pid = w.planet.id, n = now(pid);
     if (!n) { if (ev) { if (ev.phase === 'run') finish(w); if (ev && ev.phase !== 'run') ev = null; } return; }
     const key = occ(n) + '/' + w.area.id;
-    if (!ev || ev.key !== key) { if (doneHere(pid, n) && !(st().guest && st().guest.key === occ(n))) { ev = null; return; } const q = free(w, { ents: 1, apart: others(w), gap: 104 }); const gu = st().guest; ev = { key, w: n, area: w.area.id, x: q.x, y: q.y, phase: doneHere(pid, n) && gu ? 'guest' : 'idle', born: G.t }; if (ev.phase === 'guest') Object.assign(ev, { sp: gu.sp, lv: gu.lv, lum: gu.lum }); }
+    if (!ev || ev.key !== key) { if (hush()) { ev = null; return; } if (doneHere(pid, n) && !(st().guest && st().guest.key === occ(n))) { ev = null; return; } const q = free(w, { ents: 1, apart: others(w), gap: 104 }); const gu = st().guest; ev = { key, w: n, area: w.area.id, x: q.x, y: q.y, phase: doneHere(pid, n) && gu ? 'guest' : 'idle', born: G.t }; if (ev.phase === 'guest') Object.assign(ev, { sp: gu.sp, lv: gu.lv, lum: gu.lum }); }
     ev.w = n; if (ev.phase === 'run' && !G.ui.isBlocking()) runTick(w, dt);
   }
   let asking = false;
@@ -843,12 +850,13 @@
   let warned = '';
   function tick(dt) { // one frame in an area, on the ship or on the star map
     if (!awake()) return; const S = st(), blk = G.ui.isBlocking(); if (!blk && !(ev && ev.phase === 'run')) S.clock += dt;
+    calm = story() ? 0 : calm + dt;
     const w = world(), n = w && now(w.planet.id), key = n ? w.planet.id + occ(n) : '';
     if (key !== last) { // it has just begun, ended, or the pilot has just arrived
       const arrive = w && w.banner < 1; if (n) { stay = arrive ? -3.2 : 0; card = null; if (!arrive) freshen(w); } else if (last && w && !arrive) G.ui.toast('天色恢复了平常。'); last = key; if (!n) card = null;
     }
     if (n && blk && card) card.t += card.t > 1.6 ? dt : 0;
-    if (n && !blk) { stay += dt; if (stay > 0 && !card) { const again = S.saw === key; card = { p: n.p, t: again ? 99 : 0 }; if (!again) G.audio.sfx(n.p.rare ? 'levelup' : 'buff'); } if (card) { const a = card.t; card.t += dt; if (a < 1.6 && card.t >= 1.6 && !(S.saw === key)) { S.saw = key; witness(n.p); } } }
+    if (n && !blk && (card || !hush())) { stay += dt; if (stay > 0 && !card) { const again = S.saw === key; card = { p: n.p, t: again ? 99 : 0 }; if (!again) G.audio.sfx(n.p.rare ? 'levelup' : 'buff'); } if (card) { const a = card.t; card.t += dt; if (a < 1.6 && card.t >= 1.6 && !(S.saw === key)) { S.saw = key; witness(n.p); } } }
     evTick(dt); hudT -= dt; if (hudT <= 0) { hudT = 0.25; hud(); }
     if (S.met && !S.quiet && !blk && !force) { const q = nextRare(150); if (q && occ(q) !== warned && q.a > S.clock && !(w && w.planet.id === q.p.pid)) { warned = occ(q); G.ui.toast(`观天台远讯：${G.PLANETS[q.p.pid].name}将有「${q.p.name}」，${mmss(q.a - S.clock)} 后开始`, 4600); } }
   }
@@ -856,7 +864,7 @@
   function freshen(w) { const c = w.c, away = c.wild.filter((q) => !q.rare && !q.exp && !(w.intent && w.intent.ref === q)).sort((a, b) => Math.hypot(b.x - w.player.x, b.y - w.player.y) - Math.hypot(a.x - w.player.x, a.y - w.player.y)); away.slice(0, Math.ceil(away.length * 0.6)).forEach((q, i) => { c.wild.splice(c.wild.indexOf(q), 1); c.pending.push(G.t + 1.2 + i * 0.8); }); if (c.rare && !c.rare.sp && c.rare.at < Infinity) c.rare.at = Math.min(c.rare.at, G.t + 3); }
   const TITLE = '"ZCOOL KuaiLe", "Noto Sans SC", sans-serif', BODY = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
   function drawCard(c) {
-    if (!card || card.t > 4.4) return; const p = card.p, t = card.t, a = t < 3.6 ? 1 : 1 - (t - 3.6) / 0.8, n = p.name.length, y = 192, W = 300 * cl(t * 2.6);
+    if (!card || card.t > 4.4 || calm === 0) return; /* never over a story */ const p = card.p, t = card.t, a = t < 3.6 ? 1 : 1 - (t - 3.6) / 0.8, n = p.name.length, y = 192, W = 300 * cl(t * 2.6);
     c.save(); c.globalAlpha = a; c.drawImage(bake('band' + p.rare, 960, 150, (x) => { const g = x.createLinearGradient(0, 0, 960, 0); g.addColorStop(0, 'rgba(6,8,28,0)'); g.addColorStop(0.28, 'rgba(6,8,28,0.72)'); g.addColorStop(0.72, 'rgba(6,8,28,0.72)'); g.addColorStop(1, 'rgba(6,8,28,0)'); x.fillStyle = g; x.fillRect(0, 0, 960, 150); }), 0, y - 72);
     c.fillStyle = p.col; c.fillRect(480 - W, y - 72, W * 2, 2.4); c.fillRect(480 - W, y + 76, W * 2, 2.4); c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = '14px ' + BODY; c.fillStyle = p.rare ? '#ffd451' : '#bfeee3'; c.fillText(p.rare ? '★ 稀有天象 ★' : '天象', 480, y - 50);
@@ -878,7 +886,8 @@
     };
   });
   for (const n of ['ship', 'starmap']) wrap(n, (s) => { const u = s.update; s.update = function (dt) { u.call(s, dt); if (G.scene === s) tick(dt); }; });
-  wrap('battle', (s) => { const d = s.draw; s.draw = function (c) { d.call(s, c); if (B && !V[B.p.id].deep) { const o = (B.opts.backdrop && heroOf(keyOf(B.opts.backdrop))) || [480, 160, 0.9]; pass(c, V[B.p.id].air, 0.85, G.t, o); } }; });
+  let airK = 1; // the air layer leaves while the cut-in of a link plays and comes back softly
+  wrap('battle', (s) => { const d = s.draw; s.draw = function (c) { d.call(s, c); airK = G.link && G.link.cine && G.link.cine() ? 0 : Math.min(1, airK + 0.05); if (B && !V[B.p.id].deep && airK > 0) { const o = (B.opts.backdrop && heroOf(keyOf(B.opts.backdrop))) || [480, 160, 0.9]; pass(c, V[B.p.id].air, 0.85 * airK, G.t, o); } }; });
   G.on('scene', (e) => { if (e.name !== 'battle') B = null; if (e.name !== 'world' && e.name !== 'battle') { ev = null; last = null; card = null; } if (e.name === 'world' && !(e.params && e.params.resume)) { last = null; card = null; ev = null; } hudT = 0; hud(); });
 
   // ================================================================ small signs on the screen
@@ -926,6 +935,7 @@
       else if (bt) L.appendChild(E('div', { class: 'sk-chip bt', style: '--sc:' + p.col }, [iconCv(p, 22), E('div', {}, [E('b', { text: '天象 · ' + p.name }), E('span', { text: B.on ? effText(p) : '天象不影响这场战斗' })])]));
       else L.appendChild(E('div', { class: 'sk-chip' + (p ? '' : ' off'), style: p ? '--sc:' + p.col : '', title: '查看天象', onclick: () => { G.audio.sfx('click'); info(); } }, [p ? iconCv(p, 22) : null, E('div', { class: 'v' })]));
     }
+    if (bt) { const o = document.querySelector('.oa-strip'); L.firstChild.style.top = o ? `${o.offsetTop + o.offsetHeight + 6}px` : ''; } // the oath's own strip stands in that corner
     const v = L.querySelector('.v'); if (!v) return;
     if (key === 'run') { const k = ev.w.p.ev.k; v.textContent = `${k === 'ring' ? Math.floor(ev.got) + ' / ' + ev.goal + ' 秒' : Math.max(0, ev.got) + ' / ' + ev.goal}　剩 ${Math.max(0, Math.ceil(ev.len - ev.t))} 秒` + (k === 'trace' && ev.show < ev.nodes.length ? '　看好了' : ''); L.querySelector('u').style.width = (100 * cl(ev.got / ev.goal)).toFixed(0) + '%'; }
     else if (n) { const s = force ? '' : `　余 ${mmss(n.b - st().clock)}`; if (v.dataset.s !== s || !v.firstChild) { v.dataset.s = s; v.innerHTML = ''; v.append(E('b', { text: n.p.name }), s); } }
@@ -957,6 +967,14 @@
     c.restore();
   }
   (G.shipExt = G.shipExt || []).push((room) => (room !== 'bridge' || !awake() ? [] : [{ id: 'sky_obs', x: AT.x, y: AT.y, hw: 46, h: 132, label: '观天台', mark: claimable() ? '!' : !st().met ? '新' : nextRare(1) ? '★' : null, markColor: '#ffd451', draw: drawDome, onClick: () => observatory() }]));
+
+  if (G.addExtra) G.addExtra({ id: 'sky', label: '天象', hint: '各地的天色预报与牵引', open: () => { if (awake()) observatory(); else G.ui.toast('先赢下三场对战。之后，各地的天色就会开始变化。', 3200); } });
+  // the star map: a small sign on the shoulder of a place whose sky is showing something right now
+  const planet0 = G.drawPlanetIcon, signs = {};
+  if (planet0) G.drawPlanetIcon = function (c, id, x, y, rad, t) {
+    planet0.apply(this, arguments); if (G.sceneName !== 'starmap' || c !== G.ctx || !awake() || !G.PLANETS[id] || !open(id)) return; const n = now(id); if (!n) return;
+    const p = n.p, sx = x - rad * 0.8, sy = y - rad * 0.72, q = 1 + 0.06 * sin(t * 3); c.save(); c.globalAlpha = 1; c.translate(sx, sy); c.scale(q, q); disc(c, 0, 0, 14, 'rgba(8,12,34,0.92)'); c.lineWidth = 2.4; c.strokeStyle = p.rare ? '#ffd451' : p.col; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.stroke(); c.drawImage(signs[p.id] || (signs[p.id] = iconCv(p, 22)), -11, -11, 22, 22); c.restore();
+  };
 
   function travel(pid, ai) { G.save(); G.audio.sfx('warp'); G.go('world', { planet: pid, area: G.PLANETS[pid].areas[ai || 0].id }); }
   function pull(p) {
@@ -1033,7 +1051,7 @@
   // ================================================================ quests
   if (G.quests && G.quests.add && LIST.length) {
     const S = () => peek() || { seen: {}, ev: {}, got: {} }, Q = (o) => G.quests.add(Object.assign({ tag: '天象', goal: 1 }, o)), seen = () => LIST.filter((p) => S().seen[p.id]).length;
-    Q({ id: 'sky_1', title: '天象 · 抬头看看', req: ['m_boss_verda'], desc: '每个地方的天空都有自己的脾气。左上角的小牌子会写着下一次变天的时间，等它一次。', value: () => Math.min(1, seen()), reward: { coins: 150, items: { capsule: 3 } } });
+    Q({ id: 'sky_1', title: '天象 · 抬头看看', req: ['m_boss_verda'], desc: '每个地方的天空都有自己的脾气。有时候映在天上的，是很久以前的某一天。左上角的小牌子会写着下一次变天的时间，等它一次。', value: () => Math.min(1, seen()), reward: { coins: 150, items: { capsule: 3 } } });
     Q({ id: 'sky_2', title: '天象 · 观天台', req: ['sky_1'], desc: '萤火号舰桥右边多了一颗玻璃球。用它看所有地方的预报。', value: () => (S().met ? 1 : 0), reward: { coins: 200 } });
     Q({ id: 'sky_3', title: '天象 · 只有这时候', req: ['sky_1'], desc: '天象出现时，地上会有一处发光的天象点。天色恢复之前去看看，并且做到它。', value: () => Math.min(1, Object.keys(S().ev).length), reward: { coins: 250, items: { potion2: 2 } } });
     Q({ id: 'sky_4', title: '天象 · 五种天色', req: ['sky_2'], desc: '亲眼看见 5 种不同的天象。', goal: 5, value: () => Math.min(5, seen()), reward: { coins: 500, items: { capsule2: 3 } } });

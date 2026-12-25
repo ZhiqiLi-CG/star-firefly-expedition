@@ -49,18 +49,18 @@
   G.addSpecies = (list) => list.forEach((s) => { G.SPECIES[s.id] = s; });
   G.addPlanet = (p) => { G.PLANETS[p.id] = p; G.PLANET_ORDER.push(p.id); };
   G.ITEMS = {
-    capsule: { name: '萤光胶囊', kind: 'ball', mult: 1, price: 100, desc: '收容野生星灵的基础胶囊。' },
-    capsule2: { name: '聚光胶囊', kind: 'ball', mult: 1.6, price: 300, desc: '收容成功率更高。' },
+    capsule: { name: '萤光胶囊', kind: 'ball', mult: 1, price: 60, desc: '收容野生星灵的基础胶囊。' },
+    capsule2: { name: '聚光胶囊', kind: 'ball', mult: 1.6, price: 200, desc: '收容成功率更高。' },
     capsule3: { name: '极光胶囊', kind: 'ball', mult: 2.6, price: 800, desc: '高性能胶囊，对强大星灵也有效。' },
-    potion: { name: '修复喷雾', kind: 'heal', heal: 30, price: 80, desc: '恢复 30 点体力。' },
-    potion2: { name: '修复凝胶', kind: 'heal', heal: 90, price: 220, desc: '恢复 90 点体力。' },
+    potion: { name: '修复喷雾', kind: 'heal', heal: 30, price: 50, desc: '恢复 30 点体力。' },
+    potion2: { name: '修复凝胶', kind: 'heal', heal: 90, price: 150, desc: '恢复 90 点体力。' },
     potion3: { name: '全效修复舱', kind: 'heal', heal: 9999, price: 600, desc: '体力完全恢复。' },
     cure: { name: '净化剂', kind: 'cure', price: 150, desc: '解除一切异常状态。' },
-    revive: { name: '唤醒晶片', kind: 'revive', price: 500, desc: '让倒下的星灵以一半体力苏醒。' },
+    revive: { name: '唤醒晶片', kind: 'revive', price: 500, desc: '让倒下的星灵以一半体力苏醒。', brief: '以一半体力苏醒。' },
     remint: { name: '性格重塑针', kind: 'nature', price: 1200, desc: '随机重塑一只星灵的性格。' },
     notes: { name: '特训笔记', kind: 'ev', price: 400, desc: '为一只星灵的指定能力增加 10 点学习力。' },
     reset: { name: '归零药水', kind: 'evreset', price: 300, desc: '清空一只星灵的全部学习力，可重新分配。' },
-    battery: { name: '能量电池', kind: 'pp', price: 300, desc: '补满全部技能的使用次数。' },
+    battery: { name: '能量电池', kind: 'pp', price: 300, desc: '补满全部技能的使用次数。', brief: '补满技能次数。' },
     ore_moss: { name: '苔纹晶', kind: 'ore', sell: 40, desc: '翠原星的矿物，可在商店出售。' },
     ore_tide: { name: '潮汐珠', kind: 'ore', sell: 55, desc: '澜海星的矿物，可出售。' },
     ore_flame: { name: '熔心石', kind: 'ore', sell: 70, desc: '炽岩星的矿物，可出售。' },
@@ -83,8 +83,12 @@
     tower: { best: 0 }, uid: 1, sound: true, started: false,
   });
   G.S = G.newState();
+  G.saveNote = ''; // shown once after loading
   const KEY = 'starfirefly_save_v1';
-  G.save = () => { try { localStorage.setItem(KEY, JSON.stringify(G.S)); return true; } catch (e) { return false; } };
+  // another tab of the game saved after this one loaded: this tab stops saving, so it cannot write old progress over new
+  let stale = false;
+  try { window.addEventListener('storage', (e) => { if (e.key !== KEY || stale || e.newValue == null) return; stale = true; try { G.ui.toast('另一个页面正在继续这份存档。这个页面不再保存，刷新后接着玩。', 8000, { now: true }); } catch (x) { /* ignore */ } }); } catch (e) { /* no window in tests */ }
+  G.save = () => { if (stale) return false; try { localStorage.setItem(KEY, JSON.stringify(G.S)); return true; } catch (e) { return false; } };
   // make a loaded state safe to use: drop creatures of unknown species, repair missing fields
   G.sanitize = (st) => {
     const d = G.newState(), obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
@@ -98,6 +102,7 @@
       if (!m.moves.length) m.moves = G.movesAt(m.sp, m.lv).map((id) => ({ id, pp: G.MOVES[id].pp }));
       if (!['burn', 'poison', 'para', 'sleep'].includes(m.status)) m.status = null;
       m.hp = G.clamp(Math.floor(+m.hp || 0), 0, G.statsOf(m).hp); if (!m.uid) m.uid = st.uid++;
+      if (m.pend) { m.pend = (Array.isArray(m.pend) ? m.pend : []).filter((id) => G.MOVES[id] && !m.moves.some((v) => v.id === id)); if (!m.pend.length) delete m.pend; }
       delete m.wild; delete m.atkMul; delete m.defMul; return m;
     };
     st.uid = Math.max(1, Math.floor(+st.uid || 1));
@@ -105,12 +110,13 @@
     st.box = (Array.isArray(st.box) ? st.box : []).map(fixMon).filter(Boolean);
     while (st.team.length > 6) st.box.push(st.team.pop());
     if (!st.team.length && st.box.length) st.team.push(st.box.shift());
+    // the page was closed in a fight after everybody had fallen: the crew is patched up, as after a lost battle
+    if (st.team.length && !st.team.some((m) => m.hp > 0)) { st.team.forEach(G.healMon); G.saveNote = '全队失去战斗能力，已在萤火号上修复。'; }
     for (const k in st.bag) if (!G.ITEMS[k] || !(st.bag[k] > 0)) delete st.bag[k];
     st.coins = Math.max(0, Math.floor(+st.coins || 0)); st.name = String(st.name || d.name).slice(0, 8);
     if (!st.team.length) st.started = false;
     return st;
   };
-  G.saveNote = '';
   G.load = () => {
     let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
     if (raw) {
@@ -136,7 +142,7 @@
   // mon instance: {uid, sp, lv, exp, hp, iv, moves:[{id,pp}], status:null|'burn'|'poison'|'para'|'sleep', nick}
   G.expFor = (lv) => lv * lv * lv;
   // difficulty knobs (tuned by simulation, see tests/balance.mjs)
-  G.TUNE = { wildAtk: 0.65, wildHp: 0.85, winRegen: 0.5, gentleLv: 10, bossHp: 1.3 };
+  G.TUNE = { wildAtk: 0.65, wildHp: 0.85, winRegen: 0.5, gentleLv: 12, bossHp: 1.3 };
   // natures (性格): +10% one stat, -10% another (never hp); up===down means neutral
   const NS = ['atk', 'def', 'spa', 'spd', 'spe'];
   const NAT_NAMES = ['憨厚', '勇猛', '莽撞', '刚直', '好斗', '沉稳', '踏实', '谨慎', '固执', '悠闲', '机敏', '好奇', '认真', '专注', '天马行空', '温和', '细心', '文静', '坦率', '淡定', '急性子', '活泼', '顽皮', '轻快', '随和'];
@@ -241,7 +247,10 @@
   // exp yield for defeating `foe`
   G.expYield = (foe, boss) => Math.max(1, Math.floor(((G.SPECIES[foe.sp].expY || 60) * foe.lv) / 7 * (1 + foe.lv / 30) * (boss ? 1.5 : 1)));
   // gives exp, applies level ups / new moves / evolution. returns events:
-  // {t:'lv',lv} {t:'learn',move,forgot:id|null} {t:'evolve',from,to}
+  // {t:'lv',lv} {t:'learn',move,forgot:id|null} {t:'pend',move} {t:'evolve',from,to}
+  // Four moves known: the new one waits in mon.pend and the player chooses (js/learn_ui.js). G.autoLearn = true (the
+  // default without a page, e.g. in simulations) picks the move to forget by itself and reports 'learn' with `forgot`.
+  G.autoLearn = typeof document === 'undefined';
   G.gainExp = (mon, n) => {
     const ev = []; if (mon.lv >= 100) return ev;
     mon.exp += n;
@@ -251,6 +260,10 @@
       const learnNow = (spId) => {
         for (const [l, id] of G.SPECIES[spId].learn) {
           if (l === mon.lv && G.MOVES[id] && !mon.moves.some((m) => m.id === id)) {
+            if (!G.autoLearn && mon.moves.length >= 4) {
+              if (!(mon.pend || []).includes(id)) { mon.pend = (mon.pend || []).concat(id); ev.push({ t: 'pend', move: id }); }
+              continue;
+            }
             const f = G.forgetFor(mon.moves.map((m) => m.id), id);
             if (f === null) continue; // nothing worth giving up for it (the training pod can still teach it)
             if (f !== undefined) mon.moves.splice(mon.moves.findIndex((m) => m.id === f), 1);
@@ -274,14 +287,14 @@
     if (y && lead) G.addEv(lead, y.stat, y.n);
   });
   // capture probability 0..1
-  // Capture chance of one throw. HP term: 0.45 at full HP → 1 at 1 HP; rarity term (rate/255)^0.6 softens the
+  // Capture chance of one throw. HP term: 0.45 at full HP → 1 at 1 HP; rarity term (rate/255)^0.5 softens the
   // penalty for rarer species; creatures below the gentle level are 30% easier; a status condition gives ×1.5.
   // `fails` = failed throws already made in this battle: each adds 8 points, so a stubborn target still gives in.
   G.catchChance = (mon, ballMult, fails) => {
     const max = G.statsOf(mon).hp, rate = G.SPECIES[mon.sp].rate || 120;
     const hpF = 1 - 0.55 * G.clamp(mon.hp / max, 0, 1);
     const early = mon.lv < ((G.TUNE && G.TUNE.gentleLv) || 10) ? 1.3 : 1;
-    return G.clamp(hpF * Math.pow(rate / 255, 0.6) * (ballMult || 1) * (mon.status ? 1.5 : 1) * early + 0.08 * (fails || 0), 0.05, 1);
+    return G.clamp(hpF * Math.pow(rate / 255, 0.5) * (ballMult || 1) * (mon.status ? 1.5 : 1) * early + 0.08 * (fails || 0), 0.05, 1);
   };
 
   // ---------- stubs (later files replace these) ----------

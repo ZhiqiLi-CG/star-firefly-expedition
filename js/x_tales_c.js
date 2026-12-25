@@ -475,7 +475,7 @@
   // =====================================================================
   const TING = '水里的人', TN = () => (v('r') >= 2 ? '汀' : TING);
   const SIGHTS = [ // [area, x, y, answer index or 0, text]
-    ['nebula_3', 500, 398, 1, '你对着石头喊了一声。石头想了想，用你的声音还了你一声。\n你把这一声小心地收进手心。（得到：回声）'],
+    ['nebula_3', 460, 405, 1, '你对着石头喊了一声。石头想了想，用你的声音还了你一声。\n你把这一声小心地收进手心。（得到：回声）'],
     ['nebula_3', 196, 510, 2, '裂隙里的光并不刺眼，可你的手指一靠近，就自己缩了回来。\n你把这一点热拢在掌心里。（得到：温度）'],
     ['nebula_1', 362, 474, 3, '花苞开了一条缝。你闭上眼，还是知道它在哪里。\n你让那股气味沾满袖口。（得到：气味）'],
     ['nebula_1', 700, 430, 0, '枝条碎成一片一片的亮光。很美，可是水面也照得见。不是它。'],
@@ -680,8 +680,8 @@
   const CREW = {
     shop: ['kettle', '六只杯子', 250, 474, drawKettle, 32, ['补给官 老贝|每天早上我泡六杯茶。船上五个人，对，我数得清。', '补给官 老贝|习惯了。第六杯不放糖，烫一点，放到凉，再倒掉。', '补给官 老贝|他老说马上来，马上来。人呐，就没准时吃过一顿早饭。']],
     medbay: ['file', '旧病历', 250, 474, drawFile, 28, ['护理机 暖暖|滴——二号驾驶席的健康档案：存在。姓名：无法显示。', '护理机 暖暖|该档案被舰长设为「只读」。暖暖只能读出最后一行。', '护理机 暖暖|「领航员。长期睡眠不足。建议：少看星星，多睡觉。」', '护理机 暖暖|暖暖每天都会检查一次这份档案。它没有新增内容。暖暖不知道为什么还要检查。']],
-    lab: ['book', '没写完的笔记', 190, 470, drawBook, 22, ['苏萤博士|这本笔记是我接手研究室时就在的。写到一半，断在一句话中间。', '苏萤博士|「七处的星光是连着的。暗下去的不是星星，是——」没有了。', '苏萤博士|每一页的落款都是一个「迟」字。我一直以为，是在说他交晚了。']],
-    bridge: ['seat', '二号驾驶席', 720, 474, drawSeat, 28, [CAP + '|那把椅子坏了。不要坐。', '椅子没有坏。靠背擦得很亮，坐垫上一点灰也没有。', CAP + '|……杯子放回去吧。它的主人不在船上。']],
+    lab: ['book', '没写完的笔记', 712, 516, drawBook, 22, ['苏萤博士|这本笔记是我接手研究室时就在的。写到一半，断在一句话中间。', '苏萤博士|「七处的星光是连着的。暗下去的不是星星，是——」没有了。', '苏萤博士|每一页的落款都是一个「迟」字。我一直以为，是在说他交晚了。']],
+    bridge: ['seat', '二号驾驶席', 600, 470, drawSeat, 28, [CAP + '|那把椅子坏了。不要坐。', '椅子没有坏。靠背擦得很亮，坐垫上一点灰也没有。', CAP + '|……杯子放回去吧。它的主人不在船上。']],
   };
   function askCrew(room) {
     const first = !v('ck_' + room); say(CREW[room][6], () => { if (!first) return; set({ ['ck_' + room]: 1 }); if (nAsk() >= 4) G.ui.toast('都问过了。回机库的六号柜，想想杯子是谁的。', 3200); else G.ui.toast(`问过的人：${nAsk()} / 4`); });
@@ -690,7 +690,7 @@
   // ---- steps 3 and 4: beacons ----
   const BEACON = {
     verda_1: [802, 446, 3, 4, ['录音里先是一阵风声，然后是一个年轻的声音。', LC + '（录音）|测试，测试。岑曜，你听得到吗？听不到就回一句听不到。', CAP + '（录音）|陆迟，正经一点。', LC + '（录音）|好的舰长。第一座信标，翠原星，天气好。这里适合种茶。']],
-    marea_1: [184, 530, 5, 2, ['海浪声。他说话慢了一些。', LC + '（录音）|第二座，澜海星。今晚我数了四遍，天上少了一颗星。', LC + '（录音）|舰长说我数错了。我也希望是我数错了。', LC + '（录音）|苔王睡着了，海沟里的歌声也停了。它们不是累了，是在省着那点光。']],
+    marea_1: [262, 552, 5, 2, ['海浪声。他说话慢了一些。', LC + '（录音）|第二座，澜海星。今晚我数了四遍，天上少了一颗星。', LC + '（录音）|舰长说我数错了。我也希望是我数错了。', LC + '（录音）|苔王睡着了，海沟里的歌声也停了。它们不是累了，是在省着那点光。']],
     pyra_1: [818, 492, 7, 5, ['火焰噼啪作响。他压低了声音。', LC + '（录音）|第三座，炽岩星。我算出来了。七颗星球的光，都从星渊那扇门上的一盏灯里来。', LC + '（录音）|灯要灭了。守护者一个接一个睡下去，就是为了让它灭得慢一点。', LC + '（录音）|得有人去门口守着它，守到门里面重新亮起来。……这话我还没敢跟岑曜说。']],
     volta_1: [272, 500, 4, 5, ['电流爬过天线，第四座信标亮了。录音里在打雷，两个人都在喊。', CAP + '（录音）|我不批准！没有补给，没有返程燃料，你这是——', LC + '（录音）|舰长，这船上五个人要吃饭，要回家。领航员少一个，船还能开。', CAP + '（录音）|陆迟，这是命令。', LC + '（录音）|那就当我又迟到了一次。等我回来，你再罚我。', '舱门关上的声音。然后，很久很久，只有雷声。']],
   };
@@ -832,7 +832,7 @@
     if (BEACON[aid] && ((c === 2 && ca && aid !== 'volta_1') || (c === 3 && ca && aid === 'volta_1') || v('cb_' + aid))) { const b = BEACON[aid], on = v('cb_' + aid); add('beacon', b[0], b[1], drawBeacon(on), () => clickBeacon(aid), { label: '回声信标', mark: on ? null : '!', h: 56 }); }
     if (aid === 'aeris_3' && ((c === 5 && ca) || c > 5)) add('scope', 168, 408, drawScope, clickScope, { label: '旧望远镜', mark: c === 5 ? '!' : null, h: 62, hw: 20 });
     if (aid === 'verda_3' && c === 6 && ca) [[556, 372, 0], [614, 424, 1], [540, 452, 2]].forEach((q) => add('tea' + q[2], q[0], q[1], drawTea(q[2]), () => clickTea(q[2]), { label: '野茶', h: 44, hw: 22, mark: '?' }));
-    if (aid === 'nebula_3' && c === 7) { add('cap', 532, 452, (k, T) => people(k, T, 'pilot'), reunion, { label: CAP, mark: '!' }); add('luchi', 598, 442, drawLuchi, reunion, { label: LC, mark: '!' }); }
+    if (aid === 'nebula_3' && c === 7) { add('cap', 476, 502, (k, T) => people(k, T, 'pilot'), reunion, { label: CAP, mark: '!' }); add('luchi', 546, 494, drawLuchi, reunion, { label: LC, mark: '!' }); }
     if (pid === 'aeris') {
       const p = v('p'), w = v('w');
       if (aid === 'aeris_1') add('queqi', 424, 486, drawQueqi, talkQueqi, { label: QQ, mark: p === 0 || p === 2 || p === 4 ? '!' : p === 1 || p === 3 ? '…' : null });
@@ -841,7 +841,7 @@
       if (p >= 3) (POSTS[aid] || []).forEach((q, i) => add('post' + i, q[0], q[1], drawPost(q[2] && p >= 4), () => clickPost(q[2]), { label: '风信筒', mark: p === 3 ? '?' : null, hw: 17, h: 70 }));
       if (aid === 'aeris_2' && w < 3) add('nieye', 205, 478, drawNieye(false), talkNieye2, { label: NY, mark: w === 0 || (w === 1 && hasEl('bolt')) ? '!' : '…' });
       if (aid === 'aeris_3' && w >= 3) {
-        add('nieye', 612, 486, drawNieye(w === 5), talkNieye3, { label: NY, mark: w < 5 ? '!' : null, hw: 22 });
+        add('nieye', 650, 483, drawNieye(w === 5), talkNieye3, { label: NY, mark: w < 5 ? '!' : null, hw: 22 });
         if (w === 5) { add('rack', 540, 500, drawRack(glideReady()), glide, { label: '「不落地」风台', mark: glideReady() ? '!' : null, hw: 40, h: 56 }); const T = t * 0.5; add('kid', 540 + Math.cos(T) * 70, 470, crit('gale_2a', 34, { dy: -66 - Math.sin(T * 2) * 14, flip: Math.sin(T) < 0, noShadow: true }), () => {}, { hw: 0.01, h: 0.01 }); }
       }
       if (w === 2) {
@@ -880,9 +880,9 @@
       if (c === 9) add('luchi', 738, 496, drawLuchi, talkLuchi, { label: '领航员 陆迟', hw: 20 });
     }
     if (c === 1 && ca && CREW[room] && room !== 'bridge') { const q = CREW[room]; add(q[0], q[2], q[3], q[4], () => askCrew(room), { label: q[1], mark: v('ck_' + room) ? null : '!', hw: q[5], h: 66 }); }
-    if (room === 'bridge') {
-      if (c === 8) { add('table', 700, 508, drawTable, teaParty, { label: '六只杯子', mark: '!', hw: 46, h: 58 }); add('luchi', 624, 470, drawLuchi, teaParty, { label: LC, hw: 18 }); }
-      else if (c >= 1 && c < 9 && (c > 1 || ca)) add('seat', 720, 474, drawSeat, clickSeat, { label: '二号驾驶席', mark: (c === 1 && ca && !v('ck_bridge')) || (c === 4 && ca) ? '!' : null, hw: 28, h: 82 });
+    if (room === 'bridge') { // between the star map and the 观天台 (js/x_sky.js), which stands at 689–781
+      if (c === 8) { add('table', 640, 524, drawTable, teaParty, { label: '六只杯子', mark: '!', hw: 46, h: 58 }); add('luchi', 566, 474, drawLuchi, teaParty, { label: LC, hw: 18 }); }
+      else if (c >= 1 && c < 9 && (c > 1 || ca)) add('seat', 600, 470, drawSeat, clickSeat, { label: '二号驾驶席', mark: (c === 1 && ca && !v('ck_bridge')) || (c === 4 && ca) ? '!' : null, hw: 28, h: 82 });
     }
     return out;
   });

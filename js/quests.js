@@ -108,24 +108,25 @@
     if (document.getElementById('sf-quests-style')) return;
     const css = `
 .tt-menu{position:absolute;left:50%;top:380px;width:290px;margin-left:-145px;display:flex;flex-direction:column;gap:12px;animation:sfRise .9s ease-out both}
-.tt-btn{width:100%;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:22px;letter-spacing:6px;padding:11px 10px}
+.tt-btn{width:100%;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:22px;letter-spacing:6px;padding:11px 10px;white-space:nowrap}
 .tt-btn small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:12px;letter-spacing:0;font-weight:400;opacity:.8;margin-top:3px}
 .tt-foot{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;letter-spacing:1px;color:rgba(190,215,255,.55);pointer-events:none !important}
 .tt-sound{position:absolute;right:16px;bottom:10px}
 @keyframes sfRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes sfPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-.intro-skip{position:absolute;right:16px;top:14px;opacity:.85}
+.intro-skip{position:absolute;right:16px;top:14px;opacity:.95}
+#ui > #ui-layer-intro{z-index:120} /* above the dialogue's full-screen click area (100), so the skip button takes its own clicks */
 .intro-center{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .intro-box{pointer-events:auto;text-align:center;padding:22px 26px;animation:sfPop .35s ease-out both}
 .intro-box .title{margin-bottom:6px}
 .intro-input{display:block;margin:14px auto 8px;width:240px;box-sizing:border-box;font-size:22px;text-align:center;padding:9px 12px;border-radius:12px;border:2px solid rgba(120,240,215,.6);background:rgba(6,14,38,.88);color:#fff6c8;outline:none;font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;letter-spacing:2px}
 .intro-input:focus{border-color:#ffe27a;box-shadow:0 0 14px rgba(255,226,122,.45)}
-.st-box{width:820px;box-sizing:border-box}
+.st-box{width:840px;box-sizing:border-box}
 .st-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0 8px}
-.st-card{cursor:pointer;padding:10px 12px 12px;transition:transform .15s,box-shadow .15s}
+.st-card{cursor:pointer;padding:6px 10px 10px;transition:transform .15s,box-shadow .15s}
 .st-card:hover{transform:translateY(-4px)}
 .st-card.sel{box-shadow:0 0 0 2px #ffe27a,0 0 22px rgba(255,226,122,.45)}
-.st-cv{display:block;width:180px;height:150px;margin:0 auto}
+.st-cv{display:block;width:220px;height:200px;margin:-2px auto 0}
 .st-name{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-size:24px;margin:2px 0 4px}
 .st-chips{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
 .st-desc{font-size:13px;line-height:1.55;min-height:58px}
@@ -165,7 +166,7 @@
       G.S.sound = snd;
       G.go('intro');
     };
-    if (G.hasSave()) G.ui.confirm('开始新的旅程会清除当前存档（队伍、星灵与道具都会消失），确定要重新出发吗？', start);
+    if (canContinue()) G.ui.confirm('开始新的旅程会清除当前存档（队伍、星灵与道具都会消失），确定要重新出发吗？', start);
     else start();
   }
 
@@ -191,7 +192,7 @@
       music('title');
     });
     L.appendChild(snd);
-    L.appendChild(h('div', { class: 'tt-foot', text: '原创太空星灵冒险 · 驾驶萤火号探索七颗星球' }));
+    L.appendChild(h('div', { class: 'tt-foot', text: '原创太空星灵冒险 · 驾驶萤火号探索十三颗星球' }));
   }
 
   const TITLE_PLANETS = [
@@ -333,19 +334,18 @@
   // Scene: intro (story → name → starter)
   // =====================================================================
   const STORY = [
-    '银河的尽头，有一片被称作「星渊」的光之海。',
-    '星渊的光像溪流一样淌向七颗星球，在那里孕育出会发光的生命——星灵。',
-    '可是不知从何时起，星渊的光芒一天比一天黯淡……',
-    '失去了星光的指引，七颗星球上的星灵变得焦躁不安。',
-    '为了查明原因，研究船「萤火号」再次启航。而你，正是它新来的驾驶员。',
+    '银河的尽头有一片光海，叫「星渊」。光海中央有一扇门，门上有一盏灯。',
+    '光从那里流向七颗星球，像七条溪水。它碰到什么，就长成什么样的星灵。',
+    '可是不知从何时起，溪水越来越浅，七颗星球一颗接一颗暗了下去。',
+    '昨天夜里，那扇一直黑着的门，忽然从里面亮了三下。',
+    '天还没亮，老旧的研究船「萤火号」就点着了引擎。而你，正是它新来的驾驶员。',
   ];
   const CAPTAIN_HELLO = [
-    '欢迎登舰！我是萤火号的舰长，岑曜。一路辛苦啦。',
-    '情况你应该听说了：星渊的光在消退，七颗星球的星灵都慌了神。',
-    '别把它们当成怪物——它们只是害怕。真诚地靠近它们，星灵会成为你最可靠的伙伴。',
-    '每颗星球都有一位守护星灵，我们叫它「首领」。赢得它的认可，通往下一颗星球的航道才会开启。',
-    '和星灵交朋友，取得七位首领的信任，最后抵达星渊——这就是这次远征的目标。',
-    '对了，还没给你登记名字呢。',
+    '来了？门边有件厚外套，拿着。我是舰长，岑曜。',
+    { s: '你', t: '我们去哪儿？' }, '星渊。', { s: '你', t: '去做什么？' }, '接个人。',
+    '路上要经过七颗星球。灯暗了，那儿的星灵都在怕。它们不是怪物，慢慢走近就行。',
+    '每颗星球有一位守护者，船上习惯叫「首领」。赢得它的认可，它的灯才会亮，下一段航线才看得见。',
+    '七盏都亮了，就到星渊了。……还没登记你的名字。',
   ];
 
   const intro = {
@@ -432,7 +432,7 @@
       const tk = this.token;
       G.ui.dialog([
         `${name}……好，我记住了。从今天起，你就是萤火号的正式驾驶员！`,
-        '实验舱里有三只刚刚苏醒的幼年星灵。它们来自不同的星球，性格也各不相同。',
+        '研究室里有三只刚刚苏醒的幼年星灵。它们来自不同的星球，性格也各不相同。',
         '去和它们打个招呼吧。你选中的那一只，会成为你的第一位搭档。',
       ], { speaker: CAPTAIN, onDone: () => { if (tk === this.token) this.later(() => this.showStarters(), 80); } });
     },
@@ -445,7 +445,7 @@
       const cards = STARTERS.map((id, i) => {
         const sp = G.SPECIES[id] || { name: '???', el: [id.split('_')[0]], desc: '星灵数据载入中……' };
         const cv = document.createElement('canvas');
-        cv.width = 360; cv.height = 300; cv.className = 'st-cv';
+        cv.width = 440; cv.height = 400; cv.className = 'st-cv';
         const chips = (sp.el || []).map((e) => (G.ui.elChip ? G.ui.elChip(e) : h('span', { class: 'chip el-' + e, text: (G.ELS[e] || {}).name || e })));
         const card = h('div', { class: 'card st-card', onclick: () => this.select(i) }, [
           cv,
@@ -490,8 +490,8 @@
       G.save();
       sfx('catch');
       const nm = spName(id);
+      G.afterWelcome = () => tutorial(nm); // the ship's welcome comes first and then calls this (js/scene_ship.js showIntro)
       G.go('ship', { room: 'bridge' });
-      setTimeout(() => tutorial(nm), 450);
     },
 
     update(dt) { this.pt += dt; },
@@ -519,26 +519,27 @@
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, p.cv.width, p.cv.height);
         c.setTransform(2, 0, 0, 2, 0, 0);
-        const sel = this.sel === p.i;
-        const col = (G.ELS[p.el] || { color: '#7ff0d8' }).color;
-        // floor glow
-        c.save();
-        c.globalAlpha = sel ? 0.9 : 0.5;
-        const g = c.createRadialGradient(90, 132, 2, 90, 132, 70);
-        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = g;
-        c.beginPath(); c.ellipse(90, 132, 70, 16, 0, 0, Math.PI * 2); c.fill();
-        c.restore();
-        const bob = sel ? Math.abs(Math.sin(t * 5)) * 9 : Math.sin(t * 2 + p.i) * 2;
-        creature(c, p.id, 90, 132 - bob, 60, { t: t + p.i * 0.7, flip: false });
-        if (sel) {
-          c.save(); c.globalCompositeOperation = 'lighter';
-          for (let k = 0; k < 5; k++) {
-            const a = t * 1.5 + k * 1.26;
-            glowDot(c, 90 + Math.cos(a) * 58, 80 + Math.sin(a) * 30, 6, 'rgba(255,236,150,0.9)', 0.7);
-          }
-          c.restore();
+        const sel = this.sel === p.i, X = 110, Y = 184, S = 240; // centre line, floor, box the creature is fitted to
+        const col = (G.ELS[p.el] || { color: '#7ff0d8' }).color, soft = (a) => col + Math.round(a * 255).toString(16).padStart(2, '0');
+        // light of its element behind it, and a lit floor
+        const g = c.createRadialGradient(X, 104, 8, X, 104, 104);
+        g.addColorStop(0, soft(sel ? 0.62 : 0.4)); g.addColorStop(0.6, soft(sel ? 0.24 : 0.13)); g.addColorStop(1, soft(0));
+        c.fillStyle = g; c.fillRect(0, 0, 220, 200);
+        c.fillStyle = soft(sel ? 0.55 : 0.32); c.beginPath(); c.ellipse(X, Y, 82, 13, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = sel ? '#ffe27a' : 'rgba(255,255,255,0.35)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(X, Y, 72, 10.5, 0, 0, Math.PI * 2); c.stroke();
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 7; k++) { // sparks rising from the floor
+          const q = (t * 0.22 + k / 7 + p.i * 0.13) % 1;
+          glowDot(c, X + Math.sin(k * 2.4 + t * 0.6) * 78, Y - q * 150, 5, 'rgba(255,236,150,0.9)', Math.sin(q * Math.PI) * (sel ? 0.9 : 0.5));
         }
+        c.restore();
+        c.fillStyle = 'rgba(4,8,26,0.4)'; c.beginPath(); c.ellipse(X, Y, 50, 7, 0, 0, Math.PI * 2); c.fill();
+        const hop = sel ? Math.abs(Math.sin(t * 4)) * 8 : 0, m = G.SPRITE_META && G.SPRITE_META[p.id], bb = m && m.bb;
+        const low = bb ? (0.4 * S * (bb[3] - bb[1])) / Math.max(bb[2] - bb[0], bb[3] - bb[1]) : 0; // its feet, measured from the middle of the box
+        c.save(); c.translate(X - S / 2, Y - S / 2 - low - hop);
+        const ok = G.ui.drawMonFit && G.ui.drawMonFit(c, p.id, S, { t: t + p.i * 0.7 });
+        c.restore();
+        if (!ok) creature(c, p.id, X, Y - hop, 110, { t: t + p.i * 0.7, flip: false });
       }
     },
   };
@@ -576,7 +577,7 @@
     G.ui.dialog([
       `${starterName}已经加入你的队伍了！点顶部的「队伍」按钮，随时可以查看它的状态。`,
       '舰桥上的星图控制台可以选择目的地。第一站是翠原星，那里的星灵性情温和，最适合新手。',
-      '在星球上点击地面就能移动，碰到野生星灵会进入对战。先削弱它的体力，再丢出萤光胶囊，就有机会收容它。',
+      '在星球上点击地面就能移动，点一只野生星灵，走到它身边就会开始对战。先削弱它的体力，再丢出萤光胶囊，就有机会收容它。',
       '受伤了就回医疗舱，补给可以在商店买到。不知道下一步做什么，就打开「任务」看看吧。出发吧，驾驶员！',
     ], {
       speaker: CAPTAIN,
@@ -609,6 +610,8 @@
   const flagV = (f) => () => (G.S.flags && G.S.flags[f] ? 1 : 0);
   const towerV = () => Math.max((G.S.tower && G.S.tower.best) || 0, meta().floor || 0);
   const countKeys = (o) => Object.keys(o || {}).length;
+  // people who live on a planet, not the ship's crew
+  const isResident = (id) => Object.keys(G.PLANETS).some((p) => G.PLANETS[p].areas.some((a) => (a.npcs || []).some((n) => n.id === id)));
 
   const BOSS_INFO = {
     verda: { title: '翠原星的守护者', desc: '深入翠原星的林野，赢得守护星灵的认可（击败首领）。', reward: { coins: 800, items: { potion2: 3 } } },
@@ -640,8 +643,8 @@
     // ----- main chain -----
     { id: 'm_launch', main: true, title: '初次着陆', desc: '在舰桥的星图控制台选择翠原星，降落到星球表面。', goal: 1,
       value: () => (meta().planets.verda ? 1 : 0), reward: { coins: 200, items: { potion: 2 } } },
-    { id: 'm_firstwin', main: true, title: '第一场胜利', desc: '和一只野生星灵切磋一场，并赢得胜利。', goal: 1,
-      value: () => (G.S.stats && G.S.stats.wins) || 0, reward: { items: { capsule: 3 } } },
+    { id: 'm_firstwin', main: true, title: '第一场胜利', desc: '和一只野生星灵切磋一场，打赢它，或者收容它。', goal: 1,
+      value: () => Math.max((G.S.stats && G.S.stats.wins) || 0, meta().catches || 0), reward: { items: { capsule: 3 } } },
     { id: 'm_firstcatch', main: true, title: '新的伙伴', desc: '先削弱野生星灵的体力，再丢出萤光胶囊，收容一只星灵。', goal: 1,
       value: () => meta().catches, reward: { coins: 300, items: { capsule: 5 } } },
     ...PORDER.map((pid) => ({
@@ -655,7 +658,7 @@
     { id: 's_buy', title: '第一次采购', desc: '在飞船商店购买任意一件补给。', goal: 1,
       value: () => meta().buys, reward: { coins: 150 } },
     { id: 's_talk', req: ['m_launch'], title: '星球上的居民', desc: '与星球上的 3 位居民聊聊天。', goal: 3,
-      value: () => countKeys(meta().npcs), reward: { coins: 200, items: { potion: 1 } } },
+      value: () => Object.keys(meta().npcs).filter(isResident).length, reward: { coins: 200, items: { potion: 1 } } },
     { id: 's_ore5', req: ['m_launch'], title: '矿石收集者', desc: '在星球表面收集 5 块矿石，它们可以在商店卖个好价钱。', goal: 5,
       value: () => meta().ores, reward: { coins: 300 } },
     { id: 's_ore20', req: ['s_ore5'], title: '矿脉猎人', desc: '累计收集 20 块矿石。', goal: 20,
@@ -785,10 +788,13 @@
       }
       sfx('win');
       G.ui.dialog([
-        `${G.S.name}，你做到了！星渊的光正在回流，七颗星球全都亮起来了！`,
-        '星灵们不再惶恐……原来它们一直在等的，是一位愿意倾听的朋友。',
-        '不过宇宙那么大，还有许多星灵等你去认识。试炼之塔的顶端，也还没有人到过呢。',
-        '萤火号随时待命。我们的远征，才刚刚开始！',
+        `${G.S.name}，看窗外。七颗，全亮了。`,
+        { s: '机械师 小铆', t: '翠原在放花！澜海在放歌！霆云在放……算了，霆云天天放。' },
+        { s: '补给官 老贝', t: '今晚的茶随便喝，不记账。……明天再记。' },
+        '你去歇着，船我来开。这一趟，你走得比谁都稳。',
+        { s: '旁白', t: '光从七个方向漫过来，漫过星渊那扇门。门口有个提着灯的人，伸手碰了碰门框。' },
+        { s: '旁白', t: '门框上，结了薄薄一层霜。' },
+        { s: '？？？', t: '……霜在里面。' },
       ], { speaker: CAPTAIN + '（通讯）' });
     };
     setTimeout(go, 2500);
@@ -845,7 +851,7 @@
   });
   onEv('talk', (d, m) => {
     const id = idOf(d.npc);
-    if (id) m.npcs[id] = 1;
+    if (id && isResident(id)) m.npcs[id] = 1;
   });
   onEv('ore', (d, m) => { m.ores += 1; });
   onEv('buy', (d, m) => { m.buys += Math.max(1, d.n | 0); });
@@ -929,6 +935,15 @@
     });
   }
 
+  // the current goal in one line, for the bar at the top of the screen
+  function shortGoal(id) {
+    if (id === 'm_launch') return '去舰桥的星图控制台，选翠原星降落';
+    if (id === 'm_firstwin') return '点一只野生星灵，打赢它或收容它';
+    if (id === 'm_firstcatch') return '先削弱野生星灵，再丢胶囊收容它';
+    const pl = G.PLANETS[(/^m_boss_(.+)$/.exec(id) || [])[1]], a = pl && pl.areas.find((v) => v.boss);
+    return a ? `去${pl.name}「${a.name}」，赢过首领「${a.boss.name}」` : '';
+  }
+
   G.quests = {
     // content modules register their own log entries: { id, title, desc (string), goal, value(), reward, req: [ids], tag }
     add(q) { if (!q || !q.id || QMAP[q.id]) return; if (!q.goal) q.goal = 1; QUESTS.push(q); QMAP[q.id] = q; },
@@ -941,7 +956,7 @@
     current() {
       const q = currentQuest();
       if (!q) return { title: '自由探索', desc: '七颗星球的星光已经恢复。去完成星灵图鉴、挑战试炼之塔吧！', done: true };
-      return { id: q.id, title: q.title, desc: q.desc, p: progressOf(q), goal: q.goal };
+      return { id: q.id, title: q.title, short: shortGoal(q.id), desc: q.desc, p: progressOf(q), goal: q.goal };
     },
   };
 })();

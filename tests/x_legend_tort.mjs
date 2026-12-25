@@ -6,7 +6,7 @@ const T = await launch(), P = T.page; let bad = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 const shot = (n) => P.screenshot({ path: path.join(dir, n + '.png') });
 const st = () => T.ev(() => JSON.parse(JSON.stringify(G.S.flags.lg_tort_st || {})));
-const ents = () => T.ev(() => { const p = G.sceneParams, o = []; G.worldExt.forEach((f) => (f(p.planet, p.area) || []).forEach((e) => o.push({ id: e.id, x: e.x, y: e.y, h: e.h, label: e.label, mark: e.mark }))); return o.filter((e) => /^lg_tort/.test(e.id)); });
+const ents = () => T.ev(() => { const p = G.sceneParams, o = []; G.worldExt.forEach((f) => (f(p.planet, p.area) || []).filter(Boolean).forEach((e) => o.push({ id: e.id, x: e.x, y: e.y, h: e.h, label: e.label, mark: e.mark }))); return o.filter((e) => /^lg_tort/.test(e.id)); });
 const go = async (a, x = 300, y = 500) => { await T.ev(([a, x, y]) => { G.ui.clear(); G.go('world', { planet: a.split('_')[0], area: a, x, y }); }, [a, x, y]); await P.waitForTimeout(900); };
 const clearWild = () => T.ev(() => { G.PLANET_ORDER.forEach((p) => G.PLANETS[p].areas.forEach((a) => { a.maxWild = -1; })); });
 async function read(max = 60) { const seen = []; for (let i = 0; i < max; i++) { const t = await T.ev(() => { const d = document.querySelector('#ui .ui-dialog'); return d ? d.getAttribute('aria-label') : ''; }); if (!t) break; if (seen[seen.length - 1] !== t) seen.push(t); await P.keyboard.press('Space'); await P.waitForTimeout(60); } return seen; }

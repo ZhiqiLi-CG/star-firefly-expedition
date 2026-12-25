@@ -103,6 +103,7 @@ export async function fightOut(T, max = 120, tag = 'b') {
     const sc = await T.ev(() => G.sceneName); if (sc !== 'battle') return i;
     const labels = await T.ev(() => [...document.querySelectorAll('#ui button')].filter((b) => b.offsetWidth && b.getBoundingClientRect().y > 100).map((b) => b.innerText.trim().replace(/\n/g, '/')));
     if (i === 3) await T.shot(tag + '_menu');
+    if (labels.includes("不学")) { await T.click("不学", { wait: 500 }); continue; }   // the "learn a new move" question
     const mv = labels.find((l) => /PP/.test(l));
     if (mv) { await T.click(mv.split('/')[0], { wait: 600 }); continue; }
     if (labels.includes('技能')) { await T.click('技能', { exact: true, wait: 300 }); continue; }

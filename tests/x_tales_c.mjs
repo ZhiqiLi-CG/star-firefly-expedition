@@ -62,7 +62,8 @@ const btn = (t) => T.click(t, { wait: 200 });
 const beat = (...ps) => ev((ps) => { const Q = G.S.quests; ['m_launch', 'm_firstwin', 'm_firstcatch'].forEach((i) => { Q[i] = { p: 1, done: 1 }; }); ps.forEach((p) => { G.S.flags['boss_' + p] = 1; G.S.flags['young_' + p] = 1; Q['m_boss_' + p] = { p: 1, done: 1 }; }); G.quests.evaluate(); }, ps);
 const area = async (a, keepWild, from) => { await ev(([a, keepWild, from]) => { G.ui.clear(); const pid = a.slice(0, -2), ar = G.PLANETS[pid].areas.find((x) => x.id === a); if (!ar._sp) ar._sp = ar.spawns; ar.spawns = keepWild ? ar._sp : []; G.go('world', { planet: pid, area: a, from }); }, [a, keepWild, from]); await wait(350); };
 const room = async (r) => { await ev((r) => { G.ui.clear(); G.go('ship', { room: r }); }, r); await wait(450); };
-const ents = () => ev(() => { const ship = G.sceneName === 'ship', a = G.sceneParams, l = []; (ship ? G.shipExt : G.worldExt).forEach((f) => { (ship ? f(a.room) : f(a.planet, a.area)).forEach((e) => l.push({ id: e.id, x: e.x, y: e.y, h: e.h || 72, hw: e.hw || 26, label: e.label, mark: e.mark })); }); return l; });
+const ents = () => ev(() => { const ship = G.sceneName === 'ship', a = G.sceneParams, l = []; (ship ? G.shipExt : G.worldExt).forEach((f) => { ((ship ? f(a.room) : f(a.planet, a.area, G.worldState && G.worldState() && G.worldState().area)) || []).filter(Boolean).forEach((e) => l.push({ id: e.id, x: e.x, y: e.y, h: e.h || 72, hw: e.hw || 26, label: e.label, mark: e.mark })); }); return l; });
+const mine = async () => (await ents()).filter((e) => e.id.startsWith('tc_'));
 // click a thing where it is drawn, walk there, and wait until something opens
 const go = async (id, opt = {}) => {
   const e = (await ents()).find((x) => x.id === 'tc_' + id); if (!e) { ok('present ' + id, false, JSON.stringify((await ents()).map((x) => x.id))); return false; }
@@ -74,8 +75,10 @@ const battle = async (name, res) => { let on = false; for (let i = 0; i < 30 && 
 const count = () => ev(() => G.S.team.length + G.S.box.length);
 await ev(() => { const s0 = G.startBattle; G.startBattle = (o) => { G.S._foe = o.foes[0]; Object.defineProperty(G.S, '_foe', { enumerable: false, value: o.foes[0], writable: true, configurable: true }); window._opts = o; s0(o); }; G.S.team.forEach((m) => { m.lv = 60; m.exp = G.expFor(60); G.healMon(m); }); });
 
+// the passing events of js/x_sky.js stand at random places; they are not part of these stories
+await ev(() => { G.worldExt.forEach((f, i) => { G.worldExt[i] = (...a) => (f(...a) || []).filter((e) => e && e.id !== 'sky_ev'); }); });
 // before anything is unlocked nothing stands around and nothing throws
-await area('verda_1'); ok('nothing on verda at the start', (await ents()).length === 0); await room('hangar'); ok('no locker before the first guardian', (await ents()).length === 0);
+await area('verda_1'); ok('nothing on verda at the start', (await mine()).length === 0); await room('hangar'); ok('no locker before the first guardian', (await mine()).length === 0);
 
 if (want('p')) {
   console.log('--- 风里的信'); await beat('verda', 'marea', 'pyra', 'volta', 'terron'); await area('aeris_1'); await wait(3200); await shot('p0_queqi');
@@ -159,7 +162,9 @@ if (want('c')) {
   await beat('volta'); await locker(4); await tune('volta_1', 4, 5); ok('c=4', await val('c') === 4);
   await beat('terron'); await locker(5); await room('bridge'); await go('seat'); await shot('c5_captain'); await btn('请指教'); await battle('captain', { win: true }); await talk(); ok('c=5', await val('c') === 5);
   await beat('aeris'); await locker(6); await area('aeris_3'); await wait(3200); await shot('c6_scope'); await go('scope'); await wait(500); await shot('c6_view'); await btn('左边'); ok('wrong lamp', await val('c') === 5); await btn('中间'); await talk(); await wait(200); await btn('现在就'); await talk(); ok('c=6', await val('c') === 6 && await val('ct') === 1);
-  await beat('nebula'); await locker(7); await area('verda_3'); await wait(3200); await shot('c7_tea'); await go('tea0'); await talk(); await go('tea2'); await talk(); await go('tea1'); await talk(); ok('c=7', await val('c') === 7);
+  // the last guardian also starts the main story's ending speech and the captain's chapter-two call: hear both out first
+  await beat('nebula'); await room('bridge'); for (let i = 0; i < 40 && !(await ev(() => G.S.flags.c2_open)); i++) { await talk(); await wait(1000); } await wait(3500); await talk();
+  await locker(7); await area('verda_3'); await wait(3200); await shot('c7_tea'); await go('tea0'); await talk(); await go('tea2'); await talk(); await go('tea1'); await talk(); ok('c=7', await val('c') === 7);
   await area('nebula_3'); await wait(3200); await shot('c8_reunion'); await go('luchi'); const lines = await talk(); ok('c=8', await val('c') === 8, lines.length + ' lines'); await room('bridge'); await shot('c9_tea'); const c0 = await count(); await go('table'); await talk(); await wait(200); ok('c=9, 守夜 joins', await val('c') === 9 && await count() === c0 + 1);
   await room('hangar'); await wait(300); await shot('c9_hangar'); await go('luchi'); await btn('切磋'); await battle('luchi', { win: true }); await talk(); await go('locker'); await btn('再听'); await wait(200); await btn('收起');
 }

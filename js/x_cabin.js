@@ -142,15 +142,22 @@
       if (!sel) { G.ui.toast('先点击选中一只星灵。'); sfx('error'); return false; }
       return true;
     }
+    // a snack or a ball under way is finished first; nothing replaces it and nothing is paid twice
+    function busy() {
+      const k = sel.task && sel.task.type;
+      if (k !== 'snack' && k !== 'eat' && k !== 'ball') return false;
+      G.ui.toast(G.monName(sel.mon) + (k === 'ball' ? '正追着球跑，等它玩完。' : '正惦记着零食，等它吃完。'));
+      return true;
+    }
     function doPet() {
-      if (!needSel()) return;
+      if (!needSel() || busy()) return;
       sfx('heal');
       sel.task = { type: 'pet', t: 1.2 }; sel.tx = sel.x; sel.ty = sel.y; sel.hop = 1;
       burstHearts(sel.x, sel.y - 50, 9);
       interact(sel, 'pet', 6);
     }
     function doFeed() {
-      if (!needSel()) return;
+      if (!needSel() || busy()) return;
       if (snack) { G.ui.toast('零食还没吃完呢。'); return; }
       if (G.S.coins < 20) { G.ui.toast('星币不够（需要 20）。'); sfx('error'); return; }
       G.S.coins -= 20; G.hud.refresh(); sfx('coin');
@@ -159,7 +166,7 @@
       G.save();
     }
     function doPlay() {
-      if (!needSel()) return;
+      if (!needSel() || busy()) return;
       if (ball) { G.ui.toast('球还在滚呢。'); return; }
       sfx('click');
       throwBall(sel, 3);

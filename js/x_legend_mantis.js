@@ -304,7 +304,7 @@
   // ---------- entries in the areas ----------
   const ring = (a, o) => { // the entry sits a little above the centre, so the ring lies under everyone standing in it
     const q = RING[a];
-    return { id: 'lg_mantis_ring_' + a, x: q.x, y: q.y - 6, hw: q.r, h: 28, label: o.label, mark: o.mark, markColor: '#ff9a4a', onClick: o.click, draw: (c, t) => drawRing(c, q, t, o.hot || 0, o.rings || 0, o.closed) };
+    return { id: 'lg_mantis_ring_' + a, x: q.x, y: q.y - 6, hw: o.click ? q.r : -1, h: 28, /* nothing to read: no click target, or it would swallow clicks on whoever stands in it */ label: o.label, mark: o.mark, markColor: '#ff9a4a', onClick: o.click, draw: (c, t) => drawRing(c, q, t, o.hot || 0, o.rings || 0, o.closed) };
   };
   const person = (x, y, mark, click) => ({ id: 'lg_mantis_yan', x, y, hw: 24, h: 70, label: WHO, mark, onClick: click, draw: (c, t) => drawYan(c, x, y, t) });
 
@@ -314,7 +314,7 @@
     if (area === 'pyra_1' || area === 'pyra_2' || (area === 'pyra_3' && n !== 4)) {
       out.push(ring(area, { hot: area === 'pyra_3' ? 0.6 : 0, label: m[area] ? null : '焦黑的圆', mark: m[area] ? null : '?', click: () => readRing(area) }));
     } else if (area === 'pyra_3') out.push(ring(area, { hot: 1, label: '发烫的焦环', mark: '!', click: askShadows }));
-    if (area === 'pyra_1' && n >= 1 && n <= 6) out.push(person(690, 390, n === 1 || n === 3 ? '!' : null, talkCamp));
+    if (area === 'pyra_1' && n >= 1 && n <= 6) out.push(person(616, 388, n === 1 || n === 3 ? '!' : null, talkCamp));
     if (area === 'nebula_1' && n >= 6) out.push(ring(area, { hot: n === 6 ? 0.45 : 0, rings: 11, label: n === 6 ? '焦黑的圆' : null, mark: n === 6 ? '?' : null, click: n === 6 ? readShore : null }));
     if (area === 'nebula_2' && n >= 7) {
       const away = n === 8 && restMs() > 0, foe = n === 8 && !away, q = RING.nebula_2;

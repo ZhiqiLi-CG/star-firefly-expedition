@@ -33,8 +33,8 @@
     text = (text || '').trim();
     if (!text) throw new Error('内容为空');
     let json = text;
-    if (text[0] !== '{') json = fromB64(text);
-    const o = JSON.parse(json);
+    let o;
+    try { if (text[0] !== '{') json = fromB64(text); o = JSON.parse(json); } catch (e) { throw new Error('这段文字不是完整的存档，请重新复制整段再粘贴'); }
     if (!o || typeof o !== 'object' || o.v !== 1) throw new Error('存档版本不符');
     if (!Array.isArray(o.team) || !Array.isArray(o.box)) throw new Error('缺少队伍数据');
     if (typeof o.coins !== 'number' || typeof o.name !== 'string') throw new Error('缺少基本字段');
@@ -51,11 +51,12 @@
     const S = G.S, st = S.stats || {};
     const total = Object.keys(G.SPECIES).length;
     const seen = Object.keys(S.seen || {}).length, caught = Object.keys(S.caught || {}).length;
-    const bosses = G.PLANET_ORDER.filter((id) => S.flags && S.flags['boss_' + id]).length;
+    const homes = G.allPlanets ? G.allPlanets() : G.PLANET_ORDER; // the seven planets and the outer ring
+    const bosses = homes.filter((id) => S.flags && S.flags['boss_' + id]).length;
     const rows = [
-      ['战斗胜利', st.wins || 0], ['捕获星灵', st.caught || 0], ['行走步数', st.steps || 0],
-      ['遇见星灵', seen + ' / ' + total], ['收容星灵', caught + ' / ' + total],
-      ['击败首领', bosses + ' / ' + G.PLANET_ORDER.length],
+      ['战斗胜利', st.wins || 0], ['收容次数', st.caught || 0], ['行走步数', st.steps || 0],
+      ['遇见星灵', seen + ' / ' + total], ['已收容种类', caught + ' / ' + total],
+      ['击败首领（含外环）', bosses + ' / ' + homes.length],
       ['试炼之塔最高', (S.tower && S.tower.best || 0) + ' 层'], ['星币', S.coins],
     ];
     return el('div', { class: 'settings-stat' }, rows.map((r) => el('div', {}, [r[0] + '：', el('b', { class: 'num', text: String(r[1]) })])));
@@ -81,8 +82,9 @@
     // rename
     const nameIn = el('input', { class: 'settings-in', id: 'settings-name', type: 'text', maxlength: '8', value: S.name });
     const nameBtn = el('button', { class: 'btn small', text: '确定' });
+    const keepName = () => { const v = Array.from(nameIn.value.trim()).slice(0, 8).join(''); if (v && v !== G.S.name) nameBtn.onclick(); }; // typed, then closed without 确定
     nameBtn.onclick = () => {
-      const v = nameIn.value.trim().slice(0, 8);
+      const v = Array.from(nameIn.value.trim()).slice(0, 8).join('');
       if (!v) { G.ui.toast('名字不能为空'); return; }
       G.S.name = v; nameIn.value = v; G.save(); G.ui.toast('巡航员改名为「' + v + '」');
     };
@@ -122,7 +124,7 @@
     resetBtn.onclick = () => {
       G.ui.confirm('真的要重新开始吗？当前的全部进度（星灵、道具、任务）都会被清除，且无法恢复！', () => {
         G.ui.confirm('最后确认：清除存档并回到标题画面？', () => {
-          G.resetSave(); G.ui.clear(); G.go('title');
+          const snd = G.S.sound; G.resetSave(); G.S.sound = snd; G.ui.clear(); G.go('title');
         });
       });
     };
@@ -139,7 +141,7 @@
       sec('关于', [el('div', { class: 'muted', style: 'font-size:13px;line-height:1.6', text: '《星萤远征》是一款原创游戏：所有画面均由程序实时绘制，音乐与音效均由 WebAudio 合成。感谢你和萤火号一起出发！' })]),
     ]);
 
-    G.ui.modal({ title: '设置', body, wide: true, buttons: [{ label: '关闭', primary: true, onClick: (close) => close() }] });
+    G.ui.modal({ title: '设置', body, wide: true, onClose: keepName, buttons: [{ label: '关闭', primary: true, onClick: (close) => close() }] });
   }
 
   G.addExtra({ id: 'settings', label: '设置', open });

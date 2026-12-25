@@ -5,7 +5,7 @@
   const openMenu = () => {
     let m;
     const cards = G.extras.map((x) => G.ui.el('button', {
-      class: 'card', style: 'text-align:left;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:4px',
+      class: 'card', style: 'text-align:left;cursor:pointer;padding:' + (G.extras.length > 15 ? 6 : 12) + 'px 14px;display:flex;flex-direction:column;gap:4px',
       onclick: () => { m.close(); try { x.open(); } catch (e) { console.error(e); } },
     }, [G.ui.el('div', { class: 'title', text: x.label }), G.ui.el('div', { class: 'muted', text: HINT[x.id] || x.hint || '' })]));
     m = G.ui.modal({ title: '更多玩法', wide: true, body: G.ui.el('div', { class: 'grid3' }, cards) });

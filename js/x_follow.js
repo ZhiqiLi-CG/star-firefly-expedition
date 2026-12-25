@@ -3,13 +3,14 @@
 // has one hidden corner with a keepsake that leaves a trail behind the companion. Load after the other x_*.js modules.
 // Nothing here is needed for the story and nothing raises a creature's stats.
 // State: G.S.flags.fw_st (missing = not started) = { found:{spotId:1}, seen:{spotId:1}, keep:{pid:1}, used:{el:n}, bond:{uid:n},
-//   sync:n, wear:pid, off:0|1, wild:{spotId:ms}, full:{pid:1}, day:{d, gift:n, eat:{uid:n}} }.   spotId = areaId + '#' + index
+//   sync:n, wear:pid, off:0|1, wild:{spotId:ms}, full:{pid:1}, day:{d, gift:n, eat:{uid:n}},
+//   half:{spotId:steps done of a pair} }.   spotId = areaId + '#' + index
 // For recording: G.follow.demo(planetId, areaId, speciesId, {auto, spot, step}) and G.follow.demoNook(planetId, speciesId).
 (function () {
   'use strict';
   const G = window.G, TR = G.terrain, TAU = Math.PI * 2, clamp = G.clamp;
   const has = () => !!(G.S && G.S.flags && G.S.started);
-  const EMPTY = { found: {}, seen: {}, keep: {}, used: {}, bond: {}, sync: 0, wear: '', off: 0, wild: {}, full: {}, day: {} };
+  const EMPTY = { found: {}, seen: {}, keep: {}, used: {}, bond: {}, sync: 0, wear: '', off: 0, wild: {}, full: {}, day: {}, half: {} };
   const peek = () => (G.S && G.S.flags && G.S.flags.fw_st ? S() : EMPTY); // read only; does not start the state
   const S = () => {
     const f = G.S.flags, s = f.fw_st && typeof f.fw_st === 'object' ? f.fw_st : (f.fw_st = {});
@@ -55,12 +56,12 @@
       [880, 552, 'moss', '睡过头的藤拱', '花开的一瞬，一只蜜蜂才想起来自己是来上班的。'],
       [770, 446, 'tide', '空水盘', '水回来得很轻，先绕着盘沿走了一圈，像在认路。'],
       [226, 504, 'flame', '三盏降落灯', '从前飞船靠它们认方向。现在，它们靠你认出自己。'],
-      [232, 402, 'plain', '走失的脚印', '脚印的主人绕了三个弯，只为了埋一颗它最喜欢的石子。'],
+      [328, 510, 'plain', '走失的脚印', '脚印的主人绕了三个弯，只为了埋一颗它最喜欢的石子。'],
     ],
     verda_2: [
       [425, 508, 'frost', '泉心小岛', '岛上只有一丛草。它从来没有被谁拜访过。', 0, 'p'],
       [322, 408, 'brawl', '不肯松手的果树', '果子落了一地。树轻了，悄悄把腰直了起来。'],
-      [94, 552, 'tide>moss', '渴了很久的种子', '先给它一口水，再给它一点耐心。'],
+      [166, 552, 'tide>moss', '渴了很久的种子', '先给它一口水，再给它一点耐心。'],
     ],
     verda_3: [
       [310, 498, 'rock', '土里的笑脸', '它在底下笑了很多年，终于有人看见。'],
@@ -68,8 +69,8 @@
       [418, 396, 'plain>moss', '古树的侧门', '气味停在一堵藤墙前。藤墙的后面，有风。', 1],
     ],
     marea_1: [
-      [76, 504, 'tide', '栈桥边的旧喷泉', '水柱里夹着一枚贝壳，又被轻轻放回了原处。'],
-      [844, 486, 'gale', '晾不干的雾', '雾一走，整座栈桥都亮堂了一点。'],
+      [166, 498, 'tide', '栈桥边的旧喷泉', '水柱里夹着一枚贝壳，又被轻轻放回了原处。'],
+      [844, 492, 'gale', '晾不干的雾', '雾一走，整座栈桥都亮堂了一点。'],
       [532, 492, 'plain', '螃蟹的横脚印', '一路横着走，走得理直气壮。'],
     ],
     marea_2: [
@@ -78,69 +79,69 @@
       [196, 424, 'rock>tide', '沙埋的水钟', '挖出来是哑的，灌满水，它才开口报时。'],
     ],
     marea_3: [
-      [538, 444, 'flame', '夜滩三灯', '灯亮以后，海也往前挪了一小步，想看清楚些。'],
-      [124, 468, 'venom', '缠住沉锚的刺', '刺化开了。锚叹了口气，它本来就没打算走。'],
-      [880, 546, 'moss>tide', '礁石后面的响声', '海藤让开一道缝，缝里全是潮声。', 1],
+      [538, 432, 'flame', '夜滩三灯', '灯亮以后，海也往前挪了一小步，想看清楚些。'],
+      [124, 546, 'venom', '缠住沉锚的刺', '刺化开了。锚叹了口气，它本来就没打算走。'],
+      [892, 444, 'moss>tide', '礁石后面的响声', '海藤让开一道缝，缝里全是潮声。', 1],
     ],
     pyra_1: [
-      [376, 414, 'flame', '营地的冷灶', '火一着，整个营地都闻到了三年前那顿饭。'],
+      [268, 546, 'flame', '营地的冷灶', '火一着，整个营地都闻到了三年前那顿饭。'],
       [142, 528, 'rock', '灰堆底下', '灰是热的，石像是凉的。它说这样正好。'],
-      [610, 516, 'brawl', '烤焦的果树', '皮焦里甜。落地的那几颗，已经自己熟了。'],
+      [682, 420, 'brawl', '烤焦的果树', '皮焦里甜。落地的那几颗，已经自己熟了。'],
     ],
     pyra_2: [
       [316, 500, 'moss', '岩缝里的绿', '火山边上的第一抹绿，开得有点得意。'],
-      [472, 426, 'gear', '停住的报信鸟', '发条一紧，它把六十年前的早安补上了。'],
+      [532, 414, 'gear', '停住的报信鸟', '发条一紧，它把六十年前的早安补上了。'],
       [220, 558, 'gale>flame', '被烟藏起来的灯', '烟散了，灯才想起来自己原本是干什么的。'],
     ],
     pyra_3: [
-      [130, 480, 'chime', '蜷在热石上的', '它不是凶，是没听过这么软的声音。'],
+      [82, 486, 'chime', '蜷在热石上的', '它不是凶，是没听过这么软的声音。'],
       [202, 552, 'venom', '封住火口的荆棘', '越烫的地方，刺长得越密。化开它，只要一点毒。'],
       [874, 390, 'flame>tide', '一冷一热的石门', '先烧红，再浇凉。石头也会吓一跳。', 1],
     ],
     volta_1: [
-      [100, 528, 'bolt', '港口的旧投影', '雪花点闪了两下，港口第一次看见了自己。'],
-      [748, 494, 'star', '领航员的星钉', '七颗钉子，刚好是回家的方向。'],
+      [418, 492, 'bolt', '港口的旧投影', '雪花点闪了两下，港口第一次看见了自己。'],
+      [748, 498, 'star', '领航员的星钉', '七颗钉子，刚好是回家的方向。'],
       [326, 500, 'plain', '绕着铜塔的脚印', '每打一次雷，脚印就往左跳一步。'],
     ],
     volta_2: [
-      [790, 516, 'gear', '云里的八音匣', '曲子缺了两个音，雷声正好补上。'],
+      [850, 534, 'gear', '云里的八音匣', '曲子缺了两个音，雷声正好补上。'],
       [322, 510, 'gale', '赖着不走的云', '吹它三次，它才肯起身，还回头看了一眼。'],
-      [136, 504, 'gale>bolt', '云遮住的信标', '云一开，信标就急着把攒了很久的话全说完。'],
+      [454, 462, 'gale>bolt', '云遮住的信标', '云一开，信标就急着把攒了很久的话全说完。'],
     ],
     volta_3: [
-      [394, 414, 'flame', '塔顶的守夜灯', '雷亮一瞬，灯亮一夜。'],
-      [100, 480, 'tide', '接雨的石盘', '天上掉下来的水，也能重新往天上走一回。'],
+      [424, 438, 'flame', '塔顶的守夜灯', '雷亮一瞬，灯亮一夜。'],
+      [154, 504, 'tide', '接雨的石盘', '天上掉下来的水，也能重新往天上走一回。'],
       [328, 498, 'bolt>tide', '避雷塔的暗格', '电走在前面，水跟在后面，锁自己松了口。', 1],
     ],
     terron_1: [
-      [886, 414, 'rock', '营地底下的邻居', '它在帐篷底下听了一整季的呼噜。'],
-      [424, 548, 'brawl', '崖边的倔果树', '它不是不给，是要你先开口。'],
+      [796, 504, 'rock', '营地底下的邻居', '它在帐篷底下听了一整季的呼噜。'],
+      [400, 546, 'brawl', '崖边的倔果树', '它不是不给，是要你先开口。'],
       [316, 546, 'moss', '干了一百年的藤', '一百年没喝水的藤，开花只用了三秒。'],
     ],
     terron_2: [
       [298, 492, 'chime', '回声吓坏的小家伙', '它怕的是自己的回声。现在回声也唱起歌来了。'],
-      [400, 408, 'shade', '峭壁的窄缝', '缝里比夜还黑，倒是收拾得很干净。'],
-      [94, 480, 'rock>bolt', '矿工的广播柱', '第一句话是：开饭了。'],
+      [388, 480, 'shade', '峭壁的窄缝', '缝里比夜还黑，倒是收拾得很干净。'],
+      [256, 414, 'rock>bolt', '矿工的广播柱', '第一句话是：开饭了。'],
     ],
     terron_3: [
       [466, 498, 'plain', '石阶上的尘印', '它每天来这里坐一会儿，再原路回去。'],
-      [880, 456, 'star', '守望者的星盘', '千百年前的人，抬头看的也是这几颗。'],
+      [892, 444, 'star', '守望者的星盘', '千百年前的人，抬头看的也是这几颗。'],
       [550, 402, 'rock>flame', '壁画后的暗室', '灯一亮，画上的人像是都转过头来。', 1],
     ],
     aeris_1: [
-      [94, 522, 'gale', '码头的懒云', '云被吹走的时候，伸了一个很长的懒腰。'],
-      [100, 474, 'tide', '悬空的水盘', '水往下落，风又把它托了回来。'],
+      [190, 522, 'gale', '码头的懒云', '云被吹走的时候，伸了一个很长的懒腰。'],
+      [148, 366, 'tide', '悬空的水盘', '水往下落，风又把它托了回来。'],
       [652, 552, 'bolt', '旧航标', '航标醒来第一件事，是向每一艘不在的船问好。'],
     ],
     aeris_2: [
-      [574, 520, 'moss', '挂在崖边的枯藤', '花朝着云海开，像在给谁招手。'],
+      [628, 462, 'moss', '挂在崖边的枯藤', '花朝着云海开，像在给谁招手。'],
       [208, 558, 'rock', '浮岛的压舱石', '岛没有飞走，多亏了它。'],
-      [94, 498, 'gale>moss', '云后面的花门', '风来开窗，藤来开门。'],
+      [298, 462, 'gale>moss', '云后面的花门', '风来开窗，藤来开门。'],
     ],
     aeris_3: [
       [844, 384, 'chime', '风里发抖的一团', '它把头埋在翅膀底下，直到听见有人哼歌。'],
       [310, 540, 'frost', '天上的一汪水', '离地三千丈，结了一层冰，照着更高的云。'],
-      [94, 510, 'gale>bolt', '高天的铁匣', '风吹开盖子，电点亮里面那一小片天。', 1],
+      [202, 552, 'gale>bolt', '高天的铁匣', '风吹开盖子，电点亮里面那一小片天。', 1],
     ],
     nebula_1: [
       [292, 546, 'star', '渡口的七颗钉', '钉子连成一艘船。渡口从此有船了。'],
@@ -148,24 +149,24 @@
       [670, 552, 'flame', '引渡人的灯', '他们一直没有点，因为没有人问过。'],
     ],
     nebula_2: [
-      [106, 534, 'shade', '镜子的背面', '镜子的背面，也有一只伙伴在看你。'],
-      [742, 420, 'gear', '数星星的机器', '它数到一半停了。现在接着数：三万零七。'],
+      [154, 546, 'shade', '镜子的背面', '镜子的背面，也有一只伙伴在看你。'],
+      [784, 444, 'gear', '数星星的机器', '它数到一半停了。现在接着数：三万零七。'],
       [238, 552, 'star>flame', '星光点不着的灯', '星星递来了火种，火把它捧住了。'],
     ],
     nebula_3: [
       [460, 540, 'plain', '环上的脚印', '走了整整一圈，最后停在你站的地方。'],
       [94, 552, 'venom', '缠着陨石的刺', '刺上开过花。化开以后，只剩下香味。'],
-      [298, 402, 'star>gale', '诞生之环的缺口', '连上最后一颗星，风从缺口里吹了出来。', 1],
+      [226, 402, 'star>gale', '诞生之环的缺口', '连上最后一颗星，风从缺口里吹了出来。', 1],
     ],
     mire_1: [
       [274, 552, 'venom', '桩脚的老刺藤', '水寨的人绕了它二十年，都忘了可以不绕。'],
       [658, 468, 'plain', '泥里的小圆印', '一只脚深，三只脚浅。它抱着什么东西。'],
-      [118, 492, 'gale', '贴着水面的瘴雾', '雾底下原来有路。路也吓了一跳。'],
+      [172, 492, 'gale', '贴着水面的瘴雾', '雾底下原来有路。路也吓了一跳。'],
     ],
     mire_2: [
       [754, 552, 'moss', '菌林里的枯拱', '蘑菇们往旁边让了让，给花腾地方。'],
       [250, 504, 'flame', '三只湿灯笼', '灯芯是潮的，火试了三回，一次也没有生气。'],
-      [94, 498, 'venom>moss', '烂泥里的花苞', '旧的烂掉，新的才有地方长。'],
+      [160, 498, 'venom>moss', '烂泥里的花苞', '旧的烂掉，新的才有地方长。'],
     ],
     mire_3: [
       [374, 528, 'frost', '陨池里的铁疙瘩', '天上掉下来的东西，也会怕冷。', 0, 'p'],
@@ -173,7 +174,7 @@
       [478, 438, 'venom>tide', '沉园的水闸', '锈化掉了，水醒了，园子慢慢浮上来一角。', 1],
     ],
     ferra_1: [
-      [304, 498, 'gear', '站台的检票鸟', '它给你的伙伴也打了一张票，座位是你的肩膀。'],
+      [304, 480, 'gear', '站台的检票鸟', '它给你的伙伴也打了一张票，座位是你的肩膀。'],
       [418, 504, 'bolt', '熄掉的告示牌', '告示牌亮了：欢迎回家。下面那行小字：晚点六十年。'],
       [292, 558, 'rock', '货堆底下的石头', '一座全是铁的站，只有它是从地上来的。'],
     ],
@@ -183,54 +184,54 @@
       [742, 504, 'bolt>gear', '没有电的闹钟', '先给电，再上弦。它响了，隔着六十年。'],
     ],
     ferra_3: [
-      [130, 486, 'shade', '库门的影子', '门开不了。影子不归门管。'],
+      [154, 486, 'shade', '库门的影子', '门开不了。影子不归门管。'],
       [514, 426, 'chime', '躲在箱子里的', '它以为自己也是一件货。现在它知道不是。'],
       [268, 546, 'gear>flame', '千钥的第一把锁', '转三圈，烤一烤。守库的人冬天就是这么开门的。', 1],
     ],
     glacia_1: [
-      [874, 438, 'flame', '泊场的冻灯', '火苗站在冰上，两边都很客气。'],
+      [874, 468, 'flame', '泊场的冻灯', '火苗站在冰上，两边都很客气。'],
       [694, 504, 'star', '冰面上的星钉', '白昼太长，星星只好先住在石头里。'],
-      [442, 546, 'gale', '站着不动的雪雾', '雪雾里有三架风车，一直以为自己是雪。'],
+      [376, 552, 'gale', '站着不动的雪雾', '雪雾里有三架风车，一直以为自己是雪。'],
     ],
     glacia_2: [
       [238, 534, 'frost', '不结冰的温眼', '整片冰原只有它不冻。今天破例，为你们。'],
       [556, 498, 'brawl', '挂满冰壳的树', '冰壳碎了一地，果子还是去年夏天的味道。'],
-      [88, 480, 'flame>tide', '冻住的泉眼', '化开第一口，剩下的水自己就会走路。'],
+      [346, 450, 'flame>tide', '冻住的泉眼', '化开第一口，剩下的水自己就会走路。'],
     ],
     glacia_3: [
-      [76, 510, 'moss', '冰堂里的藤', '冰底下压着春天，它只是没有听见有人叫。'],
+      [262, 558, 'moss', '冰堂里的藤', '冰底下压着春天，它只是没有听见有人叫。'],
       [196, 510, 'gear', '冻僵的报时鸟', '它报的是夏天的时辰。'],
       [502, 396, 'frost>star', '冰堂最里面的那面墙', '霜花先开，星星照着霜花的样子排好。', 1],
     ],
     umbra_1: [
-      [292, 552, 'shade', '不属于任何人的影子', '它跟着你的伙伴走了两步，又乖乖回去了。'],
+      [286, 558, 'shade', '不属于任何人的影子', '它跟着你的伙伴走了两步，又乖乖回去了。'],
       [388, 498, 'moss', '永远傍晚的藤', '它以为天快黑了，所以一直没有开。'],
-      [682, 462, 'bolt', '镇口的旧幻灯', '放出来的是正午。整条街的影子都短了一截。'],
+      [694, 462, 'bolt', '镇口的旧幻灯', '放出来的是正午。整条街的影子都短了一截。'],
     ],
     umbra_2: [
-      [346, 498, 'star', '玻璃林的星盘', '黑玻璃里也有星星，只是方向是反的。'],
+      [376, 456, 'star', '玻璃林的星盘', '黑玻璃里也有星星，只是方向是反的。'],
       [340, 552, 'tide', '没有倒影的水盘', '水满的时候，倒影也回来了。先是你，然后是它。'],
       [796, 558, 'shade>flame', '影子守着的灯', '影子让开了。它守的，原来就是这点光。'],
     ],
     umbra_3: [
       [238, 552, 'chime', '怕光也怕黑的', '它在两边都待不住，于是待在了歌里。'],
-      [286, 474, 'rock', '坑底的石像', '石像背对着黑日，它是唯一不看的那个。'],
-      [100, 492, 'shade>bolt', '黑日底下的门', '影子去里面，把电闸推了上去。', 1],
+      [310, 474, 'rock', '坑底的石像', '石像背对着黑日，它是唯一不看的那个。'],
+      [160, 474, 'shade>bolt', '黑日底下的门', '影子去里面，把电闸推了上去。', 1],
     ],
     agon_1: [
-      [262, 540, 'brawl', '第一棵沙包树', '练武的人都从它开始。它从来没有还过手。'],
+      [160, 396, 'brawl', '第一棵沙包树', '练武的人都从它开始。它从来没有还过手。'],
       [280, 462, 'plain', '三百年的踏步印', '左三步，右三步，停。你的伙伴跟着走了一遍。'],
-      [124, 492, 'tide', '洗伤口的水盘', '它见过的拳头，比谁都多。'],
+      [180, 522, 'tide', '洗伤口的水盘', '它见过的拳头，比谁都多。'],
     ],
     agon_2: [
-      [136, 516, 'rock', '垫擂台的石头', '它撑着擂台，从来没有上过场。'],
+      [166, 522, 'rock', '垫擂台的石头', '它撑着擂台，从来没有上过场。'],
       [720, 520, 'bolt', '计分的老灯柱', '灯柱亮了。比分停在三百年前：平手。'],
       [292, 558, 'brawl>moss', '打不断的藤', '越打越结实。花是笑着开的。'],
     ],
     agon_3: [
-      [94, 492, 'gale', '鼓声扬起的尘', '尘土落定，风车还在替鼓声转圈。'],
+      [352, 414, 'gale', '鼓声扬起的尘', '尘土落定，风车还在替鼓声转圈。'],
       [336, 556, 'gear', '敲钟的小铁人', '它敲完最后一声，向空空的看台鞠了一躬。'],
-      [244, 522, 'brawl>rock', '看台底下的空墙', '三拳之后，墙那边有人也敲了三下。', 1],
+      [244, 540, 'brawl>rock', '看台底下的空墙', '三拳之后，墙那边有人也敲了三下。', 1],
     ],
     sona_1: [
       [502, 450, 'chime', '跟着跑调的', '你们一起跑调，刚好就不算跑调。'],
@@ -238,14 +239,14 @@
       [334, 546, 'shade', '桅杆石的影子', '影子是凉的。沙漠里最抢手的一块地方。'],
     ],
     sona_2: [
-      [94, 498, 'tide', '听得见的水盘', '水声一出来，整条峡谷都安静了，在学。'],
+      [160, 522, 'tide', '听得见的水盘', '水声一出来，整条峡谷都安静了，在学。'],
       [724, 516, 'venom', '堵住风管的刺', '刺化了，风管打了个嗝，终于唱准了那个音。'],
       [268, 540, 'gale>chime', '风沙里的歌手', '沙子停了，它才敢把剩下的半句唱完。'],
     ],
     sona_3: [
       [280, 534, 'star', '玻璃坑的星钉', '星星连好了，坑底的玻璃里还有一份。'],
-      [130, 480, 'frost', '会响的水洼', '冻住的时候，它把最后一个音也冻在了里面。'],
-      [298, 456, 'chime>star', '沙海的耳朵', '先唱给它听，它才肯给你看它记下的星星。', 1],
+      [154, 480, 'frost', '会响的水洼', '冻住的时候，它把最后一个音也冻在了里面。'],
+      [310, 456, 'chime>star', '沙海的耳朵', '先唱给它听，它才肯给你看它记下的星星。', 1],
     ],
   };
   const HW = { moss: 42, tide: 36, flame: 56, bolt: 42, rock: 38, gale: 62, star: 42, brawl: 40, shade: 34, gear: 32, venom: 46, chime: 38, plain: 58, frost: 72 };
@@ -578,8 +579,8 @@
   const bondN = (uid) => (demo.on ? 9 : peek().bond[uid] || 0), hearts = (uid) => HEARTS.filter((v) => bondN(uid) >= v).length;
   const addBond = (uid, n) => { if (demo.on || !uid) return; const s = S(), a = hearts(uid); s.bond[uid] = (s.bond[uid] || 0) + n; if (hearts(uid) > a && R && R.pal) { emote('♥', 2.4); R.hearts = G.t; sfx('buff'); } };
 
-  let R = null, iceArea = {}; // R: everything about the visit in progress; iceArea: frozen pools and half finished pairs, until the area is entered anew
-  const ice = (id) => !!iceArea[id], stageOf = (s) => (demo.on && demo.step && !found(s.id) ? demo.step : 0) || iceArea['st' + s.id] || 0;
+  let R = null, iceArea = {}; // R: everything about the visit in progress; iceArea: frozen pools, until the area is entered anew. The first half of a pair is kept in the save.
+  const ice = (id) => !!iceArea[id], stageOf = (s) => (found(s.id) ? s.k.length - 1 : Math.min(s.k.length - 1, (demo.on ? demo.step : peek().half[s.id]) || 0));
   G.on('enterArea', () => { iceArea = {}; });
 
   const inLiq = (T, x, y) => { let r = null; for (const l of T.liq) { const p = l.poly; let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; if (on) r = l; } return r; };
@@ -589,6 +590,8 @@
     const b = bodyOf(m.sp), p = st.player, T = st.T, x = clamp(p.x - p.dir * 48, 24, 936), q = T.nav.nearest(x, p.y - 4, p);
     return Object.assign({ sp: m.sp, lum: m.lum, uid: m.uid, name: nameOf(m), x: q.x, y: q.y, dir: p.dir, trail: [], v: 0, step: 0, sq: 0, lean: 0, still: 0, next: 2, goal: null, em: null, talk: null, nap: 0, ph: hash(m.uid || m.sp) % 10, hop: 0, vis: 1, swim: 0, born: G.t }, b);
   }
+  // a floating line that stays on the screen as a whole, also while it pops in at one and a half times its size
+  const say = (x, y, str, col) => { const c = G.ctx; let w = str.length * 24; if (c) { c.save(); c.font = 'bold 24px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif'; w = c.measureText(str).width; c.restore(); } const h = Math.min(470, w * 0.75 + 10); G.fx.text(clamp(x, h, G.W - h), y, str, col); };
   const emote = (ch, s, el) => { if (R && R.pal) R.pal.em = { ch, el, t: G.t, s: s || 1.8 }; };
   const talk = (text, s) => { if (R && R.pal) R.pal.talk = { text, t: G.t, s: s || 2.2 + text.length * 0.09 }; };
   const puff = (x, y, col, n) => { if (!R) return; for (let i = 0; i < (n || 8); i++) { const a = Math.random() * TAU, v = 20 + Math.random() * 40; R.parts.push({ k: 'puff', x, y: y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.4 - 12, r: 3 + Math.random() * 5, t: 0, s: 0.5 + Math.random() * 0.3, c: col || '#e8e0d0' }); } };
@@ -655,7 +658,28 @@
     if (!st.moving && !p.goal) idle(st, p, u, T, D); else p.look = 0;
     notice(st, p, u);
   }
+  // the box of everything in the area that can be clicked: residents, exits, ores, the guardian, spots and what other modules placed
+  function things(st) {
+    const a = st.area, L = []; const put = (e, hw, h) => { if (e && hw >= 1) L.push([e.x - hw, e.y - h, e.x + hw, e.y + 12]); };
+    a.npcs.forEach((e) => put(e, 26, 72)); a.exits.forEach((e) => put(e, 38, 92)); (a.ores || []).forEach((e) => put(e, 22, 40)); if (a.boss) put(a.boss, 50, 100);
+    (SPOTS[a.id] || []).forEach((s) => { if (live(s)) put(s, s.pool ? 36 : s.hw || 26, 60); });
+    for (const f of G.worldExt) if (f !== mineExt) { try { (f(st.planet.id, a.id, a) || []).forEach((e) => { if (e) put(e, e.hw || 26, e.h || 72); }); } catch (e) { /* that module reports it itself */ } }
+    return L;
+  }
+  const covers = (p, x, y, L) => { const w = clamp(p.w * 0.42, 18, 34), top = y - p.h - 6 - p.alt; return L.some((b) => { const ox = Math.min(x + w, b[2]) - Math.max(x - w, b[0]), oy = Math.min(y, b[3]) - Math.max(top, b[1]); return ox > 8 && oy > 8; }); };
+  // standing in front of (or on) something the player may want to click: a few steps to a free place beside the pilot
+  function stepAside(st, p, u, T) {
+    if (p.goal || p.still < 0.35 || G.t < (p.aside || 0)) return; p.aside = G.t + 0.5; const L = things(st); if (!covers(p, p.x, p.y, L)) return;
+    let best = null, bd = 1e9; const ground = p.kind === 'fly' || T.nav.free(p.x, p.y);
+    for (const r of [46, 64, 86, 112, 140]) for (let i = 0; i < 16; i++) {
+      const q = { x: u.x + Math.cos((i / 16) * TAU) * r, y: u.y + Math.sin((i / 16) * TAU) * r * 0.6 }; if (q.x < 40 || q.x > 920 || q.y < 330 || q.y > 578 || covers(p, q.x, q.y, L)) continue;
+      if (p.kind !== 'fly' && (!T.nav.free(q.x, q.y) || (ground && !T.nav.los(p, q)) || !T.nav.los(q, u))) continue;
+      const d = Math.hypot(q.x - p.x, q.y - p.y) + r * 0.3; if (d < bd) { bd = d; best = q; }
+    }
+    if (best) { p.nap = 0; p.goal = { x: best.x, y: best.y, face: u.x, done: () => { p.trail = []; } }; } else p.aside = G.t + 3;
+  }
   function idle(st, p, u, T, D) {
+    stepAside(st, p, u, T); if (p.goal) return;
     if (p.still > 28 && !p.nap && !p.talk) { p.nap = 1; } if (p.nap) return;
     if (p.still < p.next) return; p.next = p.still + 2.4 + Math.random() * 3.4;
     const r = Math.random();
@@ -663,7 +687,7 @@
     else { // goes and looks at something close by
       const c = T.ents.filter((e) => { const d = Math.hypot(e.x - u.x, e.y - u.y); return d < 150 && d > 20; }), e = c.length && Math.random() < 0.7 ? c[Math.floor(Math.random() * c.length)] : null;
       const q = e ? { x: e.x + (p.x < e.x ? -34 : 34), y: e.y + 10 } : { x: u.x + (Math.random() - 0.5) * 150, y: u.y + (Math.random() - 0.5) * 60 };
-      if (Math.hypot(q.x - u.x, q.y - u.y) > 30 && q.y < 578 && q.y > 330 && (p.kind === 'fly' || (T.nav.free(p.x, p.y) && T.nav.los(p, q)))) p.goal = { x: q.x, y: q.y, face: e ? e.x : null, done: () => { if (e) emote(['?', '!', '♪'][hash(e.key || e.x) % 3], 1.5); } };
+      if (Math.hypot(q.x - u.x, q.y - u.y) > 30 && q.y < 578 && q.y > 330 && (p.kind === 'fly' || (T.nav.free(p.x, p.y) && T.nav.los(p, q))) && !covers(p, q.x, q.y, things(st))) p.goal = { x: q.x, y: q.y, face: e ? e.x : null, done: () => { if (e) emote(['?', '!', '♪'][hash(e.key || e.x) % 3], 1.5); } };
     }
   }
   const usable = (s) => (found(s.id) ? null : s.k[stageOf(s)]);
@@ -683,7 +707,7 @@
   function stepGift(st) { if (G.t - R.gift.t > 25) { R.gift = null; R.pal.trail = []; } }
   function takeGift(st) {
     const p = R.pal, d = today(), r = Math.random(), rank = G.planetRank(st.planet.id); R.gift = null; d.gift++; addBond(p.uid, 1); p.hop = 1; sparks(p.x, p.y - 30, '#ffe9a0', 10);
-    if (r < 0.62) { const n = G.randInt(8, 16) + 3 * rank; G.S.coins += n; G.fx.text(p.x, p.y - 70, `+${n} 星币`, '#ffd23f'); sfx('coin'); } else { const id = r < 0.86 ? 'ore_' + st.planet.el : r < 0.95 ? 'potion' : 'capsule'; G.addItem(id, 1); G.fx.text(p.x, p.y - 70, '+1 ' + G.ITEMS[id].name, '#ffe27a'); sfx('ore'); } talk(G.pick(['给你。', '它把东西轻轻放在你脚边。', '它看着你收好，才肯走开。']), 2.6); commit();
+    if (r < 0.62) { const n = G.randInt(8, 16) + 3 * rank; G.S.coins += n; say(p.x, p.y - 70, `+${n} 星币`, '#ffd23f'); sfx('coin'); } else { const id = r < 0.86 ? 'ore_' + st.planet.el : r < 0.95 ? 'potion' : 'capsule'; G.addItem(id, 1); say(p.x, p.y - 70, '+1 ' + G.ITEMS[id].name, '#ffe27a'); sfx('ore'); } talk(G.pick(['给你。', '它把东西轻轻放在你脚边。', '它看着你收好，才肯走开。']), 2.6); commit();
   }
 
   // =====================================================================
@@ -736,7 +760,7 @@
     if (a.el === 'frost') { iceArea[s.id] = 1; nav(st, true); }
     if (!demo.on) { const v = S(); v.used[a.el] = (v.used[a.el] || 0) + 1; if (sy) { v.sync++; addBond(p.uid, 1); } }
     if (a.el === 'chime' && last) letOut(s, e);
-    if (!last) { if (demo.on) demo.step = stageOf(s) + 1; else iceArea['st' + s.id] = stageOf(s) + 1; const nx = s.k[stageOf(s)]; R.vis['e' + s.id] = G.t; delete R.told[s.id + nx + p.uid]; snd('open'); if (!skillsOf(p.sp).includes(nx)) talk(`后面还有东西。这回要的是「${SKILL[nx].n}」。`, 4.5); if (!demo.on) commit(); return; }
+    if (!last) { if (demo.on) demo.step = stageOf(s) + 1; else S().half[s.id] = stageOf(s) + 1; const nx = s.k[stageOf(s)]; R.vis['e' + s.id] = G.t; delete R.told[s.id + nx + p.uid]; snd('open'); if (!skillsOf(p.sp).includes(nx)) talk(`后面还有东西。这回要的是「${SKILL[nx].n}」。`, 4.5); if (!demo.on) commit(); return; }
     if (was) { if (!demo.on) commit(); return; }
     R.stamp = { s, t: G.t, sy, x: s.x, y: s.y - (a.el === 'frost' || a.el === 'plain' ? 26 : Math.min(74, TALL[a.el])), wait: a.el === 'frost' || a.el === 'gale', el: a.el }; if (R.stamp.wait && demo.on && demo.fetch) demo.fetch(s); if (R.stamp.wait) talk(a.el === 'frost' ? '桥好了，走上去看看。' : '路露出来了，过去看看。', 3.6);
     if (!R.stamp.wait) grant(s, sy); // on the books at once; the mark only flies
@@ -748,9 +772,9 @@
   // what a find is worth: small change, one common item; a whole place done gives one better capsule
   function grant(s, sy) {
     if (demo.on) { demo.found[s.id] = 1; if (demo.onDone) demo.onDone(s); R.stamp && (R.stamp.after = () => showLine(s)); return; }
-    const v = S(), rank = G.planetRank(s.pid), pair = s.k.length > 1, n = Math.round((20 + 12 * rank) * (pair && !s.nook ? 3 : 1) * (sy ? 1.5 : 1)); v.found[s.id] = 1; v.seen[s.id] = 1; const it = s.nook ? null : pair ? ['capsule2', 1] : [[['ore_' + G.PLANETS[s.pid].el, 1], ['potion', 1], ['capsule', 1]][s.sd % 3][0], 1];
+    const v = S(), rank = G.planetRank(s.pid), pair = s.k.length > 1, n = Math.round((20 + 12 * rank) * (pair && !s.nook ? 3 : 1) * (sy ? 1.5 : 1)); v.found[s.id] = 1; v.seen[s.id] = 1; delete v.half[s.id]; const it = s.nook ? null : pair ? ['capsule2', 1] : [[['ore_' + G.PLANETS[s.pid].el, 1], ['potion', 1], ['capsule', 1]][s.sd % 3][0], 1];
     G.S.coins += n; if (it) G.addItem(it[0], it[1]); addBond(R.pal && R.pal.uid, 1); const c = count(s.pid), first = nookOpen(s.pid) && c === NEED && !s.nook;
-    R.stamp.after = () => { showLine(s); G.fx.text(R.st.player.x, R.st.player.y - 96, `+${n} 星币${it ? '　+1 ' + G.ITEMS[it[0]].name : ''}`, '#ffe27a'); if (first) later(2600, () => { const nk = placeSpots(s.pid).find((q) => q.nook), a = G.PLANETS[s.pid].areas.find((q) => q.id === nk.area); G.ui.toast(`${G.PLANETS[s.pid].name}的隐秘角落有了动静：去「${a.name}」找「${nk.n}」。`, 5200); snd('harp', 3); }); };
+    R.stamp.after = () => { showLine(s); say(R.st.player.x, R.st.player.y - 96, `+${n} 星币${it ? '　+1 ' + G.ITEMS[it[0]].name : ''}`, '#ffe27a'); if (first) later(2600, () => { const nk = placeSpots(s.pid).find((q) => q.nook), a = G.PLANETS[s.pid].areas.find((q) => q.id === nk.area); G.ui.toast(`${G.PLANETS[s.pid].name}的隐秘角落有了动静：去「${a.name}」找「${nk.n}」。`, 5200); snd('harp', 3); }); };
     if (placeSpots(s.pid).every((q) => v.found[q.id]) && !v.full[s.pid]) { v.full[s.pid] = 1; G.addItem('capsule3', 1); later(3600, () => G.ui.toast(`${G.PLANETS[s.pid].name}的所有角落都有你们的脚印了！获得 ${G.ITEMS.capsule3.name} ×1`, 5000)); }
     commit();
   }
@@ -827,7 +851,7 @@
   // what the module puts into an area
   // =====================================================================
   G.worldExt = G.worldExt || [];
-  G.worldExt.push((pid, aid) => {
+  const mineExt = (pid, aid) => {
     if (!has() && !demo.on) return []; if (!demo.on && peek().off) { if (R) R.pal = null; return []; }
     const list = SPOTS[aid] || [], st = world(); if (!st || st.area.id !== aid) return list.filter((s) => !s.nook || nookOpen(pid)).map((s) => ({ id: 'fw_' + s.id, x: s.x, y: s.y, hw: s.pool ? 34 : s.hw, h: 40, draw() {}, onClick() {} }));
     if (st.leaving) return []; tick(st); const out_ = [], t = G.t;
@@ -840,10 +864,11 @@
       const iced = el === 'frost' && ice(s.id), quiet = f && !live(s); // a frozen pool is just ground
       out_.push({ id: 'fw_' + s.id, x: s.x, y: s.y, hw: iced || pend(s) || (quiet && flatK) ? -1 : s.pool || el === 'frost' ? 36 : HW[el] - 6, h: topOf(s), live: live(s), label: lab && !acting ? s.n : null, draw: (c, tt, h) => { if (!flatK) drawSpot(c, s, tt); badge(c, s, tt); R.hov = h ? s.id : R.hov === s.id ? null : R.hov; }, onClick: () => touch(s) });
     }
-    const p = R.pal; if (p) out_.push({ id: 'fw_pal', x: p.x, y: p.y + (R.act ? 0 : 0.02), hw: R.act || R.stamp || p.moving || yields(st, out_) ? -1 : clamp(p.w * 0.42, 18, 34), h: p.h + 6 + p.alt, label: null, draw: (c, tt, h) => { p.hv = h; if (h) { c.save(); E(c, p.x, p.y + 1, p.w * 0.46, 8); c.strokeStyle = '#ffe27a'; c.lineWidth = 2; c.stroke(); c.restore(); } drawPal(c, tt); }, onClick: () => (R.gift ? takeGift(st) : openCard()) });
+    const p = R.pal; if (p) out_.push({ id: 'fw_pal', x: p.x, y: p.y + (R.act ? 0 : 0.02), hw: R.act || R.stamp || p.moving || yields(st, out_) ? -1 : clamp(p.w * 0.42, 18, 34), h: p.h + 6 + p.alt, low: true, label: null, draw: (c, tt, h) => { p.hv = h; if (h) { c.save(); E(c, p.x, p.y + 1, p.w * 0.46, 8); c.strokeStyle = '#ffe27a'; c.lineWidth = 2; c.stroke(); c.restore(); } drawPal(c, tt); }, onClick: () => (R.gift ? takeGift(st) : openCard()) });
     if (R.act) R.last = R.act.s; else if (R.cam <= 0.01) R.last = null;
     return out_;
-  });
+  };
+  G.worldExt.push(mineExt);
   // the companion never takes a click that was meant for something else it happens to stand in front of
   function yields(st, mine) {
     const m = G.mouse; if (!m) return false; const on = (e, hw, h) => Math.abs(m.x - e.x) <= hw && m.y >= e.y - h && m.y <= e.y + 12, a = st.area;
@@ -884,12 +909,18 @@
   let card = null; function closeCard() { if (card) { card = null; G.ui.removeLayer('fw'); } }
   const hasSkill = (m, el) => skillsOf(m.sp).includes(el);
   function setLead(m) { const T = G.S.team, i = T.indexOf(m); if (i < 0) return; T.splice(i, 1); T.unshift(m); commit(); sfx('buff'); }
+  // the chosen companion comes to the front and goes on with the spot the pilot had clicked
+  function leadAnd(m, s, modal) {
+    const st = R && R.st; let n = 0; setLead(m); modal.close();
+    const go = () => { if (!R || R.st !== st) return; if (R.pal && R.pal.uid === m.uid && !G.ui.isBlocking()) { emote('!', 1.2); touch(s); } else if (n++ < 15) later(100, go); };
+    later(350, go);
+  }
   function wrongCard(s, el) {
     const K = SKILL[el], T = G.S.team.filter((m) => hasSkill(m, el) && m.hp > 0), home = PLACES.filter((p) => G.PLANETS[p].el === el), tired = G.S.team.some((m) => hasSkill(m, el) && m.hp <= 0);
     const modal = G.ui.modal({ title: s.n, compact: true, body: [
       el_('div', { style: 'display:flex;gap:12px;align-items:center;margin-bottom:12px' }, [iconEl(el, 46), el_('div', {}, [el_('div', { style: 'font:20px var(--font-display);color:var(--firefly)', text: K.n }), el_('div', { class: 'muted', style: 'font-size:14px', text: K.d })])]),
       s.k.length > 1 ? el_('div', { style: 'display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:13px' }, [el_('span', { class: 'muted', text: '这里要接着用两手：' }), iconEl(s.k[0], 24, { off: stageOf(s) > 0 }), el_('span', { text: '→' }), iconEl(s.k[1], 24)]) : null,
-      T.length ? el_('div', { style: 'display:grid;gap:8px' }, [...T.slice(0, 3).map((m) => el_('div', { class: 'card', style: 'display:flex;align-items:center;gap:10px;padding:6px 10px' }, [G.ui.monIcon(m.sp, 46), el_('div', { style: 'flex:1', text: nameOf(m) }), el_('button', { class: 'btn small primary', text: '让它领路', onclick: () => { setLead(m); modal.close(); later(350, () => { if (R && R.pal) { emote('!', 1.2); } }); } })])), el_('div', { class: 'muted', style: 'font-size:12.5px', text: '领路的伙伴排在队伍第一位，遇到战斗也会第一个上场。' })])
+      T.length ? el_('div', { style: 'display:grid;gap:8px' }, [...T.slice(0, 3).map((m) => el_('div', { class: 'card', style: 'display:flex;align-items:center;gap:10px;padding:6px 10px' }, [G.ui.monIcon(m.sp, 46), el_('div', { style: 'flex:1', text: nameOf(m) }), el_('button', { class: 'btn small primary', text: '让它领路', onclick: () => leadAnd(m, s, modal) })])), el_('div', { class: 'muted', style: 'font-size:12.5px', text: '领路的伙伴排在队伍第一位，遇到战斗也会第一个上场。' })])
         : el_('div', { style: 'font-size:14px;line-height:1.7', html: `${tired ? '会这一手的伙伴累倒了，先让它恢复一下。' : `队伍里还没有会这一手的伙伴。<b>${G.ELS[el].name}</b>属性的星灵都会` + (el === 'plain' ? '，每颗星球的着陆点附近都常见到它们。' : `，去「${home.map((p) => G.PLANETS[p].name).join('」「')}」能认识它们。`)}<br><span class="muted">不急。这里会一直等着。</span>` }),
     ], buttons: [{ label: '先看看别处' }] });
     if (R && R.pal) { emote('?', 1.6); }
@@ -979,9 +1010,10 @@
   function open(pid) {
     const v = S(); pid = pid || (R && world() && R.st.planet.id) || PLACES.find((p) => placeSpots(p).some((s) => v.seen[s.id] && !v.found[s.id])) || PLACES[0];
     const box = el_('div', { class: 'fw-book' }), tabs = el_('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px' }), page = el_('div');
+    const HIDDEN = '？？ 要等航线打开之后才能翻看';
     const known = (p) => G.PLANETS[p].unlock == null || G.S.flags[G.PLANETS[p].unlock] || placeSpots(p).some((s) => v.seen[s.id]);
     const show = (p) => {
-      pid = p; tabs.replaceChildren(...PLACES.map((q) => { const n = placeSpots(q).filter((s) => v.found[s.id]).length, N = placeSpots(q).length; return el_('button', { class: ['tab', q === p && 'active'], disabled: !known(q), style: `padding:4px 9px;font-size:13px;${q === p ? 'color:var(--firefly);border-color:var(--firefly);' : ''}`, text: known(q) ? `${G.PLANETS[q].name.replace(/星$/, '')} ${n}/${N}` : '？？', onclick: () => show(q) }); }));
+      pid = p; tabs.replaceChildren(...PLACES.map((q) => { const n = placeSpots(q).filter((s) => v.found[s.id]).length, N = placeSpots(q).length; return el_('button', { class: ['tab', q === p && 'active'], disabled: !known(q), style: `padding:4px 9px;font-size:13px;${q === p ? 'color:var(--firefly);border-color:var(--firefly);' : ''}`, text: known(q) ? `${G.PLANETS[q].name.replace(/星$/, '')} ${n}/${N}` : '？？', title: known(q) ? null : HIDDEN, onclick: () => show(q) }); }), ...(PLACES.every(known) ? [] : [el_('span', { class: 'muted', style: 'align-self:center;font-size:12px', text: HIDDEN })]));
       const L = placeSpots(p), A = G.PLANETS[p].areas.slice(0, 3), cells = A.map((a) => {
         const cv = el_('canvas', { width: 480, height: 300, style: 'width:240px;height:150px;border-radius:10px;border:2px solid var(--line);display:block' }), c = cv.getContext('2d'); c.drawImage(mapOf(p, a), 0, 0); c.fillStyle = 'rgba(12,16,50,0.2)'; c.fillRect(0, 0, 480, 300); const ss = SPOTS[a.id] || [];
         for (const s of ss) { if (s.nook && !v.found[s.id] && count(p) < NEED) continue; const f = v.found[s.id], x = s.x / 2, y = s.y / 2 - 8; if (f || v.seen[s.id] || s.nook) { if (f) glow(c, x, y, 34, '#ffe9a0', 0.8); icon(c, s.k[0], x - (s.k[1] ? 9 : 0), y, 15, { off: !f }); if (s.k[1]) icon(c, s.k[1], x + 13, y + 5, 15, { off: !f }); } }
@@ -1004,7 +1036,7 @@
   // ---------- quest entries ----------
   const nUsed = () => Object.keys(peek().used).length, nPair = () => Object.keys(peek().found).filter((k) => BY[k] && BY[k].k.length > 1 && !BY[k].nook).length, nKeep = () => Object.keys(peek().keep).length;
   if (G.quests && G.quests.add) [
-    ['fw_1', '它好像看见了什么', '队伍第一位的星灵会走在你身后。看到地上有闪光的地方，就让它露一手。', 1, () => total(), { coins: 120, items: { potion: 2 } }], ['fw_2', '各有各的一手', '不同属性的伙伴会不同的本事。用过 5 种。', 5, nUsed, { coins: 300, items: { capsule2: 2 } }],
+    ['fw_1', '它好像看见了什么', '队伍第一位的星灵会走在你身后。很多旧东西没有坏，只是很久没见过光。看到地上有闪光的地方，就让它露一手。', 1, () => total(), { coins: 120, items: { potion: 2 } }], ['fw_2', '各有各的一手', '不同属性的伙伴会不同的本事。用过 5 种。', 5, nUsed, { coins: 300, items: { capsule2: 2 } }],
     ['fw_3', '两个人的主意', '有些地方要先后用两种本事。解开 1 处。', 1, nPair, { coins: 260, items: { capsule2: 1 } }], ['fw_4', '走走停停', '和伙伴一起找到 10 处地方。', 10, total, { coins: 400, items: { potion2: 2 } }], ['fw_5', '门后面的光', '找到一处隐秘角落，带回里面的小物。', 1, nKeep, { coins: 400, items: { cure: 2 } }],
     ['fw_6', '正好是时候', '使用本事时和伙伴合拍 20 次。', 20, () => peek().sync, { coins: 500, items: { battery: 1 } }], ['fw_7', '十四手', '十四种本事全都用过一遍。', 14, nUsed, { coins: 900, items: { capsule3: 1 } }], ['fw_8', '走过四十处', '和伙伴一起找到 40 处地方。', 40, total, { coins: 1200, items: { potion3: 1 } }],
     ['fw_9', '十三盏门灯', '找齐十三处隐秘角落里的小物。', 13, nKeep, { coins: 2600, items: { capsule3: 2 } }], ['fw_10', '哪里都有我们的脚印', `走遍十三颗星球的 ${Object.keys(BY).length} 处地方。`, Object.keys(BY).length, total, { coins: 5000, items: { capsule3: 3 } }],

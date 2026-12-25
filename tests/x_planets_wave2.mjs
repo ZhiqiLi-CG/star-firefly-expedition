@@ -107,7 +107,9 @@ for (const pid of want) {
   ok(await ev((pid) => G.quests.isDone('o_visit_' + pid), pid), 'log: three areas visited');
   // guardian: real walk, real talk, real battle start; the fight itself is cut short
   await ev((pid) => { G.PLANETS[pid].areas.forEach((a) => { a.maxWild = -1; }); G.healAll(); }, pid); await go('world', { planet: pid, area: pid + '_3' }); await wait(500); await page.mouse.click(720, 400);
-  let l = []; for (let k = 0; k < 30 && !l.length; k++) { await wait(250); l = await talkOn(); } console.log('       ' + l.length + ' guardian lines'); await wait(3000); ok(await ev(() => G.sceneName === 'battle'), 'guardian battle starts'); await shot(pid + '_boss');
+  let l = []; for (let k = 0; k < 30 && !l.length; k++) { await wait(250); l = await talkOn(); } console.log('       ' + l.length + ' guardian lines'); await wait(600);
+  if (await ev(() => !!document.querySelector('.sk-ask'))) await T.click('平常迎战', { wait: 300 }); // js/x_sky.js asks first when a sky event is on
+  await wait(3000); ok(await ev(() => G.sceneName === 'battle'), 'guardian battle starts'); await shot(pid + '_boss');
   for (let k = 0; k < 60 && (await ev(() => G.sceneName)) === 'battle'; k++) { await ev(() => { G.sceneParams.foes.forEach((f) => { f.hp = Math.min(f.hp, 1); }); G.S.team.forEach((m) => { m.hp = Math.max(m.hp, 60); }); });
     const labels = await ev(() => [...document.querySelectorAll('#ui button')].filter((b) => b.offsetWidth && b.getBoundingClientRect().y > 100).map((b) => b.innerText.trim()));
     const mv = labels.find((x) => /PP/.test(x)); if (mv) await T.click(mv.split('\n')[0], { wait: 500 }); else if (labels.includes('技能')) await T.click('技能', { exact: true, wait: 300 }); else if (labels.some((x) => /继续|确定|离开|返回/.test(x))) await T.click(labels.find((x) => /继续|确定|离开|返回/.test(x)), { wait: 400 }); else await T.clickXY(480, 520, 400); }

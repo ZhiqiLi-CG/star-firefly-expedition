@@ -513,7 +513,7 @@
     terron_2() {
       const s = at('t2'), t1 = at('t1'), v = tale('v2'), w = tale('t3').s, out = [mk('tb_listener', 172, 470, 22, 70, '听壁人 阿谷', human(172, 470, LISTENER), talkListener, s === 0 || s === 4 || (s === 5 && !w && G.S.flags.boss_aeris) ? '!' : '', s ? '#9ff4e8' : '')];
       if (t1 === 1) STONES.forEach((p, i) => out.push(mk('tb_stone' + i, p[0], p[1], 17, 34, '', p[2] ? ballArt(p[0], p[1], 16, true) : plainStone(p[0], p[1], 15 + i), () => touchStone(i), '?', '#e6c79a')));
-      if (v.s === 1 && !v.stone) out.push(mk('tb_slates', 795, 425, 30, 42, '薄石片', slatesArt(795, 425), pickSlate, '!'));
+      if (v.s === 1 && !v.stone) out.push(mk('tb_slates', 854, 429, 30, 42, '薄石片', slatesArt(854, 429), pickSlate, '!'));
       return out.concat(slab('terron_2'), walker('terron_2'));
     },
     terron_3() {

@@ -156,7 +156,9 @@ async function play() {
   const go = async (pid) => { await T.ev((pid) => { G.ui.clear(); const a = G.PLANETS[pid].areas.find((x) => x.boss); G.go('world', { planet: pid, area: a.id, x: a.boss.x - 190, y: a.boss.y + 30 }); }, pid); await wait(500); };
   const ents = () => T.ev(() => { const p = G.sceneParams, a = G.PLANETS[p.planet].areas.find((x) => x.id === p.area); return G.worldExt.flatMap((f) => f(p.planet, p.area, a) || []).filter((e) => e && /^oa_/.test(e.id)).map((e) => ({ id: e.id, x: e.x, y: e.y })); });
   const talk = async (ms = 700) => { let idle = 0, seen = ''; while (idle < ms) { const d = await T.ev(() => { const e = [...document.querySelectorAll('#ui .ui-dialog')].pop(); return e ? e.innerText : null; }); if (d) { idle = 0; seen += d + '\n'; await T.page.keyboard.press('Space'); await wait(40); } else { idle += 60; await wait(60); } } return seen; };
-  const visit = async (id) => { const e = (await ents()).find((q) => q.id === id); await T.page.mouse.click(e.x, e.y - 24); await until(() => !!document.querySelector('#ui .ui-dialog'), 7000); return talk(500); };
+  // js/x_scores.js hands over a music sheet after some oaths (a short dialogue, then a panel): take it as a player does
+  const drain = async () => { for (let idle = 0; idle < 450;) { const k = await T.ev(() => (document.querySelector('#ui .sc-got') ? 'sheet' : document.querySelector('#ui .ui-dialog') ? 'dialog' : '')); if (!k) { idle += 50; await wait(50); continue; } idle = 0; if (k === 'sheet') await T.click('收好'); else await T.page.keyboard.press('Space'); await wait(80); } };
+  const visit = async (id) => { await drain(); const e = (await ents()).find((q) => q.id === id); await T.page.mouse.click(e.x, e.y - 24); await until(() => !!document.querySelector('#ui .ui-dialog'), 7000); return talk(500); };
   const burden = (id) => T.page.click(`.oa-b[data-b=${id}]`);
   const advance = async (cond, ms = 40000) => { for (let i = 0; i < ms / 120; i++) { if (await T.ev(cond)) return true; await T.page.mouse.click(480, 300); await wait(120); } return false; };
   const ready = async () => { // the command menu is open (a forced change is answered with the first creature that may enter), or the battle is over
@@ -181,7 +183,7 @@ async function play() {
   await shot('swear_full'); await T.audit('swear');
   const shown = await T.ev(() => parseInt(document.querySelector('.oa-score').textContent, 10)), on = await T.ev(() => [...document.querySelectorAll('.oa-mon.on')].map((e) => +e.dataset.uid));
   ok(shown === await T.ev(() => G.oath.scoreOf({ empty: 1, few: 2, stand: 1, mist: 1, echo: 1, clock: 1, kin: 1 })) && on.length === 3, 'score on screen, three creatures chosen', `${shown} points, resonant ${two}`);
-  await T.ev(() => document.querySelector('.oa-mon:not(.on)').click()); await wait(200); ok(await T.ev(() => document.querySelectorAll('.oa-mon.on').length) === 3 && /寡众/.test(await T.ev(() => document.querySelector('.ui-toasts').innerText)), 'a fourth creature is refused with the reason');
+  await T.ev(() => document.querySelector('.oa-mon:not(.on)').click()); const told = await until(() => /寡众/.test((document.querySelector('.ui-toasts') || {}).innerText || ''), 40000); /* notices queue: one at a time over a panel */ ok(told && await T.ev(() => document.querySelectorAll('.oa-mon.on').length) === 3, 'a fourth creature is refused with the reason');
   await T.click('以此为誓', { wait: 600 }); ok(await T.ev(() => G.sceneName === 'battle' && !!window.__b.oath), 'the fight begins');
   await ready(); await shot('battle'); ok(/剩 16 回合/.test(await T.ev(() => document.querySelector('.oa-strip').innerText)), 'the strip shows score, burdens and turns left');
   await T.click('背包', { exact: true, any: true, wait: 300 }); await shot('battle_bag'); ok(await T.ev(() => document.querySelectorAll('.bt-pop .bt-row').length) === 0, '空手: the bag is empty on screen'); await T.page.keyboard.press('Escape'); await wait(200);
@@ -197,7 +199,7 @@ async function play() {
   const lost = await talk(600); s = await state(); ok(/烧焦的只是一层皮/.test(lost) && s.won.pyra === 1 && s.best.pyra === shown && await T.ev(() => G.sceneName === 'world' && !!document.querySelector('.oa-swear')), 'the limit passed: a loss, no reward, back in front of the guardian with the same choice');
   await T.esc();
   // giving up
-  await visit('oa_stone'); await T.click('立誓', { exact: true, wait: 300 }); await T.click('以此为誓', { wait: 500 }); await ready(); await T.click('逃跑', { any: true, wait: 300 }); ok(await advance(() => G.sceneName === 'world') && (await state()).won.pyra === 1, 'giving up returns to the guardian'); await wait(400); await T.ev(() => G.ui.clear());
+  await visit('oa_stone'); await T.click('立誓', { exact: true, wait: 300 }); await T.click('以此为誓', { wait: 500 }); await ready(); await wait(500); await T.click('逃跑', { any: true, wait: 700 }); await shot('flee'); await T.click('确定逃跑', { any: true, exact: true, wait: 300 }); ok(await advance(() => G.sceneName === 'world') && (await state()).won.pyra === 1, 'giving up returns to the guardian', await T.ev(() => G.sceneName)); await shot('fled'); await wait(400); await T.ev(() => G.ui.clear());
 
   // the wall in the hangar
   await T.ev(() => { const K = G.oath; [['verda', 21], ['marea', 12], ['volta', 7], ['terron', 16], ['mire', 5], ['glacia', 11]].forEach(([p, n]) => K.record(p, { empty: 1, hurt: 2 }, n)); G.save(); G.go('ship', { room: 'hangar' }); }); await wait(900); await shot('hangar'); await talk(1800); await T.ev(() => G.ui.clear());

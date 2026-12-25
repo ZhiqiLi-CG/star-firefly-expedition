@@ -398,10 +398,10 @@
 .lo-hub{display:flex;flex-direction:column;height:414px}
 .lo-hub .tabs{flex:none;margin-bottom:10px}
 .lo-grid.scroll{max-height:none;flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-content:start;padding:7px 8px 4px 0}
-.lo-card{position:relative;display:flex;gap:8px;align-items:center;padding:7px 8px;text-align:left;cursor:pointer;font:13px/1.4 var(--font-body);color:var(--ink)}
-.lo-card .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lo-card{position:relative;display:flex;gap:5px;align-items:center;padding:7px 5px;text-align:left;cursor:pointer;font:13px/1.4 var(--font-body);color:var(--ink)}
+.lo-card .n{font-weight:700;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lo-card>div{min-width:0;flex:1}
-.lo-card .lo-new{right:4px;top:4px}
+.lo-card .lo-new{right:-4px;top:-6px}
 .lo-card .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lo-world{flex:1;min-height:0;display:flex;flex-direction:column}
 .lo-btn{align-self:center;width:fit-content;display:inline-flex;align-items:center;gap:6px}

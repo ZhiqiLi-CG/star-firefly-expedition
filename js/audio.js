@@ -158,7 +158,7 @@
     level = 0;
     const bus = ctx.createGain(); bus.gain.value = 1;
     if (tr.cut) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = tr.cut; bus.connect(lp); lp.connect(musicBus); } else bus.connect(musicBus);
-    const k = +v || 0, fight = base === 'battle' || base === 'boss';
+    const k = +v || 0, fight = base === 'battle' || base === 'boss' || base === 'tower';
     const st = (cur = { name, tr, bus, step: 0, next: ctx.currentTime + 0.12, fight, vtr: base === 'planet' ? PLACE_TR[k % PLACE_TR.length] : 0, lead: base === 'planet' ? PLACE_LEAD[k % PLACE_LEAD.length] : tr.lead });
     // entering a fight: a short rise and a low hit, then the band comes in
     if (fight) { const t = ctx.currentTime + 0.05; noise(0.4, MUSIC_VOL * 2, t, 'bandpass', 400, 6000, bus); tone(90, 0.5, 'sine', MUSIC_VOL * 5, t + 0.4, 40, bus); st.next = t + 0.45; }
@@ -228,6 +228,7 @@
   function toggle() {
     G.S.sound = !soundOn();
     applyMute();
+    G.save(); // the switch is kept even if the page is closed right away
     return G.S.sound;
   }
 

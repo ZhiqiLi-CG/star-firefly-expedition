@@ -328,7 +328,7 @@
     const s = peek(), n = s.step, out = [tangEnt(area)];
     if (n === 1 && SIGHT[area] && !s.sight[area]) out.push(sightEnt(area), ringEnt(area));
     else if (n < 8 && planet !== 'verda' && /_2$/.test(area) || (n === 0 && area === 'marea_1')) out.push(ambientEnt());
-    if (area === 'terron_3' && n >= 3) out.push(prop('disc', 532, 456, drawDisc, { hw: 38, h: 62, label: '七灯石盘', mark: n === 3 ? '?' : null, onClick: openDisc }));
+    if (area === 'terron_3' && n >= 3) out.push(prop('disc', 580, 436, drawDisc, { hw: 38, h: 62, label: '七灯石盘', mark: n === 3 ? '?' : null, onClick: openDisc }));
     if (n === 4) {
       if (area === 'pyra_3' && !s.part.shell) out.push(prop('shell', 330, 452, drawShell, { hw: 26, h: 44, label: '烧红的灯壳', mark: '?', onClick: takeShell }));
       if (area === 'terron_2' && !s.part.wick) out.push(prop('wick', 702, 428, drawWick, { hw: 40, h: 74, label: '衔着银丝的星灵', mark: '?', onClick: takeWick }));

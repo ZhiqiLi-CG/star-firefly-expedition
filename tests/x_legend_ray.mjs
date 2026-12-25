@@ -31,13 +31,15 @@ await T.ev(async () => { // until the sprite strip is built the still render sta
     if (im.width) G.ART.legend_ray = (c) => { c.drawImage(im, -90, -(90 + 76 * Math.cos(0.14)), 180, 180); }; }
   window.weak = false; const sb = G.startBattle; G.startBattle = (o) => { window.lastFoes = o.foes; if (window.weak) o.foes.forEach((m) => { m.hp = 1; }); return sb(o); };
   G.S.team.forEach((m) => { G.healMon(m); });
+  // wild creatures and passing sky events stand at random places; a click meant for the story must not land on one of them
+  G.allPlanets().forEach((p) => G.PLANETS[p].areas.forEach((a) => { a.maxWild = -1; })); G.worldExt.forEach((f, i) => { G.worldExt[i] = (...a) => (f(...a) || []).filter((e) => e && e.id !== 'sky_ev'); });
 });
 await go('marea', 'marea_1'); ok(!(await ent('tang')), 'nothing before 翠原星 is cleared');
 await T.ev(() => { ['m_launch', 'm_firstwin', 'm_firstcatch'].forEach((q) => { G.S.quests[q] = { p: 1, done: 1 }; }); ['verda', 'marea', 'pyra', 'volta', 'terron'].forEach((p) => G.setFlag('boss_' + p)); G.quests.evaluate(); });
 await wait(200); ok(!!(await ent('tang')) && !!(await ent('amb')), '棠溪 and the passing shadow appear on 澜海星');
 
 // foreshadowing: stand in the ambient shadow
-await place(690, 425); for (let i = 0; i < 90 && !(await T.ev(() => G.S.flags.lg_ray_seen)); i++) await wait(500);
+await place(560, 446); for (let i = 0; i < 90 && !(await T.ev(() => G.S.flags.lg_ray_seen)); i++) await wait(500);
 ok(await T.ev(() => !!G.S.flags.lg_ray_seen), 'the shadow passes over the pilot'); await shot('01_marea_1');
 await use('tang'); await wait(1200); await shot('02_tang_talk'); await read(); await wait(200); ok((await step()) === 1 && (await done('q1')), 'step 1: cloth received');
 
@@ -48,7 +50,7 @@ for (const [p, a] of [['marea', 'marea_3'], ['pyra', 'pyra_2'], ['volta', 'volta
     const s = await T.ev(() => { const t = G.t, n = Math.floor(t / 12), u = (t - n * 12) / 9; if (u > 1) return null; const d = n % 2 ? -1 : 1, k = d > 0 ? u : 1 - u; return { x: -260 + 1480 * k + d * 60, y: 452 + Math.sin(u * Math.PI * 1.6 + n * 2.1) * 52 }; });
     if (s && s.x > 130 && s.x < 830) { await T.ev((s) => { G.scene.pointer('down', s.x, G.clamp(s.y, 345, 560)); }, s); if (++snap === 5) await shot('03_shadow_' + a); }
     if (await T.ev(() => G.sceneName !== 'world')) { console.log('  met a wild creature or an exit while chasing'); if ((await scene()) === 'battle') await endWith({ win: false, ran: true, caught: null }); else await go(p, a); }
-    if (await T.ev((a) => G.ui.isBlocking() && !G.S.flags.lg_ray_st.sight[a], a)) await read(); // clicked a resident on the way
+    if (await T.ev((a) => G.ui.isBlocking() && !G.S.flags.lg_ray_st.sight[a], a)) { await read(); await T.ev(() => { if (G.ui.isBlocking()) G.ui.clear(); }); } // clicked a resident or a guardian on the way
     await wait(220);
   }
   ok(await T.ev((a) => !!G.S.flags.lg_ray_st.sight[a], a), 'shadow traced in ' + a); await read();

@@ -16,10 +16,11 @@
     let c = G.S.c2_state;
     if (!c || typeof c !== 'object') c = G.S.c2_state = blank();
     const d = blank(); for (const k in d) if (c[k] == null) c[k] = d[k];
+    for (const k in c.p) if (!ORDER.includes(k)) delete c.p[k]; // left behind in saves by an earlier version
     return c;
   }
   const active = () => !!(G.S && G.S.flags && G.S.flags.boss_nebula && G.S.c2_state && G.S.c2_state.open);
-  const P = (pid) => { const c = C(), p = c.p[pid] || (c.p[pid] = { s: 0, n: 0 }); return p; };
+  const P = (pid) => { if (!ORDER.includes(pid)) return { s: 0, n: 0 }; const c = C(), p = c.p[pid] || (c.p[pid] = { s: 0, n: 0 }); return p; }; // the chapter lives on the seven planets only
   const waveOf = (pid) => WAVES.findIndex((w) => w.includes(pid));
   const isOpen = (pid) => active() && C().call >= waveOf(pid);
   const beaten = () => ORDER.filter((id) => (C().p[id] || {}).s >= 4).length;
@@ -52,7 +53,7 @@
     const a = areaOf(here()) || areaOf('nebula_3');
     G.startBattle(Object.assign({
       kind: 'trainer', canCatch: false, canRun: false, backdrop: a.backdrop,
-      onEnd: (res) => { const ok = res && (res.win || res.caught); later(() => (ok ? onWin && onWin(res) : onLose && onLose(res)), 350); },
+      onEnd: (res) => { const ok = res && (res.win || res.caught); later(() => (ok ? onWin && onWin(res) : onLose && onLose(res)), 40); }, // before js/x_scores.js (80 ms) offers a sheet, so the story speaks first
     }, o));
   }
 
@@ -67,7 +68,7 @@
     nebula: ['star_2c', 'gale_1c', 'star_1c', 'star_3b'],
   };
   const OFFSET = { verda: -9, marea: 4, pyra: 11, volta: -3, terron: 6, aeris: -2, nebula: -4 }; // evens out how hard each guardian's rule is (tests/x_chapter2.mjs sim)
-  const rematchLv = (pid) => floorLv(REMATCH_LV[Math.min(6, beaten())], 2) + OFFSET[pid];
+  const rematchLv = (pid) => Math.min(99, floorLv(REMATCH_LV[Math.min(6, beaten())], 2) + OFFSET[pid]);
   const guardOf = (pid) => G.PLANETS[pid].areas[2].boss;
   function rematchFoes(pid) {
     const lv = rematchLv(pid), b = guardOf(pid);
@@ -113,12 +114,12 @@
 
   // ---------- 醒光: awakened wild creatures, one per area, for the whole chapter and after it ----------
   const SPOT = { // beside the habitat patches, so ordinary wild creatures do not wander in front
-    verda_1: [500, 500], verda_2: [540, 488], verda_3: [515, 438], marea_1: [690, 505], marea_2: [765, 525], marea_3: [525, 520],
-    pyra_1: [255, 435], pyra_2: [360, 475], pyra_3: [165, 455], volta_1: [690, 470], volta_2: [855, 525], volta_3: [180, 550],
-    terron_1: [585, 505], terron_2: [300, 425], terron_3: [360, 455], aeris_1: [435, 500], aeris_2: [200, 445], aeris_3: [510, 500],
-    nebula_1: [405, 438], nebula_2: [480, 495], nebula_3: [815, 552],
+    verda_1: [500, 500], verda_2: [578, 489], verda_3: [560, 447], marea_1: [690, 505], marea_2: [765, 525], marea_3: [525, 520],
+    pyra_1: [255, 435], pyra_2: [360, 475], pyra_3: [432, 462], volta_1: [782, 555], volta_2: [812, 531], volta_3: [180, 550],
+    terron_1: [585, 505], terron_2: [300, 425], terron_3: [360, 455], aeris_1: [554, 507], aeris_2: [500, 562], aeris_3: [510, 500],
+    nebula_1: [405, 438], nebula_2: [428, 495], nebula_3: [815, 552],
   };
-  const HUNT = { verda_1: [210, 455], verda_2: [425, 556], verda_3: [240, 485] }; // second creature per area during the hunt
+  const HUNT = { verda_1: [210, 455], verda_2: [374, 555], verda_3: [240, 485] }; // second creature per area during the hunt
   const awake = {}; // key → {sp, lv, lum, at}; not saved, rolled again on the next visit
   function awakeAt(key, pid) {
     const a = awake[key] || (awake[key] = { at: 0 });
@@ -209,7 +210,9 @@
   }
 
   // ---------- 澜海星: the song of the listening lamps ----------
-  const BELLS = [[300, 425], [400, 490], [525, 470], [650, 415]], SONG = [3, 4, 5];
+  // in one row, clear of the residents and high enough above the pond that no swimmer comes in front of a lamp;
+  // the gap at 515–549 is where js/x_follow.js floats the sign of its companion spot
+  const BELLS = [[384, 452], [438, 448], [492, 452], [584, 454]], SONG = [3, 4, 5];
   const song = { mode: 'idle', seq: [], pos: 0, at: 0, lit: -1, litTo: 0, shown: -1 };
   function ring(i) { song.lit = i; song.litTo = G.t + 0.45; snd('note', i); }
   function startSong() {
@@ -260,7 +263,7 @@
   }
 
   // ---------- 霆云星: carry the old lightning from rod to rod before it fades ----------
-  const RODS = [[240, 450], [470, 360], [695, 445], [500, 455], [390, 455], [270, 535]];
+  const RODS = [[196, 462], [470, 360], [640, 452], [514, 440], [436, 435], [236, 540]]; // clear of the lamps and the keeper of js/x_tales_b.js
   const RUNS = [[0, 1, 4], [5, 4, 1, 2], [2, 3, 1, 4, 5, 0]];
   const relay = { on: false, i: 0, until: 0, span: 1 };
   function pathTime(areaId, a, b) {
@@ -278,7 +281,7 @@
     snd('zap'); if (G.fx.burst) G.fx.burst(RODS[k][0], RODS[k][1] - 66, '#fff3a0', 14);
     if (relay.i >= run.length) {
       relay.on = false; p.n++; commit();
-      if (p.n >= 3) { battle({ foes: evt('volta', 2), name: '追着闪电来的影子' }, () => { step('volta', 2); toast('旧闪电落了地，天上安静了。去塔顶告诉雷伯。', 4600); }, () => { p.n = 2; commit(); }); return; }
+      if (p.n >= 3) { battle({ foes: evt('volta', 2), name: '追着闪电来的影子' }, () => { step('volta', 2); toast('旧闪电落了地，天上安静了。去塔顶告诉雷伯。', 4600); }, () => { p.n = 2; commit(); toast(`影子跟着闪电散了。歇好了，回「${nm('volta_1')}」把最后一道闪电再送一次。`, 5200); }); return; }
       toast(`送到了！还有 ${3 - p.n} 道闪电没落地。`); return;
     }
     const q = RODS[run[relay.i]]; relay.span = pathTime('volta_1', me(), { x: q[0] - 46, y: q[1] }) * 1.25 + 2; relay.until = G.t + relay.span;
@@ -286,7 +289,7 @@
 
   // ---------- 嶙峋星: put the seven lights back in the order they went out ----------
   const STELES = [
-    { a: 'terron_1', at: [690, 435], t: '「岩最先合眼。星最后。」' },
+    { a: 'terron_1', at: [638, 435], t: '「岩最先合眼。星最后。」' },
     { a: 'terron_2', at: [200, 480], t: '「潮熄灯的时候，前面暗了三盏，后面还亮着三盏。」' },
     { a: 'terron_2', at: [700, 500], t: '「苔与风并肩，苔先，风后。焰与雷并肩，焰先，雷后。」', guard: 1 },
     { a: 'terron_3', at: [140, 385], t: '「风回过头，看见潮还亮着。」' },
@@ -346,7 +349,7 @@
     moth.mode = 'gone'; moth.area = ''; p.n++; snd('sparkle'); if (G.fx.burst) G.fx.burst(moth.x, moth.y - 40, '#e8fffa', 18);
     if (p.n < 3) { commit(); toast(`抢到一角信纸（${p.n} / 3）！信蛾往「${areaOf('aeris_' + (p.n + 1)).name}」飞走了。`, 4200); return; }
     p.n = 2; toast('信蛾护着最后一角信纸，不肯松开！');
-    battle({ foes: evt('aeris', 2), name: '护信的风影' }, () => { p.n = 3; step('aeris', 2); toast('三角信纸拼齐了，拿给观云老者天泽看看。', 4200); });
+    battle({ foes: evt('aeris', 2), name: '护信的风影' }, () => { p.n = 3; step('aeris', 2); toast('三角信纸拼齐了，拿给观云老者天泽看看。', 4200); }, () => { commit(); toast(`信蛾还护着最后一角信纸。歇好了，去「${nm('aeris_3')}」再追它一次。`, 5200); });
   }
   function drawMoth(ctx, x, y, t) {
     const f = Math.abs(Math.sin(t * (moth.mode === 'fly' ? 22 : 5))), rest = moth.mode === 'rest', by = y - 44 + Math.sin(t * 3) * 4;
@@ -486,18 +489,18 @@
   }
   function aidPick(ph) {
     const c = C(); let m = null;
+    if (ORDER.every((p) => c.aid[p])) c.aid = {}; // everyone has helped once: all of them may again
     const list = G.ui.el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, ORDER.map((pid) => {
       const b = G.ui.el('button', { class: 'card', style: `text-align:left;padding:9px 12px;cursor:pointer;border-left:4px solid ${G.PLANETS[pid].color};${c.aid[pid] ? 'opacity:.4' : ''}`, onclick: () => { c.aid[pid] = 1; applyAid(pid); sfx('buff'); commit(); m.close(); later(() => fightDream(ph, pid), 60); } }, [G.ui.el('div', { class: 'title', text: AID[pid][0] }), G.ui.el('div', { class: 'muted', text: c.aid[pid] ? '已经出过手了' : AID[pid][1] })]);
       b.disabled = !!c.aid[pid]; return b;
     }));
-    if (ORDER.every((p) => c.aid[p])) c.aid = {};
     m = G.ui.modal({ title: `梦的第 ${ph + 1} 层 · 请哪位守护者帮忙？`, wide: true, body: list, buttons: [{ label: '先出去休整', onClick: () => { m.close(); toast('梦停在这一层，随时可以回来。'); } }] });
   }
 
   // ---------- what stands in the areas ----------
   G.worldExt = G.worldExt || [];
   G.worldExt.push((pid, aid) => {
-    if (!active()) return [];
+    if (!active() || !ORDER.includes(pid)) return [];
     const out = [], c = C(), open = isOpen(pid), p = P(pid), r = RES[pid], area = areaOf(aid);
     const star = (n, key) => { const q = area.npcs.find((v) => v.id === npcId(pid, n)); if (q) out.push({ id: 'c2_star_' + key, x: q.x - 36, y: q.y, hw: 0.01, h: 72, mark: '★', markColor: '#cdb0ff' }); };
     if (open) { if (p.s === 0) star(r.give, 'g'); if (p.s === 2) star(r.take, 't'); }
@@ -516,7 +519,7 @@
         RODS.forEach((q, k) => { const s = relay.on ? (k === next ? 1 : run.indexOf(k) >= 0 && run.indexOf(k) < relay.i ? 2 : 0) : k === run[0] ? 2 : 0; out.push({ id: 'c2_rod' + k, x: q[0], y: q[1], hw: 20, h: 80, mark: s === 1 || (!relay.on && s === 2) ? '!' : null, markColor: s === 1 ? '#8fe0ff' : '#fff3a0', draw: (ctx, t) => drawRod(ctx, q[0], q[1], s, s === 1 ? G.clamp((relay.until - t) / relay.span, 0, 1) : null, t), onClick: () => tapRod(k) }); });
       }
       if (aid === mothArea() && moth.area === aid) { busy = true; out.push({ id: 'c2_moth', x: moth.x, y: moth.y, hw: 26, h: 78, mark: moth.mode === 'rest' ? '!' : null, label: moth.mode === 'fly' ? null : '信蛾', draw: (ctx, t) => drawMoth(ctx, moth.x, moth.y, t), onClick: catchMoth }); }
-      if (aid === 'nebula_2') out.push({ id: 'c2_mirror', x: 225, y: 438, hw: 26, h: 78, label: '昨天的' + G.S.name, mark: '!', markColor: '#cdb0ff', draw: (ctx, t) => { dial(ctx, 225, 438, 38, t, '#cdb0ff'); ctx.save(); ctx.globalAlpha = 0.62 + 0.12 * Math.sin(t * 2); G.drawPlayer(ctx, 225, 438, { dir: me().x > 225 ? 1 : -1, moving: false, t }); ctx.restore(); glow(ctx, 225, 400, 46, '#b9a8ff', 0.35); }, onClick: mirrorTalk });
+      if (aid === 'nebula_2') out.push({ id: 'c2_mirror', x: 335, y: 436, hw: 26, h: 78, label: '昨天的' + G.S.name, mark: '!', markColor: '#cdb0ff', draw: (ctx, t) => { dial(ctx, 335, 436, 38, t, '#cdb0ff'); ctx.save(); ctx.globalAlpha = 0.62 + 0.12 * Math.sin(t * 2); G.drawPlayer(ctx, 335, 436, { dir: me().x > 335 ? 1 : -1, moving: false, t }); ctx.restore(); glow(ctx, 335, 398, 46, '#b9a8ff', 0.35); }, onClick: mirrorTalk }); // east side of the pool; 汀 (js/x_tales_c.js) is at 250
     }
     if (open && p.s >= 1 && pid === 'terron') STELES.forEach((q, i) => { if (q.a === aid) { const rd = !!(p.read || {})[i]; out.push({ id: 'c2_stele' + i, x: q.at[0], y: q.at[1], hw: 24, h: 70, label: '石刻', mark: rd ? null : '?', markColor: '#9fdcff', draw: (ctx, t, hov) => drawStele(ctx, q.at[0], q.at[1], rd, t, hov), onClick: () => readStele(i) }); } });
     if (area.boss && (p.s === 3 || p.s >= 4)) {
@@ -553,17 +556,21 @@
       { s: '雷霆领主（通讯）', t: '最后那一下……是我。头一趟跑得急，我在门口绊了一——' }, { s: '旁白', t: '通讯断了。它大概已经跑起来了。' },
       { s: DOC, t: '那缕光在门缝里卡了四十年，今年才照出来。机库那道缝，也是它绊的。' }, { s: MEC, t: '所以它根本没醒……光还被我们收走了。' },
       { s: CAP, t: '是我们。所以得由我们去。这次不取什么，去送灯。' },
+    ],
+  ];
+  // the second half of the third call: 季临 calls when the pilot first sets foot in 星渊 after it (state c.shore: 1 = still to come, 2 = heard)
+  const SHORE = () => [
       { s: '？？？（通讯）', t: '等一下。我是来得及号的测量员，季临。这次，你们数过有多少盏灯了吗？' }, { s: DOC, t: '七盏。' }, { s: '测量员 季临（通讯）', t: '四十年前，他们也是这么说的。' },
       { s: '测量员 季临（通讯）', t: '上游用剩的光，会流到最末一站，叫尾灯站。那夜连剩的也借走了。站里靠存的撑了二十九年，十一年前黑的。我是最后一班船上最小的那个。' },
       { s: '测量员 季临（通讯）', t: '他们没有算错，是少写了一行。外环还有六处，我一家一家去问：留多少，借多少，什么时候停。谁都可以说不。' },
       { s: DOC, t: '灯也不能隔着天照。上回整条光溪拐过去，大半洒在了路上。而且它在动，我们也在动，机器总差四分之一度。' }, { s: '测量员 季临（通讯）', t: '那就装进灯里，找个人提着，边走边看。到了再放。' },
       { s: CAP, t: `${G.S.name}，星渊，诞生之环。多带一件。那边冷。` },
-    ],
   ];
+  const shoreDue = () => { const c = G.S.c2_state; return !!(c && c.shore === 1 && !done()); };
   function callReady() { const c = G.S.c2_state; if (!G.S.flags || !G.S.flags.boss_nebula || done()) return -1; if (!c || !c.open) return 0; if (c.call < 1 && waveDone(0)) return 1; if (c.call < 2 && waveDone(1)) return 2; return -1; }
   function makeCall(i) {
     say(CALLS[i](), CAP, () => {
-      const c = C(); if (i === 0) c.open = 1; else c.call = i;
+      const c = C(); if (i === 0) c.open = 1; else c.call = i; if (i === 2) c.shore = 1;
       if (i === 0) G.setFlag('c2_open'); commit(); sfx('win');
       toast(['第二章「迟到的光」开始了', '霆云星、嶙峋星、穹风星 有了新的消息', '前往星渊'][i], 4200);
     });
@@ -579,6 +586,7 @@
       if (i >= 0) makeCall(i); return;
     }
     if (!active() || G.sceneName !== 'world') return;
+    if (shoreDue() && /^nebula_/.test(here() || '') && !blocking() && G.t - shipAt > 1.2) { say(SHORE(), CAP, () => { C().shore = 2; commit(); }); return; }
     const a = here();
     if (a === 'marea_1' && song.mode === 'play' && G.t >= song.at && !blocking()) {
       const k = Math.floor((G.t - song.at) / 0.7);
@@ -692,7 +700,7 @@
       const t = this.t, w = this.warm, cx = 480, cy = 236;
       ctx.fillStyle = '#070a20'; ctx.fillRect(0, 0, G.W, G.H); if (G.drawStarfield) G.drawStarfield(ctx, G.t);
       glow(ctx, cx, cy, 120 + 190 * w, '#ffcf8a', 0.25 + 0.5 * w);
-      const ringP = ORDER.map((id, i) => { const a = (i / 7) * TAU + t * 0.06; return { id, x: cx + Math.cos(a) * 345, y: cy + Math.sin(a) * 128, d: Math.sin(a) }; }).sort((a, b) => a.d - b.d);
+      const ringP = ORDER.map((id, i) => { const a = (i / 7) * TAU + t * 0.06; return { id, x: cx + Math.cos(a) * 345, y: cy + Math.sin(a) * 104, d: Math.sin(a) }; }).sort((a, b) => a.d - b.d);
       for (const q of ringP) { // a thread of light from every planet, with motes travelling inwards
         const col = G.PLANETS[q.id].color; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.globalAlpha = 0.18 + 0.3 * w; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.quadraticCurveTo((q.x + cx) / 2, (q.y + cy) / 2 - 40, cx, cy); ctx.stroke();
         for (let i = 0; i < 3; i++) { const k = (t * 0.22 + i / 3) % 1, u = 1 - k; G.terrain.star(ctx, u * u * q.x + 2 * u * k * ((q.x + cx) / 2) + k * k * cx, u * u * q.y + 2 * u * k * ((q.y + cy) / 2 - 40) + k * k * cy, 6, col, Math.sin(k * Math.PI)); } ctx.restore();
@@ -725,5 +733,7 @@
   }
 
   if (typeof document !== 'undefined') setInterval(() => { try { tick(); } catch (e) { console.error(e); } }, 50);
+  // a timed game, a song or a scene about to be told: js/x_sky.js holds its banner and its events back while one of these is true
+  (G.storyBusy = G.storyBusy || []).push(() => !!G.S && active() && (relay.on || song.mode !== 'idle' || (moth.area && moth.area === here() && moth.mode !== 'sit') || (shoreDue() && /^nebula_/.test(here() || ''))));
   G.chapter2 = { state: C, active, goal, rematchFoes, REMATCH_HP, evt, mirrorFoes, finalFoes, applyAid, step, beaten, WAVE_N, STELES, ANSWER, BELLS, RODS, RUNS, PERCH, SPOT, HUNT, song, relay, moth, WAVES };
 })();

@@ -12,9 +12,9 @@
 
   // where the prints lie; the giant itself stands at the same place
   const SITES = {
-    verda_1: { x: 784, y: 466, hint: '能闻到花海和溪水的味道' }, verda_2: { x: 746, y: 424, hint: '有蘑菇孢子落在花粉上' }, verda_3: { x: 524, y: 442, hint: '那里很暗，树根比人还粗' },
-    terron_1: { x: 300, y: 476, hint: '风里有篷布和机油的味道，离人很近' }, terron_2: { x: 772, y: 428, hint: '每一步都有回声' }, terron_3: { x: 628, y: 488, hint: '脚下踩的是整块的旧石板' },
-    aeris_1: { x: 306, y: 457, hint: '听得见起重机和船帆' }, aeris_2: { x: 212, y: 464, hint: '隔着云，走在一段一段的桥上' }, aeris_3: { x: 368, y: 478, hint: '风大得花都贴着地开' },
+    verda_1: { x: 746, y: 412, hint: '能闻到花海和溪水的味道' }, verda_2: { x: 746, y: 424, hint: '有蘑菇孢子落在花粉上' }, verda_3: { x: 470, y: 417, hint: '那里很暗，树根比人还粗' },
+    terron_1: { x: 248, y: 471, hint: '风里有篷布和机油的味道，离人很近' }, terron_2: { x: 772, y: 428, hint: '每一步都有回声' }, terron_3: { x: 662, y: 516, hint: '脚下踩的是整块的旧石板' },
+    aeris_1: { x: 350, y: 425, hint: '听得见起重机和船帆' }, aeris_2: { x: 190, y: 420, hint: '隔着云，走在一段一段的桥上' }, aeris_3: { x: 368, y: 478, hint: '风大得花都贴着地开' },
   };
   const PLANETS = ['verda', 'terron', 'aeris'], OLD = { verda_2: [746, 424], pyra_1: [266, 457] };
   const SEED = { verda: 'lgt_seed_verda', terron: 'lgt_seed_terron', aeris: 'lgt_seed_aeris' }, SOIL = { ore_moss: 2, ore_rock: 2, ore_gale: 2 };
@@ -362,7 +362,7 @@
       const x = 510, cy = 490, y = 492, ripe = s.step === 9 && Date.now() - s.hv >= HARVEST, act = s.step === 3 || (s.step === 4 && dry(s)) || ripe;
       out.push({ id: 'lg_tort_base', x, y: 464, hw: 66, h: 4, draw: wrap(x, cy, (c, t) => drawBase(c, t, s)), onClick: useBed });
       out.push({ id: 'lg_tort_bed', x, y, hw: 66, h: 40, label: s.step === 6 ? null : s.step === 3 ? '空塔基' : s.step === 4 && s.grow === 1 && s.raid < 2 && dry(s) ? '有岩羊在啃芽' : '花床', mark: act ? (ripe ? '+' : '!') : null, markColor: ripe ? '#6fe3a1' : null, draw: wrap(x, cy, (c, t) => drawPlants(c, t, s)), onClick: useBed });
-      if (s.step === 4 && s.grow === 1 && s.raid < 2 && dry(s)) [['rock_1c', 456, 504, 62], ['rock_1b', 566, 506, 56]].forEach((g, i) => out.push({ id: 'lg_tort_goat' + i, x: g[1], y: g[2], hw: 26, h: 60, draw: (c, t) => G.drawCreature(c, g[0], g[1], g[2], g[3], { flip: !i, t: t + i }), onClick: useBed }));
+      if (s.step === 4 && s.grow === 1 && s.raid < 2 && dry(s)) [['rock_1c', 424, 512, 62], ['rock_1b', 592, 512, 56]].forEach((g, i) => out.push({ id: 'lg_tort_goat' + i, x: g[1], y: g[2], hw: 26, h: 60, draw: (c, t) => G.drawCreature(c, g[0], g[1], g[2], g[3], { flip: !i, t: t + i }), onClick: useBed }));
       if (s.step === 6) out.push(beast(516, 500, meet));
     }
     return out;

@@ -543,10 +543,9 @@ button.card:active { transform: translateY(1px); box-shadow: var(--edge); }
   gap: 8px;
   pointer-events: none;
 }
-/* a panel is open: toasts dock at the bottom left, clear of the panel's title and of the buttons at its lower right */
-#ui:has(> .ui-back) > .ui-toasts { top: auto; bottom: 10px; right: auto; left: 10px; align-items: flex-start; flex-direction: column-reverse; }
-/* the battle bag or team list is open: use the empty right side of the message bar */
-#ui:has(.bt-pop:not([style*="none"])) > .ui-toasts { top: auto; bottom: 18px; right: 22px; flex-direction: column-reverse; }
+/* a panel is open: one toast, above the panel or on its title bar; dock() in ui.js measures the free place */
+#ui:has(> .ui-back) > .ui-toasts { top: var(--dock-y, 8px); bottom: auto; right: auto; left: var(--dock-x, 200px); width: var(--dock-w, 560px); align-items: center; }
+#ui:has(> .ui-back) > .ui-toasts > :not(:last-child) { display: none; }
 .ui-toast {
   display: flex;
   align-items: center;
@@ -623,8 +622,8 @@ button.card:active { transform: translateY(1px); box-shadow: var(--edge); }
   border-bottom-color: color-mix(in srgb, var(--teal) 32%, transparent);
 }
 #ui .sf-hud-coinbox { padding: 2px 11px; border-radius: 999px; color: var(--firefly); }
-#ui .sf-hud-hint { color: color-mix(in srgb, var(--teal) 45%, var(--ink)); opacity: 1; }
-#ui .sf-hud-hint:hover { color: var(--firefly); text-decoration: none; }
+#ui .sf-hud-hint { color: color-mix(in srgb, var(--teal) 30%, var(--ink)); background: color-mix(in srgb, var(--firefly) 9%, transparent); border: 1px solid color-mix(in srgb, var(--firefly) 38%, transparent); }
+#ui .sf-hud-hint:hover { color: var(--firefly); background: color-mix(in srgb, var(--firefly) 20%, transparent); border-color: var(--firefly); }
 /* navigation, not actions: flat until touched */
 #ui .sf-hud-btns .btn, #ui .shp-nav .btn {
   background: color-mix(in srgb, var(--teal) 9%, transparent);
