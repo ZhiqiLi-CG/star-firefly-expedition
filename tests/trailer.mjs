@@ -1,6 +1,6 @@
 // Trailer recorder and cutter for 星萤远征.
 //   node tests/trailer.mjs                 record every take, then cut both films
-//   node tests/trailer.mjs --only=cub,whale   record these takes again, then cut
+//   node tests/trailer.mjs --only=codex,whale   record these takes again, then cut
 //   node tests/trailer.mjs --cut-only [--short | --main]
 //   --no-cut records only; --only=captions draws the captions again after a text change
 //   → demo/trailer.mp4 (main, 122 s), demo/trailer_short.mp4 (20 s), demo/trailer_shots.json, takes in demo/.takes
@@ -106,9 +106,8 @@ const MAIN = [
   // further on
   { k: '11', name: '云鲸从头顶过去', t: 'whale', x: 'dip', a: () => 0.1, b: () => 4.3, mood: 'journey', cap: [['穹风星', 0.6, 3.4, 'name', 88]] },
   { k: '15', name: '分光台：两位伙伴，中间一颗光卵', t: 'hatch', x: 'mix', a: () => 0.1, b: (m) => m.egg, mood: 'warm', tick: (m) => m.pair, cap: [['两束光，叠出一只新的', (m) => m.pair + 0.3, -0.3, 'play', 7]] },
-  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.1, b: () => 2.76, mood: 'warm', bell: () => 1.75 },
-  { k: '12', name: '捧星岩崽', t: 'cub', x: 'mix', a: (m) => m.hit - 1.5, b: (m) => m.hit + 1.35, mood: 'warm', cap: [['捧星岩崽', 0.35, -0.3, 'name', 87]] },
-  { k: '14', name: '图鉴停在捧星岩崽', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 1.7, mood: 'warm', tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
+  { k: '15', name: '光卵醒了', t: 'wake', x: 'mix', a: () => 0.1, b: () => 4.35, mood: 'warm', bell: () => 1.75 },
+  { k: '14', name: '图鉴停在曜炎狐：最初那只小狐狸的样子一路变过来', t: 'codex', x: 'mix', a: () => 0, b: (m) => m.open + 3.2, mood: 'warm', tick: (m) => m.open, cap: [['<b>140</b>只星灵', 0.5, 2.9, 'play', 91]] },
   { k: '16', name: '坠日', t: 'twin', x: 'dip', a: () => 0.1, b: () => 3.7, mood: 'dusk', cap: [['炽岩星', 0.6, 3.4, 'name', 88]] },
   { k: '17', name: '坠日下的战斗：对手的风暴，我方的热浪', t: 'duel', x: 'mix', a: (m) => m.open + 0.3, b: (m) => m.hit + 1.3, mood: 'step1', tick: (m) => m.click, hit: (m) => [m.foehit, m.hit], cap: [['天象改变战局', (m) => m.foehit + 0.7, (m) => m.foehit + 3, 'play', 92]] },
   { k: '20', name: '星图，飞往星渊', t: 'map', x: 'dip', a: () => 0.1, b: (m) => m.go + 1.2, mood: 'dusk', tick: (m) => m.pick, cap: [['下一站：星渊', 0.5, -0.3, 'story', 9]] },
@@ -275,11 +274,6 @@ async function skyTake(name, pid, id, pal, area, from, to, sec) {
   await open({ team: [[pal, 30]] }); await quiet(); await bare(); await ev(({ pid, area, from }) => G.go('world', { planet: pid, area: G.PLANETS[pid].areas[area].id, x: from[0], y: from[1] }), { pid, area, from }); await hold(0.2);
   await ev(({ pid, id }) => { G.sky.demo(pid, id, { card: false, stay: true }); const R = G.follow.run(); if (R) R.st.banner = 99; const w = G.sky.now(pid); if (w) G.sky.state().done[pid] = w.p.id + ':' + Math.round(w.a); }, { pid, id }); await ev(() => { const f = G.fx.text; G.fx.text = (x, y, t, ...a) => (/它出来了/.test(t) ? null : f(x, y, t, ...a)); }); await tidy(); await cam(1.2, 560, 300); await settle(6); roll(name); await hold(0.4); await place(to[0], to[1]); await tap(); await hold(sec); await stop();
 }
-// a portrait: the creature keeps its standing pose and its place, only the move plays
-async function portrait(name, sp, mv, foe, area, z = 1.75, cx = 300, cy = 330) {
-  await open({ team: [[sp, 50]] }); await clearSky(area.split('_')[0]); await battle({ moves: [[mv]], foe, flv: 60, fmoves: ['c_harden'], area }); await ev((mv) => { G.MOVES[mv].acc = 100; }, mv); await watchFx(); await settle(0.3); await menu(); await hold(0.8);
-  let p = await spot('.bt-menu button', '技能'); await place(p.x, p.y); await tap(); await hold(0.4); p = await spot('.bt-mv'); await place(p.x, p.y); await strip(); await ev((sp) => { const d = G.drawCreature; let at; G.drawCreature = function (c, id, x, y, size, o) { if (id !== sp) return d.apply(this, arguments); at = at || [x, y]; return d.call(this, c, id, at[0], at[1], size, { ...o, groundY: at[1], clip: '', clipP: 0, squash: 0, lean: 0 }); }; Object.assign(G.drawCreature, d); const mk = G.MoveFx.make; G.MoveFx.make = (...a) => { const fx = mk(...a); if (fx) fx.shake = () => null; return fx; }; }, sp); await cam(z * 0.95, cx + 8, cy - 3); await hold(0.2); roll(name); await hold(0.9); await page.mouse.down(); await page.mouse.up(); const f = await fxOf(mv); mark('fx', -f.el); mark('hit', f.hit - f.el); await hold(2.3); await stop();
-}
 
 // ---------------------------------------------------------------- the takes
 const TAKE = {
@@ -320,13 +314,12 @@ const TAKE = {
   },
   async whale() { await skyTake('whale', 'aeris', 'aeris_whale', 'frost_1a', 0, [340, 500], [474, 508], 5.2); },
   async twin() { await skyTake('twin', 'pyra', 'pyra_twin', 'flame_1c', 0, [380, 500], [620, 490], 4.4); },
-  // a portrait: the creature alone, one full attack
-  async cub() { await portrait('cub', 'rock_4a', 'rock_prism', 'moss_2b', 'terron_1', 2.4, 290, 390); },
   async codex() {
-    await open(); await cursor(true); await ev(() => G.go('ship', { room: 'bridge' })); await settle(0.5); await ev(() => G.panels.codex()); await settle(0.6); await cam(1.05, 480, 300, 0, true); await place(620, 420);
-    const y = await ev(() => { const L = [...document.querySelectorAll('.sf-cx')], e = L.find((q) => q.innerText.includes(G.SPECIES.rock_4a.name)); let b = e.parentElement; while (b && b.scrollHeight <= b.clientHeight + 4) b = b.parentElement; b.id = 'tr-scroll'; return Math.max(0, e.offsetTop - b.clientHeight / 2 + e.offsetHeight / 2 - (b.firstElementChild ? 0 : 0)); });
+    await open(); await cursor(true); await ev(() => G.go('ship', { room: 'bridge' })); await settle(0.5); await ev(() => G.panels.codex()); await settle(0.6); await cam(1.2, 480, 268, 0, true); await place(620, 420);
+    const y = await ev(() => { const L = [...document.querySelectorAll('.sf-cx')], e = L.find((q) => q.innerText.includes(G.SPECIES.flame_1c.name)); let b = e.parentElement; while (b && b.scrollHeight <= b.clientHeight + 4) b = b.parentElement; b.id = 'tr-scroll'; const p = e.getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.max(0, b.scrollTop + (p.top + p.height / 2 - q.top - q.height / 2) / 1.2); });
+    for (let k = 0; k <= 10; k++) { await ev((v) => { document.getElementById('tr-scroll').scrollTop = v; }, y + k * 60); await settle(0.2); } // down the list first, so every picture is there; the film then comes back up to the three foxes
     roll('codex'); await hold(0.2); await ev((y) => { const b = document.getElementById('tr-scroll'), a = b.scrollTop, t0 = performance.now(); window.__each = () => { const k = Math.min(1, (performance.now() - t0) / 1700); b.scrollTop = a + (y - a) * (1 - (1 - k) ** 3); if (k >= 1) window.__each = null; }; }, y); await hold(2);
-    const c = await spot('.sf-cx', '捧星岩崽'); await go(c, 0.6); mark('open'); await hold(2.2); await stop();
+    const c = await spot('.sf-cx', '曜炎狐'); await go(c, 0.6); mark('open'); await hold(4); await stop();
   },
   // one fight below the falling sun: the storm, then the answer
   async duel() {
@@ -350,8 +343,10 @@ const TAKE = {
     await ev(() => G.hatch.open('pair')); await settle(0.4); const uid = await ev(() => G.S.team.map((m) => m.uid)), it = (i) => spot(`.ht-it[data-uid="${uid[i]}"]`); let p = await it(0); await page.mouse.click(p.x * K, p.y * K); await hold(0.2); await cam(1.06, 480, 300, 0, true); p = await it(1); await place(p.x + 60, p.y + 120); await settle(0.4);
     roll('hatch'); await hold(0.4); await go(await it(1), 0.5, 0.3); mark('pair'); await hold(0.35); await hold(2.4); mark('egg'); await stop(); await cam(1.06, 480, 300, 0, true);
     p = await spot('#ui button', '叠一次光'); await page.mouse.click(p.x * K, p.y * K); await hold(0.6);
-    log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => { const d = G.drawCreature; let full = 0; G.drawCreature = function (c, id, x, y, size, o) { if (!o || o.hurt == null || y !== 290) return d.apply(this, arguments); if (!full) { const g = Math.min(1, (o.t - 4.1) / 0.7) - 1; full = size / Math.max(0.1, 1 + 2.7 * g ** 3 + 1.7 * g ** 2); } return d.call(this, c, id, x, y, full, o); }; Object.assign(G.drawCreature, d); }); // it stands in the light at its full size from the start
-    await ev(() => G.hatch.scene(G.S.hatch.eggs[0])); await cam(1.06, 480, 300, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
+    log('  egg', await ev(() => JSON.stringify(G.S.hatch.eggs))); await cam(1); await ev(() => { G.ui.clear(); const e = G.S.hatch.eggs[0]; e.got = e.need; }); await settle(0.5); await cursor(false); await ev(() => { const d = G.drawCreature; let full = 0; G.drawCreature = function (c, id, x, y, size, o) { if (!o || o.hurt == null || y !== 290) return d.apply(this, arguments); const q0 = o.t; o = { ...o, t: performance.now() / 1000 }; if (!full) { const g = Math.min(1, (q0 - 4.1) / 0.7) - 1; full = size / Math.max(0.1, 1 + 2.7 * g ** 3 + 1.7 * g ** 2); } return d.call(this, c, id, x, y, full, o); }; Object.assign(G.drawCreature, d); }); // it stands in the light at its full size from the start
+    // and it stays in the middle: the slide that makes room for the result card (the first clamp of a frame after 5.1 s) and the card itself wait
+    await ev(() => { const raf = window.requestAnimationFrame, cl = G.clamp, t0 = performance.now(); let first = false, inside = true; G.clamp = (v, a, b) => { if (first) { first = false; return 0; } return cl(v, a, b); };
+      window.requestAnimationFrame = (f) => (inside ? raf((now) => { const t = Math.min(now - t0, 6190); inside = true; first = t > 5100; try { f(t0 + t); } finally { inside = first = false; } }) : raf(f)); G.hatch.scene(G.S.hatch.eggs[0]); inside = false; }); await cam(1.06, 480, 300, 0, true); await hold(2.4); roll('wake'); mark('from'); await hold(4.6); await stop();
   },
   // the cold open: one whole fight of three turns, the same framing throughout; only the menu and message panel is hidden, the health plates stay
   async duo() {
