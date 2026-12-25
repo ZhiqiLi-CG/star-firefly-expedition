@@ -17,9 +17,11 @@ html,body{position:fixed;inset:0;height:100%;margin:0;background:#070b1a;overflo
 #ui{position:absolute;left:0;top:0;width:960px;height:600px;pointer-events:none}
 #ui>*{pointer-events:auto}
 </style>
+<script src="js/lang.js"></script>
 </head>
 <body>
-<div id="rotate"><b>⟳</b>请把手机横过来玩<br><span style="font-size:14px;opacity:.7">星萤远征为横屏设计</span></div>
+<div id="rotate"><b>⟳</b><span id="rot1">请把手机横过来玩</span><br><span id="rot2" style="font-size:14px;opacity:.7">星萤远征为横屏设计</span></div>
+<script>if (window.SF_LANG === 'en') { document.title = 'Star Firefly Expedition'; document.getElementById('rot1').textContent = 'Turn your phone sideways to play'; document.getElementById('rot2').textContent = 'Star Firefly Expedition is made for landscape'; }</script>
 <div id="wrap"><canvas id="stage" width="960" height="600"></canvas><div id="ui"></div></div>
 <script src="js/core.js"></script>
 <script src="js/ui.js"></script>

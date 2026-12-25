@@ -132,6 +132,11 @@
     const sec = (title, kids) => el('div', { class: 'settings-sec' }, [el('h4', { text: title })].concat(kids));
     const body = el('div', { class: 'scroll', style: 'max-height:470px' }, [
       sec('声音', [soundBtn]),
+      sec('语言 / Language', [el('div', { class: 'row', style: 'gap:8px' }, ['zh', 'en'].map((l) => {
+        const b = el('button', { class: 'btn small' + (window.SF_LANG === l ? ' primary' : ''), text: l === 'zh' ? '中文' : 'English' });
+        b.onclick = () => { if (window.SF_LANG !== l) { G.save(); window.SF_setLang(l); } };
+        return b;
+      }))]),
       sec('存档', [el('div', { class: 'row', style: 'gap:8px' }, [saveBtn])]),
       sec('巡航员改名（最多 8 字）', [el('div', { class: 'row', style: 'gap:8px' }, [nameIn, nameBtn])]),
       sec('存档导出', [exTa, el('div', { class: 'row', style: 'gap:8px;margin-top:6px' }, [exGen, exCopy])]),

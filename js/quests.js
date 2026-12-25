@@ -112,6 +112,7 @@
 .tt-btn small{display:block;font-family:"Noto Sans SC",sans-serif;font-size:12px;letter-spacing:0;font-weight:400;opacity:.8;margin-top:3px}
 .tt-foot{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;letter-spacing:1px;color:rgba(190,215,255,.55);pointer-events:none !important}
 .tt-sound{position:absolute;right:16px;bottom:10px}
+.tt-lang{position:absolute;right:16px;top:12px;letter-spacing:0}
 @keyframes sfRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes sfPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .intro-skip{position:absolute;right:16px;top:14px;opacity:.95}
@@ -182,6 +183,11 @@
     }
     menu.appendChild(h('button', { class: 'btn tt-btn' + (canContinue() ? '' : ' primary'), onclick: doNew }, ['新的旅程']));
     L.appendChild(menu);
+
+    // language switch: saves the choice and reloads the page
+    const lang = h('button', { class: 'btn small tt-lang', text: window.SF_LANG === 'en' ? '中文' : 'English' });
+    lang.addEventListener('click', () => window.SF_setLang(window.SF_LANG === 'en' ? 'zh' : 'en'));
+    L.appendChild(lang);
 
     const sndLabel = () => (G.S.sound === false ? '♪ 声音：关' : '♪ 声音：开');
     const snd = h('button', { class: 'btn small tt-sound', text: sndLabel() });
