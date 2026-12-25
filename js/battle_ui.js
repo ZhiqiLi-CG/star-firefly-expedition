@@ -150,8 +150,9 @@
     c.style.background = elColor(elId); c.style.color = '#10142a';
     return c;
   }
-  function monIcon(sp, size, lum) {
-    if (G.ui.monIcon) { try { return G.ui.monIcon(sp, size, lum ? { lum: true } : undefined); } catch (e) { /* fall through */ } }
+  const markOf = (uid) => (G.markOf ? G.markOf(uid) : null); // trace of a second parent (js/x_hatch.js)
+  function monIcon(sp, size, lum, mark) {
+    if (G.ui.monIcon) { try { return G.ui.monIcon(sp, size, lum || mark ? { lum: !!lum, mark } : undefined); } catch (e) { /* fall through */ } }
     const c = h('div'); c.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:${elColor((G.SPECIES[sp] || {}).el ? G.SPECIES[sp].el[0] : null)};opacity:.7`;
     return c;
   }
@@ -496,7 +497,7 @@
   }
   function monRow(mon, i, enabled, note, onPick) {
     const row = h('div', 'bt-row' + (enabled ? '' : ' dis'));
-    row.appendChild(monIcon(mon.sp, 40, mon.lum));
+    row.appendChild(monIcon(mon.sp, 40, mon.lum, markOf(mon)));
     const info = h('div', 'info');
     const t1 = h('div', 't1');
     t1.appendChild(h('span', null, G.monName(mon)));
@@ -1000,7 +1001,7 @@
   async function animEvolve(e) {
     const d = disp.p, mon = G.S.team.find((m) => m.uid === e.uid), lum = !!(mon && mon.lum);
     if (!e.active || !d.visible) { // a creature that is not on the field: its own picture over the dimmed scene, then its new form
-      evo = { from: e.from, to: e.to, t: 0, dur: 2.6, off: true, lum };
+      evo = { uid: e.uid, from: e.from, to: e.to, t: 0, dur: 2.6, off: true, lum };
       sfx('evolve');
       await wait(2.6);
       flash = 0.6;
@@ -1010,7 +1011,7 @@
       evo = null;
       return;
     }
-    evo = { from: e.from, to: e.to, t: 0, dur: 2.6, lum };
+    evo = { uid: e.uid, from: e.from, to: e.to, t: 0, dur: 2.6, lum };
     d.evoHide = true;
     sfx('evolve');
     await wait(2.6);
@@ -1116,7 +1117,7 @@
     ctx.save();
     if (d.dy > 0) { ctx.beginPath(); ctx.rect(0, 0, G.W, pos.y + 6); ctx.clip(); }
     drawCreatureSafe(ctx, d.sp, x, y, pos.size * d.scale, {
-      flip: pos.flip, t: poseTime, alpha: d.alpha, hurt, lum: !!d.lum, groundY: y + pose.lift,
+      flip: pos.flip, t: poseTime, alpha: d.alpha, hurt, lum: !!d.lum, mark: side === 'p' ? markOf(d.uid) : null, groundY: y + pose.lift,
       idleT: d.idleStart == null ? null : poseTime - d.idleStart,
       clip: pose.clip, clipP: pose.clipP, squash: pose.squash, lean: pose.lean,
     });
@@ -1203,7 +1204,7 @@
     // alternate old / new silhouettes, faster and faster
     const phase = k * k * 26;
     const showNew = k > 0.9 || (k > 0.15 && Math.sin(phase * Math.PI) < 0);
-    drawCreatureSafe(ctx, showNew ? evo.to : evo.from, pos.x, pos.y, pos.size, { flip: true, t: G.t, alpha: 1, lum: evo.lum, hurt: evo.done ? 0 : evo.off && k < 0.15 ? k * 6 : k > 0.9 ? 1 - (k - 0.9) * 6 : 1 });
+    drawCreatureSafe(ctx, showNew ? evo.to : evo.from, pos.x, pos.y, pos.size, { flip: true, t: G.t, alpha: 1, lum: evo.lum, mark: markOf(evo.uid), hurt: evo.done ? 0 : evo.off && k < 0.15 ? k * 6 : k > 0.9 ? 1 - (k - 0.9) * 6 : 1 });
   }
 
   // ---------------- scene ----------------

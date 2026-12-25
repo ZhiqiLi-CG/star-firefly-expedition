@@ -399,7 +399,7 @@
             c.strokeStyle = 'rgba(255,230,120,' + (0.6 + 0.3 * Math.sin(T * 5)) + ')'; c.lineWidth = 2.5;
             c.beginPath(); c.ellipse(s.x, s.y, 34 * sc, 10 * sc, 0, 0, 7); c.stroke();
           }
-          try { G.drawCreature(c, s.mon.sp, s.x, s.y - bob - hop, 64, { flip: s.dir > 0, t: T + s.mon.uid }); } catch (e) {}
+          try { G.drawCreature(c, s.mon.sp, s.x, s.y - bob - hop, 64, { flip: s.dir > 0, t: T + s.mon.uid, mark: G.markOf ? G.markOf(s.mon) : null }); } catch (e) {}
           if (s === sel) {
             const b = getBond(s.mon.uid), nm = G.monName(s.mon);
             const py = s.y - 64 * sc - 24;

@@ -126,8 +126,9 @@
       return c;
     };
   }
-  function icon(spId, size, lum) {
-    const o = lum ? { lum: true } : undefined; // luminous individuals show their own colours
+  function icon(spId, size, lum, mon) {
+    const mark = mon && G.markOf ? G.markOf(mon) : null; // trace of a second parent (js/x_hatch.js)
+    const o = lum || mark ? { lum: !!lum, mark } : undefined; // luminous individuals show their own colours
     if (G.ui.monIcon) { try { return G.ui.monIcon(spId, size, o); } catch (e) { console.error(e); } }
     return creatureCanvas(spId, size, o);
   }
@@ -352,7 +353,7 @@
   function monLine(mon, size, extra) {
     const sp = G.SPECIES[mon.sp] || { el: [] };
     return h('div', { class: 'sf-mline' }, [
-      icon(mon.sp, size, mon.lum),
+      icon(mon.sp, size, mon.lum, mon),
       h('div', { class: 'sf-minfo' }, [
         h('div', { class: 'sf-mname' }, [G.monName(mon), h('span', { class: 'sf-lv' }, 'Lv.' + mon.lv), extra]),
         h('div', { class: 'sf-chips' }, [(sp.el || []).map((e) => G.ui.elChip(e)), statusTag(mon), stars(mon, true)]),
@@ -552,7 +553,7 @@
         if (e.key === 'Enter') saveName();
       });
       const left = h('div', { class: 'sf-dleft' }, [
-        h('div', { class: 'sf-dicon' }, [icon(mon.sp, 150, mon.lum)]),
+        h('div', { class: 'sf-dicon' }, [icon(mon.sp, 150, mon.lum, mon)]),
         h('div', { class: 'sf-dname' }, G.monName(mon)),
         mon.nick ? h('div', { class: 'muted' }, sp.name) : null,
         h('div', { class: 'sf-chips', style: { justifyContent: 'center' } }, [
@@ -771,6 +772,7 @@
         });
         w.appendChild(row);
       }
+      (G.codexInfoExt || []).forEach((f) => { try { const n = f(spId); if (n) w.appendChild(n); } catch (e) { console.error(e); } }); // extra blocks of other modules
       const hab = habitats(spId);
       w.appendChild(h('div', { class: 'sf-desc' }, '栖息地：' + (hab.length ? hab.join('；') : (chain[0].id !== spId ? '通过进化获得。' : '尚无记录。'))));
     }, { wide: false });

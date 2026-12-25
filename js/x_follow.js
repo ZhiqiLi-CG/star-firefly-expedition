@@ -799,7 +799,7 @@
   // =====================================================================
   const FT = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif', FD = '"ZCOOL KuaiLe", ' + FT;
   function drawPal(c, t) {
-    const p = R && R.pal; if (!p || p.vis <= 0.02) return; const a = R.act, busy = a && a.ph === 'do', T0 = t + p.ph, x = p.x + (p.off || 0); let y = p.y, o = { flip: p.dir > 0, t: T0, lum: p.lum, alpha: p.vis * clamp((G.t - p.born) / 0.4, 0, 1), lean: p.lean };
+    const p = R && R.pal; if (!p || p.vis <= 0.02) return; const a = R.act, busy = a && a.ph === 'do', T0 = t + p.ph, x = p.x + (p.off || 0); let y = p.y, o = { flip: p.dir > 0, t: T0, lum: p.lum, mark: G.markOf ? G.markOf(p.uid) : null, alpha: p.vis * clamp((G.t - p.born) / 0.4, 0, 1), lean: p.lean };
     const hop = bell(1 - p.hop) * (p.hop > 0 ? 1 : 0) * (p.kind === 'heavy' ? 6 : 15);
     if (busy) { if (a.el === 'brawl' || a.el === 'rock') { const hs = a.el === 'brawl' ? [0.14, 0.34, 0.54] : [0.1, 0.24, 0.38], h = hs.find((v) => a.k > v - 0.09 && a.k < v + 0.1); if (h != null) { o.clip = 'atk'; o.clipP = clamp((a.k - h + 0.09) / 0.19, 0, 0.999); } } else if (a.el !== 'plain') { const q = (G.t - a.t) / 1.5; if (q < 1) { o.clip = 'cast'; o.clipP = clamp(q, 0, 0.999); } } }
     if (p.kind === 'fly') { const alt = p.alt + 3 + Math.sin(T0 * 2.2) * 3.5; shade(c, x, y, p.w * 0.3, 4.6, 0.26 * p.vis); o.noShadow = true; y -= alt + hop; }

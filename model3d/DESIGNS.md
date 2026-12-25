@@ -29,3 +29,4 @@ star_1a night-sky gecko, crystal spike buds, gold star dots | star_1b crested bi
 star_2a floating star-tadpole with a crystal bud on its brow | star_2b narwhal calf with a straight crystal tusk and unconnected gold stars | star_2c constellation whale, crystal lance horn, gold constellation along the flank
 star_3a small night-sky jellyfish, glowing cyan rim, gold eyes in a dark mask | star_3b tall veiled medusa in a starry mantle, face hidden under its hood
 star_4x (final boss) great crowned moth, layered wings with gold eye-spots and cyan lightning veins
+moss_1d (归光 form of moss_1c) upright flying forest beetle, raised leaf wing cases, four winged-seed wings, flowering bark horn | tide_1d (of tide_1c) low four-legged sea-dragon with one breaking wave standing out of its back | flame_1d (of flame_1c) ivory fox leaping in the air, open ring of light behind it, a small sun in its jaws

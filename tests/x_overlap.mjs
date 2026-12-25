@@ -19,6 +19,7 @@ for (const [pid, aid] of areas) {
     for (const [name, n, c2] of states) for (let k = 0; k <= 12; k++) for (const ca of [0, 1]) {
       const S = JSON.parse(S0), f = S.flags; CORE.forEach((p, i) => { if (i < n) f['boss_' + p] = 1; else delete f['boss_' + p]; }); OUT.forEach((p) => { if (n === 7) f['boss_' + p] = 1; }); S.stats.wins = 99;
       if (c2 >= 0) { S.c2_state = { v: 1, open: 1, call: 2, p: {}, atlas: {}, phase: 0, aid: {}, won: 0, name: '晚灯' }; CORE.forEach((p) => { S.c2_state.p[p] = { s: c2, n: 0 }; }); if (c2 === 4) f.c2_done = 1; }
+      S.awaken = { q: { moss: Math.min(k, 3), tide: Math.min(k, 3), flame: Math.min(k, 3) }, n: {}, got: {} };
       S.ta_tales = {}; ['v1', 'v2', 'm1', 'm2', 'p1', 'p2', 'v3', 'm3', 'p3'].forEach((id) => { S.ta_tales[id] = { s: k }; });
       f.tb_tales = {}; ['v1', 'v2', 'v3', 't1', 't2', 't3'].forEach((id) => { f.tb_tales[id] = { s: k }; });
       f.tc_s = { c: k, ca, p: k, w: k, h: k, r: k };
